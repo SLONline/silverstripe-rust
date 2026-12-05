@@ -1190,6 +1190,131 @@ impl DataObject {
     }
 }
 
+/// The list getComponents() / getManyManyComponents() return
+pub enum Components {
+    HasMany(HasManyList),
+    PolymorphicHasMany(crate::orm::polymorphic_has_many_list::PolymorphicHasManyList),
+    ManyMany(ManyManyList),
+    ManyManyThrough(crate::orm::many_many_through_list::ManyManyThroughList),
+    EagerLoaded(crate::orm::eager_loaded_list::EagerLoadedList),
+    Unsaved(UnsavedRelationList),
+}
+
+impl Components {
+    /// the PHP class of the list
+    pub fn php_class(&self) -> &'static str {
+        match self {
+            Components::HasMany(_) => "SilverStripe\\ORM\\HasManyList",
+            Components::PolymorphicHasMany(_) => "SilverStripe\\ORM\\PolymorphicHasManyList",
+            Components::ManyMany(_) => "SilverStripe\\ORM\\ManyManyList",
+            Components::ManyManyThrough(_) => "SilverStripe\\ORM\\ManyManyThroughList",
+            Components::EagerLoaded(_) => "SilverStripe\\ORM\\EagerLoadedList",
+            Components::Unsaved(_) => "SilverStripe\\ORM\\UnsavedRelationList",
+        }
+    }
+
+    /// `$list->column('ID')`
+    pub fn ids(&self, ds: &DataStore) -> Result<Vec<i64>, OrmError> {
+        let ints = |v: Vec<PhpValue>| v.iter().map(|x| x.to_int()).collect::<Vec<i64>>();
+        Ok(match self {
+            Components::HasMany(l) => l.list()?.ids(ds)?,
+            Components::PolymorphicHasMany(l) => l.list()?.ids(ds)?,
+            Components::ManyMany(l) => l.list().ids(ds)?,
+            Components::ManyManyThrough(l) => ints(l.data_list().column(ds, "ID")?),
+            Components::EagerLoaded(l) => ints(l.column("ID").map_err(OrmError::invalid_argument)?),
+            Components::Unsaved(l) => ints(l.column(ds, "ID")?),
+        })
+    }
+}
+
+impl DataObject {
+    /// DataObject::getComponents($componentName, $id): the has_many list (eager loaded, unsaved, polymorphic)
+    pub fn get_components(&mut self, component_name: &str, id: Option<i64>) -> Result<Components, OrmError> {
+        let Some((component_class, _)) = DataObjectSchema::has_many_component(&self.class, component_name) else {
+            return Err(OrmError::invalid_argument(format!(
+                "DataObject::getComponents(): Unknown 1-to-many component '{component_name}' on class '{}'",
+                self.class
+            )));
+        };
+        if let Some(l) = self.get_eager_loaded_list(component_name) {
+            return Ok(Components::EagerLoaded(l));
+        }
+        // If we haven't been written yet, we can't save these relations, so use a list that handles this case
+        let id = id.unwrap_or_else(|| self.id());
+        if id == 0 {
+            return Ok(Components::Unsaved(self.unsaved_component(component_name, &component_class)));
+        }
+        // Determine type and nature of foreign relation
+        let (_, join_field, polymorphic) = DataObjectSchema::has_many_details(&self.class, component_name).map_err(OrmError::invalid_argument)?;
+        if polymorphic {
+            let needs_relation = DataObjectSchema::has_one_component_handles_multiple_relations(&component_class, &join_field);
+            let relation = needs_relation.then_some(component_name);
+            let list = crate::orm::polymorphic_has_many_list::PolymorphicHasManyList::new(&component_class, &join_field, &self.class, relation)?;
+            return Ok(Components::PolymorphicHasMany(list.for_foreign_id(crate::orm::relation_list::ForeignId::One(id))));
+        }
+        Ok(Components::HasMany(HasManyList::new(&component_class, &join_field).for_foreign_id(crate::orm::relation_list::ForeignId::One(id))))
+    }
+
+    /// DataObject::getManyManyComponents($componentName, $id): the many_many list (eager loaded, unsaved, through)
+    pub fn get_many_many_components(&mut self, component_name: &str, id: Option<i64>) -> Result<Components, OrmError> {
+        let Some(c) = DataObjectSchema::many_many_component(&self.class, component_name) else {
+            // a many_many through relation an extension adds (LinkTracking, FileTracking)
+            let registered = || {
+                let t = crate::orm::data_object_schema::data_object_many_many_through().into_iter().find(|t| t.name == component_name)?;
+                let child = DataObjectSchema::has_one_component(t.through, t.to)?;
+                Some(crate::orm::many_many_through_list::ManyManyThroughList::for_owner(self, &child, t.through, t.from, t.to))
+            };
+            let through = DataObjectSchema::extensions(&self.class).into_iter().find_map(|e| e.many_many_through(self, component_name)).or_else(registered);
+            if let Some(list) = through {
+                if let Some(l) = self.get_eager_loaded_list(component_name) {
+                    return Ok(Components::EagerLoaded(l));
+                }
+                return Ok(Components::ManyManyThrough(list));
+            }
+            return Err(OrmError::invalid_argument(format!(
+                "DataObject::getComponents(): Unknown many-to-many component '{component_name}' on class '{}'",
+                self.class
+            )));
+        };
+        if let Some(l) = self.get_eager_loaded_list(component_name) {
+            return Ok(Components::EagerLoaded(l));
+        }
+        // If we haven't been written yet, we can't save these relations, so use a list that handles this case
+        let id = id.unwrap_or_else(|| self.id());
+        if id == 0 {
+            if !self.unsaved_relations.iter().any(|(n, _)| n == component_name) {
+                let list = UnsavedRelationList::new(&c.parent_class, component_name, &c.child_class);
+                self.unsaved_relations.push((component_name.to_string(), list));
+            }
+            let found = self.unsaved_relations.iter().find(|(n, _)| n == component_name).map(|(_, l)| l.clone());
+            return Ok(Components::Unsaved(found.unwrap_or_else(|| UnsavedRelationList::new(&c.parent_class, component_name, &c.child_class))));
+        }
+        let extra_fields = DataObjectSchema::many_many_extra_fields_for_component(&self.class, component_name).unwrap_or_default();
+        if c.relation_class == "SilverStripe\\ORM\\ManyManyThroughList" {
+            let list = crate::orm::many_many_through_list::ManyManyThroughList::new(
+                &c.child_class,
+                &c.join,
+                &c.child_field,
+                &c.parent_field,
+                Some(&c.parent_class),
+                Some(&self.class),
+            );
+            return Ok(Components::ManyManyThrough(list.for_foreign_id(crate::orm::relation_list::ForeignId::One(id))));
+        }
+        Ok(Components::ManyMany(ManyManyList::new(&c.child_class, &c.join, &c.child_field, &c.parent_field, extra_fields).for_foreign_id(id)))
+    }
+
+    /// `$this->unsavedRelations[$componentName]` of a has_many
+    fn unsaved_component(&mut self, name: &str, data_class: &str) -> UnsavedRelationList {
+        if !self.unsaved_relations.iter().any(|(n, _)| n == name) {
+            let list = UnsavedRelationList::new(&self.class, name, data_class);
+            self.unsaved_relations.push((name.to_string(), list));
+        }
+        let found = self.unsaved_relations.iter().find(|(n, _)| n == name).map(|(_, l)| l.clone());
+        found.unwrap_or_else(|| UnsavedRelationList::new(&self.class, name, data_class))
+    }
+}
+
 type GetOneKey = (String, String, Option<String>, crate::orm::Stage);
 
 thread_local! {

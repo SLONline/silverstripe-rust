@@ -539,3 +539,48 @@ stage Live
 get Page 1
 dcall $4 getSourceQueryParams
 dcall $4 getSourceQueryParam Versioned.stage
+----
+stage Stage
+get SilverStripe\Security\Group 1
+get SilverStripe\Security\Member 1
+get Page 1
+new SilverStripe\Security\Group
+dcall $1 getManyManyComponents Members
+dcall $1 getComponents Permissions
+dcall $1 getComponents Nope
+dcall $1 getManyManyComponents Nope
+dcall $1 getComponents Children
+dcall $1 getComponents Permissions 2
+dcall $2 getManyManyComponents Groups
+dcall $3 getComponents Children
+dcall $3 getManyManyComponents LinkTracking
+dcall $3 getManyManyComponents ViewerGroups
+dcall $3 getComponents VirtualPages
+dcall $4 getComponents Permissions
+dcall $4 getManyManyComponents Members
+----
+stage Stage
+get Page 1
+get Page 2
+get Page 3
+get Page 4
+get Page 5
+get Page 6
+get Page 12
+get Page 13
+dcall $1 getManyManyComponents LinkTracking
+dcall $1 getManyManyComponents FileTracking
+dcall $2 getManyManyComponents LinkTracking
+dcall $2 getManyManyComponents FileTracking
+dcall $3 getManyManyComponents LinkTracking
+dcall $3 getManyManyComponents FileTracking
+dcall $4 getManyManyComponents LinkTracking
+dcall $4 getManyManyComponents FileTracking
+dcall $5 getManyManyComponents LinkTracking
+dcall $5 getManyManyComponents FileTracking
+dcall $6 getManyManyComponents LinkTracking
+dcall $6 getManyManyComponents FileTracking
+dcall $7 getManyManyComponents LinkTracking
+dcall $7 getManyManyComponents FileTracking
+dcall $8 getManyManyComponents LinkTracking
+dcall $8 getManyManyComponents FileTracking

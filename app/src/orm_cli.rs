@@ -1019,6 +1019,13 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                                     Err(w) => format!("\nWarning: {w}\nfalse"),
                                 }
                             }
+                            "getComponents" | "getManyManyComponents" => {
+                                let mut me = o.clone();
+                                let id = (!arg(1).is_empty() && arg(1) != "null").then(|| arg(1).parse::<i64>().unwrap_or(0));
+                                let c = if m == "getComponents" { me.get_components(&arg(0), id)? } else { me.get_many_many_components(&arg(0), id)? };
+                                let ids = c.ids(ds)?;
+                                format!("{}[{}]", c.php_class(), ids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(","))
+                            }
                             "isEmpty" => o.is_empty().to_string(),
                             "hasValue" => o.has_value(&arg(0)).to_string(),
                             "getSourceQueryParams" => match o.get_source_query_params() {
