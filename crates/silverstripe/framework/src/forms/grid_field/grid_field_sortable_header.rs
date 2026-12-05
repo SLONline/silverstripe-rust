@@ -24,7 +24,8 @@ pub struct GridFieldSortableHeader {
     pub field_sorting: Vec<(String, String)>,
 }
 
-fn state(gf: &GridField) -> (String, String) {
+/// the `SortColumn` and `SortDirection` state (an empty column: no sort)
+pub fn state(gf: &GridField) -> (String, String) {
     gf.with_state(|s| {
         let h = s.child("GridFieldSortableHeader");
         let col = match h.get("SortColumn") {

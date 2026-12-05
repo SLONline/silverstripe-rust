@@ -177,6 +177,16 @@ pub enum GridList {
     HasMany { parent_class: String, parent_id: i64, relation: String },
 }
 
+/// An ORM list behind the GridField that GridFieldPaginator limits in SQL (`$dataList->limit()` and
+/// `$dataList->count()`), so that the records of a page are the ones MySQL returns for that LIMIT
+pub trait GridPagedSource {
+    /// count()
+    fn count(&self) -> i64;
+    /// the records of one page: the sort of GridFieldSortableHeader (`(column, direction)`, if any),
+    /// then `limit($length, $offset)`
+    fn page(&self, sort: Option<(String, String)>, length: i64, offset: i64, r: &Renderer) -> Vec<Rc<dyn GridRecord>>;
+}
+
 pub struct GridField {
     pub name: String,
     /// Title(): false in the CMS lists
@@ -189,6 +199,8 @@ pub struct GridField {
     pub list: Vec<Rc<dyn GridRecord>>,
     /// the ORM list behind `list` (None: the alter actions that write are not available)
     pub list_source: Option<GridList>,
+    /// the ORM list that GridFieldPaginator pages in SQL (None: `list` is paged in memory)
+    pub paged_source: Option<Rc<dyn GridPagedSource>>,
     pub components: RefCell<Vec<Rc<dyn GridFieldComponent>>>,
     pub extra_classes: RefCell<Vec<String>>,
     pub description: Option<String>,
@@ -236,6 +248,7 @@ impl GridField {
             model,
             list,
             list_source: None,
+            paged_source: None,
             components: RefCell::new(components),
             field_type: "grid".to_string(),
             state_level: 0,

@@ -1163,7 +1163,8 @@ use std::rc::Rc;
 
 use admin::left_and_main::LeftAndMain;
 use framework::control::parse_query;
-use framework::forms::grid_field::grid_field::{GridField, GridFieldComponent, GridModel, GridRecord, TRUE_ATTR};
+use framework::forms::grid_field::grid_field::{GridField, GridFieldComponent, GridModel, GridPagedSource, GridRecord, TRUE_ATTR};
+use framework::orm::data_list::DataList;
 use framework::forms::grid_field::grid_field_data_columns::{Formatter, GridFieldDataColumns};
 use framework::forms::grid_field::{
     grid_field_levelup::GridFieldLevelup, grid_field_paginator::GridFieldPaginator, grid_field_sortable_header::GridFieldSortableHeader,
@@ -1246,22 +1247,44 @@ pub fn search_params(c: &LeftAndMain) -> Vec<(String, PhpValue)> {
         .collect()
 }
 
-/// `getDefaultSearchContext()->getQuery($params)` (default sort: SiteTree.default_sort `Sort`)
-fn search_list(c: &LeftAndMain, params: Vec<(String, PhpValue)>, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
-    let store = &c.st.store;
-    let mut ctx = crate::search::site_tree_search_context::SiteTreeSearchContext::default_for_site_tree();
-    let Ok(list) = ctx.get_query(params, None) else { return vec![] };
-    let list = list.sort("Sort", "ASC");
-    let Ok(objects) = list.to_vec(store) else { return vec![] };
-    objects
-        .iter()
-        .filter_map(|o| {
-            // the record as the status flags see it: on draft, live only or archived
-            let page = cms_main_tree::record(store, o.id())?;
-            let last_edited = o.get_field("LastEdited").as_str().and_then(parse_date).map(Value::Datetime).unwrap_or(Value::Null);
-            Some(Rc::new(ListRecord { page, last_edited, singular_name: i18n_singular_name(r.engine, o.class()) }) as Rc<dyn GridRecord>)
-        })
-        .collect()
+/// `getDefaultSearchContext()->getQuery($params)` (default sort: SiteTree.default_sort `Sort`), paged by
+/// GridFieldPaginator in SQL like the PHP DataList (`LIMIT` decides the order of records with the same sort)
+struct SearchSource {
+    lam: Rc<LeftAndMain>,
+    list: DataList,
+}
+
+impl SearchSource {
+    fn new(c: &Rc<LeftAndMain>, params: Vec<(String, PhpValue)>) -> Option<SearchSource> {
+        let mut ctx = crate::search::site_tree_search_context::SiteTreeSearchContext::default_for_site_tree();
+        let list = ctx.get_query(params, None).ok()?;
+        Some(SearchSource { lam: c.clone(), list })
+    }
+}
+
+impl GridPagedSource for SearchSource {
+    fn count(&self) -> i64 {
+        self.list.clone().sort("Sort", "ASC").count(&self.lam.st.store).unwrap_or(0)
+    }
+
+    fn page(&self, sort: Option<(String, String)>, length: i64, offset: i64, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
+        let store = &self.lam.st.store;
+        let list = match sort {
+            // GridFieldSortableHeader::getManipulatedList(): `$dataList->sort($column, $direction)`
+            Some((col, dir)) => self.list.clone().sort(&col, &dir),
+            None => self.list.clone().sort("Sort", "ASC"),
+        };
+        let Ok(objects) = list.limit_offset(Some(length.max(0) as usize), offset.max(0) as usize).to_vec(store) else { return vec![] };
+        objects
+            .iter()
+            .filter_map(|o| {
+                // the record as the status flags see it: on draft, live only or archived
+                let page = cms_main_tree::record(store, o.id())?;
+                let last_edited = o.get_field("LastEdited").as_str().and_then(parse_date).map(Value::Datetime).unwrap_or(Value::Null);
+                Some(Rc::new(ListRecord { page, last_edited, singular_name: i18n_singular_name(r.engine, o.class()) }) as Rc<dyn GridRecord>)
+            })
+            .collect()
+    }
 }
 
 /// CMSMain::ListViewForm()
@@ -1293,7 +1316,8 @@ pub fn list_view(c: &Rc<LeftAndMain>, r: &Renderer) -> (Form, String) {
         ("i18n_singular_name".to_string(), e.translate(&format!("{SITE_TREE}.TREETYPE"), "Record Type")),
         ("LastEdited".to_string(), e.translate(&format!("{SITE_TREE}.LASTUPDATED"), "Last Updated")),
     ];
-    if !params.is_empty() {
+    let params_empty = params.is_empty();
+    if !params_empty {
         fields.remove(0);
     }
     columns.display_fields = fields;
@@ -1364,7 +1388,10 @@ pub fn list_view(c: &Rc<LeftAndMain>, r: &Renderer) -> (Form, String) {
         require_sudo_mode: false,
         search_fields: vec![],
     };
-    let mut gf = GridField::new("Record", "Form_ListViewForm", &action, model, if params.is_empty() { list(c, parent_id, r) } else { search_list(c, params, r) }, components);
+    let source = if params.is_empty() { None } else { SearchSource::new(c, params) };
+    let records = if params_empty { list(c, parent_id, r) } else { vec![] };
+    let mut gf = GridField::new("Record", "Form_ListViewForm", &action, model, records, components);
+    gf.paged_source = source.map(|s| Rc::new(s) as Rc<dyn GridPagedSource>);
     gf.title = Some("Records".into());
     gf.request_vars = vars;
     gf.sudo_mode_active = st.sudo_mode_active;
