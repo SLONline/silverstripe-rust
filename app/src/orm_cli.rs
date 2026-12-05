@@ -640,6 +640,11 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                                 let s = if a[1] == "null" { None } else { Some(format!("{}{}", a[1], a.get(2).map(|x| format!(":{x}")).unwrap_or_default()).replace('~', " ")) };
                                 l.sort_string(s.as_deref()).map_err(|e| exception(&e))?
                             }
+                            "removeFilterOn" => l.remove_filter_on(&format!("{}{}", a[1], a.get(2).map(|x| format!(":{x}")).unwrap_or_default()).replace('~', " ")).map_err(|e| exception(&e))?,
+                            "selectFromTable" => {
+                                let (t, f) = a[1].split_once('|').unwrap_or((a[1], ""));
+                                l.select_from_table(t, &f.split(',').map(str::to_string).collect::<Vec<_>>())
+                            }
                             "reverse" => l.reverse(),
                             "limit" => l.limit_offset(a[1].parse().ok(), a.get(2).and_then(|o| o.parse().ok()).unwrap_or(0)),
                             "filter" => args_of(a[1]).into_iter().fold(l, |l, (k, v)| l.filter(&k, v)),
@@ -675,6 +680,13 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                         x => serde_json::Value::from(x.to_php_string()),
                     }).collect()).to_string();
                     let res = match t[0] {
+                        "firstRow" | "lastRow" => {
+                            let row = if t[0] == "firstRow" { l.first_row(ds)? } else { l.last_row(ds)? };
+                            match row {
+                                Some(r) => PhpValue::assoc(r.iter().map(|(k, v)| (k.as_str(), v.clone())).collect()).json_encode(),
+                                None => "NULL".into(),
+                            }
+                        }
                         "first" => rec(l.first(ds)?),
                         "last" => rec(l.last(ds)?),
                         "count" => l.count(ds)?.to_string(),

@@ -223,6 +223,9 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                                 $l = $l->alterDataQuery(fn ($q) => $q->with($w[0], DataList::create($w[1])->dataQuery(), $w[2] === '' ? [] : explode(',', $w[2]), ($w[3] ?? '') === 'recursive'));
                                 break;
                             case 'where': $l = $l->where(str_replace('~', ' ', $a[1] . (isset($a[2]) ? ':' . $a[2] : ''))); break;
+                            // `removeFilterOn:EXPR` (~ a space), `selectFromTable:Table|F1,F2`: DataQuery methods
+                            case 'removeFilterOn': $x = str_replace('~', ' ', $a[1] . (isset($a[2]) ? ':' . $a[2] : '')); $l = $l->alterDataQuery(fn ($q) => $q->removeFilterOn($x)); break;
+                            case 'selectFromTable': $w = explode('|', $a[1]); $l = $l->alterDataQuery(fn ($q) => $q->selectFromTable($w[0], explode(',', $w[1]))); break;
                             case 'eagerLoad': $l = $l->eagerLoad(...explode('|', $a[1])); break;
                             // `sortStr:Title~DESC,Parent.Title`: sort() with one string (~ a space, null = null)
                             case 'sortStr': $l = $l->sort($a[1] === 'null' ? null : str_replace('~', ' ', $a[1] . (isset($a[2]) ? ':' . $a[2] : ''))); break;
@@ -237,6 +240,9 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                     $out = fn ($o) => $o ? '#' . $o->ID : 'NULL';
                     $v = match ($t[0]) {
                         'ids' => implode(',', $l->column('ID')),
+                        // `firstRow` / `lastRow`: DataQuery::firstRow()/lastRow() executed, the raw row
+                        'firstRow' => ($r = $l->dataQuery()->firstRow()->execute()->record()) ? json_encode($r) : 'NULL',
+                        'lastRow' => ($r = $l->dataQuery()->lastRow()->execute()->record()) ? json_encode($r) : 'NULL',
                         'first' => $out($l->first()),
                         'last' => $out($l->last()),
                         'count' => (string)$l->count(),
