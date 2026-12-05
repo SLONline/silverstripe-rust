@@ -513,3 +513,29 @@ dlList Page filter:RedirectionType=Internal ids
 dlList Page sort:ID filter:ErrorCode=404 ids
 dlList Page sort:ID column:ErrorCode
 dlList SilverStripe\CMS\Model\SiteTree sort:ID column:RedirectionType
+----
+stage Stage
+get Page 1
+new SilverStripe\Security\Group
+get SilverStripe\Security\Group 1
+dcall $1 isEmpty
+dcall $2 isEmpty
+dcall $3 isEmpty
+dcall $1 hasValue Title
+dcall $1 hasValue MenuTitle
+dcall $1 hasValue Parent
+dcall $1 hasValue ParentID
+dcall $1 hasValue Content
+dcall $1 hasValue Nope
+dcall $1 getSourceQueryParams
+dcall $2 getSourceQueryParams
+dcall $3 getSourceQueryParams
+dcall $1 getSourceQueryParam Versioned.mode
+dcall $1 getJoin
+dcall $1 setJoin $3 Title
+dcall $1 setJoin $3 Foo
+dcall $1 getJoin
+stage Live
+get Page 1
+dcall $4 getSourceQueryParams
+dcall $4 getSourceQueryParam Versioned.stage
