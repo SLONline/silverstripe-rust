@@ -334,6 +334,12 @@ impl Extension for Versioned {
     }
 
     /// augmentSQL(): the query for the `Versioned.mode` query param
+    /// augmentDataQueryCreation(): the reading mode as data query params (ReadingMode::toDataQueryParams())
+    fn augment_data_query_creation(&self, params: &mut Vec<(String, String)>, stage: Stage) {
+        params.push(("Versioned.mode".into(), "stage".into()));
+        params.push(("Versioned.stage".into(), stage.name().into()));
+    }
+
     fn augment_sql(&self, query: &mut SQLSelect, params: &[(String, String)], class: &str) -> Result<(), OrmError> {
         let param = |k: &str| params.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
         let Some(mode) = param("Versioned.mode").filter(|m| !m.is_empty()) else { return Ok(()) };

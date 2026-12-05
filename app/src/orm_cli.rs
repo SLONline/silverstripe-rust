@@ -1019,6 +1019,28 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                                     Err(w) => format!("\nWarning: {w}\nfalse"),
                                 }
                             }
+                            "isEmpty" => o.is_empty().to_string(),
+                            "hasValue" => o.has_value(&arg(0)).to_string(),
+                            "getSourceQueryParams" => match o.get_source_query_params() {
+                                Some(p) => json(PhpValue::assoc(p.iter().map(|(k, v)| (k.as_str(), PhpValue::Str(v.clone()))).collect())),
+                                None => "NULL".into(),
+                            },
+                            "getSourceQueryParam" => o.get_source_query_param(&arg(0)).map(|v| var_export(&PhpValue::Str(v.into()))).unwrap_or_else(|| "NULL".into()),
+                            "getJoin" => o.get_join().map(|j| format!("{}#{}", j.class(), j.id())).unwrap_or_else(|| "NULL".into()),
+                            "setJoin" => {
+                                let join = objs.get(idx(&arg(0))).cloned().flatten();
+                                let alias = arg(1);
+                                let mut me = o.clone();
+                                match join {
+                                    Some(j) => {
+                                        me.set_join(j, Some(alias.as_str()).filter(|a| !a.is_empty() && *a != "null"))?;
+                                        let out = format!("{}#{}", me.class(), me.id());
+                                        objs[n] = Some(me);
+                                        out
+                                    }
+                                    None => "NULL".into(),
+                                }
+                            }
                             "toMap" => {
                                 let m = o.to_map();
                                 json(PhpValue::assoc(m.iter().map(|(k, v)| (k.as_str(), v.clone())).collect()))

@@ -255,6 +255,8 @@ pub trait Extension: Sync {
         None
     }
     /// augmentSQL(): rewrite a DataQuery's SQLSelect for its query params (`Versioned.mode`, …)
+    /// augmentDataQueryCreation(): query params a new data query of the class starts with
+    fn augment_data_query_creation(&self, _params: &mut Vec<(String, String)>, _stage: crate::orm::Stage) {}
     fn augment_sql(&self, _query: &mut crate::orm::queries::sql_select::SQLSelect, _params: &[(String, String)], _class: &str) -> Result<(), OrmError> {
         Ok(())
     }
@@ -325,6 +327,10 @@ pub struct DataObject {
     unsaved_relations: Vec<(String, UnsavedRelationList)>,
     /// `$eagerLoadedData`: relations loaded by DataList::eagerLoad()
     eager_loaded_data: Vec<(String, crate::orm::eager_loaded_list::EagerLoaded)>,
+    /// `$sourceQueryParams`: the query parameters of the list the record was read from
+    source_query_params: Option<Vec<(String, String)>>,
+    /// `$joinRecord`: the join record of a many_many through relation
+    join_record: Option<Box<DataObject>>,
 }
 
 impl DataObject {
@@ -433,6 +439,8 @@ impl DataObject {
             change_forced: false,
             unsaved_relations: vec![],
             eager_loaded_data: vec![],
+            source_query_params: Some(vec![]),
+            join_record: None,
         };
         o.original = o.record.clone();
         o.populate_defaults(ds);
@@ -443,7 +451,7 @@ impl DataObject {
 
     /// A record loaded from the database (CREATE_HYDRATED)
     pub fn hydrated(class: &str, record: Record) -> DataObject {
-        DataObject { class: class.to_string(), original: record.clone(), record, changed: HashMap::new(), change_forced: false, unsaved_relations: vec![], eager_loaded_data: vec![] }
+        DataObject { class: class.to_string(), original: record.clone(), record, changed: HashMap::new(), change_forced: false, unsaved_relations: vec![], eager_loaded_data: vec![], source_query_params: Some(vec![]), join_record: None }
     }
 
     /// DataObject::get_by_id()
@@ -1547,6 +1555,93 @@ impl DataObject {
             self.set_casted_field(ds, k, v.clone());
         }
         self
+    }
+
+    /// DataObject::isEmpty(): every value other than the fixed fields is empty (DBField::exists())
+    pub fn is_empty(&self) -> bool {
+        let fixed = crate::orm::data_object_schema::FIXED_FIELDS;
+        for (field, _) in self.to_map() {
+            // only look at custom fields
+            if fixed.iter().any(|(f, _)| *f == field) {
+                continue;
+            }
+            let Some(db_object) = self.db_object(&field) else { continue };
+            if db_object.exists() {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// DataObject::getQueriedDatabaseFields(): the fetched record, without loading lazy fields
+    pub fn get_queried_database_fields(&self) -> &Record {
+        &self.record
+    }
+
+    /// DataObject::hasValue($field): a database field (not a has_one) has a value when its DBField
+    /// exists(); anything else is ModelData::hasValue() (a truthy, non-blank value)
+    pub fn has_value(&self, field: &str) -> bool {
+        let has_one = DataObjectSchema::has_one_component(&self.class, field).is_some();
+        if !has_one {
+            if let Some(obj) = self.db_object(field) {
+                return obj.exists();
+            }
+        }
+        let v = self.get_field(field);
+        match &v {
+            PhpValue::Str(s) => !s.trim().is_empty() && v.truthy(),
+            _ => v.truthy(),
+        }
+    }
+
+    /// DataObject::getSourceQueryParams()
+    pub fn get_source_query_params(&self) -> Option<&[(String, String)]> {
+        self.source_query_params.as_deref()
+    }
+
+    /// DataObject::setSourceQueryParams($array)
+    pub fn set_source_query_params(&mut self, params: Option<Vec<(String, String)>>) {
+        self.source_query_params = params;
+    }
+
+    /// DataObject::setSourceQueryParam($key, $value)
+    pub fn set_source_query_param(&mut self, key: &str, value: &str) {
+        let params = self.source_query_params.get_or_insert_with(Vec::new);
+        match params.iter_mut().find(|(k, _)| k == key) {
+            Some(e) => e.1 = value.to_string(),
+            None => params.push((key.to_string(), value.to_string())),
+        }
+    }
+
+    /// DataObject::getSourceQueryParam($key)
+    pub fn get_source_query_param(&self, key: &str) -> Option<&str> {
+        self.source_query_params.as_ref()?.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+    }
+
+    /// DataObject::getJoin(): the join record of a many_many through relation
+    pub fn get_join(&self) -> Option<&DataObject> {
+        self.join_record.as_deref()
+    }
+
+    /// DataObject::setJoin($object, $alias): the join record; `$alias` (which can't be a db field)
+    /// names it in PHP's record, here it is read through get_join()
+    pub fn set_join(&mut self, object: DataObject, alias: Option<&str>) -> Result<&mut Self, OrmError> {
+        if let Some(alias) = alias.filter(|a| !a.is_empty()) {
+            if DataObjectSchema::field_spec(&self.class, alias).is_some() {
+                return Err(OrmError::invalid_argument(format!("Joined record {alias} cannot also be a db field")));
+            }
+        }
+        self.join_record = Some(Box::new(object));
+        Ok(self)
+    }
+
+    /// DataObject::writeComponents($recursive): the cached components (none here: getComponent()
+    /// reads the component each time), then the join record
+    pub fn write_components(&mut self, ds: &DataStore) -> Result<&mut Self, OrmError> {
+        if let Some(join) = self.join_record.as_mut() {
+            join.write(ds)?;
+        }
+        Ok(self)
     }
 
     /// DataObject::toMap(): the record without null values

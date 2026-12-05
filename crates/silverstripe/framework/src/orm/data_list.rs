@@ -447,6 +447,22 @@ impl DataList {
         self
     }
 
+    /// DataQuery::getQueryParams() in a reading stage: the params of the data query's creation
+    /// (Versioned::augmentDataQueryCreation()), then the list's own; null when none was set
+    pub fn get_query_params_in(&self, stage: Stage) -> Option<Vec<(String, String)>> {
+        let mut params: Vec<(String, String)> = vec![];
+        for e in DataObjectSchema::extensions(&self.class) {
+            e.augment_data_query_creation(&mut params, self.stage.unwrap_or(stage));
+        }
+        for (k, v) in &self.query_params {
+            match params.iter_mut().find(|(n, _)| n == k) {
+                Some(e) => e.1 = v.clone(),
+                None => params.push((k.clone(), v.clone())),
+            }
+        }
+        (!params.is_empty()).then_some(params)
+    }
+
     /// DataQuery::getQueryParam()
     pub fn get_query_param(&self, key: &str) -> Option<&str> {
         self.query_params.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
@@ -1280,10 +1296,12 @@ impl DataList {
     pub fn to_vec(&self, ds: &DataStore) -> Result<Vec<DataObject>, OrmError> {
         let rows = self.rows(ds)?;
         let eager = crate::orm::eager_loaded_list::fetch_eager_load_relations(ds, self, &rows)?;
+        let params = self.get_query_params_in(ds.get_stage());
         Ok(rows
             .into_iter()
             .map(|row| {
                 let mut item = self.create_data_object(row);
+                item.set_source_query_params(params.clone());
                 // setDataObjectEagerLoadedData()
                 let id = item.id();
                 for (relation, by_id) in &eager {
@@ -1319,7 +1337,10 @@ impl DataList {
         let record_class = get(&row, "RecordClassName").map(|v| v.to_php_string()).unwrap_or_default();
         // class_exists(): every class name the database holds is one of the application's
         let class = if record_class.is_empty() { self.class.clone() } else { record_class };
-        DataObject::hydrated(&class, row)
+        // DataObject::CREATE_HYDRATED with the list's query parameters ($sourceQueryParams)
+        let mut o = DataObject::hydrated(&class, row);
+        o.set_source_query_params(self.get_query_params_in(self.stage.unwrap_or(Stage::Draft)));
+        o
     }
 
     /// DataQuery::addSelectFromTable($table, $fields)
