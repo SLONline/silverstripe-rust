@@ -1,0 +1,10 @@
+php   /            rps=    63.0  p50=125.06ms  p99=166.49ms  ok=1.000 codes={'200': 929}
+rust  /            rps=  1290.8  p50=  6.84ms  p99= 95.67ms  ok=1.000 codes={'200': 19349}
+php   /about-us    rps=    62.8  p50=126.79ms  p99=161.69ms  ok=1.000 codes={'200': 926}
+rust  /about-us    rps=  1277.3  p50=  7.66ms  p99= 99.74ms  ok=1.000 codes={'200': 19147}
+php   /contact-us  rps=    60.7  p50=127.92ms  p99=215.81ms  ok=1.000 codes={'200': 895}
+rust  /contact-us  rps=  1283.8  p50=  6.91ms  p99= 87.57ms  ok=1.000 codes={'200': 19243}
+php   /nonexistent rps=    38.2  p50=209.66ms  p99=297.98ms  ok=1.000 codes={'404': 557}
+rust  /nonexistent rps=  1010.2  p50=  8.69ms  p99=132.03ms  ok=1.000 codes={'404': 15138}
+RSS PHP  (php-cgi + nginx): 205.5 MB
+RSS Rust (ss-rust):          74.2 MB

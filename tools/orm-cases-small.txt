@@ -1,0 +1,146 @@
+# SiteConfig::providePermissions(), CMSEditLink(), permissions of the default types (0 = anonymous, 1 = admin, 2 = editor from Content Authors)
+permissions SilverStripe\SiteConfig\SiteConfig
+get SilverStripe\SiteConfig\SiteConfig 1
+call $1 CMSEditLink
+can $1 canView 0
+can $1 canView 1
+can $1 canView 2
+can $1 canEdit 0
+can $1 canEdit 1
+can $1 canEdit 2
+can $1 canDelete 1
+can $1 canDelete 2
+can $1 canViewPages 0
+can $1 canViewPages 2
+can $1 canEditPages 0
+can $1 canEditPages 1
+can $1 canEditPages 2
+can $1 canCreateTopLevel 0
+can $1 canCreateTopLevel 1
+can $1 canCreateTopLevel 2
+can root canView 0
+can root canEdit 0
+can root canEdit 2
+can root canDelete 2
+can root canCreate 2
+----
+# CanViewType LoggedInUsers
+get SilverStripe\SiteConfig\SiteConfig 1
+set $1 CanViewType=LoggedInUsers
+write $1
+can $1 canViewPages 0
+can $1 canViewPages 2
+can $1 canViewPages 1
+can root canView 0
+can root canView 2
+----
+# CanViewType OnlyTheseUsers (groups) and OnlyTheseMembers
+get SilverStripe\SiteConfig\SiteConfig 1
+set $1 CanViewType=OnlyTheseUsers
+write $1
+relate $1 ViewerGroups 2
+can $1 canViewPages 2
+can $1 canViewPages 1
+relate $1 ViewerGroups 1 3
+can $1 canViewPages 2
+can root canView 2
+set $1 CanViewType=OnlyTheseMembers
+write $1
+can $1 canViewPages 2
+relate $1 ViewerMembers 2
+can $1 canViewPages 2
+can $1 canViewPages 0
+----
+# CanEditType / CanCreateTopLevelType OnlyTheseUsers and OnlyTheseMembers
+get SilverStripe\SiteConfig\SiteConfig 1
+set $1 CanEditType=OnlyTheseUsers CanCreateTopLevelType=OnlyTheseMembers
+write $1
+can $1 canEditPages 2
+can $1 canCreateTopLevel 2
+relate $1 EditorGroups 1
+relate $1 CreateTopLevelMembers 2
+can $1 canEditPages 2
+can $1 canCreateTopLevel 2
+can $1 canEditPages 0
+can root canEdit 2
+can root canDelete 2
+can root canCreate 2
+set $1 CanEditType=OnlyTheseMembers CanCreateTopLevelType=OnlyTheseUsers
+write $1
+can $1 canEditPages 2
+relate $1 EditorMembers 2
+relate $1 CreateTopLevelGroups 3
+can $1 canEditPages 2
+can $1 canCreateTopLevel 2
+can $1 canCreateTopLevel 1
+----
+# empty and unknown type
+get SilverStripe\SiteConfig\SiteConfig 1
+set $1 CanViewType=null CanEditType=null CanCreateTopLevelType=null
+can $1 canViewPages 0
+can $1 canEditPages 2
+can $1 canCreateTopLevel 2
+can $1 canEditPages 1
+----
+# EDIT_SITECONFIG for Content Authors
+new SilverStripe\Security\Permission Code=EDIT_SITECONFIG GroupID=1
+write $1
+get SilverStripe\SiteConfig\SiteConfig 1
+can $2 canEdit 2
+can $2 canView 2
+can $2 canDelete 2
+can $2 canEditPages 2
+----
+# requireDefaultRecords and current_site_config()
+requireDefaultRecords SilverStripe\SiteConfig\SiteConfig
+get SilverStripe\SiteConfig\SiteConfig 1
+delete $1
+requireDefaultRecords SilverStripe\SiteConfig\SiteConfig
+requireDefaultRecords SilverStripe\SiteConfig\SiteConfig
+currentSiteConfig
+show $2 ID Title Tagline CanViewType CanEditType CanCreateTopLevelType ClassName
+----
+# current_site_config() without a record creates a new one
+get SilverStripe\SiteConfig\SiteConfig 1
+delete $1
+currentSiteConfig
+currentSiteConfig
+show $2 ID Title Tagline CanViewType
+----
+# ErrorPage::requireDefaultRecords(): pages 404 and 500, published, static files
+errorContent 404
+errorContent 403
+requireDefaultRecords SilverStripe\ErrorPage\ErrorPage
+errorContent 404
+errorContent 500
+requireDefaultRecords SilverStripe\ErrorPage\ErrorPage
+get SilverStripe\ErrorPage\ErrorPage 4
+versions $1
+show $1 Title ErrorCode ShowInMenus ShowInSearch Content URLSegment
+can $1 canAddChildren 1
+----
+# ErrorPage::requireDefaultRecords() with an unpublished 404 page
+stage Stage
+new SilverStripe\ErrorPage\ErrorPage Title="My 404" ErrorCode=404 Content="<p>custom</p>"
+write $1
+requireDefaultRecords SilverStripe\ErrorPage\ErrorPage
+versions $1
+errorContent 404
+----
+# ErrorPage::requireDefaultRecords() in stage Stage
+stage Stage
+requireDefaultRecords SilverStripe\ErrorPage\ErrorPage
+errorContent 500
+----
+# TinyMCECombinedGenerator::flush(): deletes the _tinymce folder with the generated scripts, leaves other files
+generatedContent _tinymce/tinymce-cms-0123456789.js alert(1);
+generatedContent _tinymce/tinymce-custom-abcdef0123.js alert(2);
+generatedContent rs-generated/keep.js keep
+tinymceFlush
+----
+# TinyMCEConfig::setFolderName() (Folder::find_or_make -> upload_folder_id), provideI18nEntities()
+stage Stage
+tinymceFolder Uploads
+tinymceFolder rs-tinymce/Sub Folder
+tinymceFolder rs-tinymce/Sub Folder
+i18nEntities SilverStripe\TinyMCE\TinyMCEConfig

@@ -1,0 +1,13 @@
+[package]
+name = "donatj-phpuseragentparser"
+version.workspace = true
+edition.workspace = true
+license = "BSD-3-Clause AND MIT"
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "phpuseragentparser"
+
+[dependencies]
+regex.workspace = true

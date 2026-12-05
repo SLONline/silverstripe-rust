@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --workspace --all-targets --locked
+      # Tests read configuration, templates and language files of a real Silverstripe 6 project.
+      # The installer creates one from the pinned composer.lock, as `composer create-project` would.
+      - name: Create the reference Silverstripe project
+        run: ./target/debug/ss-rust new "$RUNNER_TEMP/ss-project" --no-env --quiet
+      - name: Test
+        run: cargo test --workspace --locked
+        env:
+          SS_BASE_PATH: ${{ runner.temp }}/ss-project

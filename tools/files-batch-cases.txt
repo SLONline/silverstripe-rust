@@ -1,0 +1,10 @@
+# DeleteAssets (batchactions/delete of the Files section) – ASSETS=1 CASES=tools/files-batch-cases.txt tools/cms-write-flow.sh
+batch delete folder|/admin/assets/batchactions/delete|csvIDs=1&SecurityID=@TOKEN@|ajax
+batch delete file|/admin/assets/batchactions/delete|csvIDs=4&SecurityID=@TOKEN@|ajax
+batch delete nonexistent|/admin/assets/batchactions/delete|csvIDs=999,1&SecurityID=@TOKEN@|ajax
+batch delete empty|/admin/assets/batchactions/delete|csvIDs=&SecurityID=@TOKEN@|ajax
+batch delete without token|/admin/assets/batchactions/delete|csvIDs=1|ajax
+batch delete without ajax|/admin/assets/batchactions/delete|csvIDs=1&SecurityID=@TOKEN@|
+batch delete editor|/admin/assets/batchactions/delete|csvIDs=1&SecurityID=@TOKEN@|ajax editor
+batch applicablepages|/admin/assets/batchactions/delete/applicablepages|csvIDs=1,4&SecurityID=@TOKEN@|ajax
+batch unknown action|/admin/assets/batchactions/publish|csvIDs=1&SecurityID=@TOKEN@|ajax

@@ -1,0 +1,28 @@
+SilverStripe\Security\Group:
+  editors:
+    Title: Fixture editors
+    Code: fixture-editors
+  sub:
+    Title: Fixture sub
+    Code: fixture-sub
+    Parent: =>SilverStripe\Security\Group.editors
+SilverStripe\Security\Member:
+  joe:
+    FirstName: Joe
+    Surname: Fixture
+    Email: joe.fixture@example.com
+    Groups: =>SilverStripe\Security\Group.editors, =>SilverStripe\Security\Group.sub
+    LastEdited: 2020-01-02 03:04:05
+  ann:
+    ID: 900
+    FirstName: Ann
+    Email: ann.fixture@example.com
+SilverStripe\Security\Permission:
+  p1:
+    Code: CMS_ACCESS_CMSMain
+    Group: =>SilverStripe\Security\Group.editors
+LoginAttempt:
+  raw1:
+    Status: Failure
+    IP: 10.0.0.1
+    MemberID: =>SilverStripe\Security\Member.joe

@@ -1,0 +1,213 @@
+{
+  "page": "<!DOCTYPE html>\n<html><head><title>T &amp; t</title><base href=\"/sub/dir/\"></head><body class=\"b\">\n<!-- c -->\n<div id=\"main\">  Hello   <b>bold</b>\n world <i>it</i> tail </div>\n<ul id=\"list\"><li class=\"x\">One</li>\n<li class=\"y\" data-a=\"1\">Two &lt;2&gt;</li>text<li>Three</li><li><![CDATA[cd]]></li></ul>\n<p>  <a href=\"page.html?x=1#f\" id=\"l1\">Go   there</a> <a href=\"https://example.com/abs\" id=\"l2\"><img src=\"img/p.png\" alt=\"Pic  alt\"></a>\n<area href=\"../up\" id=\"ar\"><link href=\"/style.css\" rel=\"stylesheet\"></p>\n<form id=\"f\" action=\"go\"><input type=\"SUBMIT\" value=\"Send it\" id=\"s1\"><input type=\"image\" alt=\"Imgbtn\" name=\"ib\"><button name=\"bn\">Press   me</button><input type=\"text\" name=\"t\" value=\"v\"><input type=\"button\" value=\"O'Neil &quot;x&quot;\"></form>\n<img src=\"/abs.png\" alt=\"Second pic\"><br><select><option selected>a</option></select><script>if (a < b && c) {}</script><textarea>x &lt; y</textarea>\n</body></html>",
+  "uri": "http://localhost/base/index.php?q=1",
+  "xpaths": [
+    "//div[@id='main']",
+    "//li",
+    "//li[2]",
+    "//ul",
+    "//a",
+    "//img",
+    "//body",
+    "//title",
+    "//li/text()",
+    "//li[@class='y']/@data-a",
+    "//comment()",
+    "//script",
+    "//textarea",
+    "//select",
+    "//p",
+    "//html",
+    "//br",
+    "//nothing",
+    "//li[4]"
+  ],
+  "selects": [
+    [
+      "link",
+      "there"
+    ],
+    [
+      "link",
+      "Pic"
+    ],
+    [
+      "link",
+      "Go there"
+    ],
+    [
+      "link",
+      "nope"
+    ],
+    [
+      "image",
+      "pic"
+    ],
+    [
+      "image",
+      "Pic"
+    ],
+    [
+      "button",
+      "Send"
+    ],
+    [
+      "button",
+      "Send it"
+    ],
+    [
+      "button",
+      "Imgbtn"
+    ],
+    [
+      "button",
+      "me"
+    ],
+    [
+      "button",
+      "bn"
+    ],
+    [
+      "button",
+      "s1"
+    ],
+    [
+      "button",
+      "O'Neil \"x\""
+    ],
+    [
+      "button",
+      "t"
+    ]
+  ],
+  "evals": [
+    "count(//li)",
+    "//li",
+    "string(.)",
+    "name()",
+    "concat('a', name())",
+    "1 + 2",
+    "//li[",
+    "translate('aBc', 'abc', 'AB')"
+  ],
+  "literals": [
+    "foo",
+    "foo ' bar",
+    "foo \" bar",
+    "a'b\"c'd",
+    "",
+    "'"
+  ],
+  "contents": [
+    [
+      "<?xml version=\"1.0\"?><root xmlns=\"http://x\"><item a=\"1\">One</item><item>Two</item></root>",
+      null
+    ],
+    [
+      "<root><item>X</item></root>",
+      "application/xml"
+    ],
+    [
+      "<html><head><meta charset=\"iso-8859-1\"></head><body><p>łœő – è</p></body></html>",
+      null
+    ],
+    [
+      "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=windows-1252\"></head><body><p>é€</p></body></html>",
+      null
+    ],
+    [
+      "<p>plain</p>",
+      "text/plain"
+    ],
+    [
+      "<?xml version=\"1.0\"?><broken><a></broken>",
+      null
+    ],
+    [
+      "<p>a</p>",
+      "text/html; charset=utf-8"
+    ],
+    [
+      "",
+      null
+    ],
+    [
+      "<p>a</p>",
+      null
+    ],
+    [
+      "text only",
+      null
+    ],
+    [
+      "<title>x</title><p>a",
+      null
+    ],
+    [
+      "<html><body>b</body></html>",
+      null
+    ],
+    [
+      "<!-- c --><p>x</p><!-- d -->",
+      null
+    ],
+    [
+      "<table><tr><td>1</table>",
+      null
+    ],
+    [
+      "<svg viewBox=\"0 0 1 1\"><![CDATA[x<y]]><foreignObject><p>in</p></foreignObject><a xlink:href=\"#u\">l</a></svg>",
+      null
+    ],
+    [
+      "<div>a<p>b<div>c</div>",
+      null
+    ],
+    [
+      "<template><p>t</p></template><p a:b:c=\"1\" \"q\"=\"2\" data-ok=\"3\">x</p><x:y:z>bad<i>child</i></x:y:z>",
+      null
+    ],
+    [
+      "<math><mi>x</mi></math><p>&nbsp;&amp;&copy; &#x1F600;</p>",
+      null
+    ],
+    [
+      "<select><option>1<option>2</select><ul><li>a<li>b</ul>",
+      null
+    ],
+    [
+      "<frameset><frame></frameset>",
+      null
+    ],
+    [
+      "<body onload=\"x()\"><b><i>mis</b>nested</i>",
+      null
+    ],
+    [
+      "<p>\r\nline\rcr</p><pre>\nfirst</pre><textarea>\nx</textarea>",
+      null
+    ]
+  ],
+  "bases": [
+    [
+      "<html><head><base href=\"other/\"></head><body><a href=\"x\">x</a></body></html>",
+      "http://h/a/b",
+      null
+    ],
+    [
+      "<html><head><base href=\"http://cdn/x/\"></head><body><img src=\"i.png\"></body></html>",
+      null,
+      null
+    ],
+    [
+      "<html><head><base href=\"rel/\"></head><body></body></html>",
+      "/relative",
+      null
+    ],
+    [
+      "<html><body><a href=\"x\">x</a></body></html>",
+      "http://h/a/b",
+      "http://base/c/"
+    ]
+  ]
+}

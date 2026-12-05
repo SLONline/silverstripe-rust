@@ -1,0 +1,58 @@
+# One template per line; "#locale xx_YY" switches i18n::set_locale. Expected output: gen_dbfield.php
+[$T][$T.RAW][$T.XML][$T.JS][$T.ATT][$T.JSON][$T.URLATT][$T.RAWURLATT][$T.CDATA][$T.Plain]
+[$T.LimitCharacters][$T.LimitCharacters(10)][$T.LimitCharacters(10, '...')][$T.LimitCharacters(500)]
+[$T.LimitCharactersToClosestWord][$T.LimitCharactersToClosestWord(12, '!')][$U.LimitCharactersToClosestWord(9)][$U.LimitCharactersToClosestWord(4)]
+[$T.LimitWordCount][$T.LimitWordCount(3)][$T.LimitWordCount(3, '')][$U.LimitWordCount(2)]
+[$T.LowerCase][$T.UpperCase][$U.UpperCase][$H.UpperCase][$H.LowerCase]
+[$T.Summary][$T.Summary(5)][$T.Summary(3, '>>')][$L.Summary][$L.Summary(10)][$U.Summary(4)][$E.Summary]
+[$T.LimitSentences][$T.LimitSentences(1)][$T.LimitSentences(3)][$T.FirstSentence][$L.FirstSentence][$U.LimitSentences(9)][$W.FirstSentence]
+[$T.FirstParagraph][$L.FirstParagraph][$H.FirstParagraph][$E.FirstParagraph]
+[$L.ContextSummary(60, 'paragraph')][$L.ContextSummary(40, 'second words')][$T.ContextSummary(20, 'two', false)][$L.ContextSummary(50)]
+[$H][$H.Plain][$H.XML][$H.CDATA][$H.Summary(4)][$H.LimitCharacters(12)][$H.LimitWordCount(3)][$H.RAW][$H.JS]
+[$V.Initial][$V.URL][$V2.URL][$V3.Initial][$V3.RTF][$VE.Initial][$VE.URL][$U.Initial][$T.RTF][$T.URL][$V.Summary][$V.FirstParagraph]
+[$N][$N.Formatted][$N.Nice][$N.XML][$N.JSON][$M.Formatted]
+[$D][$D.Nice][$D.Short][$D.Long][$D.Full][$D.Year][$D.DayOfWeek][$D.Month][$D.ShortMonth][$D.DayOfMonth][$D.DayOfMonth(true)]
+[$DT][$DT.Nice][$DT.Short][$DT.Long][$DT.Full][$DT.Date][$DT.Time][$DT.Time12][$DT.Time24][$DT.URLDatetime][$DT.URLDate]
+[$D.Format('dd.MM.y')][$DT.Format('EEEE d MMMM y, H:mm:ss')][$DT.Format('{o} MMM yy')][$DT.Format("y 'at' h a '' 'o''clock'")][$DT.Format('LLL LLLL ccc cccc EEE')]
+[$DT.Rfc822][$DT.Rfc2822][$DT.Rfc3339][$D.Rfc822][$D.Rfc3339][$DT2.Nice][$DT2.Format('h:mm a, D')]
+[$R1.Ago][$R1.TimeDiff][$R1.TimeDiffIn('days')][$R1.TimeDiffIn('years')][$R1.InPast][$R1.InFuture][$R1.IsToday][$R2.Ago][$R2.TimeDiffIn('months')]
+<%t SilverStripe\\ORM\\FieldType\\DBDate.TIMEDIFFAGO '{difference} ago' difference=$T.LimitCharacters(5) %>|<%t Foo.BAR '{count} item|{count} items' count=1 %>|<%t Foo.BAR '{count} item|{count} items' count=3 %>|<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=2 %>|<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=5 %>|<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=1 %>|<%t SilverStripe\\Security\\Member.FIRSTNAME 'First Name' %>|<%t Foo.X 'a<b' who=$T %>
+[$B][$B.Nice][$B.NiceAsBoolean][$B0][$B0.Nice][$B0.NiceAsBoolean][$B.XML][$B.JSON][$B0.JSON][$BL][$BL.Nice][$BL.NiceAsBoolean]<% if $B0 %>yes<% else %>no<% end_if %>
+[$C][$C.Nice][$C.Whole][$CN][$CN.Nice][$CN.Whole][$CS][$CS.Nice][$C.Int][$CN.Int][$C.JSON]
+[$DC][$DC.Nice][$DC.Int][$D3][$D3.Nice][$D3.Int]
+[$FL][$FL.Nice][$FL.Round][$FL.Round(2)][$FL2][$FL2.Round(1)][$FL2.NiceRound][$FL2.NiceRound(1)][$FL2.Nice][$FB][$FB.Nice][$FL.JSON]
+[$P][$P.Nice][$P2][$P2.Nice]
+[$EN][$EN.LowerCase][$EN.LimitCharacters(3)][$EN.XML]<% if $EN == 'Published' %>pub<% end_if %>
+[$TM][$TM.Nice][$TM.Short][$TM.Format('HH:mm')]
+[$HV][$HV.Plain][$HV.CDATA][$HV.XML][$HV.Initial][$HV.LimitCharacters(4)][$HV.UpperCase][$HV.RAW]
+[$AL.AbsoluteLinks]
+[$MO][$MO.Nice][$MO.Currency][$MO.Amount][$MO.Amount.Nice][$MO.Symbol][$MO.hasAmount][$MO2][$MO2.Nice][$MO2.Symbol][$MO3][$MO3.Nice][$MO3.Symbol][$MO4.Nice][$MO5.Nice][$MO0][$MO0.Nice][$MO0.Amount]<% if $MO0 %>x<% else %>y<% end_if %><% if $MO %>x<% end_if %>
+[$LC][$LC.Nice][$LC.Nice(true)][$LC.RFC1766][$LC.ShortName][$LC.NativeName][$LC2.Nice][$LC2.Nice(1)][$LC3.Nice][$LC.Initial]
+<% loop $Items %>[$Pos,$Pos(0),$FromEnd,$FromEnd(0),$TotalItems,$IsFirst,$IsLast,$First,$Last,$FirstLast,$Middle,$MiddleString,$Even,$Odd,$Even(0),$Odd(2),$EvenOdd,$EvenOdd(0),$Modulus(3),$Modulus(3,0),$MultipleOf(2),$MultipleOf(2,0),$Name]<% end_loop %>
+<% loop $One %>[$Pos|$FirstLast|$MiddleString|$IsFirst|$IsLast]<% end_loop %>|[$Pos][$IsFirst][$TotalItems][$FirstLast]|<% with $Items.First %>[$Name $Pos $IsFirst]<% end_with %>
+#locale nl_NL
+[$MO.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]
+[$TM.Nice][$TM.Short][$B.Nice][$C.Nice]
+[$D.Nice][$D.Short][$D.Long][$D.Full][$D.Month][$D.ShortMonth][$D.DayOfWeek][$D.DayOfMonth(true)][$DT.Nice][$DT.Short][$DT.Long][$DT.Full][$DT.Time][$DT.Time12]
+[$T.LimitCharacters(10)][$T.Summary(3)][$R1.Ago][$R2.Ago][$DT.Format('{o} MMMM y')]
+<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=1 %>|<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=3 %>|<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=7 %>|<%t SilverStripe\\Security\\Member.FIRSTNAME 'First Name' %>|<%t SilverStripe\\CMS\\Model\\SiteTree.PLURALNAME 'Pages' %>|<%t Foo.Missing 'Default {x}' x='y' %>
+#locale de_DE
+[$MO.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]
+[$D.Nice][$D.Long][$D.Full][$DT.Nice][$DT.Short][$DT.Long][$DT.Full][$D.DayOfMonth(true)]
+<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=1 %>|<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=3 %>|<%t SilverStripe\\Security\\Member.FIRSTNAME 'First Name' %>
+#locale en_GB
+[$MO.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]
+[$D.Nice][$D.Short][$DT.Long][$D.DayOfMonth(true)]
+#locale pl_PL
+[$MO.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]
+<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=1 %>|<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=3 %>|<%t SilverStripe\\ORM\\FieldType\\DBDate.DAYS_SHORT_PLURALS '{count} day|{count} days' count=5 %>|[$D.Long]
+#locale hi
+[$MO.Nice][$MO3.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]
+#locale ar
+[$MO.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]
+#locale fr
+[$MO.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]
+#locale nl
+[$MO.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]
+#locale ja_JP
+[$MO.Nice][$MO2.Nice][$MO3.Nice][$MO4.Nice][$MO5.Nice][$MO.Symbol][$LC.Nice][$LC2.Nice][$LC.Nice(true)]

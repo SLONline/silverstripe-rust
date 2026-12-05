@@ -1,0 +1,16 @@
+[package]
+name = "silverstripe-installer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "silverstripe/installer: `ss-rust new` – composer create-project silverstripe/installer (composer/installers, recipe-plugin, vendor-plugin) without PHP"
+
+[dependencies]
+serde_json = { workspace = true, features = ["preserve_order"] }
+regex.workspace = true
+serde = "1"
+md-5.workspace = true
+ureq = { version = "2", default-features = false, features = ["tls"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }

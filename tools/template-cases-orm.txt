@@ -1,0 +1,20 @@
+# $List(Class) and a generic DataObject / DataList in a template (GenericTemplateGlobalProvider, ViewLayerData)
+$List(SilverStripe\Security\Group).Count|$List(SilverStripe\Security\Group).First.Title|$List(SilverStripe\Security\Group).Last.Code
+<% loop $List(SilverStripe\Security\Group) %>$ID:$Title:$Code:$Sort,<% end_loop %>
+<% loop $List(SilverStripe\Security\Group).Sort(Title) %>$Title,<% end_loop %>|<% loop $List(SilverStripe\Security\Group).Sort('Title', 'DESC') %>$Title,<% end_loop %>|<% loop $List(SilverStripe\Security\Group).Sort('Sort DESC, Title') %>$Title,<% end_loop %>
+<% loop $List(SilverStripe\Security\Group).Filter(Code, administrators) %>$Title<% end_loop %>|<% loop $List(SilverStripe\Security\Group).Exclude('Code', 'administrators') %>$Title,<% end_loop %>|<% loop $List(SilverStripe\Security\Group).Filter('Title:StartsWith', 'Content') %>$Title<% end_loop %>
+<% loop $List(SilverStripe\Security\Group).Sort(ID).Limit(2) %>$ID,<% end_loop %>|<% loop $List(SilverStripe\Security\Group).Sort(ID).Limit(1, 1) %>$ID,<% end_loop %>|<% loop $List(SilverStripe\Security\Group).Sort(ID).Reverse %>$ID,<% end_loop %>
+$List(SilverStripe\Security\Group).Find(Code, administrators).Title|$List(SilverStripe\Security\Group).byID(1).Title|[$List(SilverStripe\Security\Group).byID(999).Title]
+<% if $List(SilverStripe\Security\Group) %>y<% else %>n<% end_if %><% if $List(SilverStripe\Security\Group).Filter(Code, nope) %>y<% else %>n<% end_if %>|$List(SilverStripe\Security\Group).Filter(Code, nope).Count
+<% with $List(SilverStripe\Security\Group).byID(1) %>$Title|$Code|$Description|$ClassName|$ClassName.ShortName|$ClassName.LowerCase|$Created.Year|$LastEdited.Format('y')|$Locked|$Locked.Nice|$Exists|$exists<% end_with %>
+<% with $List(SilverStripe\Security\Group).byID(1) %><% loop $Permissions.Sort(Code) %>$Code,<% end_loop %>|$Members.Count|<% loop $Members.Sort(Email) %>$Email,<% end_loop %>|$Parent.Exists|[$Parent.Title]<% end_with %>
+<% with $List(SilverStripe\Security\Member).Sort(ID).First %>$FirstName $Surname <$Email>|$Groups.Count|<% loop $Groups.Sort(Title) %>$Title,<% end_loop %>|$Title<% end_with %>
+<% loop $List(SilverStripe\Security\Member).Sort(Email) %>$Email:$Groups.Count,<% end_loop %>
+<% loop $List(SilverStripe\CMS\Model\SiteTree).Sort(URLSegment).Limit(5) %>$URLSegment|$Title|$MenuTitle|$ShowInMenus|$ParentID|$Parent.Title;<% end_loop %>
+<% loop $List(Page).Filter(ParentID, 6).Sort(Sort) %>$Title:$Sort:$Parent.URLSegment,<% end_loop %>
+<% loop $List(SilverStripe\Assets\File).Sort(Name).Limit(3) %>$Name|$Title|$ClassName|$ParentID;<% end_loop %>
+$List(SilverStripe\Security\Group).Column(Code).Count|<% loop $List(SilverStripe\Security\Group).Sort(ID).Column(Title) %>$Me,<% end_loop %>
+# letter case: DataObject fields only exact, methods (getTitle, getMenuTitle, getClassName, relations) in any case
+<% with $List(SilverStripe\Security\Group).byID(1) %>$title|$TITLE|$code|$CODE|$id|$classname|[$members.Count]|[$permissions.Count]<% end_with %>
+<% loop $List(SilverStripe\CMS\Model\SiteTree).Sort(URLSegment).Limit(3) %>$urlsegment|$menutitle|$showinmenus|$parentid|[$parent.Title];<% end_loop %>
+<% with $List(SilverStripe\Security\Member).Sort(ID).First %>$firstname|$email|$locale|$Locale<% end_with %>

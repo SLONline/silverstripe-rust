@@ -1,0 +1,15 @@
+[package]
+name = "silverstripe-template-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+framework.workspace = true
+sha1.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+chrono.workspace = true

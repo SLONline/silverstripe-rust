@@ -1,0 +1,221 @@
+# Versioned state: published page, draft-only page, changed on draft (isOnDraft, isPublished, isArchived, stagesDiffer…)
+stage Stage
+get Page 1
+get Page 20
+get Page 9
+call $1 isOnDraft
+call $1 isPublished
+call $1 isArchived
+call $1 isOnLiveOnly
+call $1 isOnDraftOnly
+call $1 stagesDiffer
+call $1 isModifiedOnDraft
+call $1 isLatestVersion
+call $1 isLiveVersion
+call $1 isLatestDraftVersion
+call $1 stagesDifferRecursive
+call $1 hasOwned
+call $2 isOnDraft
+call $2 isPublished
+call $2 isOnDraftOnly
+call $2 isArchived
+call $2 stagesDiffer
+call $2 isModifiedOnDraft
+call $2 isLiveVersion
+call $2 isLatestDraftVersion
+call $2 stagesDifferRecursive
+call $3 stagesDiffer
+call $3 isModifiedOnDraft
+call $3 isLatestVersion
+set $1 Title="Home changed"
+write $1
+call $1 stagesDiffer
+call $1 isModifiedOnDraft
+call $1 isLatestVersion
+call $1 isLiveVersion
+call $1 isLatestDraftVersion
+call $1 stagesDifferRecursive
+publish $1
+call $1 stagesDiffer
+call $1 stagesDifferRecursive
+call $1 isLiveVersion
+----
+# archived and live-only page; getAtVersion of an old version (isLatestVersion, isLiveVersion on the old version)
+stage Stage
+get Page 2
+getAtVersion $1 1
+call $2 isLatestVersion
+call $2 isLiveVersion
+call $2 isLatestDraftVersion
+deleteFromStage $1 Stage
+get Page 3
+archive $3
+call $3 isArchived
+call $3 isOnDraft
+call $3 isPublished
+call $1 isOnLiveOnly
+call $1 isArchived
+call $1 isOnDraft
+call $1 stagesDiffer
+call $1 isModifiedOnDraft
+call $1 stagesDifferRecursive
+----
+# new unsaved page and a page without ID
+stage Stage
+new Page Title=News
+call $1 isOnDraft
+call $1 isPublished
+call $1 isArchived
+call $1 stagesDiffer
+call $1 isLatestVersion
+call $1 stagesDifferRecursive
+call $1 hasOwned
+write $1
+call $1 isOnDraftOnly
+call $1 stagesDiffer
+call $1 stagesDifferRecursive
+call $1 isLatestVersion
+call $1 isLatestDraftVersion
+----
+# files: draft-only image, changed file, page with files (stagesDifferRecursive via owned files)
+stage Stage
+get SilverStripe\CMS\Model\SiteTree 21
+get SilverStripe\Assets\Image 2
+get SilverStripe\Assets\Image 5
+call $1 hasOwned
+call $1 stagesDifferRecursive
+call $2 isModifiedOnDraft
+call $3 isOnDraftOnly
+call $3 stagesDiffer
+set $2 Title="Blue sun changed"
+write $2
+call $2 isModifiedOnDraft
+call $1 isModifiedOnDraft
+call $1 stagesDifferRecursive
+publish $2
+call $1 stagesDifferRecursive
+----
+# stagesDifferRecursive in Live stage
+stage Live
+get Page 9
+call $1 stagesDifferRecursive
+call $1 stagesDiffer
+call $1 isLiveVersion
+call $1 isLatestDraftVersion
+----
+# Versions(): Versioned_Version (PublishedClass, Published, LiveVersion, LatestDraftVersion, relField)
+stage Stage
+get Page 9
+versionList $1 Title AuthorID Author.Email Publisher.FirstName PublishedClass Published LiveVersion Parent.Title Foo.Bar
+member 1
+get Page 1
+set $2 Title="New title"
+write $2
+publish $2
+set $2 Content="<p>x</p>"
+write $2
+versionList $2 Title Author.Email Publisher.Email URLSegment
+new Page Title=Unsaved
+versionList $3 Title
+----
+# Versions() of a file and an archived page
+stage Stage
+get SilverStripe\Assets\Image 2
+versionList $1 Name Title ClassName Author.FirstName
+get Page 3
+archive $2
+versionList $2 Title LiveVersion LatestDraftVersion
+----
+# DataDifferencer of two pages and compareVersions (Title, Content HTML, MetaDescription with a newline, ParentID)
+stage Stage
+get Page 7
+get Page 8
+diff $1 $2
+diff $1 $2 Title URLSegment
+diff $1 $1
+get Page 9
+compareVersions $3 1 7
+compareVersions $3 3 4
+compareVersions $3 7 7
+----
+# changes via write: Content with HTML, multi-line MetaDescription, another parent, then compareVersions
+stage Stage
+member 1
+get Page 10
+set $1 Content="<p>First <strong>paragraph</strong></p><p>Second</p>" MetaDescription="line 1\nline <2>" ParentID=7
+write $1
+set $1 Content="<p>First <em>paragraph</em> changed</p><p>Second</p><ul><li>new</li></ul>" MetaDescription="line 1\nline 3 & more" ParentID=0 Title="Tom & Jerry"
+write $1
+versions $1
+compareVersions $1 2 3
+compareVersions $1 2 4
+getAtVersion $1 3
+getAtVersion $1 4
+diff $2 $3 LastEdited
+----
+# can* without a member, as editor and as admin (canPublish, canUnpublish, canDelete, canRevertToLive, canRestoreToDraft, canViewVersioned)
+stage Stage
+get Page 1
+get Page 20
+get Page 9
+get SilverStripe\Assets\File 4
+get SilverStripe\Assets\Image 5
+call $1 canPublish
+call $1 canUnpublish
+call $1 canDelete
+call $1 canRevertToLive
+call $1 canRestoreToDraft
+call $1 canViewVersioned
+call $2 canViewVersioned
+call $3 canViewVersioned
+call $4 canViewVersioned
+call $5 canViewVersioned
+call $2 canRevertToLive
+member 2
+call $1 canPublish
+call $1 canUnpublish
+call $1 canDelete
+call $1 canRevertToLive
+call $1 canRestoreToDraft
+call $2 canViewVersioned
+call $3 canViewVersioned
+call $5 canViewVersioned
+call $4 canDelete
+call $4 canRevertToLive
+member 1
+call $1 canPublish
+call $1 canDelete
+call $1 canRevertToLive
+call $2 canRevertToLive
+call $2 canViewVersioned
+call $3 canViewVersioned
+----
+# canViewVersioned in live mode
+stage Live
+get Page 1
+get Page 9
+call $1 canViewVersioned
+call $2 canViewVersioned
+----
+# findOwners: files referenced from pages, a page with a virtual page
+stage Stage
+get SilverStripe\Assets\File 4
+get SilverStripe\Assets\Image 2
+get SilverStripe\Assets\Image 6
+get Page 2
+get Page 1
+get SilverStripe\Assets\Folder 1
+owners $1
+owners $1 nonrecursive
+owners $2
+owners $3
+owners $4
+owners $5
+owners $6
+----
+# findOwners on live
+stage Live
+get SilverStripe\Assets\File 4
+get Page 2
+owners $1
+owners $2

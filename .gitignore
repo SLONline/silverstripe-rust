@@ -1,0 +1,7 @@
+/target
+/out
+*.log
+.DS_Store
+# a global ~/.gitignore_global may ignore "assets"
+!/crates/silverstripe/assets/
+/.wt.env

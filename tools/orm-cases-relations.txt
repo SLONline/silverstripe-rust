@@ -1,0 +1,515 @@
+# HasManyList: Group.Groups (ParentID) – listIDs, add, remove, setByIDList, removeAll
+get SilverStripe\Security\Group 1
+get SilverStripe\Security\Group 2
+listIDs $1 Groups
+listAdd $1 Groups 2
+listIDs $1 Groups
+listRemove $1 Groups 3
+listIDs $1 Groups
+relate $1 Groups 3
+listIDs $1 Groups
+listRemoveAll $1 Groups
+listIDs $1 Groups
+show $2 ParentID
+----
+# HasManyList: Group.Permissions (GroupID) – moving permissions between groups
+get SilverStripe\Security\Group 1
+get SilverStripe\Security\Group 2
+listIDs $1 Permissions
+relate $2 Permissions 5 1 4
+listIDs $1 Permissions
+listIDs $2 Permissions
+listRemove $2 Permissions 1
+listIDs $2 Permissions
+listRemove $1 Permissions 5
+----
+# ManyManyList Group.Members on a new group
+new SilverStripe\Security\Group Title=New
+write $1
+listIDs $1 Groups
+listIDs $1 Members
+listAdd $1 Members 1
+listAdd $1 Members 2
+listAdd $1 Members 1
+listIDs $1 Members
+listRemove $1 Members 1
+listIDs $1 Members
+relate $1 Members 1
+listIDs $1 Members
+listRemoveAll $1 Members
+listIDs $1 Members
+----
+# HasManyList: PermissionRole.Codes
+get SilverStripe\Security\PermissionRole 1
+new SilverStripe\Security\PermissionRoleCode Code=CMS_ACCESS_CMSMain
+write $2
+listIDs $1 Codes
+listAdd $1 Codes 3
+listIDs $1 Codes
+listRemoveAll $1 Codes
+listIDs $1 Codes
+----
+# UnsavedRelationList: Members and Permissions of an unsaved group are written on write()
+new SilverStripe\Security\Group Title=Unsaved
+listIDs $1 Members
+listAdd $1 Members 2
+listAdd $1 Members 1
+listAdd $1 Members 2
+listIDs $1 Members
+listAdd $1 Permissions 3
+listIDs $1 Permissions
+write $1
+listIDs $1 Members
+listIDs $1 Permissions
+----
+# UnsavedRelationList: setByIDList and removeAll before writing
+new SilverStripe\Security\Group Title=Second
+relate $1 Members 1 2
+listIDs $1 Members
+relate $1 Groups 3
+listRemoveAll $1 Members
+listIDs $1 Members
+write $1
+listIDs $1 Members
+listIDs $1 Groups
+show $1 ID
+----
+# ManyManyThroughList Page.LinkTracking (SiteTreeLink) via ManyManyThroughQueryManipulator
+new Page Title=Links Content="<p><a href=\"[sitetree_link,id=1]\">a</a> <a href=\"[sitetree_link,id=2]\">b</a></p>"
+write $1
+listIDs $1 LinkTracking
+set $1 Content="<p><a href=\"[sitetree_link,id=2]\">b</a></p>"
+write $1
+listIDs $1 LinkTracking
+get Page 1
+listIDs $2 LinkTracking
+----
+# DataList: max/min/avg/sum, exists, filterByList/excludeByList, union
+dlAggregate max SilverStripe\CMS\Model\SiteTree Sort
+dlAggregate min SilverStripe\CMS\Model\SiteTree Sort ParentID=0
+dlAggregate avg SilverStripe\Security\Member ID
+dlAggregate sum SilverStripe\Security\Group ID
+dlAggregate max SilverStripe\Security\Member ID FirstName=Nobody
+dlExists SilverStripe\Security\Group
+dlExists SilverStripe\Security\Group Code=nobody
+dlByList filter SilverStripe\CMS\Model\SiteTree SilverStripe\CMS\Model\SiteTree ID ID ParentID=0
+dlByList exclude SilverStripe\CMS\Model\SiteTree SilverStripe\CMS\Model\SiteTree ID ID ParentID=0
+dlByList filter SilverStripe\CMS\Model\SiteTree SilverStripe\CMS\Model\SiteTree ParentID ID ParentID=0
+dlByList exclude SilverStripe\Security\Group SilverStripe\Security\Member ID ID
+dlByList exclude SilverStripe\Security\Group SilverStripe\Security\Permission ID GroupID Code=CMS_ACCESS_CMSMain
+dlUnion SilverStripe\Security\Group Code=administrators Code=content-authors
+dlUnion SilverStripe\Security\Group ID=1 ID=1 ALL
+dlUnion SilverStripe\Security\Group ID=1 ID=2 BOTH
+----
+# DataList filter/filterAny/exclude/excludeAny via SearchFilter (modifiers, relations, aggregates, DataQuery_SubGroup)
+dlFilter filter SilverStripe\CMS\Model\SiteTree {"Title:PartialMatch": "o", "ParentID": 0}
+dlFilter filter SilverStripe\CMS\Model\SiteTree {"Title:StartsWith:nocase": "a", "Sort:GreaterThan": 1}
+dlFilter filterAny SilverStripe\CMS\Model\SiteTree {"Title:PartialMatch": "o", "ParentID": 0}
+dlFilter exclude SilverStripe\CMS\Model\SiteTree {"Title:PartialMatch": "o", "ParentID": 0}
+dlFilter excludeAny SilverStripe\CMS\Model\SiteTree {"Title:PartialMatch": "o", "ParentID": 0}
+dlFilter filter SilverStripe\CMS\Model\SiteTree {"Parent.Title:PartialMatch": "a"}
+dlFilter filterAny SilverStripe\Security\Group {"Members.Email": "admin", "Code": "content-authors"}
+dlFilter filterAny SilverStripe\Security\Group {"Members.Count():GreaterThan": 0, "Permissions.Count():GreaterThan": 1}
+dlFilter filter SilverStripe\Security\Group {"Members.Count():LessThan": 1}
+dlFilter exclude SilverStripe\Security\Group {"Code": ["administrators", null]}
+----
+# exception
+dlFilter filterAny SilverStripe\Security\Group {"Members.Count():GreaterThan": 0, "Code": "x"}
+----
+# exception
+dlFilter exclude SilverStripe\Security\Group {"Members.Count():GreaterThan": 0}
+----
+# exception
+dlFilter filter SilverStripe\Security\Group {"Code:Nope": "x"}
+----
+# exception
+dlFilter filter SilverStripe\Security\Group {"Title:GreaterThan": ["a", "b"]}
+----
+# Hierarchy: SiteTree tree – stageChildren, liveChildren, numChildren, descendants, ancestors, allowedChildren
+hier stageChildren Page 6
+hier stageChildren Page 6 1
+hier stageChildren Page 1 0|1
+hier AllChildren Page 6
+hier AllChildren Page 7
+hier liveChildren Page 6
+hier liveChildren Page 6 1
+hier liveChildren Page 6 1|1
+hier numChildren Page 6
+hier numChildren Page 7 0
+hier numChildren Page 8
+hier numHistoricalChildren Page 6
+hier AllHistoricalChildren Page 6
+hier getDescendantIDList Page 6
+hier getParent Page 9
+hier getParent SilverStripe\Security\Group 3 "Code" = 'nope'
+hier getParent SilverStripe\Security\Group 3 "Code" = 'content-authors'
+hier getParent Page 6
+hier getAncestors Page 9
+hier getAncestors Page 9 1
+hier getBreadcrumbs Page 9
+hier getBreadcrumbs Page 10 /
+hier getTreeTitle Page 10
+hier getTreeTitle Page 7
+hier getSortField Page 7
+hier defaultParent Page 7
+hier defaultChild Page 7
+hier defaultChild SilverStripe\ErrorPage\ErrorPage 4
+hier allowedChildren Page 7
+hier allowedChildren SilverStripe\ErrorPage\ErrorPage 4
+hier allowedChildren SilverStripe\CMS\Model\RedirectorPage 14
+hier getHierarchyBaseClass SilverStripe\CMS\Model\RedirectorPage 14
+hier canBeRoot Page 7
+----
+# Hierarchy: Group (without Versioned)
+hier stageChildren SilverStripe\Security\Group 1
+hier numChildren SilverStripe\Security\Group 1
+hier getDescendantIDList SilverStripe\Security\Group 1
+hier getBreadcrumbs SilverStripe\Security\Group 3
+hier allowedChildren SilverStripe\Security\Group 1
+hier defaultChild SilverStripe\Security\Group 1
+hier getSortField SilverStripe\Security\Group 1
+hier canBeRoot SilverStripe\Security\Group 1
+hier getTreeTitle SilverStripe\Security\Group 3
+----
+# Hierarchy: liveChildren without Versioned throws an exception
+hier liveChildren SilverStripe\Security\Group 1
+----
+# Hierarchy: AllHistoricalChildren without Versioned throws an exception
+hier AllHistoricalChildren SilverStripe\Security\Group 1
+----
+# Hierarchy: page deleted from draft – liveChildren(stage_unique) and AllHistoricalChildren
+get Page 11
+deleteFromStage $1 Stage
+hier stageChildren Page 6 1
+hier liveChildren Page 6 1|1
+hier AllHistoricalChildren Page 6
+hier numHistoricalChildren Page 6
+hier numChildren Page 6 0
+----
+# Extensible: class extensions from config (get_extensions, has_extension, get_extra_config_sources)
+extensions SilverStripe\CMS\Model\SiteTree
+extensions Page
+extensions SilverStripe\Security\Group
+extensions SilverStripe\Security\Member
+extensions SilverStripe\Assets\File
+extensions SilverStripe\Assets\Image
+extensions SilverStripe\SiteConfig\SiteConfig
+extHas Page SilverStripe\Versioned\Versioned
+extHas Page SilverStripe\ORM\Hierarchy\Hierarchy 1
+extHas SilverStripe\Security\Group SilverStripe\Versioned\Versioned
+extHas SilverStripe\Assets\Image SilverStripe\Versioned\Versioned
+extHas SilverStripe\Assets\File SilverStripe\Core\Extension
+extHas SilverStripe\Assets\File SilverStripe\Core\Extension 1
+extSources SilverStripe\CMS\Model\SiteTree
+extSources Page
+extSources SilverStripe\Assets\File
+----
+# Extensible: add_extension / remove_extension via Config::modify
+extAdd SilverStripe\Security\Group SilverStripe\Versioned\Versioned
+extensions SilverStripe\Security\Group
+extHas SilverStripe\Security\Group SilverStripe\Versioned\Versioned
+extRemove SilverStripe\Security\Group SilverStripe\Versioned\Versioned
+extensions SilverStripe\Security\Group
+extRemove SilverStripe\CMS\Model\SiteTree SilverStripe\Versioned\RecursivePublishable
+extensions SilverStripe\CMS\Model\SiteTree
+----
+# Extensible: add_extension of a nonexistent class throws an exception
+extAdd SilverStripe\Security\Group App\NoSuchExtension
+----
+# Extensible: add_extension of a class that is not an Extension
+extAdd SilverStripe\Security\Group SilverStripe\Security\Member
+----
+# DataObject::duplicate: SiteTree (Sort 0, Version 0, cascade_duplicates ViewerGroups/EditorGroups from InheritedPermissionsExtension)
+get Page 17
+relate $1 ViewerGroups 1 2
+relate $1 EditorGroups 2
+duplicate $1
+show $2 Title Sort Version ParentID CanViewType URLSegment
+listIDs $2 ViewerGroups
+listIDs $2 EditorGroups
+----
+# Hierarchy::duplicateWithChildren: Services with its subpages
+duplicateWithChildren Page 6
+hier getDescendantIDList Page 24
+show $1 Title Sort URLSegment
+----
+# DataObject::duplicate with listed relations: Group many_many Members and has_many Permissions
+get SilverStripe\Security\Group 2
+set $1 Title=Copy
+duplicate $1 Members,Permissions
+show $2 Title Code
+listIDs $2 Members
+listIDs $2 Permissions
+set $1 Title=Second copy
+duplicate $1
+listIDs $3 Members
+----
+# DataObject::duplicate of a Group with the same title fails validation
+get SilverStripe\Security\Group 2
+duplicate $1
+----
+# DataObject::duplicate of an unknown relation throws an exception
+get SilverStripe\Security\Group 1
+duplicate $1 Nope
+----
+# Hierarchy::prepopulate_numchildren_cache: the whole tree (complete cache) and selected parents
+hierPrepopulate SilverStripe\CMS\Model\SiteTree 6,7
+hier numChildren Page 6
+hier numChildren Page 7
+hierPrepopulate SilverStripe\CMS\Model\SiteTree
+hier numChildren Page 8
+hier numChildren Page 1
+hier numChildren Page 6
+----
+# MarkedSet: markPartialTree with thresholds, marking filter, markById and markToExpose
+markedSet Page 6 50 250
+markedSet Page 6 2 250
+markedSet Page 6 50 1
+markedSet Page 6 50 250 ShowInMenus=1
+markedSet Page 6 50 250 ID=7,11
+markedSet Page 6 2 250 markById 7
+markedSet Page 6 2 250 markToExpose 9
+
+----
+dlList Page ids
+dlList Page reverse ids
+dlList Page sort:Title:DESC ids
+dlList Page sort:Title reverse ids
+dlList Page sort:ID limit:3:2 ids
+dlList Page sort:ID:DESC limit:null:4 ids
+dlList Page sort:URLSegment first
+dlList Page last
+dlList Page sort:ID limit:3:2 last
+dlList Page sort:Title last
+dlList Page count
+dlList Page limit:2 count
+dlList Page column:Title
+dlList Page column:ParentID
+dlList Page sort:Title:DESC columnUnique:ParentID
+dlList SilverStripe\Security\Member ids
+dlList SilverStripe\Security\Member column:Email
+dlList SilverStripe\Security\Group ids
+dlList SilverStripe\Security\Group column:Title
+dlList SilverStripe\Assets\File ids
+dlList SilverStripe\Assets\File column:Name
+----
+dlList Page whereAny:"SiteTree"."ID"=1|"SiteTree"."ID"=3 ids
+dlList Page filter:ParentID=0 whereAny:"SiteTree"."ID"=1|"SiteTree"."ID"=3 ids
+dlList Page exclude:ParentID=0 sort:ID ids
+dlList Page canFilterBy:Title
+dlList Page canFilterBy:ID
+dlList Page canFilterBy:Parent.Title
+dlList Page canFilterBy:Parent.Nope
+dlList Page canFilterBy:Nope.Title
+dlList Page canFilterBy:ViewerGroups.Title
+dlList Page canFilterBy:Content
+dlList SilverStripe\Security\Member canFilterBy:Groups.Code
+dlList Page find:URLSegment:about-us
+dlList Page find:URLSegment:nope
+dlList Page filter:ID=99999 last
+dlList Page column:ID
+dlList Page sort:Title column:Title
+dlList Page sort:Title columnUnique:Title
+dlList Page sort:ParentID columnUnique:ParentID
+dlList Page sort:Title:DESC limit:3:1 column:Title
+
+----
+dlList Page orGroup:"SiteTree"."ID"=1|"SiteTree"."ID"=7 sort:ID ids
+dlList Page andGroup:"SiteTree"."ParentID"=6|"SiteTree"."Sort">1 sort:ID ids
+dlList Page filter:ParentID=0 orGroup:"SiteTree"."ID"<3|any="SiteTree"."ID"=13,"SiteTree"."ID"=6 sort:ID ids
+dlList SilverStripe\Security\Group orGroup:"Group"."Sort"=1|"Group"."Title"='Administrators' sort:ID ids
+
+----
+dbQuery INSERT INTO "ChangeSetItem" ("ChangeSetID", "ObjectID", "ObjectClass") VALUES (77, 5, 'Page')
+dbQuery INSERT INTO "ChangeSetItem" ("ChangeSetID", "ObjectID", "ObjectClass") VALUES (77, 5, 'Page')
+dbQuery SELECT "Nope" FROM "SiteTree" WHERE "ID" = 1
+dbQuery SELECT FROM WHERE
+dbQuery UPDATE "SiteTree" SET "Title" = 'x' WHERE "ID" = 0
+# eagerLoad (EagerLoadedList): has_one, has_many, many_many, nested chains (Group::Members() and
+# Member::Groups() are methods of their own that do not read eager loaded data)
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Permissions eager:Permissions
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Parent eager:Parent
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Roles eager:Roles
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Parent.Permissions eager:Parent.Permissions
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Permissions.Group eager:Permissions.Group
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Permissions.Group.Permissions eager:Permissions.Group.Permissions
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Permissions.Group|Parent eager:Permissions.Group
+dlList SilverStripe\CMS\Model\SiteTree sort:ID eagerLoad:Parent eager:Parent
+dlList SilverStripe\Assets\File sort:ID eagerLoad:Parent.Parent eager:Parent.Parent
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Nope eager:Permissions
+dlList SilverStripe\Security\Group sort:ID eagerLoad:Permissions.Group.Permissions.Group eager:Permissions
+# sort(): string form, relations (joined, selected as _SortColumnN), validation; chunkedFetch()
+dlList Page sortStr:Title~DESC ids
+dlList Page sortStr:ParentID~DESC,Title ids
+dlList Page sortStr:"Title"~desc ids
+dlList Page sortStr:Parent.Title~DESC,ID ids
+dlList Page sortStr:Parent.Parent.Title,ID ids
+dlList Page sortStr:Parent.Title,ID column:Title
+dlList Page sortStr:Parent.Title,ID reverse ids
+dlList Page sortStr:Parent.Title,ID first
+dlList Page sortStr:Parent.Title,ID count
+dlList SilverStripe\Security\Group sortStr:Parent.Title~DESC,ID ids
+dlList SilverStripe\Security\Permission sortStr:Group.Title,ID ids
+dlList Page sortStr:null ids
+dlList Page sortStr:Title~SIDEWAYS ids
+dlList Page sortStr:RAND() ids
+dlList Page sortStr:Children.Title ids
+dlList Page sortStr:Nope.Title ids
+dlList Page sortStr:Parent.Nope ids
+dlList Page sort:Parent.Title:DESC sort:ID ids
+dlList Page sort:ID chunked:3
+dlList Page sort:ID chunked:1
+dlList Page sort:ID chunked:100
+dlList Page filter:ParentID=0 sortStr:Title,ID chunked:2
+dlList Page sort:ID chunked:0
+----
+# DataObject: relation config (hasOne, hasMany, manyMany, belongsTo), getRelationType, getClassAncestry,
+# hasDatabaseField, relObject, relField
+get Page 2
+get SilverStripe\Security\Member 1
+get SilverStripe\Security\Group 1
+get Page 7
+dcall $1 hasOne
+dcall $1 hasMany
+dcall $1 hasMany false
+dcall $1 manyMany
+dcall $1 belongsTo
+dcall $2 hasMany
+dcall $2 manyMany
+dcall $3 hasOne
+dcall $3 hasMany
+dcall $3 manyMany
+dcall $1 getRelationType Parent
+dcall $1 getRelationType BackLinks
+dcall $1 getRelationType LinkTracking
+dcall $2 getRelationType Groups
+dcall $3 getRelationType Members
+dcall $3 getRelationType Nope
+dcall $1 getClassAncestry
+dcall $1 hasDatabaseField Title
+dcall $1 hasDatabaseField ParentID
+dcall $1 hasDatabaseField ClassName
+dcall $1 hasDatabaseField Nope
+dcall $1 relField Title
+dcall $1 relField Parent.Title
+dcall $4 relField Parent.Title
+dcall $4 relField Parent.Parent.Title
+dcall $4 relField Parent
+dcall $3 relField Permissions
+dcall $1 relObject Parent
+dcall $4 relObject Parent
+dcall $1 relObject Title
+dcall $4 relObject Parent.Title
+dcall $3 relObject Permissions
+dcall $3 relObject Members
+dcall $3 relObject Permissions.Code
+dcall $3 relObject Nope
+dcall $3 relObject Title.Nope
+----
+# DataObject::setComponent(): has_one (unsaved item written), null, unknown component
+get SilverStripe\Security\Group 2
+new SilverStripe\Security\Group Title=Parent
+get SilverStripe\Security\Group 1
+dcall $1 setComponent Parent $2
+write $1
+dcall $1 setComponent Parent $3
+write $1
+dcall $1 setComponent Parent null
+write $1
+dcall $1 setComponent Nope $3
+----
+# DataObject::update(): fields and has_one dot syntax (the related record written)
+get Page 7
+dupdate $1 Title=New MenuTitle=Menu Parent.Title=Parental
+write $1
+get Page 2
+dupdate $2 Parent.Title=New~page
+write $2
+----
+# DataObject::get_one() (cached, filter, sort) and delete_by_id() (a filter without ties of the default sort)
+getOne Page "SiteTree"."ParentID"=0
+getOne Page "SiteTree"."ParentID"=6
+getOne Page - Title~DESC
+getOne Page - null
+getOne SilverStripe\Security\Group "Group"."Title"='Administrators'
+getOne SilverStripe\Security\Group "Group"."ID"=999
+getOne SilverStripe\ORM\DataObject
+deleteById SilverStripe\Security\Group 2
+getOne SilverStripe\Security\Group "Group"."ID"=2
+getOne SilverStripe\Security\Group "Group"."ID"=2 - nocache
+----
+# DataObject::toMap(), inferReciprocalComponent() (has_one, has_many, many_many, errors)
+get SilverStripe\Security\Group 1
+get SilverStripe\Security\Permission 1
+get SilverStripe\Security\Member 1
+new SilverStripe\Security\Group Title=Unsaved
+dcall $1 toMap
+dcall $2 toMap
+dcall $1 inferReciprocalComponent SilverStripe\Security\Permission Group
+dcall $2 inferReciprocalComponent SilverStripe\Security\Group Permissions
+dcall $3 inferReciprocalComponent SilverStripe\Security\Group Members
+dcall $1 inferReciprocalComponent SilverStripe\Security\Member Groups
+dcall $1 inferReciprocalComponent SilverStripe\Security\Group Parent
+dcall $1 inferReciprocalComponent SilverStripe\Security\Group Nope
+dcall $2 inferReciprocalComponent SilverStripe\Security\Group Parent
+dcall $4 inferReciprocalComponent SilverStripe\Security\Permission Group
+----
+# DataObject::newClassInstance() / setClassName(): the record written as another class
+get Page 7
+dcall $1 newClassInstance SilverStripe\CMS\Model\RedirectorPage
+write $2
+get SilverStripe\Security\Group 2
+dcall $3 setClassName Nope
+dcall $3 setClassName SilverStripe\Security\Group
+write $3
+dcall $1 newClassInstance Nope
+----
+# DataObject::merge(): fields (right/left priority, overwriteWithEmpty, has_one IDs), relations (PHP stops
+# at the through relation LinkTracking: its list has no write())
+get SilverStripe\Security\Group 1
+get SilverStripe\Security\Group 2
+get SilverStripe\Security\Group 3
+dcall $1 merge $2 right false
+write $1
+dcall $3 merge $2 left false
+write $3
+dcall $3 merge $1 right false true
+write $3
+dcall $2 merge $1
+write $2
+----
+# DataObject::merge() of pages: the right page's LinkTracking added before the exception
+get Page 2
+get Page 7
+dcall $1 merge $2
+write $1
+----
+# DataList::orderBy(): raw ORDER BY (qualified and selected columns, functions as _SortColumnN), reverse,
+# then sort() wiping it
+dlList Page orderBy:Title~DESC,ID ids
+dlList Page orderBy:"SiteTree"."URLSegment" ids
+dlList Page orderBy:"SiteTree"."ParentID"~DESC,"SiteTree"."ID"~ASC ids
+dlList Page orderBy:LENGTH("Title")~DESC,ID ids
+dlList Page orderBy:CASE~WHEN~"SiteTree"."ParentID"=0~THEN~0~ELSE~1~END,ID ids
+dlList Page orderBy:Title~DESC,ID reverse ids
+dlList Page orderBy:Title~DESC,ID first
+dlList Page orderBy:Title,ID column:Title
+dlList Page orderBy:Title,ID columnUnique:ParentID
+dlList Page orderBy:ParentID,ID limit:3:2 ids
+dlList Page orderBy:Title~DESC sort:ID ids
+dlList Page orderBy:LENGTH("Title"),ID count
+----
+# DataQuery::with(): a CTE of another list (all columns, cteFields), used in WHERE; a repeated name, an unknown
+# field (classes without subclasses: PHP selects the subclass tables lazily)
+dlList SilverStripe\Security\Group with:g|SilverStripe\Security\Group|| where:"Group"."ID"~IN~(SELECT~"ID"~FROM~"g"~WHERE~"ParentID"=0) sort:ID ids
+dlList SilverStripe\Security\Group with:g|SilverStripe\Security\Group|ID,Title where:"Group"."ID"~IN~(SELECT~"ID"~FROM~"g"~WHERE~"Title"~LIKE~'%a%') sort:ID ids
+dlList SilverStripe\Security\Member with:p|SilverStripe\Security\Permission|GroupID where:"Member"."ID"~IN~(SELECT~"MemberID"~FROM~"Group_Members"~WHERE~"GroupID"~IN~(SELECT~"GroupID"~FROM~"p")) sort:ID ids
+dlList SilverStripe\Security\Group with:g|SilverStripe\Security\Group|ID with:g|SilverStripe\Security\Group|ID sort:ID ids
+dlList SilverStripe\Security\Group with:g|SilverStripe\Security\Group|Nope sort:ID ids
+dlList SilverStripe\Security\Group with:g|SilverStripe\Security\Group|ID where:"Group"."ID"~IN~(SELECT~"ID"~FROM~"g") count
+dlList SilverStripe\Security\Group with:g|SilverStripe\Security\Group|ID where:"Group"."ID"~IN~(SELECT~"ID"~FROM~"g") column:Title
+----
+dlList Page filter:RedirectionType=Internal ids
+dlList Page sort:ID filter:ErrorCode=404 ids
+dlList Page sort:ID column:ErrorCode
+dlList SilverStripe\CMS\Model\SiteTree sort:ID column:RedirectionType

@@ -1,0 +1,25 @@
+# Image editing and thumbnails of the Files section – MASKHASH=1 ASSETS=1 CASES=tools/files-edit-image-cases.txt tools/cms-write-flow.sh
+# apiEditImage and thumbnails of an uploaded image (MASKHASH=1: PHP GD and Rust encode the image differently)
+createFile same content (thumbnails)|/admin/assets/api/createFile|Upload=@tools/upload/image.png&ParentID=1&SecurityID=@TOKEN@|ajax multipart
+editImage rotation|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{"horizontal":false,"vertical":false},"rotate":90,"crop":{"x":0,"y":0,"width":1,"height":1},"backupOriginal":false}|ajax json
+editImage flip with backup|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":2,"flip":{"horizontal":true,"vertical":false},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json
+editImage crop and resize|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":2,"flip":{"horizontal":false,"vertical":true},"rotate":270,"crop":{"x":0.25,"y":0.1,"width":0.5,"height":0.5},"resize":{"width":100},"backupOriginal":false}|ajax json
+editImage resize height with backup|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":180,"crop":{"x":0,"y":0,"width":1,"height":1},"resize":{"height":"60"},"backupOriginal":true}|ajax json
+editImage fileId string|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":"3","flip":null,"rotate":null,"crop":null,"backupOriginal":false}|ajax json
+editImage without token|/admin/assets/api/editImage|{"fileId":3,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json
+editImage fileId text|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":"abc","flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json
+editImage fileId bool|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":true,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json
+editImage nonexistent|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":999,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json
+editImage pdf|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":4,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json
+editImage folder|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":1,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1},"backupOriginal":false}|ajax json
+editImage rotation 45|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":45,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json
+editImage flip not array|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":true,"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json
+editImage crop out of bounds|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":0,"crop":{"x":0.5,"y":0,"width":0.6,"height":1}}|ajax json
+editImage crop without height|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1}}|ajax json
+editImage resize both|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1},"resize":{"width":10,"height":10}}|ajax json
+editImage resize zero|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":1,"height":1},"resize":{"width":0}}|ajax json
+editImage enlarge|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":0,"crop":{"x":0,"y":0,"width":0.5,"height":1},"resize":{"width":300}}|ajax json
+editImage without crop|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":0}|ajax json
+editImage without fileId|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"flip":{},"rotate":0,"crop":null}|ajax json
+editImage editor|/admin/assets/api/editImage?SecurityID=@TOKEN@|{"fileId":3,"flip":{},"rotate":90,"crop":{"x":0,"y":0,"width":1,"height":1}}|ajax json editor
+createFile animated GIF (thumbnails)|/admin/assets/api/createFile|Upload=@tools/upload/animation.gif&ParentID=1&SecurityID=@TOKEN@|ajax multipart

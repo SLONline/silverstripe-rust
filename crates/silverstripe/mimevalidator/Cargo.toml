@@ -1,0 +1,13 @@
+[package]
+name = "silverstripe-mimevalidator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+framework.workspace = true
+assets.workspace = true
+regex.workspace = true
+serde_json.workspace = true

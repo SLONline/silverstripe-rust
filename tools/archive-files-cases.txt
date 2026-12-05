@@ -1,0 +1,19 @@
+# Files tab in ArchiveAdmin (FileArchiveExtension, GridFieldFileRestoreAction) – only with keep_archived_assets:
+# PHP slot via php-cgi -d auto_prepend_file=tools/php-keep-archived.php, Rust with SS_KEEP_ARCHIVED_ASSETS=1;
+# data: php tools/php-keep-archived.php fixture (6 file, 7 image, 8 file without content)
+tabs|/admin/archive||Content
+tabs files|/admin/archive/SilverStripe-Assets-File||Content
+list files pjax|/admin/archive/SilverStripe-Assets-File||CurrentForm
+list image|/admin/archive/SilverStripe-Assets-Image||CurrentForm
+list folder|/admin/archive/SilverStripe-Assets-Folder||CurrentForm
+list editor|/admin/archive/SilverStripe-Assets-File|editor|CurrentForm
+field files|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files||-
+sorting|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files?Files[GridState]=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22Name%22%7D%7D||-
+file preview|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/6/view||CurrentForm
+image preview|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/7/view||CurrentForm
+# preview of a file without content (item/8/view): without the Restore action the actions of VersionedGridFieldItemRequest remain, whose
+# addVersionedButtons() (More options, Publish, Archive) is missing in Rust (silverstripe/versioned) – the only difference
+full preview|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/6/view||-
+item|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/6||CurrentForm
+preview nonexistent|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/99/view||CurrentForm
+preview via image|/admin/archive/SilverStripe-Assets-Image/EditForm/field/Files/item/7/view||CurrentForm

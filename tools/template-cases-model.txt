@@ -1,0 +1,36 @@
+# ModelData / ArrayData in a template: Me, CSSClasses, hasValue, obj, exists, Debug, customise, failover
+# ArrayData fields are case-sensitive ($title ≠ $Title), methods are not; forTemplate() of an object without a template throws
+# MissingTemplateException (Renderer::throw), as in PHP.
+$Me.Name|$Me.Rec.Name|<% with $Me %>$Title<% end_with %>
+[$CSSClasses]|[$CSSClasses('SilverStripe\Model\ModelData')]|[$Rec.CSSClasses]
+$hasValue(Name)|$hasValue(Missing)|$hasValue(Empty)|$hasValue(Zero)|$hasValue(Html)|$hasValue('Num')
+<% if $hasValue(Name) %>y<% end_if %><% if $hasValue(Empty) %>y<% else %>n<% end_if %>
+$obj(Name)|$obj('Title')|$obj(Name).UpperCase|$obj(Num)|$obj(Html)|[$obj(Missing)]
+$Exists|$exists|$Rec.Exists|<% if $Rec %>y<% end_if %><% if $Rec.Missing %>y<% else %>n<% end_if %>
+$Rec.Debug
+$Debug(Name)
+$Rec.Deep.Debug
+$title|$TITLE|$name|$rec.name|$Rec.deep.NAME
+$toMap|$Rec.toMap.Name
+$getField(Name)|$Rec.getField(Name)|$hasField(Name)|$hasField(Missing)
+$Rec.Deep|[$Rec]|$Items.First
+$getViewerTemplates|$getStatusFlags|$getStatusFlagMarkup
+$castingHelper(Name)|$Rec.castingHelper(Name)
+# MISMATCH (deliberately outside test-all, ArgumentCountError from PHP): $customise|$getCustomisedObj|$getFailover|$getDynamicData(Name)|$hasDynamicData(Name)
+$forTemplate|[$Rec.forTemplate]|$__toString
+$ClassName|$ClassName.ShortName|[$classname]|$Rec.ClassName|$Items.ClassName|$Me.ClassName
+$Items.Count|$Items.count|<% loop $Items %>$Pos/$TotalItems $ClassName,<% end_loop %>
+$Title.ClassName|$Num.ClassName|$Html.ClassName|[$Null.ClassName]|$T.ClassName
+$Rec.toMap.Name|$Rec.toMap.Deep.Name
+<% loop $getViewerTemplates %>[$Me]<% end_loop %>|$getViewerTemplates.Count
+[$getStatusFlags.Count]
+[$getStatusFlagMarkup]
+[$getCustomisedObj]|[$getFailover]
+$getDynamicData(Name)|[$hasDynamicData(Name)]
+$Items.First.toMap.Title|<% loop $Items %><% loop $toMap %>x<% end_loop %><% end_loop %>
+[$getCustomisedObj]|[$getFailover]|[$getDynamicData(Name)]|[$hasDynamicData(Name)]
+[$escapeTypeForField(Name)]|[$castingClass(Name)]|[$hasMethod(toMap)]|[$hasMethod(nope)]|[$hasMethod(GETFIELD)]
+[$setDynamicData(X, 1)]|[$Name]
+[$setFailover($Rec)]|[$Name]
+[$setDynamicData(X, 1).getDynamicData(X)]|[$setDynamicData(X, 1).hasDynamicData(X)]|[$setDynamicData(X, 1).X]
+[$objCacheGet(Name)]|$Name|[$objCacheGet(Name)]|[$objCacheClear.objCacheGet(Name)]

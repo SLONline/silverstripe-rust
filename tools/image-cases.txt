@@ -1,0 +1,49 @@
+3|Live|$Image|$Image.URL|$Image.Link|$Image.AbsoluteURL|$Image.Width x $Image.Height|$Image.Orientation|$Image.Title|$Image.Name|$Image.Filename|$Image.Extension|$Image.Size|$Image.ID
+----
+3|Live|<% with $Image.Fill(100,80) %>$URL $Width $Height $Title $Filename $Variant $Name $ID $Extension $Size<% end_with %>
+----
+3|Live|$Image.Fill(150,150)|$Image.FillMax(500,200)|$Image.FillMax(200,500)|$Image.FillMax(300,300)
+----
+3|Live|$Image.Pad(120,120)|$Image.Pad(200,100,"000000")|$Image.Pad(90,160,"ff0000",50)|$Image.Pad(400,300)
+----
+3|Live|$Image.Fit(100,100)|$Image.Fit(800,100)|$Image.FitMax(1000,1000)|$Image.FitMax(160,90)|$Image.Fit(400,500)
+----
+3|Live|$Image.ScaleWidth(150)|$Image.ScaleMaxWidth(1000)|$Image.ScaleMaxWidth(120)|$Image.ScaleHeight(77)|$Image.ScaleMaxHeight(50)|$Image.ScaleWidth(400)
+----
+3|Live|$Image.CropWidth(100)|$Image.CropWidth(500)|$Image.CropHeight(120)|$Image.CropHeight("110")|$Image.ResizedImage(33,44)
+----
+3|Live|$Image.Fill(120,90).Quality(50)|$Image.ScaleWidth(200).CropHeight(100)|$Image.Quality(30).URL|$Image.Resampled.URL|$Image.Fill(64,64).Resampled.URL
+----
+3|Live|$Image.LazyLoad("eager")|$Image.LazyLoad(true).Fill(50,40)|$Image.Fill(50,40).LazyLoad(0)|$Image.setAttribute("class", "hero").ScaleWidth(90)|$Image.AttributesHTML("src", "loading")|$Image.IsLazyLoaded
+----
+3|Live|$Image.Thumbnail(60,60)|$Image.CMSThumbnail|$Image.StripThumbnail|$Image.ThumbnailURL(70,70)|<% if $Image.Fill(10,10) %>yes<% end_if %>
+----
+2|Live|$Image|$Image.Fill(100,100)|$Image.Pad(300,200,"00ff00")|$Image.Pad(250,250,"0000ff",100)|$Image.ScaleWidth(123)|$Image.Fit(40,40).Fill(30,20)
+----
+4|Live|$Image|$Image.URL|$Image.Fill(10,10)|$Image.Width|$Image.Title|$Image.Extension|$Image.Size
+----
+999|Live|[$Image][$Image.URL][$Image.Fill(10,10)]
+----
+6|Live|$Image|$Image.Fill(80,80)|$Image.ScaleWidth(100).URL
+----
+5|Stage|$Image|$Image.Fill(90,90)|$Image.Pad(100,50)
+----
+5|Live|[$Image][$Image.Fill(90,90)]
+----
+7|Live|$Image|$Image.URL
+----
+3|Live|$Image.LazyLoad(false)|$Image.LazyLoad(true)|$Image.LazyLoad(null)
+
+----
+2|Stage|ins:$Image.InsertWidth x $Image.InsertHeight $Image.getInsertWidth
+----
+3|Stage|ins:$Image.InsertWidth x $Image.InsertHeight
+----
+4|Stage|ins:[$Image.InsertWidth][$Image.InsertHeight]3|Live|$Image.Convert("webp").URL|$Image.Convert("png").URL $Image.Convert("png").Width|$Image.Convert("avif").URL|$Image.Convert("bmp").URL|$Image.Convert("xyz").URL|$Image.Convert("WEBP").URL|$Image.Convert("jpg").URL
+----
+3|Live|$Image.Convert("webp").ScaleWidth(100)|$Image.ScaleWidth(100).Convert("webp").URL|$Image.Convert("gif").Fill(40,40).URL|$Image.Convert("image/png").URL|<% with $Image.Convert("webp") %>$Extension $Filename $Variant<% end_with %>
+----
+2|Stage|$Image.Convert("jpg").URL|$Image.Convert("webp")|$Image.Convert("bmp").URL|$Image.Fill(30,30).Convert("gif").URL
+----
+4|Stage|$Image.Convert("png").URL|<% if $Image.Convert("png") %>yes<% else %>no<% end_if %>
+----

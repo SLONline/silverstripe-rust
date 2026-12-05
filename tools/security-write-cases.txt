@@ -1,0 +1,95 @@
+# Writes in Security admin: SudoModeController::activate, ItemEditForm doSave / doDelete / item/new (member, group, role)
+# sudo = session with sudo mode activated (the form is editable)
+sudomode activate wrong password|/admin/sudomode/activate|Password=wrong-password&SecurityID=@TOKEN@|ajax
+sudomode activate without password|/admin/sudomode/activate|SecurityID=@TOKEN@|ajax
+sudomode activate without token|/admin/sudomode/activate|Password=x|ajax
+sudomode activate editor wrong password|/admin/sudomode/activate|Password=wrong&SecurityID=@TOKEN@|ajax editor
+sudomode activate correct|/admin/sudomode/activate|Password=Rust-Test-Pass-2026&SecurityID=@TOKEN@|ajax editor sudo
+sudomode check|/admin/sudomode/check|SecurityID=@TOKEN@|ajax sudo
+# editable forms (sudo mode)
+edit member list sudo|/admin/security/users||get sudo
+edit group list sudo|/admin/security/groups||get ajax pjax sudo
+edit role list sudo|/admin/security/roles||get sudo
+edit member list editor sudo|/admin/security/users||get editor sudo
+edit member sudo|/admin/security/users/EditForm/field/users/item/2/edit||get sudo
+edit member sudo ajax|/admin/security/users/EditForm/field/users/item/2/edit||get ajax pjax sudo
+edit self sudo|/admin/security/users/EditForm/field/users/item/1/edit||get sudo
+edit group sudo|/admin/security/groups/EditForm/field/groups/item/1/edit||get sudo
+edit role sudo|/admin/security/roles/EditForm/field/roles/item/1/edit||get sudo
+edit member editor sudo|/admin/security/users/EditForm/field/users/item/2/edit||get editor sudo
+edit bad field|/admin/security/users/EditForm/field/foo/item/2/edit||get sudo
+# ItemEditForm doSave (existing record)
+save member ajax|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@FirstName=John&Surname=Newman&action_doSave=Save|ajax pjax sudo
+save member|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@FirstName=John&action_doSave=Save|sudo
+save member groups|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@DirectGroups[]=3&+DirectGroups[]=2&action_doSave=Save|ajax pjax sudo
+save member without groups|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@DirectGroups[]=@DROP&action_doSave=Save|ajax pjax sudo
+save member duplicate email|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@Email=ADMIN&action_doSave=Save|ajax pjax sudo
+save member without name|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@FirstName=&action_doSave=Save|sudo
+save member password|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@Password[_Password]=New-Pass-2026-xyz&Password[_ConfirmPassword]=New-Pass-2026-xyz&Password[_PasswordFieldVisible]=1&action_doSave=Save|ajax pjax sudo
+save member password mismatch|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@Password[_Password]=New-Pass-2026-xyz&Password[_ConfirmPassword]=other&Password[_PasswordFieldVisible]=1&action_doSave=Save|ajax pjax sudo
+save member password change on login|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@RequiresPasswordChangeOnNextLogin=1&action_doSave=Save|ajax pjax sudo
+save self without admin group|/admin/security/users/EditForm/field/users/item/1/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/1/edit@DirectGroups[]=1&action_doSave=Save|ajax pjax sudo
+save member editor|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@Surname=Updated&action_doSave=Save|ajax pjax editor sudo
+save admin editor|/admin/security/users/EditForm/field/users/item/1/ItemEditForm|FirstName=X&Email=admin&action_doSave=Save&SecurityID=@TOKEN@|ajax pjax editor sudo
+save member without sudo|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|FirstName=X&Email=editor@example.test&action_doSave=Save&SecurityID=@TOKEN@|ajax pjax
+save member GET|/admin/security/users/EditForm/field/users/item/2/ItemEditForm||get sudo
+save group ajax|/admin/security/groups/EditForm/field/groups/item/1/ItemEditForm|@ITEM:/admin/security/groups/EditForm/field/groups/item/1/edit@Title=Authors&Description=Description&action_doSave=Save|ajax pjax sudo
+save group permissions|/admin/security/groups/EditForm/field/groups/item/1/ItemEditForm|@ITEM:/admin/security/groups/EditForm/field/groups/item/1/edit@Permissions[CMS_ACCESS_AssetAdmin]=@DROP&+Permissions[CMS_ACCESS_SecurityAdmin]=CMS_ACCESS_SecurityAdmin&+Permissions[ADMIN]=ADMIN&+Permissions[NONEXISTENT]=NONEXISTENT&action_doSave=Save|ajax pjax sudo
+save group roles|/admin/security/groups/EditForm/field/groups/item/2/ItemEditForm|@ITEM:/admin/security/groups/EditForm/field/groups/item/2/edit@Roles[]=2&+Roles[]=1&action_doSave=Save|ajax pjax sudo
+save group without title|/admin/security/groups/EditForm/field/groups/item/1/ItemEditForm|@ITEM:/admin/security/groups/EditForm/field/groups/item/1/edit@Title=&action_doSave=Save|ajax pjax sudo
+save role|/admin/security/roles/EditForm/field/roles/item/1/ItemEditForm|@ITEM:/admin/security/roles/EditForm/field/roles/item/1/edit@Title=Reviewer&OnlyAdminCanApply=1&+Permissions[CMS_ACCESS_ReportAdmin]=CMS_ACCESS_ReportAdmin&action_doSave=Save|ajax pjax sudo
+save role non-ajax|/admin/security/roles/EditForm/field/roles/item/1/ItemEditForm|@ITEM:/admin/security/roles/EditForm/field/roles/item/1/edit@Title=Reviewer&action_doSave=Save|sudo
+# ItemEditForm doDelete
+delete member|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@action_doDelete=Delete|ajax pjax sudo
+delete member non-ajax|/admin/security/users/EditForm/field/users/item/2/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/2/edit@action_doDelete=Delete|sudo
+delete group|/admin/security/groups/EditForm/field/groups/item/1/ItemEditForm|@ITEM:/admin/security/groups/EditForm/field/groups/item/1/edit@action_doDelete=Delete|ajax pjax sudo
+delete role|/admin/security/roles/EditForm/field/roles/item/1/ItemEditForm|@ITEM:/admin/security/roles/EditForm/field/roles/item/1/edit@action_doDelete=Delete|ajax pjax sudo
+delete admin editor|/admin/security/users/EditForm/field/users/item/1/ItemEditForm|action_doDelete=Delete&SecurityID=@TOKEN@|ajax pjax editor sudo
+# item/new
+new member form|/admin/security/users/EditForm/field/users/item/new||get sudo
+new member form ajax|/admin/security/users/EditForm/field/users/item/new||get ajax pjax sudo
+new group form|/admin/security/groups/EditForm/field/groups/item/new||get sudo
+new role form|/admin/security/roles/EditForm/field/roles/item/new||get sudo
+new member form editor|/admin/security/users/EditForm/field/users/item/new||get editor sudo
+new member|/admin/security/users/EditForm/field/users/item/new/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/new@FirstName=Nüwe&Surname=Member&Email=new@example.test&DirectGroups[]=1&action_doSave=Create|ajax pjax sudo
+new member with password|/admin/security/users/EditForm/field/users/item/new/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/new@FirstName=Nüwe&Email=new@example.test&Password[_Password]=New-Pass-2026-xyz&Password[_ConfirmPassword]=New-Pass-2026-xyz&action_doSave=Create|sudo
+new member without email|/admin/security/users/EditForm/field/users/item/new/ItemEditForm|@ITEM:/admin/security/users/EditForm/field/users/item/new@FirstName=Nüwe&action_doSave=Create|ajax pjax sudo
+new group|/admin/security/groups/EditForm/field/groups/item/new/ItemEditForm|@ITEM:/admin/security/groups/EditForm/field/groups/item/new@Title=New group&ParentID=1&+Permissions[CMS_ACCESS_CMSMain]=CMS_ACCESS_CMSMain&+Roles[]=1&action_doSave=Create|ajax pjax sudo
+new role|/admin/security/roles/EditForm/field/roles/item/new/ItemEditForm|@ITEM:/admin/security/roles/EditForm/field/roles/item/new@Title=New role&+Permissions[CMS_ACCESS_CMSMain]=CMS_ACCESS_CMSMain&action_doSave=Create|ajax pjax sudo
+new member in group|/admin/security/groups/EditForm/field/groups/item/1/ItemEditForm/field/Members/item/new/ItemEditForm|@ITEM:/admin/security/groups/EditForm/field/groups/item/1/ItemEditForm/field/Members/item/new@FirstName=Nested&Email=nested@example.test&action_doSave=Create|ajax pjax sudo
+# CMSProfileController (editable in sudo mode)
+profile sudo|/admin/myprofile||get sudo
+profile editor sudo|/admin/myprofile||get ajax pjax editor sudo
+# CMSProfileController::save()
+profile save|/admin/myprofile/EditForm|@FORM:/admin/myprofile@FirstName=Joseph&Surname=Admin&action_save=Save|ajax pjax sudo
+profile save language|/admin/myprofile/EditForm|@FORM:/admin/myprofile@Locale=nl_NL&action_save=Save|ajax pjax sudo
+profile save without name|/admin/myprofile/EditForm|@FORM:/admin/myprofile@FirstName=&action_save=Save|ajax pjax sudo
+profile save full page|/admin/myprofile/EditForm|@FORM:/admin/myprofile@Surname=Full&action_save=Save|sudo
+profile save bad ID|/admin/myprofile/EditForm|@FORM:/admin/myprofile@ID=abc&action_save=Save|ajax pjax sudo
+profile save foreign ID|/admin/myprofile/EditForm|@FORM:/admin/myprofile@ID=2&Surname=Foreign&action_save=Save|ajax pjax sudo
+profile save nonexistent ID|/admin/myprofile/EditForm|@FORM:/admin/myprofile@ID=999&action_save=Save|ajax pjax sudo
+profile save without sudo|/admin/myprofile/EditForm|@FORM:/admin/myprofile@Surname=Without&action_save=Save|ajax pjax
+# GridField::gridFieldAlterAction(): GridFieldDeleteAction (deleterecord), GridFieldAddExistingAutocompleter (addto, search)
+# (StateID without state in the session – the button was not rendered, e.g. unlinking a member or deleting oneself – PHP: warning "Undefined array key" + 500)
+gf delete member|/admin/security/users/EditForm/field/users|@FORM:/admin/security/users@action_gridFieldAlterAction?StateID=gf_73d9952c=|ajax curfield sudo
+gf delete member whole form|/admin/security/users/EditForm/field/users|@FORM:/admin/security/users@action_gridFieldAlterAction?StateID=gf_73d9952c=|ajax sudo
+gf delete member without token|/admin/security/users/EditForm/field/users|action_gridFieldAlterAction?StateID=gf_73d9952c=|ajax curfield sudo
+gf delete member editor|/admin/security/users/EditForm/field/users|@FORM:/admin/security/users@action_gridFieldAlterAction?StateID=gf_a78012ed=|ajax curfield editor sudo
+gf delete group|/admin/security/groups/EditForm/field/groups|@FORM:/admin/security/groups@action_gridFieldAlterAction?StateID=gf_0cf04fbb=|ajax curfield sudo
+gf delete role|/admin/security/roles/EditForm/field/roles|@FORM:/admin/security/roles@action_gridFieldAlterAction?StateID=gf_6465ab16=|ajax curfield sudo
+gf member list|/admin/security/users/EditForm/field/users|@FORM:/admin/security/users@users[GridState]=@DROP|ajax curfield sudo
+gf add member to group|/admin/security/groups/EditForm/field/groups/item/2/ItemEditForm/field/Members|@ITEM:/admin/security/groups/EditForm/field/groups/item/2/edit@action_gridFieldAlterAction?StateID=gf_d56515a5=&relationID=2|ajax curfield sudo
+gf search member|/admin/security/groups/EditForm/field/groups/item/2/ItemEditForm/field/Members/search|gridfield_relationsearch=ed|get ajax sudo
+# ModelAdmin::import() (ImportForm): MemberCsvBulkLoader, GroupCsvBulkLoader; then the list with the form message
+import members|/admin/security/users/ImportForm|ClassName=SilverStripe%5CSecurity%5CMember&_CsvFile=@tools/import/members.csv&SecurityID=@TOKEN@&action_import=Import+from+CSV|multipart sudo
+import list after import|/admin/security/users||get sudo
+import members BOM password|/admin/security/users/ImportForm|ClassName=SilverStripe%5CSecurity%5CMember&_CsvFile=@tools/import/members-bom.csv&SecurityID=@TOKEN@&action_import=Import+from+CSV|multipart
+import members without file|/admin/security/users/ImportForm|ClassName=SilverStripe%5CSecurity%5CMember&SecurityID=@TOKEN@&action_import=Import+from+CSV|multipart sudo
+import list with message|/admin/security/groups||get sudo
+import members empty file|/admin/security/users/ImportForm|ClassName=SilverStripe%5CSecurity%5CMember&_CsvFile=@tools/import/empty.csv&SecurityID=@TOKEN@&action_import=Import+from+CSV|multipart
+import members header only|/admin/security/users/ImportForm|ClassName=SilverStripe%5CSecurity%5CMember&_CsvFile=@tools/import/header-only.csv&SecurityID=@TOKEN@&action_import=Import+from+CSV|multipart
+import members without token|/admin/security/users/ImportForm|ClassName=SilverStripe%5CSecurity%5CMember&_CsvFile=@tools/import/members.csv&action_import=Import+from+CSV|multipart
+import members editor|/admin/security/users/ImportForm|ClassName=SilverStripe%5CSecurity%5CMember&_CsvFile=@tools/import/members.csv&SecurityID=@TOKEN@&action_import=Import+from+CSV|multipart editor
+import groups|/admin/security/groups/ImportForm|ClassName=SilverStripe%5CSecurity%5CGroup&_CsvFile=@tools/import/groups.csv&SecurityID=@TOKEN@&action_import=Import+from+CSV|multipart
+import roles|/admin/security/roles/ImportForm|ClassName=SilverStripe%5CSecurity%5CPermissionRole&_CsvFile=@tools/import/groups.csv&SecurityID=@TOKEN@&action_import=Import+from+CSV|multipart
+import GET|/admin/security/users/ImportForm||get

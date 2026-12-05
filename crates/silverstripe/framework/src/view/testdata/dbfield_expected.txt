@@ -1,0 +1,124 @@
+[Hello &lt;b&gt;world&lt;/b&gt;.<br />
+Line two &amp; more! Third? yes. Dr. Who came. Final sentence here][Hello <b>world</b>.
+Line two & more! Third? yes. Dr. Who came. Final sentence here][Hello &lt;b&gt;world&lt;/b&gt;.
+Line two &amp; more! Third? yes. Dr. Who came. Final sentence here][Hello \x3cb\x3eworld\x3c/b\x3e.\nLine two \x26 more! Third? yes. Dr. Who came. Final sentence here][Hello &lt;b&gt;world&lt;/b&gt;.
+Line two &amp; more! Third? yes. Dr. Who came. Final sentence here][&quot;Hello &lt;b&gt;world&lt;\/b&gt;.\nLine two &amp; more! Third? yes. Dr. Who came. Final sentence here&quot;][Hello+%3Cb%3Eworld%3C%2Fb%3E.%0ALine+two+%26+more%21+Third%3F+yes.+Dr.+Who+came.+Final+sentence+here][Hello%20%3Cb%3Eworld%3C%2Fb%3E.%0ALine%20two%20%26%20more%21%20Third%3F%20yes.%20Dr.%20Who%20came.%20Final%20sentence%20here][Hello &lt;b&gt;world&lt;/b&gt;.
+Line two &amp; more! Third? yes. Dr. Who came. Final sentence here][Hello &lt;b&gt;world&lt;/b&gt;.<br />
+Line two &amp; more! Third? yes. Dr. Who came. Final sentence here]
+@@@
+[Hello &lt;b&gt;world&lt;/b&gt;.<br />
+…][Hello &lt;b&gt;w…][Hello &lt;b&gt;w...][Hello &lt;b&gt;world&lt;/b&gt;.<br />
+Line two &amp; more! Third? yes. Dr. Who came. Final sentence here]
+@@@
+[Hello…][Hello!][Über gi…][…]
+@@@
+[Hello &lt;b&gt;world&lt;/b&gt;.<br />
+Line two &amp; more! Third? yes. Dr. Who came. Final sentence here][Hello &lt;b&gt;world&lt;/b&gt;.<br />
+Line two…][Hello &lt;b&gt;world&lt;/b&gt;.<br />
+Line two][Über già…]
+@@@
+[hello &lt;b&gt;world&lt;/b&gt;.<br />
+line two &amp; more! third? yes. dr. who came. final sentence here][HELLO &lt;B&gt;WORLD&lt;/B&gt;.<br />
+LINE TWO &amp; MORE! THIRD? YES. DR. WHO CAME. FINAL SENTENCE HERE][ÜBER GIÀ NAÏF ZÜRICH. ÅLBORG FÊTE OÙ LÀ! A PREMIÈRE?][<P>FIRST <B>PARA</B> &AMP; TEXT.</P>
+<P>SECOND PARA<BR/>LINE &EACUTE; &NBSP;X &LT;TAG&GT;</P>][<p>first <b>para</b> &amp; text.</p>
+<p>second para<br/>line &eacute; &nbsp;x &lt;tag&gt;</p>]
+@@@
+[Hello &lt;b&gt;world&lt;/b&gt;. Line two &amp; more! Third? yes. Dr. Who came. Final sentence here][Hello &lt;b&gt;world&lt;/b&gt;.][Hello &lt;b&gt;world&lt;/b&gt;.][This is the first paragraph of a longer text with quite a few words in it, written to test the summary methods properly. It has a second sentence too. The second paragraph starts here and continues with yet another sentence that keeps going and going for a while!][This is the first paragraph of a longer text with…][Über già naïf Zürich.][]
+@@@
+[Hello &lt;b&gt;world&lt;/b&gt;. Line two &amp; more!][Hello &lt;b&gt;world&lt;/b&gt;.][Hello &lt;b&gt;world&lt;/b&gt;. Line two &amp; more! Third?][Hello &lt;b&gt;world&lt;/b&gt;.][This is the first paragraph of a longer text with quite a few words in it, written to test the summary methods properly.][Über già naïf Zürich. Ålborg fête où là! A première?][no sentence end at all in this short text]
+@@@
+[Hello &lt;b&gt;world&lt;/b&gt;.<br />
+Line two &amp; more! Third? yes. Dr. Who came. Final sentence here][This is the first paragraph of a longer text with quite a few words in it, written to test the summary methods properly. It has a second sentence too.][First para &amp; text.][]
+@@@
+[This is the first <mark>paragraph</mark> of a longer text with quite a fe…][This is the first paragraph of a longer…][… &lt;b&gt;world&lt;/…][… starts here and continues with <mark>yet</mark> <mark>another</mark> senten…]
+@@@
+[<p>First <b>para</b> &amp; text.</p>
+<p>Second para<br/>line &eacute; &nbsp;x &lt;tag&gt;</p>][First para &amp; text.<br />
+<br />
+Second para<br />
+line é  x &lt;tag&gt;][&lt;p&gt;First &lt;b&gt;para&lt;/b&gt; &amp;amp; text.&lt;/p&gt;
+&lt;p&gt;Second para&lt;br/&gt;line &amp;eacute; &amp;nbsp;x &amp;lt;tag&amp;gt;&lt;/p&gt;][<![CDATA[<p>First <b>para</b> &amp; text.</p>
+<p>Second para<br/>line &eacute; &nbsp;x &lt;tag&gt;</p>]]>][First para &amp; text.][First para &amp;…][First para &amp;…][<p>First <b>para</b> &amp; text.</p>
+<p>Second para<br/>line &eacute; &nbsp;x &lt;tag&gt;</p>][\x3cp\x3eFirst \x3cb\x3epara\x3c/b\x3e \x26amp; text.\x3c/p\x3e\n\x3cp\x3eSecond para\x3cbr/\x3eline \x26eacute; \x26nbsp;x \x26lt;tag\x26gt;\x3c/p\x3e]
+@@@
+[e.][http://example.com/path][https://example.com/][][Über\par line][][http://][][][][][]
+@@@
+[1234567][1,234,567][1234567][1234567][1234567][-1,234]
+@@@
+[2026-03-05][Mar 5, 2026][3/5/26][March 5, 2026][Thursday, March 5, 2026][2026][Thursday][March][Mar][5][5th]
+@@@
+[2026-03-05 14:07:09][Mar 5, 2026, 2:07 PM][3/5/26, 2:07 PM][March 5, 2026 at 2:07 PM][Thursday, March 5, 2026 at 2:07 PM][Mar 5, 2026][2:07:09 PM][2:07 PM][14:07][2026-03-05%2014%3A07%3A09][2026-03-05]
+@@@
+[05.03.2026][Thursday 5 March 2026, 14:07:09][5th Mar 26][2026 at 2 PM &#039; o&#039;clock][Mar March Thu Thursday Thu]
+@@@
+[Thu, 05 Mar 2026 14:07:09 +0000][2026-03-05 14:07:09][2026-03-05T14:07:09+00:00][Thu, 05 Mar 2026 00:00:00 +0000][2026-03-05T00:00:00+00:00][Dec 21, 2025, 12:05 AM][12:05 AM, 355]
+@@@
+[12 months ago][12 months][347 days][1 year][1][][][in 4 years][55 months]
+@@@
+Hello… ago|1 item|3 items|2 days|5 days|1 day|First Name|a<b
+@@@
+[1][Yes][true][][No][false][1][true][false][1][Yes][true]no
+@@@
+[1234.565][$1,234.57][$1,235][-1234.5][($1,234.50)][($1,235)][1234.5][$1,234.50][1234][-1235][1234.565]
+@@@
+[1234.565][1,234.57][1234][2.6745][2.675][2]
+@@@
+[1.005][1.01][1.005][1.01][-1234.56789][-1234.6][-1,234.568][-1,234.6][-1,234.57][1.0E+20][100,000,000,000,000,000,000.00][1.005]
+@@@
+[0.12345][12.35%][0.5][50%]
+@@@
+[Published][published][Pub…][Published]pub
+@@@
+[14:07:09][2:07:09 PM][2:07 PM][14:07]
+@@@
+[<b>Bold</b> &amp; x <i>y</i>
+z][Bold &amp; x y<br />
+z][<![CDATA[<b>Bold</b> &amp; x <i>y</i>
+z]]>][&lt;b&gt;Bold&lt;/b&gt; &amp;amp; x &lt;i&gt;y&lt;/i&gt;
+z][&lt;.][Bold…][<B>BOLD</B> &AMP; X <I>Y</I>
+Z][<b>Bold</b> &amp; x <i>y</i>
+z]
+@@@
+[<p><a href="http://x/about-us">A</a> <a href="http://x/contact">C</a> <a href="https://e.com/x/">E</a> <a href='http://cdn.test/y/'>D</a> <img src="http://x/assets/a.jpg" alt="i"> <a href="http://x#top">T</a> <a href="mailto:a@b.c">M</a> <link href=http://x/x/y > <div style="background-image: url('http://x/i/b.png')">s</div> <a href="http://x?q=1&amp;b=2">Q</a> <a href="http://x">E</a> <A HREF="http://x/Up/Case">U</A> <a href="http://x/file.pdf/">F</a></p>]
+@@@
+[1234.565 EUR][€1,234.56][EUR][1234.565][1,234.5650][€][1][-1234.5 USD][-$1,234.50][$][99.5][$99.50][$][¥1,234][CZK2.68][][][]yx
+@@@
+[nl_NL][Dutch][Nederlands][nl-NL][Dutch][Nederlands][German][Deutsch][xx][n.]
+@@@
+[1,0,4,3,4,1,,,,first,,,,1,1,,odd,even,1,0,,1,a][2,1,3,2,4,,,,,,1,middle,1,,,1,even,odd,2,1,1,,b][3,2,2,1,4,,,,,,1,middle,,1,1,,odd,even,0,2,,1,c][4,3,1,0,4,,1,,,last,,,1,,,1,even,odd,1,0,1,,d]
+@@@
+[1|first last||1|1]|[1][1][1][first last]|[a 1 1]
+@@@
+[€ 1.234,56][US$ -1.234,50][€ 99,50][JP¥ 1.234][CZK 2,68][€][Nederlands][Duits][Nederlands]
+@@@
+[14:07:09][14:07][Ja][$1,234.57]
+@@@
+[5 mrt. 2026][05-03-26][5 maart 2026][donderdag 5 maart 2026][maart][mrt.][donderdag][5e][5 mrt. 2026 14:07][05-03-26 14:07][5 maart 2026 14:07][donderdag 5 maart 2026 14:07][14:07:09][2:07 p.m.]
+@@@
+[Hello &lt;b&gt;w...][Hello &lt;b&gt;world&lt;/b&gt;.][12 maanden geleden][in 4 jaren][5e maart 2026]
+@@@
+1 dag|3 dagen|7 dagen|Voornaam|Pagina's|Default y
+@@@
+[1.234,56 €][-1.234,50 $][99,50 €][1.234 ¥][2,68 CZK][€][Niederländisch][Deutsch][Nederlands]
+@@@
+[05.03.2026][5. März 2026][Donnerstag, 5. März 2026][05.03.2026, 14:07][05.03.26, 14:07][5. März 2026 um 14:07][Donnerstag, 5. März 2026 um 14:07][5.]
+@@@
+1 Tag|3 Tage|Vorname
+@@@
+[€1,234.56][-US$1,234.50][£99.50][JP¥1,234][CZK2.68][€][Dutch][German][Nederlands]
+@@@
+[5 Mar 2026][05/03/2026][5 March 2026 at 14:07][5th]
+@@@
+[1 234,56 €][-1 234,50 USD][99,50 zł][1 234 JPY][2,68 CZK][€][niderlandzki][niemiecki][Nederlands]
+@@@
+1 dni|3 dni|5 dzień|[5 marca 2026]
+@@@
+[€1,234.56][¤99.50][-$1,234.50][¤99.50][JP¥1,234][CZK2.68][€][डच][जर्मन][Nederlands]
+@@@
+[€ ١٬٢٣٤٫٥٦][‏-US$ ١٬٢٣٤٫٥٠][¤ ٩٩٫٥٠][JP¥ ١٬٢٣٤][CZK ٢٫٦٨][€][الهولندية][الألمانية][Nederlands]
+@@@
+[1 234,56 €][-1 234,50 $US][99,50 ¤][1 234 JPY][2,68 CZK][€][néerlandais][allemand][Nederlands]
+@@@
+[€ 1.234,56][US$ -1.234,50][¤ 99,50][JP¥ 1.234][CZK 2,68][€][Nederlands][Duits][Nederlands]
+@@@
+[€1,234.56][-$1,234.50][￥100][￥1,234][CZK2.68][€][オランダ語][ドイツ語][Nederlands]

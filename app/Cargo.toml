@@ -1,0 +1,36 @@
+[package]
+name = "ss-rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+config.workspace = true
+framework.workspace = true
+assets.workspace = true
+template-engine.workspace = true
+cms.workspace = true
+versioned.workspace = true
+errorpage.workspace = true
+htmleditor-tinymce.workspace = true
+admin.workspace = true
+reports.workspace = true
+asset-admin.workspace = true
+versioned-admin.workspace = true
+siteconfig.workspace = true
+session-manager.workspace = true
+login-forms.workspace = true
+mimevalidator.workspace = true
+phpuseragentparser.workspace = true
+installer.workspace = true
+axum.workspace = true
+# hyper::ext::ReasonPhrase (HTTPResponse::setStatusDescription())
+hyper = "1"
+mysql.workspace = true
+regex.workspace = true
+sha1.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+tokio.workspace = true
+tower-http.workspace = true

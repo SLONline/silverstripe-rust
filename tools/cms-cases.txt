@@ -1,0 +1,309 @@
+# <role> <path> [curl arguments]  – tools/cms-compare.sh
+# PJAX (PjaxResponseNegotiator)
+admin /admin/pages -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Foo'
+admin /admin/pages -H 'X-Pjax: ValidationResult'
+admin /admin/pages -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ValidationResult'
+admin /admin/pages -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Breadcrumbs'
+admin /admin/pages -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm,Breadcrumbs'
+admin /admin/pages -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Content'
+admin /admin/pages?ajax=1 -H 'X-Pjax: Content'
+admin /admin/pages
+admin /admin/settings -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Breadcrumbs'
+admin /admin/myprofile -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Breadcrumbs'
+admin /admin/assets -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Breadcrumbs'
+editor /admin/pages -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Content'
+# page tree (CMSMain getsubtree / treeview)
+admin /admin/pages/getsubtree?ID=0 -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/getsubtree -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/getsubtree?ID=6 -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/getsubtree?ID=7 -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/getsubtree?ID=1 -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/pages/getsubtree?ID=0&minNodeCount=5' -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/pages/getsubtree?ID=0&minNodeCount=20'
+admin '/admin/pages/getsubtree?ID=0&ID=8' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/treeview -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/treeview
+editor /admin/pages/getsubtree?ID=0 -H 'X-Requested-With: XMLHttpRequest'
+editor /admin/pages/treeview -H 'X-Requested-With: XMLHttpRequest'
+# ModelAdmin / GridField (read-only without sudo mode)
+admin /admin/security -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/security/users -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/security/groups -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/security/roles -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/security -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Content'
+admin /admin/security/groups
+admin '/admin/security/users?gridState-users-0=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22Email%22%2C%22SortDirection%22%3A%22desc%22%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin '/admin/security/users?gridState-users-0=%7B%22GridFieldFilterHeader%22%3A%7B%22Columns%22%3A%7B%22Search__q%22%3A%22edit%22%7D%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin '/admin/security/users?gridState-users-0=%7B%22GridFieldFilterHeader%22%3A%7B%22Columns%22%3A%7B%22q%22%3A%22edit%22%7D%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin '/admin/security/groups?gridState-groups-0=%7B%22GridFieldFilterHeader%22%3A%7B%22Columns%22%3A%7B%22Title%22%3A%22admin%22%7D%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+# ArchiveAdmin
+admin /admin/archive -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Content'
+admin '/admin/archive?others=1' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/archive/Page -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/archive
+# ReportAdmin
+admin /admin/reports -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Content'
+admin /admin/reports
+admin '/admin/reports?gridState-Reports-0=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22title%22%2C%22SortDirection%22%3A%22desc%22%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin '/admin/reports?gridState-Reports-0=%7B%22GridFieldFilterHeader%22%3A%7B%22Columns%22%3A%7B%22q%22%3A%22pages%22%7D%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin '/admin/reports?gridState-Reports-0=%7B%22GridFieldFilterHeader%22%3A%7B%22Columns%22%3A%7B%22Description%22%3A%22files%22%7D%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin '/admin/reports?gridState-Reports-0=%7B%22GridFieldPaginator%22%3A%7B%22currentPage%22%3A2%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+# CMSMain list view
+admin '/admin/pages?ParentID=6' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages?ParentID=6' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm,Breadcrumbs'
+admin '/admin/pages?gridState-Record-0=%7B%22GridFieldPaginator%22%3A%7B%22currentPage%22%3A2%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages?gridState-Record-0=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22Title%22%2C%22SortDirection%22%3A%22desc%22%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages?gridState-Record-0=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22LastEdited%22%2C%22SortDirection%22%3A%22asc%22%7D%7D' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+editor '/admin/pages' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages?ParentID=7' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm,Breadcrumbs'
+# ReportAdmin show/$ReportClass: report form, breadcrumbs, 404, Print/Export, filters, Sitewide (Pages + Files)
+admin /admin/reports/show/SilverStripe-CMS-Reports-EmptyPagesReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-CMS-Reports-EmptyPagesReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: Breadcrumbs'
+admin /admin/reports/show/SilverStripe-CMS-Reports-EmptyPagesReport
+admin /admin/reports/show/SilverStripe-CMS-Reports-Nope
+admin /admin/reports/show/SilverStripe-CMS-Reports-RecentlyEditedReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-CMS-Reports-BrokenFilesReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-CMS-Reports-BrokenRedirectorPagesReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-CMS-Reports-BrokenVirtualPagesReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-CMS-Reports-EmptyPagesReport/EditForm/field/Report/print
+admin /admin/reports/show/SilverStripe-CMS-Reports-EmptyPagesReport/EditForm/field/Report/export
+admin /admin/reports/show/SilverStripe-CMS-Reports-BrokenLinksReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-Reports-SecurityReport-Reports-UserSecurityReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-Reports-SiteWideContentReport-Reports-SitewideContentReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-Reports-ExternalLinks-Reports-BrokenExternalLinksReport
+admin /admin/reports/show/SilverStripe-Reports-ExternalLinks-Reports-BrokenExternalLinksReport -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin '/admin/reports/show/SilverStripe-CMS-Reports-BrokenLinksReport?filters%5BCheckSite%5D=Draft&filters%5BReason%5D=BROKENFILE' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/reports/show/SilverStripe-CMS-Reports-BrokenLinksReport/EditForm/field/Report/export
+admin /admin/reports/show/SilverStripe-Reports-SecurityReport-Reports-UserSecurityReport/EditForm/field/Report/export
+admin /admin/reports/show/SilverStripe-Reports-SecurityReport-Reports-UserSecurityReport/EditForm/field/Report/print
+admin /admin/reports/show/SilverStripe-Reports-SiteWideContentReport-Reports-SitewideContentReport/EditForm/field/Report-Pages/print
+admin /admin/reports/show/SilverStripe-Reports-SiteWideContentReport-Reports-SitewideContentReport/EditForm/field/Report-Pages/export
+admin /admin/reports/show/SilverStripe-Reports-SiteWideContentReport-Reports-SitewideContentReport/EditForm/field/Report-Files/print
+admin /admin/reports/show/SilverStripe-Reports-SiteWideContentReport-Reports-SitewideContentReport/EditForm/field/Report-Files/export
+# GridFieldDetailForm_ItemRequest: read-only member detail (sudo mode), view/edit, pjax, breadcrumbs, neighbouring records, 404, editor 403
+admin /admin/security/users/EditForm/field/users/item/2 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/users/EditForm/field/users/item/2
+admin /admin/security/users/EditForm/field/users/item/1/view -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/roles/EditForm/field/roles/item/1 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/users/EditForm/field/users/item/99 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/users/EditForm/field/users/item/2/view -H 'X-Pjax: CurrentForm,Breadcrumbs' -H 'X-Requested-With: XMLHttpRequest'
+editor /admin/security/users/EditForm/field/users/item/2 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/security/users/EditForm/field/users/item/2/view?gridState-users-0=%7B%22Readonly%22%3Atrue%7D' -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/security/users/EditForm/field/users/item/2/view?gridState-users-0=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22Email%22%7D%7D' -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/security/users/EditForm/field/users/item/1/view?foo=bar' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/users/EditForm/field/users/item/2/edit -H 'X-Pjax: Breadcrumbs,ValidationResult' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/users/EditForm/field/users/item/2/edit -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/users/EditForm/field/users/item/1/view
+admin /admin/security/users/EditForm/field/users/item/1 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/users/EditForm/field/users/item/2/foo -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/security/users/EditForm/field/users/item/1/view?gridState-users-0=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22Email%22%2C%22SortDirection%22%3A%22desc%22%7D%7D' -H 'X-Requested-With: XMLHttpRequest'
+editor /admin/security/users -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+editor /admin/security/users -H 'X-Requested-With: XMLHttpRequest'
+editor /admin/security/users/EditForm/field/users/item/2
+# Group and role detail (Group/PermissionRole::getCMSFields, read-only without sudo mode, nested GridField of members);
+# roles and the "Senior Authors" subgroup from tools/seed-roles.php
+admin /admin/security/groups/EditForm/field/groups/item/1 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/groups/EditForm/field/groups/item/2 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/groups/EditForm/field/groups/item/3 -H 'X-Pjax: CurrentForm,Breadcrumbs' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/groups/EditForm/field/groups/item/3/view -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/groups/EditForm/field/groups/item/3/edit -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/groups/EditForm/field/groups/item/1
+admin /admin/security/groups/EditForm/field/groups/item/99 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+editor /admin/security/groups/EditForm/field/groups/item/1 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/roles/EditForm/field/roles/item/1 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/roles/EditForm/field/roles/item/2/view -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/roles/EditForm/field/roles/item/2
+# nested GridField (group Members, gridState-Members-1) and the state of other GridFields in previous/next links
+admin /admin/security/groups/EditForm/field/groups/item/1/ItemEditForm/field/Members/item/2 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/groups/EditForm/field/groups/item/1/ItemEditForm/field/Members/item/2/view -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/security/groups/EditForm/field/groups/item/1/ItemEditForm/field/Members/item/2/view?gridState-groups-0=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22Title%22%7D%7D' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/groups/EditForm/field/groups/item/1/ItemEditForm/field/Members/item/1 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/groups/EditForm/field/groups/item/1/ItemEditForm/field/Members/item/2
+admin '/admin/security/users/EditForm/field/users/item/2/view?gridState-groups-0=%7B%22GridFieldSortableHeader%22%3A%7B%22SortColumn%22%3A%22Title%22%7D%7D' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/1 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/1
+admin /admin/pages/edit/show/1 -H 'X-Pjax: Content' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/settings/show/1 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/settings/show/2 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/settings/show/19 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/settings/show/1
+admin /admin/pages/edit/show/2 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/6 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/4 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/14 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/16 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/14
+# HTMLEditorField::setValue(): regenerate_html_links() ([image] src, HTML as after ShortcodeParser)
+admin /admin/pages/edit/show/13 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/21 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/23 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+# Files: AssetAdminOpen apiRead (url_handlers `GET api/read/$ID!`)
+admin /admin/assets-open/api/read/0
+admin /admin/assets-open/api/read/1
+admin /admin/assets-open/api/read/2
+admin /admin/assets-open/api/read/5
+admin /admin/assets-open/api/read/999
+admin /admin/assets-open/api/read/abc
+admin /admin/assets-open/api/read
+admin /admin/assets-open/api/read/1?sort=foo,asc
+admin /admin/assets-open/api/read/1?page=x
+admin /admin/assets-open/api/read/1?page=2
+admin '/admin/assets-open/api/read/1?sort=lastEdited,desc&page=1'
+admin '/admin/assets-open/api/read/0?filter=1'
+admin -g '/admin/assets-open/api/read/0?filter[name]=photo'
+admin -g '/admin/assets-open/api/read/0?filter[appCategory]=IMAGE'
+admin -g '/admin/assets-open/api/read/0?filter[appCategory]=FOO'
+admin -g '/admin/assets-open/api/read/1?filter[currentFolderOnly]=1&filter[name]=members'
+admin -g '/admin/assets-open/api/read/0?filter[id]=77'
+admin -g '/admin/assets-open/api/read/0?filter[anyChildId]=3'
+admin -g '/admin/assets-open/api/read/0?filter[lastEditedFrom]=2026-12-02&filter[createdTo]=2030-01-01'
+editor /admin/assets-open/api/read/0
+editor /admin/assets-open/api/read/1
+editor /admin/assets-open/api/read/6
+admin -X POST /admin/assets-open/api/read/1
+# Files: AssetAdmin apiHistory (`GET api/history`)
+admin /admin/assets/api/history?fileId=2
+admin /admin/assets/api/history?fileId=5
+admin /admin/assets/api/history?fileId=4
+editor /admin/assets/api/history?fileId=4
+admin /admin/assets/api/history?fileId=1
+admin /admin/assets/api/history
+admin /admin/assets/api/history?fileId=abc
+admin /admin/assets/api/history?fileId=999
+admin -X POST /admin/assets/api/history?fileId=2
+editor /admin/assets/api/history?fileId=2
+admin /admin/assets/api/read/1
+# Files: FormSchema of the file detail (AssetAdmin fileEditForm)
+admin /admin/assets/schema/fileEditForm/2 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/fileEditForm/1 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/fileEditForm/4 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/fileEditForm/5 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/fileEditForm/6 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/fileEditForm/3 -H 'X-FormSchema-Request: schema,state,errors'
+admin /admin/assets/schema/fileEditForm/2 -H 'X-FormSchema-Request: state'
+admin /admin/assets/schema/fileEditForm/2
+admin /admin/assets/schema/fileEditForm/999 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/fileEditForm/abc -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/fileEditForm -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/nope/2 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/fileEditForm/2/3/4 -H 'X-FormSchema-Request: schema,state'
+editor /admin/assets/schema/fileEditForm/2 -H 'X-FormSchema-Request: schema,state'
+editor /admin/assets/schema/fileEditForm/6 -H 'X-FormSchema-Request: schema,state'
+# Files: FormSchema of the new folder form (AssetAdmin folderCreateForm)
+admin /admin/assets/schema/folderCreateForm/1 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/folderCreateForm/0 -H 'X-FormSchema-Request: schema,state'
+admin /admin/assets/schema/folderCreateForm -H 'X-FormSchema-Request: schema,state'
+editor /admin/assets/schema/folderCreateForm/1 -H 'X-FormSchema-Request: schema,state'
+# version history (HistoryViewerController api/read)
+admin '/admin/historyviewer/api/read?id=2&dataClass=Page'
+admin '/admin/historyviewer/api/read?id=16&dataClass=SilverStripe%5CCMS%5CModel%5CVirtualPage'
+admin '/admin/historyviewer/api/read?id=8&dataClass=Page&page=2'
+admin '/admin/historyviewer/api/read?id=20&dataClass=SilverStripe%5CCMS%5CModel%5CSiteTree'
+editor '/admin/historyviewer/api/read?id=11&dataClass=Page'
+editor '/admin/historyviewer/api/read?id=17&dataClass=Page'
+admin '/admin/historyviewer/api/read?id=9999&dataClass=Page'
+admin '/admin/historyviewer/api/read?id=0&dataClass=Page'
+admin '/admin/historyviewer/api/read?id=2&dataClass=Nope'
+admin '/admin/historyviewer/api/read?id=1&dataClass=SilverStripe%5CSecurity%5CGroup'
+admin '/admin/historyviewer/api/read?id=2&dataClass=SilverStripe%5CCMS%5CModel%5CRedirectorPage'
+admin /admin/historyviewer/api/revert
+admin /admin/pages/edit/EditForm/16/field/CopyContentFromID/tree -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/EditForm/16/field/CopyContentFromID/tree/2 -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/pages/edit/EditForm/14/field/LinkToID/tree?search=serv' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/settings/EditForm/1/field/ParentID/tree -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/settings/EditForm/1/field/ViewerGroups/tree -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/pages/settings/EditForm/1/field/EditorGroups/tree?forceValue=1,2' -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/pages/settings/EditForm/1/field/ViewerMembers/search?term=a' -H 'X-Requested-With: XMLHttpRequest'
+admin '/admin/pages/settings/EditForm/1/field/ViewerMembers/search?term=a' -H 'X-Requested-With: XMLHttpRequest' -H 'X-SecurityID: @TOKEN@'
+admin '/admin/pages/settings/EditForm/1/field/EditorMembers/search?term=ad%20ex' -H 'X-Requested-With: XMLHttpRequest' -H 'X-SecurityID: @TOKEN@'
+admin /admin/pages/edit/EditForm/16/field/Nope/tree -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/EditForm/16/field/Title/tree -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/EditForm/16/field/CopyContentFromID/nope -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/EditForm/16/field/CopyContentFromID/tree
+admin /admin/pages/edit/EditForm/999/field/CopyContentFromID/tree -H 'X-Requested-With: XMLHttpRequest'
+editor /admin/pages/settings/EditForm/1/field/ViewerGroups/tree -H 'X-Requested-With: XMLHttpRequest'
+# GridField::index() lazy-load (Dependent pages), field URL without a field
+admin /admin/pages/edit/EditForm/6/field/DependentPages -H 'X-Pjax: CurrentField' -H 'X-Requested-With: XMLHttpRequest' --data 'SecurityID=@TOKEN@'
+admin /admin/pages/edit/EditForm/6/field/DependentPages -H 'X-Pjax: CurrentField' -H 'X-Requested-With: XMLHttpRequest' --data 'SecurityID=@TOKEN@' --data-urlencode 'DependentPages[GridState]={"GridFieldSortableHeader":{"SortColumn":"Title"}}'
+admin /admin/pages/edit/EditForm/6/field/DependentPages -H 'X-Pjax: CurrentField' -H 'X-Requested-With: XMLHttpRequest' --data 'SecurityID=@TOKEN@' --data-urlencode 'DependentPages[GridState]={"GridFieldFilterHeader":{"Columns":{"Title":"Ab"}}}'
+admin /admin/pages/edit/EditForm/6/field/DependentPages -H 'X-Pjax: CurrentField' -H 'X-Requested-With: XMLHttpRequest' --data 'SecurityID=bad'
+admin /admin/pages/edit/EditForm/6/field/DependentPages -H 'X-Pjax: CurrentField'
+admin /admin/pages/edit/EditForm/6/field/DependentPages --data 'SecurityID=@TOKEN@'
+admin /admin/pages/edit/EditForm/2/field/DependentPages -H 'X-Pjax: CurrentField' -H 'X-Requested-With: XMLHttpRequest' --data 'SecurityID=@TOKEN@'
+admin /admin/pages/edit/EditForm/1/field/DependentPages -H 'X-Pjax: CurrentField' -H 'X-Requested-With: XMLHttpRequest' --data 'SecurityID=@TOKEN@'
+# HistoryViewerController::schema(): versionForm / compareForm (DataObjectVersionFormFactory, DiffField)
+admin '/admin/historyviewer/schema/versionForm?RecordClass=Page&RecordID=2&RecordVersion=1' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/versionForm?RecordClass=Page&RecordID=2&RecordVersion=1'
+admin '/admin/historyviewer/schema/versionForm?RecordClass=Page&RecordID=8&RecordVersion=2' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/versionForm?RecordClass=SilverStripe%5CCMS%5CModel%5CVirtualPage&RecordID=16&RecordVersion=1' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/versionForm?RecordClass=Page&RecordID=2&RecordVersion=999' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/versionForm?RecordClass=Page&RecordID=2' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/versionForm?RecordClass=Nope&RecordID=2&RecordVersion=1' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/versionForm?RecordClass=Page&RecordID=2&RecordDate=2020-01-01' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/versionForm?RecordClass=Page&RecordID=2&RecordVersion=1&RecordDate=nonsense' -H 'X-FormSchema-Request: schema,state'
+editor '/admin/historyviewer/schema/versionForm?RecordClass=Page&RecordID=17&RecordVersion=1' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/compareForm?RecordClass=Page&RecordID=2&RecordVersionFrom=1&RecordVersionTo=3' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/compareForm?RecordClass=Page&RecordID=8&RecordVersionFrom=1&RecordVersionTo=2' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/compareForm?RecordClass=Page&RecordID=2&RecordVersionFrom=1&RecordVersionTo=99' -H 'X-FormSchema-Request: schema,state'
+admin '/admin/historyviewer/schema/fooForm' -H 'X-FormSchema-Request: schema,state'
+# AssetAdmin::legacyRedirectForEditView (EditForm/field/File/item/$FileID/$Action)
+admin /admin/assets/EditForm/field/File/item/2/edit
+admin /admin/assets/EditForm/field/File/item/2/edit -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm'
+admin /admin/assets/EditForm/field/File/item/1
+admin /admin/assets/EditForm/field/File/item/999/edit
+admin /admin/assets/EditForm/field/File/item/abc
+# CMSProfileController (/admin/myprofile)
+admin /admin/myprofile
+admin /admin/myprofile -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: CurrentForm,Breadcrumbs'
+editor /admin/myprofile
+# CMSMain::ListViewForm() with search (SiteTreeSearchContext, CMSSiteTreeFilter)
+admin '/admin/pages?view=listview&q%5Bq%5D=about'
+admin '/admin/pages?view=listview&q%5Bq%5D=us%20page'
+admin '/admin/pages/listview?q%5Bq%5D=' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages/listview?q%5BFilterClass%5D=SilverStripe%5CCMS%5CControllers%5CCMSSiteTreeFilter_StatusDraftPages' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages/listview?q%5BFilterClass%5D=SilverStripe%5CCMS%5CControllers%5CCMSSiteTreeFilter_PublishedPages' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages/listview?q%5BFilterClass%5D=SilverStripe%5CCMS%5CControllers%5CCMSSiteTreeFilter_DeletedPages&q%5BClassName%5D=Page' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages/listview?q%5BClassName%5D=SilverStripe%5CCMS%5CModel%5CRedirectorPage' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+admin '/admin/pages/listview?q%5BLastEdited_SearchFrom%5D=2000-01-01&q%5Bq%5D=web' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+editor '/admin/pages/listview?q%5Bq%5D=page' -H 'X-Requested-With: XMLHttpRequest' -H 'X-Pjax: ListViewForm'
+# SiteTreeURLSegmentField::suggest()
+admin '/admin/pages/edit/EditForm/2/field/URLSegment/suggest?value=Contact%20Us'
+admin '/admin/pages/edit/EditForm/2/field/URLSegment/suggest?value=About%20Us'
+admin '/admin/pages/edit/EditForm/7/field/URLSegment/suggest?value=Smørrebrød%20crème'
+admin '/admin/pages/edit/EditForm/1/field/URLSegment/suggest?value=admin'
+admin '/admin/pages/edit/EditForm/2/field/URLSegment/suggest'
+admin '/admin/pages/edit/EditForm/2/field/URLSegment/foo?value=x'
+# LeftAndMain::printable(): setActions(null) is a TypeError in SS6 – 500 (static error-500.html outside ajax)
+admin /admin/pages/printable
+admin /admin/security/printable
+admin /admin/settings/printable
+admin /admin/myprofile/printable
+admin /admin/archive/printable
+admin /admin/assets/printable
+admin /admin/reports/printable
+admin /admin/pages/printable -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/security/printable/5
+editor /admin/pages/printable
+admin /admin/pages/printable/9999
+admin /admin/assets/printable/1
+admin /admin/myprofile/printable/2
+admin /admin/security/printable?ID=9999
+editor /admin/security/printable
+# GridFieldFilterHeader GET SearchForm → SearchContextForm, FormRequestHandler::getSchema (SearchContext::getSearchFields)
+admin /admin/security/users/EditForm/field/users/SearchForm/schema -H 'X-FormSchema-Request: schema,state'
+admin /admin/security/groups/EditForm/field/groups/SearchForm/schema -H 'X-FormSchema-Request: schema,state'
+admin /admin/security/roles/EditForm/field/roles/SearchForm/schema -H 'X-FormSchema-Request: schema'
+admin /admin/security/users/EditForm/field/users/SearchForm/schema
+admin /admin/security/users/EditForm/field/users/SearchForm/schema -H 'X-FormSchema-Request: state,errors'
+admin /admin/security/users/EditForm/field/users/SearchForm
+admin /admin/security/users/EditForm/field/users/SearchForm/foo
+admin /admin/security/users/EditForm/field/users/SearchForm/schema/x
+admin /admin/security/users/EditForm/field/users/foo
+admin /admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/SearchForm/schema -H 'X-FormSchema-Request: schema,state'
+admin /admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/SearchForm/schema -H 'X-FormSchema-Request: schema,state' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/foo
+editor /admin/security/users/EditForm/field/users/SearchForm/schema -H 'X-FormSchema-Request: schema'

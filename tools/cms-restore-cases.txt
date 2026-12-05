@@ -1,0 +1,13 @@
+# CMSMain::restore() / revert() on the state from tools/cms-restore-flow.sh (12 and 7 with children archived, 10 deleted from draft only)
+restore archived|/admin/pages/edit/EditForm/12|ID=12&action_restore=1&SecurityID=@TOKEN@|ajax pjax
+restore under archived parent|/admin/pages/edit/EditForm/8|ID=8&action_restore=1&SecurityID=@TOKEN@|ajax pjax
+restore parent|/admin/pages/edit/EditForm/7|ID=7&action_restore=1&SecurityID=@TOKEN@|ajax pjax
+restore editor|/admin/pages/edit/EditForm/12|ID=12&action_restore=1&SecurityID=@TOKEN@|ajax pjax editor
+restore bad ID|/admin/pages/edit/EditForm/12|ID=abc&action_restore=1&SecurityID=@TOKEN@|ajax pjax
+restore without ajax|/admin/pages/edit/EditForm/12|ID=12&action_restore=1&SecurityID=@TOKEN@|
+revert deleted from draft|/admin/pages/edit/EditForm/10|ID=10&action_revert=1&SecurityID=@TOKEN@|ajax pjax
+revert editor|/admin/pages/edit/EditForm/10|ID=10&action_revert=1&SecurityID=@TOKEN@|ajax pjax editor
+revert changed|/admin/pages/edit/EditForm/2|ID=2&action_revert=1&SecurityID=@TOKEN@|ajax pjax
+revert archived|/admin/pages/edit/EditForm/12|ID=12&action_revert=1&SecurityID=@TOKEN@|ajax pjax
+revert without ID|/admin/pages/edit/EditForm/10|action_revert=1&SecurityID=@TOKEN@|ajax pjax
+revert nonexistent|/admin/pages/edit/EditForm/999|ID=999&action_revert=1&SecurityID=@TOKEN@|ajax pjax

@@ -1,0 +1,15 @@
+# ArchiveAdmin on the state from tools/cms-restore-flow.sh (12 and 7 with children 8, 9 archived): list, item preview,
+# ArchiveRestoreAction::doRestore (CASES=$PWD/tools/archive-restore-cases.txt tools/cms-restore-flow.sh)
+archive list|/admin/archive/SilverStripe-CMS-Model-SiteTree||get
+archive list pjax|/admin/archive/SilverStripe-CMS-Model-SiteTree||get ajax pjax
+preview archived|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/12/view||get
+preview archived pjax|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/12/view||get ajax pjax
+preview child of archived parent|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/8/view||get ajax pjax
+preview parent|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/7/view||get ajax pjax
+preview nonexistent|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/999/view||get ajax pjax
+preview editor|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/12/view||get ajax pjax editor
+item without action|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/12||get ajax pjax
+restore archived|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/12/ItemEditForm|@ITEM:/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/12/view@action_doRestore=1|ajax pjax
+restore under archived parent|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/8/ItemEditForm|@ITEM:/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/8/view@action_doRestore=1|ajax pjax
+restore parent|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/7/ItemEditForm|@ITEM:/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/7/view@action_doRestore=1|ajax pjax
+restore without ajax|/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/12/ItemEditForm|@ITEM:/admin/archive/SilverStripe-CMS-Model-SiteTree/EditForm/field/Pages/item/12/view@action_doRestore=1|

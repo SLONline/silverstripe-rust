@@ -1,0 +1,14 @@
+SilverStripe\Security\LoginAttempt	1	{"__form":true}
+SilverStripe\Security\LoginAttempt	0	{"__form":true}
+SilverStripe\Security\MemberPassword	1	{"__form":true}
+SilverStripe\Security\Permission	1	{"__form":true}
+SilverStripe\Security\Permission	0	{"__form":true}
+SilverStripe\Security\RememberLoginHash	1	{"__form":true}
+SilverStripe\Assets\Shortcodes\FileLink	1	{"__form":true}
+SilverStripe\CMS\Model\SiteTreeLink	1	{"__form":true}
+SilverStripe\Security\PermissionRoleCode	1	{"__form":true}
+SilverStripe\Security\PermissionRoleCode	0	{"__form":true}
+SilverStripe\Versioned\ChangeSet	1	{"__form":true}
+SilverStripe\Versioned\ChangeSet	0	{"__form":true}
+SilverStripe\Assets\Shortcodes\FileLink	1	{"__form":true,"__readonly":true}
+SilverStripe\Security\Permission	1	{"__form":true,"__readonly":true}

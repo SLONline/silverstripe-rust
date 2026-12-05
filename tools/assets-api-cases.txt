@@ -1,0 +1,76 @@
+# GET API and FormSchema of the Files section – JARS=… tools/assets-api-compare.sh
+# api/readDescendantCounts
+counts folder|/admin/assets/api/readDescendantCounts?ids[]=1
+counts file and folder|/admin/assets/api/readDescendantCounts?ids[]=3&ids[]=1
+counts with keys|/admin/assets/api/readDescendantCounts?ids[a]=4&ids[b]=2
+counts empty|/admin/assets/api/readDescendantCounts?ids[]=
+counts zero|/admin/assets/api/readDescendantCounts?ids[]=0
+counts nonexistent|/admin/assets/api/readDescendantCounts?ids[]=999
+counts string|/admin/assets/api/readDescendantCounts?ids=1
+counts without ids|/admin/assets/api/readDescendantCounts
+counts non-number|/admin/assets/api/readDescendantCounts?ids[]=1x
+counts editor|/admin/assets/api/readDescendantCounts?ids[]=1|editor
+# api/readLiveOwnerCounts
+owners files|/admin/assets/api/readLiveOwnerCounts?ids[]=4&ids[]=3&ids[]=2
+owners single|/admin/assets/api/readLiveOwnerCounts?ids[]=4
+owners folder|/admin/assets/api/readLiveOwnerCounts?ids[]=1
+owners duplicate|/admin/assets/api/readLiveOwnerCounts?ids[]=4&ids[]=4
+owners nonexistent|/admin/assets/api/readLiveOwnerCounts?ids[]=4&ids[]=999
+owners without ids|/admin/assets/api/readLiveOwnerCounts
+owners editor|/admin/assets/api/readLiveOwnerCounts?ids[]=4|editor
+# api/readUsage
+readUsage file|/admin/assets/api/readUsage/4
+readUsage folder|/admin/assets/api/readUsage/1
+readUsage nonexistent|/admin/assets/api/readUsage/999
+readUsage zero|/admin/assets/api/readUsage/0
+readUsage text|/admin/assets/api/readUsage/abc
+readUsage without ID|/admin/assets/api/readUsage
+# forms (schema)
+schema fileEditForm|/admin/assets/schema/fileEditForm/4
+schema fileEditForm image|/admin/assets/schema/fileEditForm/3
+schema folderCreateForm|/admin/assets/schema/folderCreateForm/1
+schema moveForm|/admin/assets/schema/moveForm/3
+schema moveForm folder|/admin/assets/schema/moveForm/1
+schema fileSelectForm|/admin/assets/schema/fileSelectForm/3
+schema fileSelectForm file|/admin/assets/schema/fileSelectForm/4
+schema fileInsertForm image|/admin/assets/schema/fileInsertForm/3
+schema fileInsertForm file|/admin/assets/schema/fileInsertForm/4
+schema fileEditorLinkForm|/admin/assets/schema/fileEditorLinkForm/4
+schema fileEditorLinkForm image|/admin/assets/schema/fileEditorLinkForm/3
+schema fileInsertForm selected|/admin/assets/schema/fileInsertForm/3?fileSelected=1
+schema fileSelectForm selected|/admin/assets/schema/fileSelectForm/3?fileSelected
+schema fileEditorLinkForm link text|/admin/assets/schema/fileEditorLinkForm/4?requireLinkText=1
+schema fileInsertForm link text|/admin/assets/schema/fileInsertForm/4?requireLinkText=0
+schema fileInsertForm folder|/admin/assets/schema/fileInsertForm/1
+schema fileSelectForm editor|/admin/assets/schema/fileSelectForm/3|editor
+schema fileInsertForm nonexistent|/admin/assets/schema/fileInsertForm/999
+schema fileHistoryForm|/admin/assets/schema/fileHistoryForm/3/1
+schema fileHistoryForm file|/admin/assets/schema/fileHistoryForm/4/1
+schema fileHistoryForm without version|/admin/assets/schema/fileHistoryForm/4
+schema fileSearchForm|/admin/assets/schema/fileSearchForm
+schema fileSearchForm folder|/admin/assets/schema/fileSearchForm/1
+# other URLs
+show edit|/admin/assets/show/1/edit/3
+fileSearchForm GET|/admin/assets/fileSearchForm
+api history|/admin/assets/api/history?fileId=3
+schema moveForm without ID|/admin/assets/schema/moveForm
+moveForm tree|/admin/assets/moveForm/3/field/FolderID/tree
+moveForm node tree|/admin/assets/moveForm/3/field/FolderID/tree/1
+fileEditForm tree|/admin/assets/fileEditForm/4/field/ParentID/tree
+fileEditForm tree search|/admin/assets/fileEditForm/4/field/ParentID/tree?search=Upl
+fileEditForm field without action|/admin/assets/fileEditForm/4/field/ParentID
+fileEditForm unknown field|/admin/assets/fileEditForm/4/field/Nope/tree
+fileEditForm field bad action|/admin/assets/fileEditForm/4/field/ParentID/x
+folderCreateForm tree|/admin/assets/folderCreateForm/1/field/ParentID/tree
+schema fileHistoryForm version 2|/admin/assets/schema/fileHistoryForm/3/2
+schema fileHistoryForm nonexistent version|/admin/assets/schema/fileHistoryForm/3/99
+schema fileHistoryForm zero|/admin/assets/schema/fileHistoryForm/0/1
+schema fileHistoryForm folder|/admin/assets/schema/fileHistoryForm/1/1
+schema fileHistoryForm editor|/admin/assets/schema/fileHistoryForm/3/1|editor
+# UsedOnTable usage (findAllRelatedData)
+usage pdf (page and redirect)|/admin/assets/fileEditForm/4/field/UsedOnTable/usage
+usage image|/admin/assets/fileEditForm/3/field/UsedOnTable/usage
+usage folder|/admin/assets/fileEditForm/1/field/UsedOnTable/usage
+usage nonexistent|/admin/assets/fileEditForm/999/field/UsedOnTable/usage
+usage bad action|/admin/assets/fileEditForm/4/field/UsedOnTable/x
+usage editor|/admin/assets/fileEditForm/4/field/UsedOnTable/usage|editor

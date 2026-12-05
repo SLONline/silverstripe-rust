@@ -1,0 +1,28 @@
+[package]
+name = "silverstripe-framework"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+config.workspace = true
+html5.workspace = true
+dom-crawler.workspace = true
+email-validator.workspace = true
+php-memcached.workspace = true
+symfony-cache.workspace = true
+php-redis.workspace = true
+embed.workspace = true
+bcrypt.workspace = true
+chrono.workspace = true
+md-5.workspace = true
+mysql.workspace = true
+regex.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+sea-query.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+yaml-rust2.workspace = true
+libc = "0.2"

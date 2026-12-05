@@ -1,0 +1,10 @@
+HTTP/1.1 404 Not Found
+Server: nginx/1.29.4
+Date: Wed, 02 Dec 2026 14:44:58 GMT
+Content-Type: text/html; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+X-Powered-By: PHP/8.5.3
+vary: X-Forwarded-Protocol
+cache-control: no-cache, no-store, must-revalidate
+

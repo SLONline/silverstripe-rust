@@ -1,0 +1,507 @@
+new SilverStripe\Security\Group Title="Rust group" Description="Description"
+write $1
+----
+new SilverStripe\Security\Group Title="Second Group & co."
+write $1
+set $1 Description="change"
+write $1
+write $1
+----
+get SilverStripe\Security\Group 1
+set $1 Title="Content Authors 2"
+write $1
+----
+new SilverStripe\Security\Group Title="To delete"
+write $1
+delete $1
+----
+new SilverStripe\Security\Group Title="Administrators"
+write $1
+----
+new SilverStripe\Security\Group Title="Content Authors!"
+write $1
+new SilverStripe\Security\Group Title="Crème Ünïcode Øre" Code="Cüstom cöde"
+write $2
+----
+get SilverStripe\Security\Group 1
+delete $1
+----
+new SilverStripe\Security\Group Title="Subgroup" ParentID=2
+write $1
+----
+new SilverStripe\Security\Group Title="Parent"
+write $1
+new SilverStripe\Security\Group Title="Child" Parent=3
+write $2
+get SilverStripe\Security\Group 1
+set $3 ParentID=3
+write $3
+get SilverStripe\Security\Group 3
+delete $4
+----
+new SilverStripe\Security\Permission Code=CMS_ACCESS_Foo GroupID=1
+write $1
+set $1 Type=-1 Arg=""
+write $1
+----
+new SilverStripe\Security\Group Title="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+write $1
+----
+get SilverStripe\Security\Group 2
+set $1 Title=Administrators Locked=1 Sort=5 Description=""
+write $1
+----
+new SilverStripe\Security\Group Title="Bad values" Locked=yes
+write $1
+set $1 Locked=true Sort=abc
+write $1
+set $1 Sort=-7 ParentID=""
+write $1
+----
+new SilverStripe\Security\Permission Code=X GroupID=-1
+write $1
+set $1 GroupID=2 Arg=5
+write $1
+delete $1
+
+----
+# new page in Stage
+stage Stage
+new Page Title="New page"
+write $1
+show $1 Version URLSegment Sort Title CanViewType ShowInMenus
+----
+# publishing a new page
+stage Stage
+new Page Title="Published" ParentID=6
+write $1
+publish $1
+show $1 Version URLSegment Sort
+----
+# editing and publishing an existing one
+stage Stage
+get Page 2
+set $1 Title="About Us 2" Content="<p>Hello</p>"
+write $1
+show $1 Version URLSegment
+publish $1
+show $1 Version
+----
+# URLSegment collision, empty title, reserved segments
+stage Stage
+new Page Title="About Us"
+write $1
+new Page
+write $2
+new Page Title="admin"
+write $3
+new Page Title="Index" ParentID=6
+write $4
+new Page Title="Link" ParentID=2
+write $5
+show $1 URLSegment
+show $2 URLSegment Title
+show $3 URLSegment
+show $4 URLSegment
+show $5 URLSegment
+----
+# unpublish
+stage Stage
+get Page 3
+unpublish $1
+unpublish $1
+show $1 Version
+----
+# archive of a tree (children)
+stage Stage
+new Page Title="Parent"
+write $1
+publish $1
+new Page Title="Child" ParentID=24
+write $2
+publish $2
+show $2 ParentID
+archive $1
+show $1 Version ID
+get Page 8
+archive $3
+----
+# delete in Stage and deleteFromStage Live
+stage Stage
+get Page 18
+deleteFromStage $1 Live
+show $1 Version
+get Page 20
+delete $2
+----
+# copyToStage and writeToStage, write without changes
+stage Stage
+get Page 19
+copyToStage $1 Live Stage
+get Page 1
+write $2
+show $2 Version
+writeToStage $2 Live
+show $2 Version
+----
+# write in Live
+stage Live
+get Page 13
+set $1 MenuTitle="Links"
+write $1
+show $1 Version
+----
+# redirector and error page
+stage Stage
+new SilverStripe\CMS\Model\RedirectorPage Title="Redirect" LinkToID=999
+write $1
+show $1 HasBrokenLink RedirectionType
+new SilverStripe\ErrorPage\ErrorPage Title="Error"
+write $2
+show $2 ErrorCode ShowInMenus URLSegment
+delete $1
+
+----
+# archive of a page that other pages link to
+stage Stage
+get Page 7
+archive $1
+show $1 Version ID
+----
+# new page with links and files
+stage Stage
+new Page Title="Links 2" Content="<p><a href=\"[sitetree_link,id=2]\">a</a> <a href=\"[sitetree_link,id=777]\" class=\"x\">b</a> <a href=\"[file_link,id=4]\">f</a> <a href=\"[file_link,id=9999]\">g</a> [image src=\"/x.jpg\" id=\"3\"] <a href=\"#anchor\">k</a> <a href=\"\">e</a> <a name=\"anchor\"></a> <a href=\"[sitetree_link,id=13]#no\">n</a></p>"
+write $1
+show $1 Content HasBrokenLink HasBrokenFile
+set $1 Content="<p><a href=\"[sitetree_link,id=3]\">c</a></p>"
+write $1
+show $1 Content
+publish $1
+----
+# editing a page with links, write in Live
+stage Stage
+get Page 13
+write $1
+show $1 Content Version
+get SilverStripe\CMS\Model\SiteTree 21
+set $2 Title="Files 2"
+write $2
+show $2 Content HasBrokenFile
+delete $2
+----
+# publishRecursive of an edited page
+stage Stage
+get Page 2
+set $1 Title="About Us 2"
+write $1
+publishRecursive $1
+show $1 Version Title
+----
+# publishRecursive of a new page, then archive (deleteFromChangeSets)
+stage Stage
+new Page Title="New published"
+write $1
+publishRecursive $1
+publishRecursive $1
+archive $1
+----
+# virtual page without and with a source (owns CopyContentFrom)
+stage Stage
+new SilverStripe\CMS\Model\VirtualPage Title="Virt without source"
+write $1
+show $1 HasBrokenLink
+new SilverStripe\CMS\Model\VirtualPage CopyContentFromID=20
+write $2
+show $2 HasBrokenLink Title URLSegment Content
+publishRecursive $2
+set $2 CopyContentFromID=16
+show $2 CopyContentFromID
+----
+# draft-only page with a virtual page on live (cascade_deletes VirtualPages)
+stage Stage
+get Page 2
+publishRecursive $1
+get SilverStripe\CMS\Model\VirtualPage 16
+deleteFromStage $2 Stage
+get Page 2
+set $3 Title="Again"
+write $3
+publishRecursive $3
+----
+# rollback to a version number and to Live, getAtVersion, version history
+stage Stage
+get Page 2
+versions $1
+getAtVersion $1 1
+show $2 Title Version Content
+getAtVersion $1 Live
+show $3 Title Version Content
+rollback $1 1
+show $4 Title Version Content
+versions $1
+rollback $1 Live
+show $5 Title Version Content
+getAtVersion $1 99
+----
+# rollback of an edited and published page, then of an archived page
+stage Stage
+get Page 3
+set $1 Title="Contact 2"
+write $1
+publishRecursive $1
+rollback $1 2
+show $2 Title Version
+get Page 18
+archive $3
+rollback $3 2
+show $4 Title Version
+----
+# rollback of a virtual page (owns CopyContentFrom returns to its state at the time of the version)
+stage Stage
+get Page 2
+set $1 Title="About Us change"
+write $1
+get SilverStripe\CMS\Model\VirtualPage 16
+versions $2
+rollback $2 1
+show $3 Title Version Content
+get Page 2
+show $4 Title Version Content
+----
+# publishRecursive of a page with links to files (owns FileTracking)
+stage Stage
+get SilverStripe\CMS\Model\SiteTree 21
+publishRecursive $1
+----
+# publishRecursive of a page with images, after editing the content
+stage Stage
+get SilverStripe\CMS\Model\SiteTree 21
+set $1 Title="Files 3"
+write $1
+publishRecursive $1
+show $1 Version
+----
+# get File, Image, Folder
+stage Stage
+get SilverStripe\Assets\File 4
+show $1 Name Title FileFilename FileHash ClassName ParentID Version
+get SilverStripe\Assets\Image 2
+show $2 Name ClassName
+get SilverStripe\Assets\Folder 1
+show $3 Name ClassName
+
+----
+# File: rename in draft (copy and move to protected), then publish (the live file is deleted)
+stage Stage
+get SilverStripe\Assets\File 3
+set $1 Name=photo2.jpg
+write $1
+show $1 Name Title FileFilename FileHash Version
+publish $1
+show $1 FileFilename Version
+----
+# File: new without a name (name from the title), without a file
+stage Stage
+new SilverStripe\Assets\File Title="My dōcument nº 1"
+write $1
+show $1 Name Title FileFilename ParentID
+new SilverStripe\Assets\File
+write $2
+show $2 Title
+----
+# File: a duplicate name in a folder gets -v2
+stage Stage
+new SilverStripe\Assets\File Name=brochure.pdf ParentID=1
+write $1
+show $1 Name Title
+new SilverStripe\Assets\File Name="brochure.pdf" ParentID=1
+write $2
+show $2 Name Title
+----
+# File: forbidden extension
+stage Stage
+get SilverStripe\Assets\File 4
+set $1 Name=evil.php
+write $1
+show $1 Name FileFilename
+----
+# File: name with diacritics and spaces
+stage Stage
+get SilverStripe\Assets\File 4
+set $1 Name="Nüwe  brøchüre__final.PDF"
+write $1
+show $1 Name Title FileFilename
+----
+# Folder: new folder (copy to live), move a file into it and publish
+stage Stage
+new SilverStripe\Assets\Folder Name="Docs.2024"
+write $1
+show $1 Name Title Version
+get SilverStripe\Assets\File 4
+set $2 ParentID=0
+write $2
+show $2 FileFilename
+publish $2
+----
+# Folder: renaming a folder moves its children in draft
+stage Stage
+get SilverStripe\Assets\Folder 1
+set $1 Name=Files
+write $1
+show $1 Name Title
+get SilverStripe\Assets\File 4
+show $2 FileFilename
+----
+# File: unpublish (move to protected) and archive (deletion)
+stage Stage
+get SilverStripe\Assets\File 3
+unpublish $1
+get SilverStripe\Assets\File 2
+archive $2
+----
+# File: deleting the draft of a published file
+stage Stage
+get SilverStripe\Assets\File 4
+delete $1
+----
+# Folder: deleting a folder deletes its children
+stage Stage
+get SilverStripe\Assets\Folder 1
+delete $1
+----
+# ChangeSet: changed page without a member (can* false), publish
+new SilverStripe\Versioned\ChangeSet Name="Campaign"
+write $1
+get Page 2
+addObject $1 $2
+call $1 isSynced
+call $1 hasChanges
+call $1 getDetails
+call $1 getChangesCount
+call $1 getStateLabel
+call $1 canView
+call $1 canPublish
+call $1 canRevert
+get SilverStripe\Versioned\ChangeSetItem 1
+call $3 getChangeType
+call $3 hasChange
+call $3 canPublish
+call $3 canEdit
+call $3 revert
+csPublish $1
+call $1 getStateLabel
+call $1 getDetails
+call $1 getPublisherName
+----
+# ChangeSet as admin: changed, new and archived page, publish
+member 1
+new SilverStripe\Versioned\ChangeSet Name="Admin campaign" Description="description"
+write $1
+get Page 3
+set $2 Title="Contact Us 2"
+write $2
+new Page Title="New in campaign" ParentID=6
+write $3
+get Page 7
+archive $4
+addObject $1 $2
+addObject $1 $3
+addObject $1 $4
+call $1 isSynced
+call $1 hasChanges
+call $1 getDetails
+call $1 canView
+call $1 canEdit
+call $1 canDelete
+call $1 canCreate
+call $1 canPublish
+call $1 canRevert
+csPublish $1
+call $1 getStateLabel
+call $1 getPublisherName
+show $1 State Name
+csPublish $1
+----
+# ChangeSet as editor: page and file, removal
+member 2
+new SilverStripe\Versioned\ChangeSet Name="Editor campaign"
+write $1
+get Page 2
+get SilverStripe\Assets\File 4
+set $3 Title="Brochure"
+write $3
+addObject $1 $2
+addObject $1 $3
+call $1 getChangesCount
+call $1 canPublish
+call $1 canRevert
+call $1 getDetails
+removeObject $1 $2
+call $1 getChangesCount
+call $1 getDetails
+call $1 canPublish
+csPublish $1
+call $1 getStateLabel
+----
+# ChangeSet: not written to the DB, empty, sync
+new SilverStripe\Versioned\ChangeSet Name="Empty"
+get Page 2
+addObject $1 $2
+write $1
+call $1 getDetails
+call $1 hasChanges
+call $1 isSynced
+sync $1
+removeObject $1 $2
+member 2
+call $1 canView
+call $1 canPublish
+call $1 canRevert
+csPublish $1
+call $1 getStateLabel
+----
+# ChangeSet: a file in page content as an implicit item, unsynced set
+member 2
+new SilverStripe\Versioned\ChangeSet Name="Implicit"
+write $1
+get Page 2
+set $2 Content="<p>[image src=\"/assets/Uploads/blue-sun.png\" id=\"2\"]</p>"
+write $2
+addObject $1 $2
+call $1 getChangesCount
+call $1 isSynced
+call $1 canPublish
+call $1 getDetails
+get SilverStripe\Versioned\ChangeSetItem 2
+call $3 canPublish
+call $3 getChangeType
+set $2 Content="<p>[file_link id=\"4\"]</p>"
+write $2
+call $1 isSynced
+csPublish $1
+sync $1
+call $1 isSynced
+call $1 getChangesCount
+csPublish $1
+call $1 getDetails
+----
+# ChangeSet: archived page as editor, removal with an implicit item
+member 2
+get Page 9
+set $1 Content="<p>[file_link id=\"4\"]</p>"
+write $1
+publishRecursive $1
+archive $1
+new SilverStripe\Versioned\ChangeSet Name="Archive"
+write $2
+addObject $2 $1
+call $2 getChangesCount
+call $2 hasChanges
+call $2 canPublish
+call $2 canRevert
+call $2 getDetails
+removeObject $2 $1
+call $2 getChangesCount
+member 0
+call $2 canView
+call $2 canPublish

@@ -1,0 +1,46 @@
+# cms: CMSSiteTreeFilter – list of filters and getFilteredPages() on the original data
+stage Stage
+siteTreeFilter all
+siteTreeFilter CMSSiteTreeFilter_Search
+siteTreeFilter CMSSiteTreeFilter_ChangedPages
+siteTreeFilter CMSSiteTreeFilter_DeletedPages
+siteTreeFilter CMSSiteTreeFilter_PublishedPages
+siteTreeFilter CMSSiteTreeFilter_StatusDeletedPages
+siteTreeFilter CMSSiteTreeFilter_StatusDraftPages
+siteTreeFilter CMSSiteTreeFilter_StatusRemovedFromDraftPages
+----
+# cms: CMSSiteTreeFilter after changes: changed, draft only, removed from draft, archived page
+stage Stage
+get Page 1
+set $1 Title="Home changed"
+write $1
+new Page Title=Draft
+write $2
+get Page 2
+deleteFromStage $3 Stage
+get Page 3
+archive $4
+siteTreeFilter CMSSiteTreeFilter_Search
+siteTreeFilter CMSSiteTreeFilter_ChangedPages
+siteTreeFilter CMSSiteTreeFilter_DeletedPages
+siteTreeFilter CMSSiteTreeFilter_PublishedPages
+siteTreeFilter CMSSiteTreeFilter_StatusDeletedPages
+siteTreeFilter CMSSiteTreeFilter_StatusDraftPages
+siteTreeFilter CMSSiteTreeFilter_StatusRemovedFromDraftPages
+----
+# cms: SiteTreeSearchContext – general search (q), FilterClass, ClassName, LastEdited
+stage Stage
+get Page 2
+deleteFromStage $1 Stage
+siteTreeSearch q=about
+siteTreeSearch q=us page
+siteTreeSearch q=ü
+siteTreeSearch q=services&FilterClass=SilverStripe%5CCMS%5CControllers%5CCMSSiteTreeFilter_PublishedPages
+siteTreeSearch FilterClass=SilverStripe%5CCMS%5CControllers%5CCMSSiteTreeFilter_StatusRemovedFromDraftPages
+siteTreeSearch ClassName=SilverStripe%5CCMS%5CModel%5CRedirectorPage
+siteTreeSearch ClassName=Page&q=hidden
+siteTreeSearch LastEdited_SearchFrom=2000-01-01&LastEdited_SearchTo=2100-12-31
+siteTreeSearch LastEdited_SearchTo=2000-01-01
+siteTreeSearch Title=Web
+siteTreeSearch FilterClass=Foo
+siteTreeSearch q=

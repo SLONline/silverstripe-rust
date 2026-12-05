@@ -1,0 +1,27 @@
+Hello World
+Über Straße & Co.
+a&amp;b
+  leading--dash__under.dot 
+path/with?query=1#hash:x
+Œuvre Gdańsk – smørrebrød crème
+日本語のページ
+emoji 😀 test
+tab\there+plus
+a nbsp em
+...hidden
+--x--
+file name (1).JPG
+__init__.py
+my..file...txt
+Résumé final.pdf
+.htaccess
+123
+ĞÜNEŞ Gdańsk.png
+a_b-c.d
+%20encoded%2F
+a\b\c
+x.y.z
+
+-
+Ñandú.tar.gz
+über__file--name.txt

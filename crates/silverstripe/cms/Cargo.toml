@@ -1,0 +1,24 @@
+[package]
+name = "silverstripe-cms"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+framework.workspace = true
+versioned.workspace = true
+assets.workspace = true
+asset-admin.workspace = true
+siteconfig.workspace = true
+session-manager.workspace = true
+admin.workspace = true
+versioned-admin.workspace = true
+reports.workspace = true
+chrono.workspace = true
+md-5.workspace = true
+mysql.workspace = true
+sea-query.workspace = true
+regex.workspace = true
+html5.workspace = true

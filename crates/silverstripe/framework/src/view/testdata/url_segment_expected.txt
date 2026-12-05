@@ -1,0 +1,16 @@
+hello-world	hello-world
+inelepciune-i-tiin-in-ar	%C3%AEn%C8%9Belepciune-%C8%99i-%C8%99tiin%C8%9B%C4%83-%C3%AEn-%C8%9Bar%C4%83
+ueber-strasse-and-co	%C3%BCber-stra%C3%9Fe-and-co
+fish-and-chips	fish-and-chips
+leading-and-trailing	leading-and-trailing
+a-b-c-d	a-b-c-d
+moskva-sankt-peterburg	%D0%BC%D0%BE%D1%81%D0%BA%D0%B2%D0%B0-%E2%80%93-%D1%81%D0%B0%D0%BD%D0%BA%D1%82-%D0%BF%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3
+ellinika-grammata	%CE%B5%CE%BB%CE%BB%CE%B7%CE%BD%CE%B9%CE%BA%CE%AC-%CE%B3%CF%81%CE%AC%CE%BC%CE%BC%CE%B1%CF%84%CE%B1
+pathwithquery1hashcolon	path-with-query-1-hash-colon
+nono-1-12	%C3%B1o%C3%B1o-1-1-2
+	%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E3%83%9A%E3%83%BC%E3%82%B8
+aeioue-aoa-oeij-lnszz	%C3%A0%C3%A9%C3%AE%C3%B5%C3%BC-%C3%A6%C3%B8%C3%A5-%C5%93%C4%B3-%C5%82%C5%84%C5%9B%C5%BA%C5%BC
+tab-and	tab-and
+newline	newline
+emoji-test	emoji-%F0%9F%98%80-test
+upper-lower-mixed	upper-lower-mixed

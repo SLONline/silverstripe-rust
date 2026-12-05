@@ -1,0 +1,121 @@
+# ORM\Connect: DB, MySQLDatabase, MySQLiConnector, MySQLQuery, MySQLStatement, MySQLSchemaManager
+isActive
+selected
+version
+server
+supports
+searchEngineClass
+databaseExists | ss_rust_orm_conn
+databaseExists | ss_rust_orm_conn_nope
+databaseListHas | ss_rust_orm_conn
+# queries and value types
+query SELECT 1 AS a, 1.5 AS b, 'x' AS c, NULL AS d, CAST(2 AS DECIMAL(5,2)) AS e, 1e3 AS f, CAST('2020-01-02' AS DATE) AS g
+query SELECT 1 AS a UNION SELECT 2 UNION SELECT 3
+prepared SELECT ? AS a, ? AS b, ? AS c, ? AS d, ? AS e | i:5 | f:1.25 | s:x'y | n: | b:1
+prepared SELECT ? AS a | s:
+value SELECT 42
+column SELECT 1 AS a UNION SELECT 2
+column SELECT 1 AS a, 3 AS b UNION SELECT 2, 4 | b
+map SELECT 1 AS k, 'one' AS v UNION SELECT 2, 'two'
+keyedColumn SELECT 'a' AS k UNION SELECT 'b'
+record SELECT 1 AS a, 'x' AS b
+record SELECT 1 AS a FROM DUAL WHERE 0
+rewind SELECT 1 AS a UNION SELECT 2
+# errors
+query SELEC 1
+query0 SELEC 1
+prepared SELEC ? | i:1
+query SELECT * FROM NoSuchTable
+# helpers
+inline SELECT ?, ?, ?, ?, ? | i:5 | s:a'b | b:1 | n: | f:1.5
+inline SELECT '?' , ? | s:x
+inline SELECT 'it\'s ?', ? | i:3
+placeholders 3
+placeholders 0
+placeholdersJoin , | a | b
+escape a'b"c\d
+quote a'b
+ident Foo.Bar
+ident Foo"Bar
+ident a.b.c | _
+nullCheck "Title" | 1
+nullCheck "Title" | 0
+nullSafe "A" | "B"
+comparison "Title" | ? | 1 | 0 | null | 1
+comparison "Title" | ? | 0 | 1 | 1 | 1
+comparison "Title" | 'x' | 1 | 1 | 0 | 0
+comparison "Title" | %x% | 0 | 0 | null | 0
+formattedDatetime 2020-01-02 03:04:05 | %Y-%m-%d %H:%i:%s
+formattedDatetime now | %U
+formattedDatetime "Created" | %d/%m/%Y
+interval 2020-01-02 | +1 Day
+interval "Created" | -3 months
+interval now | +2 hours
+difference 2020-01-02 | 2020-01-01
+difference "LastEdited" | now
+concat
+now
+random
+sortByField "ID" | i:3 | i:1 | i:2
+sortByField "Code" | s:b | s:a
+# transactions and locks
+tdepth
+tstart
+tdepth
+tsave sp1
+tdepth
+trollback sp1
+tdepth
+tend
+tdepth
+tend
+trollback
+tstart READ ONLY
+tend
+canLock lockA
+getLock lockA | 2
+releaseLock lockA
+releaseLock lockA
+# schema
+tableList
+createTable ConnTest | Name=varchar(50) not null default '' | Score=int(11) not null default 0 | Kind=enum('A','B') default 'A' | @NameIdx=index(Name) | @Both=unique(Name,Score)
+hasTable ConnTest
+hasTable conntest
+hasTable Nope
+tableList
+fieldList ConnTest
+indexList ConnTest
+hasField ConnTest | Score
+hasField ConnTest | Nope
+enumValues ConnTest | Kind
+createField ConnTest | Extra | varchar(20)
+alterField ConnTest | Extra | text
+renameField ConnTest | Extra | Extra2
+createIndex ConnTest | ScoreIdx | index(Score)
+fieldList ConnTest
+indexList ConnTest
+prepared INSERT INTO "ConnTest" ("Name", "Score") VALUES (?, ?) | s:a | i:1
+generatedID ConnTest
+affected
+prepared INSERT INTO "ConnTest" ("Name", "Score") VALUES (?, ?), (?, ?) | s:b | i:2 | s:c | i:3
+affected
+prepared UPDATE "ConnTest" SET "Score" = "Score" + 1 WHERE "Score" > ?  | i:1
+affected
+query SELECT "ID", "Name", "Score", "Kind" FROM "ConnTest" ORDER BY "ID"
+prepared INSERT INTO "ConnTest" ("Name", "Score") VALUES (?, ?) | s:a | i:1
+checkAndRepair ConnTest
+renameTable ConnTest | ConnTest2
+hasTable ConnTest2
+clearTable ConnTest2
+query SELECT COUNT(*) AS c FROM "ConnTest2"
+dbDataType unsigned integer
+idColumn 0 | 1
+idColumn 1 | 1
+idColumn 0 | 0
+# SSL (certificates MySQL generated in its datadir)
+sslConnect ca
+sslConnect keycert
+sslConnect ca | MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT
+sslConnect keycert | MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT
+sslConnect all | MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT
+selected

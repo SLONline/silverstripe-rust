@@ -1,0 +1,37 @@
+<% loop $Items %>$ID:$Title,<% end_loop %>
+$Items.Count $Items.First.Title $Items.Last.Title $Items.exists
+<% loop $Items.Sort('Title') %>$Title,<% end_loop %>
+<% loop $Items.Sort('Title DESC') %>$Title,<% end_loop %>
+<% loop $Items.Sort('Year', 'DESC') %>$Year-$Title,<% end_loop %>
+<% loop $Items.Sort('Price') %>$Price,<% end_loop %>
+<% loop $Items.Sort('Price desc') %>$Price,<% end_loop %>
+<% loop $Items.Limit(2) %>$Title,<% end_loop %>|<% loop $Items.Limit(3, 5) %>$Title,<% end_loop %>|<% loop $Items.Limit(2, 10) %>$Title,<% end_loop %>
+<% loop $Items.Reverse %>$Title,<% end_loop %>
+<% loop $Items.Filter('Year', 2020) %>$Title,<% end_loop %>|<% loop $Items.Filter('Year', '2021') %>$Title,<% end_loop %>
+<% loop $Items.Filter('Title', 'BETA') %>$Title,<% end_loop %>|<% loop $Items.Filter('Title:case', 'BETA') %>$Title,<% end_loop %>
+<% loop $Items.Filter('Title:PartialMatch', 'ta') %>$Title,<% end_loop %>|<% loop $Items.Filter('Title:StartsWith', 'E') %>$Title,<% end_loop %>|<% loop $Items.Filter('Title:EndsWith', 'A') %>$Title,<% end_loop %>
+<% loop $Items.Filter('Price:GreaterThan', 10) %>$Price,<% end_loop %>|<% loop $Items.Filter('Price:LessThanOrEqual', '7.5') %>$Price,<% end_loop %>
+<% loop $Items.Exclude('Year', 2021) %>$Title,<% end_loop %>|<% loop $Items.Exclude('Title:PartialMatch:not', 'a') %>$Title,<% end_loop %>
+<% loop $Items.Filter('Missing', 'x') %>$Title,<% end_loop %>|<% loop $Items.Exclude('Note', '') %>$Title,<% end_loop %>|<% loop $Items.Filter('Note', '') %>$Title,<% end_loop %>
+$Items.Find('Title', 'gamma').ID $Items.byID(4).Title [$Items.Find('Title', 'nope').ID]
+<% loop $Items.Sort('Year').Limit(3) %>$Title,<% end_loop %> $Items.Filter('Year', 2022).Count
+<% loop $Grouped.GroupedBy('Year') %>[$Year:<% loop $Children %>$Title <% end_loop %>]<% end_loop %>
+<% loop $Grouped.GroupedBy('Year', 'Items') %>[$Year:$Items.Count]<% end_loop %> $Grouped.Count $Grouped.First.Title
+$Paged.CurrentPage/$Paged.TotalPages $Paged.FirstItem-$Paged.LastItem/$Paged.TotalItems <% loop $Paged %>$Title <% end_loop %> $Paged.Count
+<% loop $Paged.Pages %>$PageNum:$Link:$CurrentBool <% end_loop %>
+$Paged.NextLink|$Paged.PrevLink|$Paged.FirstLink|$Paged.LastLink|$Paged.MoreThanOnePage|$Paged.NotFirstPage|$Paged.NotLastPage|$Paged.FirstPage|$Paged.LastPage
+<% loop $Paged.Pages(2) %>$PageNum <% end_loop %>|<% loop $Paged.PaginationSummary(2) %>[$PageNum]<% end_loop %>|<% loop $Paged.PaginationSummary %>[$PageNum:$CurrentBool]<% end_loop %>
+$Paged0.CurrentPage $Paged0.FirstItem-$Paged0.LastItem <% loop $Paged0 %>$Title <% end_loop %>[$Paged0.PrevLink] $Paged0.NextLink
+$PagedLast.CurrentPage $PagedLast.FirstItem-$PagedLast.LastItem <% loop $PagedLast %>$Title <% end_loop %>[$PagedLast.NextLink] $PagedLast.PrevLink
+<% loop $PagedLast.PaginationSummary(4) %>[$PageNum:$CurrentBool]<% end_loop %>
+<% if $Paged.MoreThanOnePage %>more<% end_if %> $Paged.First.Title $Paged.Last.Title
+$Items.map('ID','Title').Count $Items.map.Count
+<% loop $Items.map('ID','Title') %>[$Key=$Value]<% end_loop %>
+<% loop $Items.map %>[$Key=$Value]<% end_loop %>
+<% loop $Items.map('Title','Year') %>$Value.Nice,$Value.Upper;<% end_loop %>
+<% loop $Items.map('Title','Note') %>[$Value]<% if $Value %>y<% end_if %><% end_loop %>
+<% with $Items.map('ID','Title') %>$Count $exists<% end_with %>
+<% if $Items.Filter('Year', 1999).map %>yes<% else %>no<% end_if %> $Items.Filter('Year', 1999).map.Count
+<% loop $Items.map('ID','Title') %>$Value.Nice|$Value.LimitCharacters(2)|$Nice|$LimitCharacters(2)|$Me;<% end_loop %>
+<% loop $Items.map('Title','Year') %>$Nice|$Value.Nice|$Value.LimitCharacters(2)|$Me|$Formatted;<% end_loop %>
+<% loop $Items.map('Title','Price') %>$Nice|$Value.Nice|$Value|$Me;<% end_loop %>

@@ -1,0 +1,15 @@
+//! `SilverStripe\ORM\DataQueryManipulator` – changes the SQLSelect of a DataQuery when it is finalised
+//! (DataQuery::getFinalisedQuery() calls the hooks before and after augmentSQL()).
+
+use crate::orm::data_list::DataList;
+use crate::orm::data_object::OrmError;
+use crate::orm::queries::sql_select::SQLSelect;
+use crate::orm::Stage;
+
+pub trait DataQueryManipulator: std::fmt::Debug {
+    /// beforeGetFinalisedQuery($dataQuery, $queriedColumns, $sqlSelect)
+    fn before_get_finalised_query(&self, list: &DataList, stage: Stage, query: &mut SQLSelect) -> Result<(), OrmError>;
+
+    /// afterGetFinalisedQuery($dataQuery, $queriedColumns, $sqlQuery)
+    fn after_get_finalised_query(&self, list: &DataList, query: &mut SQLSelect);
+}

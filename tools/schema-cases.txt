@@ -1,0 +1,326 @@
+# DataObjectSchema
+tableName Page
+tableName SilverStripe\CMS\Model\SiteTree
+tableName SilverStripe\Security\Group
+tableName SilverStripe\CMS\Model\SiteTreeLink
+tableName SilverStripe\ORM\DataObject
+tableName NoSuchClass
+baseDataClass Page
+baseDataClass SilverStripe\ErrorPage\ErrorPage
+baseDataClass SilverStripe\Assets\Image
+baseDataClass SilverStripe\Security\Member
+baseDataClass NoSuchClass
+baseDataTable SilverStripe\Assets\Folder
+baseDataTable SilverStripe\CMS\Model\VirtualPage
+classHasTable Page
+classHasTable SilverStripe\ErrorPage\ErrorPage
+classHasTable SilverStripe\Assets\Image
+classHasTable SilverStripe\Assets\Folder
+classHasTable SilverStripe\ORM\DataObject
+tableClass SiteTree
+tableClass sitetree
+tableClass SiteTree_Live
+tableClass ErrorPage_Versions
+tableClass Group
+tableClass File_Live
+tableClass Nope
+fieldSpecs SilverStripe\CMS\Model\SiteTree
+fieldSpecs SilverStripe\CMS\Model\SiteTree 1
+fieldSpecs SilverStripe\CMS\Model\SiteTree 2
+fieldSpecs SilverStripe\CMS\Model\SiteTree 3
+fieldSpecs SilverStripe\CMS\Model\SiteTree 4
+fieldSpecs SilverStripe\CMS\Model\SiteTree 5
+fieldSpecs SilverStripe\CMS\Model\SiteTree 7
+fieldSpecs SilverStripe\ErrorPage\ErrorPage 6
+fieldSpecs SilverStripe\CMS\Model\RedirectorPage 1
+fieldSpecs SilverStripe\Assets\Image
+fieldSpecs SilverStripe\Assets\File 1
+fieldSpecs SilverStripe\Security\Member 4
+fieldSpecs SilverStripe\Security\Group
+fieldSpecs SilverStripe\CMS\Model\SiteTreeLink
+fieldSpecs SilverStripe\Versioned\ChangeSetItem 4
+fieldSpecs SilverStripe\SiteConfig\SiteConfig
+fieldSpec SilverStripe\CMS\Model\SiteTree Title
+fieldSpec SilverStripe\ErrorPage\ErrorPage Title 4
+fieldSpec SilverStripe\ErrorPage\ErrorPage ErrorCode 4
+fieldSpec SilverStripe\ErrorPage\ErrorPage Title 2
+fieldSpec SilverStripe\Assets\Image File
+fieldSpec SilverStripe\Assets\Image File 1
+fieldSpec SilverStripe\Assets\Image FileFilename
+fieldSpec SilverStripe\CMS\Model\SiteTreeLink Parent
+fieldSpec SilverStripe\CMS\Model\SiteTreeLink ParentClass
+fieldSpec SilverStripe\CMS\Model\SiteTreeLink ParentID 4
+fieldSpec Page Nope
+fieldSpec Page ID 4
+fieldSpec Page ClassName 4
+databaseFields SilverStripe\CMS\Model\SiteTree
+databaseFields SilverStripe\CMS\Model\SiteTree 0
+databaseFields SilverStripe\ErrorPage\ErrorPage 0
+databaseFields SilverStripe\ErrorPage\ErrorPage
+databaseFields SilverStripe\Assets\Image 0
+databaseFields SilverStripe\Assets\File
+databaseFields SilverStripe\CMS\Model\SiteTreeLink
+databaseFields SilverStripe\Versioned\ChangeSetItem
+databaseFields SilverStripe\Security\Member
+databaseFields SilverStripe\Security\Group
+databaseFields SilverStripe\Security\Permission
+databaseFields SilverStripe\SiteConfig\SiteConfig
+databaseField SilverStripe\ErrorPage\ErrorPage Title
+databaseField SilverStripe\ErrorPage\ErrorPage Title 0
+databaseField SilverStripe\Assets\File FileHash
+databaseField SilverStripe\Assets\File File
+databaseIndexes SilverStripe\CMS\Model\SiteTree
+databaseIndexes SilverStripe\CMS\Model\SiteTree 0
+databaseIndexes SilverStripe\ErrorPage\ErrorPage
+databaseIndexes SilverStripe\Assets\File
+databaseIndexes SilverStripe\Security\Member
+databaseIndexes SilverStripe\Security\Group
+databaseIndexes SilverStripe\Security\Permission
+databaseIndexes SilverStripe\CMS\Model\SiteTreeLink
+databaseIndexes SilverStripe\Versioned\ChangeSetItem
+databaseIndexes SilverStripe\Versioned\ChangeSet
+databaseIndexes SilverStripe\Security\LoginAttempt
+compositeFields SilverStripe\Assets\File
+compositeFields SilverStripe\Assets\Image
+compositeFields SilverStripe\Assets\Image 0
+compositeFields SilverStripe\CMS\Model\SiteTreeLink
+compositeFields SilverStripe\Versioned\ChangeSetItem
+compositeField SilverStripe\Assets\Image File
+compositeField SilverStripe\Assets\Image File 0
+compositeField SilverStripe\Assets\Image Title
+tableForField Page Title
+tableForField SilverStripe\ErrorPage\ErrorPage Title
+tableForField SilverStripe\ErrorPage\ErrorPage ErrorCode
+tableForField SilverStripe\ErrorPage\ErrorPage ID
+tableForField SilverStripe\ErrorPage\ErrorPage ParentID
+tableForField SilverStripe\Assets\Image FileFilename
+tableForField SilverStripe\Assets\Image File
+tableForField Page Nope
+classForField Page Title
+classForField SilverStripe\ErrorPage\ErrorPage ErrorCode
+classForField SilverStripe\ErrorPage\ErrorPage ClassName
+classForField SilverStripe\ErrorPage\ErrorPage Created
+classForField SilverStripe\Assets\Image FileHash
+classForField SilverStripe\Assets\Image File
+classForField Page Nope
+sqlColumnForField Page Title
+sqlColumnForField SilverStripe\ErrorPage\ErrorPage ErrorCode
+sqlColumnForField SilverStripe\ErrorPage\ErrorPage Title _Live
+sqlColumnForField Page Nope
+# relations
+hasOneComponent SilverStripe\CMS\Model\SiteTree Parent
+hasOneComponent Page Parent
+hasOneComponent SilverStripe\Assets\Image Parent
+hasOneComponent SilverStripe\Assets\File Owner
+hasOneComponent SilverStripe\CMS\Model\SiteTreeLink Parent
+hasOneComponent SilverStripe\CMS\Model\SiteTreeLink Linked
+hasOneComponent SilverStripe\Versioned\ChangeSetItem Object
+hasOneComponent SilverStripe\Versioned\ChangeSetItem ChangeSet
+hasOneComponent Page Nope
+hasOneComponentHandlesMultipleRelations SilverStripe\CMS\Model\SiteTreeLink Parent
+hasOneComponentHandlesMultipleRelations SilverStripe\CMS\Model\SiteTreeLink Linked
+hasOneComponentHandlesMultipleRelations SilverStripe\Versioned\ChangeSetItem Object
+hasManyComponent SilverStripe\CMS\Model\SiteTree Children
+hasManyComponent Page Children
+hasManyComponent SilverStripe\CMS\Model\SiteTree BackLinks
+hasManyComponent SilverStripe\CMS\Model\SiteTree BackLinks 0
+hasManyComponent SilverStripe\CMS\Model\SiteTree VirtualPages
+hasManyComponent SilverStripe\Security\Group Permissions
+hasManyComponent SilverStripe\Security\Group Groups 0
+hasManyComponent SilverStripe\Assets\Folder Children
+hasManyComponent SilverStripe\Versioned\ChangeSet Changes 0
+hasManyComponent Page Nope
+belongsToComponent Page Nope
+belongsToComponent SilverStripe\Security\Member Nope
+manyManyComponent SilverStripe\Security\Group Members
+manyManyComponent SilverStripe\Security\Member Groups
+manyManyComponent SilverStripe\Security\Group Roles
+manyManyComponent SilverStripe\Security\PermissionRole Groups
+manyManyComponent SilverStripe\CMS\Model\SiteTree LinkTracking
+manyManyComponent Page LinkTracking
+manyManyComponent SilverStripe\CMS\Model\SiteTree FileTracking
+manyManyComponent SilverStripe\Assets\File BackLinks
+manyManyComponent SilverStripe\CMS\Model\SiteTree ViewerGroups
+manyManyComponent SilverStripe\CMS\Model\SiteTree EditorMembers
+manyManyComponent SilverStripe\Assets\Image ViewerGroups
+manyManyComponent SilverStripe\SiteConfig\SiteConfig CreateTopLevelGroups
+manyManyComponent SilverStripe\Security\Group ViewerGroups
+manyManyComponent SilverStripe\Security\Group Nope
+manyManyComponent SilverStripe\Versioned\ChangeSetItem ReferencedBy
+manyManyComponent SilverStripe\Versioned\ChangeSetItem References
+manyManyExtraFieldsForComponent SilverStripe\Security\Group Members
+manyManyExtraFieldsForComponent SilverStripe\CMS\Model\SiteTree LinkTracking
+manyManyExtraFieldsForComponent SilverStripe\Security\Member Groups
+unaryComponent SilverStripe\CMS\Model\SiteTree Parent
+unaryComponent SilverStripe\CMS\Model\SiteTree Children
+unaryComponent SilverStripe\Assets\File Owner
+getRemoteJoinField SilverStripe\CMS\Model\SiteTree Children
+getRemoteJoinField SilverStripe\CMS\Model\SiteTree BackLinks
+getRemoteJoinField SilverStripe\Security\Group Permissions
+getRemoteJoinField SilverStripe\Security\Group Groups
+getRemoteJoinField SilverStripe\Versioned\ChangeSet Changes
+getRemoteJoinField SilverStripe\CMS\Model\SiteTree Nope
+getHasManyComponentDetails SilverStripe\CMS\Model\SiteTree BackLinks
+getHasManyComponentDetails SilverStripe\Security\Group Groups
+getHasManyComponentDetails SilverStripe\Versioned\ChangeSet Changes
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} "\"Sort\" ASC" single
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} "Sort" composite
+deriveIndexFromSort Member {"Surname":"Varchar","FirstName":"Varchar(50)"} "\"Surname\" DESC, \"FirstName\"" single
+deriveIndexFromSort Member {"Surname":"Varchar","FirstName":"Varchar(50)"} {"Surname":"ASC","Nope":"DESC"} single
+deriveIndexFromSort Member {"Surname":"Varchar"} "RAND()" both
+deriveIndexFromSort Member {"Surname":"Varchar","FirstName":"Varchar(50)"} "Surname" none
+deriveIndexFromSort Member {"Surname":"Varchar"} "Surname" bad
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} "Content,Sort" both
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} "Sort,Title,ID" both
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} "\"SiteTree\".\"Sort\" DESC,ID" composite
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} "\"Other\".\"Sort\",Title" both
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} "ID DESC,Sort" both
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} ["Sort","Title DESC"] both
+deriveIndexFromSort SiteTree {"Title":"Varchar","Sort":"Int","Content":"HTMLText"} "" both
+# DataList::eagerLoad()
+eager SilverStripe\CMS\Model\SiteTree Parent
+eager SilverStripe\CMS\Model\SiteTree Children
+eager SilverStripe\Security\Group Groups.Groups
+eager SilverStripe\CMS\Model\SiteTree Parent.Parent,BackLinks.Parent
+eager SilverStripe\CMS\Model\SiteTree BackLinks.Linked.BackLinks
+eager SilverStripe\Security\Group Groups.Groups.Groups ID=1
+eager SilverStripe\Security\Group Parent.Parent.Parent
+eager SilverStripe\CMS\Model\SiteTree LinkTracking
+eager SilverStripe\CMS\Model\SiteTree FileTracking
+eager SilverStripe\CMS\Model\SiteTree LinkTracking.Children,FileTracking.Parent
+eager SilverStripe\CMS\Model\SiteTree BackLinks
+eager SilverStripe\CMS\Model\SiteTree VirtualPages
+eager SilverStripe\CMS\Model\SiteTree ViewerGroups,EditorGroups
+eager SilverStripe\Assets\File Parent
+eager SilverStripe\Assets\Folder Children
+eager SilverStripe\Assets\File BackLinks
+eager SilverStripe\Assets\File Owner
+eager SilverStripe\Security\Group Members
+eager SilverStripe\Security\Group Members.Groups
+eager SilverStripe\Security\Group Permissions,Roles,Parent,Groups
+eager SilverStripe\Security\Group Roles.Codes
+eager SilverStripe\Security\Member Groups
+eager SilverStripe\Security\Member Groups.Permissions
+eager SilverStripe\Security\PermissionRole Groups
+eager SilverStripe\CMS\Model\SiteTreeLink Parent,Linked
+eager SilverStripe\Assets\Shortcodes\FileLink Parent,Linked
+eager SilverStripe\Versioned\ChangeSet Changes
+eager SilverStripe\Versioned\ChangeSetItem Object,ChangeSet
+eager SilverStripe\Security\Group Members ID=1,2
+eager SilverStripe\Security\Group Nope
+eager SilverStripe\Security\Group Members.Nope
+eager SilverStripe\Security\Group Members.Groups.Members.Groups
+# EagerLoadedList
+elist SilverStripe\Security\Group 1 Permissions ids
+elist SilverStripe\Security\Group 1 Permissions count
+elist SilverStripe\Security\Group 1 Permissions exists
+elist SilverStripe\Security\Group 1 Permissions first
+elist SilverStripe\Security\Group 1 Permissions last
+elist SilverStripe\Security\Group 1 Permissions reverse ids
+elist SilverStripe\Security\Group 1 Permissions sort:Code ids
+elist SilverStripe\Security\Group 1 Permissions sort:Code:DESC ids
+elist SilverStripe\Security\Group 1 Permissions sort:"Code~DESC,~ID" ids
+elist SilverStripe\Security\Group 1 Permissions sortArr:{"ID":"DESC"} ids
+elist SilverStripe\Security\Group 1 Permissions sort:null ids
+elist SilverStripe\Security\Group 1 Permissions sort:Nope ids
+elist SilverStripe\Security\Group 1 Permissions limit:2 ids
+elist SilverStripe\Security\Group 1 Permissions limit:2:1 ids
+elist SilverStripe\Security\Group 1 Permissions limit:null:1 ids
+elist SilverStripe\Security\Group 1 Permissions limit:-1 ids
+elist SilverStripe\Security\Group 1 Permissions limit:0 ids
+elist SilverStripe\Security\Group 1 Permissions reverse limit:1 ids
+elist SilverStripe\Security\Group 1 Permissions byIDs:3,1,99 ids
+elist SilverStripe\Security\Group 1 Permissions byID:3
+elist SilverStripe\Security\Group 1 Permissions byID:99
+elist SilverStripe\Security\Group 1 Permissions hasID:2
+elist SilverStripe\Security\Group 1 Permissions hasID:5
+elist SilverStripe\Security\Group 1 Permissions column:Code
+elist SilverStripe\Security\Group 1 Permissions column:ID
+elist SilverStripe\Security\Group 1 Permissions column:Type
+elist SilverStripe\Security\Group 1 Permissions columnUnique:GroupID
+elist SilverStripe\Security\Group 1 Permissions column:Nope
+elist SilverStripe\Security\Group 1 Permissions map:ID:Code
+elist SilverStripe\Security\Group 1 Permissions map:Code:ID
+elist SilverStripe\Security\Group 1 Permissions max:ID
+elist SilverStripe\Security\Group 1 Permissions min:ID
+elist SilverStripe\Security\Group 1 Permissions avg:ID
+elist SilverStripe\Security\Group 1 Permissions sum:ID
+elist SilverStripe\Security\Group 1 Permissions max:Code
+elist SilverStripe\Security\Group 1 Permissions find:Code:nope
+elist SilverStripe\Security\Group 1 Permissions find:ID:3
+elist SilverStripe\Security\Group 1 Permissions canFilterBy:Code
+elist SilverStripe\Security\Group 1 Permissions canFilterBy:Nope
+elist SilverStripe\Security\Group 1 Permissions canFilterBy:Parent.Code
+elist SilverStripe\Security\Group 1 Permissions canSortBy:Code
+elist SilverStripe\Security\Group 1 Permissions canSortBy:Nope
+elist SilverStripe\Security\Group 1 Permissions filter:ID=2 ids
+elist SilverStripe\Security\Group 1 Permissions filter:ID=1,3 ids
+elist SilverStripe\Security\Group 1 Permissions filter:ID:not=2 ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code:PartialMatch=Admin ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code:StartsWith:nocase=cms_access ids
+elist SilverStripe\Security\Group 1 Permissions filter:ID:GreaterThan=1&Type=1 ids
+elist SilverStripe\Security\Group 1 Permissions filterAny:ID=2&ID=3 ids
+elist SilverStripe\Security\Group 1 Permissions exclude:ID=2 ids
+elist SilverStripe\Security\Group 1 Permissions exclude:ID=2&ID=1 ids
+elist SilverStripe\Security\Group 1 Permissions excludeAny:ID=2&ID=3 ids
+elist SilverStripe\Security\Group 1 Permissions addFilter:ID:LessThan=3 ids
+elist SilverStripe\Security\Group 1 Permissions filter2:ID=3 ids
+elist SilverStripe\Security\Group 1 Permissions exclude2:ID=3 ids
+elist SilverStripe\Security\Group 1 Permissions filter:Group.Title=x ids
+elist SilverStripe\Security\Group 1 Permissions filter:Nope=x ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code:Fulltext=x ids
+elist SilverStripe\Security\Group 1 Permissions filterByList:SilverStripe\Security\Permission:ID=2,8,10 ids
+elist SilverStripe\Security\Group 1 Permissions excludeByList:SilverStripe\Security\Permission:ID=2,8,10 ids
+elist SilverStripe\Security\Group 1 Permissions subtract:SilverStripe\Security\Permission:ID=2 ids
+elist SilverStripe\Security\Group 1 Permissions subtract:SilverStripe\Security\Group:ID=2 ids
+elist SilverStripe\Security\Group 1 Permissions offsetExists:0
+elist SilverStripe\Security\Group 1 Permissions offsetExists:4
+elist SilverStripe\Security\Group 1 Permissions offsetGet:1
+elist SilverStripe\Security\Group 1 Permissions nestedRows
+elist SilverStripe\Security\Group 1 Permissions relation:Group
+elist SilverStripe\Security\Group 1 Permissions relation:Nope
+elist SilverStripe\Security\Group 1 Permissions extraFields
+elist SilverStripe\Security\Group 1 Members ids
+elist SilverStripe\Security\Group 1 Members extraFields
+elist SilverStripe\Security\Group 1 Members extraData:1
+elist SilverStripe\Security\Group 1 Members extraData:99
+elist SilverStripe\Security\Group 1 Members relation:Groups
+elist SilverStripe\Security\Group 1 Members.Groups relation:Groups
+elist SilverStripe\Security\Group 1 Groups.Permissions relation:Permissions
+elist SilverStripe\Security\Group 1 Groups.Permissions relation:Members
+elist SilverStripe\Security\Group 1 Members column:Email
+elist SilverStripe\Security\Group 1 Permissions ids
+elist SilverStripe\Security\Group 1 Permissions column:Code
+elist SilverStripe\Security\Group 1 Permissions sort:Code ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code:StartsWith=CMS ids
+elist SilverStripe\Security\Member 1 Groups ids
+elist SilverStripe\Security\Member 1 Groups extraFields
+elist SilverStripe\CMS\Model\SiteTree 1 LinkTracking ids
+elist SilverStripe\CMS\Model\SiteTree 1 LinkTracking extraFields
+elist SilverStripe\CMS\Model\SiteTree 1 LinkTracking extraData:2
+elist SilverStripe\CMS\Model\SiteTree 1 FileTracking ids
+elist SilverStripe\CMS\Model\SiteTree 1 FileTracking column:Name
+elist SilverStripe\Security\Group 1 Permissions sort:"Code~DESC" limit:2:1 ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code=CMS_ACCESS_CMSMain,ADMIN&Type=1 column:Code
+elist SilverStripe\Security\Group 1 Permissions filter:Code:ExactMatch:case=cms_access_cmsmain ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code:ExactMatch:nocase=cms_access_cmsmain ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code:EndsWith=Admin ids
+elist SilverStripe\Security\Group 1 Permissions filter:ID:GreaterThanOrEqual=2&ID:LessThanOrEqual=3 ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code:Nope=x ids
+elist SilverStripe\Security\Group 1 Permissions filter:Code=[] ids
+elist SilverStripe\Security\Group 1 Permissions filter:Arg=null ids
+elist SilverStripe\Security\Group 1 Permissions exclude:Code:PartialMatch=ACCESS ids
+elist SilverStripe\Security\Group 1 Permissions limit:1 reverse ids
+elist SilverStripe\Security\Group 1 Groups ids
+elist SilverStripe\Security\Group 2 Groups ids
+elist SilverStripe\Security\Group 2 Groups count
+elist SilverStripe\Security\Group 2 Groups first
+elist SilverStripe\Security\Group 2 Groups max:ID
+elist SilverStripe\Security\Group 1 Roles ids
+elist SilverStripe\Security\Group 2 Roles extraFields
+elist SilverStripe\CMS\Model\SiteTree 6 BackLinks ids
+elist SilverStripe\CMS\Model\SiteTree 6 BackLinks column:ParentClass
+elist SilverStripe\CMS\Model\SiteTree 6 BackLinks relation:Parent
+elist SilverStripe\CMS\Model\SiteTree 2 VirtualPages ids
+elist SilverStripe\Versioned\ChangeSet 1 Changes ids
+elist SilverStripe\Assets\File 4 BackLinks ids

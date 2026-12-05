@@ -1,0 +1,162 @@
+[
+  {"name": "javascript and css with module paths", "ops": [
+    ["javascript", "silverstripe/admin: client/dist/js/vendor.js"],
+    ["javascript", "silverstripe/admin:client/dist/js/bundle.js", {"type": "module"}],
+    ["css", "silverstripe/admin: client/dist/styles/bundle.css"],
+    ["css", "themes/startup-theme/css/base.css", "print", {"title": "x"}]
+  ]},
+  {"name": "async/defer kept, type inherited", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js", {"async": true, "type": "text/javascript"}],
+    ["javascript", "themes/startup-theme/js/startup.js", {"defer": true}],
+    ["javascript", "themes/startup-theme/js/accordion.js", {"integrity": "sha-x", "crossorigin": "anonymous"}]
+  ]},
+  {"name": "provides", "ops": [
+    ["javascript", "themes/startup-theme/js/accordion.js"],
+    ["javascript", "themes/startup-theme/js/startup.js", {"provides": ["themes/startup-theme/js/accordion.js", "themes/startup-theme/js/mobile-menu.js"]}],
+    ["javascript", "themes/startup-theme/js/mobile-menu.js"]
+  ]},
+  {"name": "external URL", "ops": [
+    ["javascript", "https://cdn.example.com/a.js"],
+    ["javascript", "//cdn.example.com/b.js"],
+    ["javascript", "/root/relative.js"],
+    ["css", "http://cdn.example.com/a,b.css", "screen"]
+  ]},
+  {"name": "custom script, css, head tags and ID", "ops": [
+    ["customScript", "var a = 1;"],
+    ["customScript", "var b = 2;", "bid"],
+    ["customScript", "var b = 3;", "bid"],
+    ["customScriptWithAttributes", "import x from 'y';", {"type": "module"}],
+    ["customScriptWithAttributes", "var c;", {"nonce": "abc"}, "cid"],
+    ["customScript", "var c2;", "cid"],
+    ["customCSS", "body { color: red; }"],
+    ["customCSS", ".x{}", "xid"],
+    ["insertHeadTags", "<meta name=\"a\" content=\"b\">"],
+    ["insertHeadTags", "<meta name=\"c\">", "metac"]
+  ]},
+  {"name": "clear, restore and block", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"],
+    ["javascript", "themes/startup-theme/js/accordion.js"],
+    ["css", "themes/startup-theme/css/base.css"],
+    ["customScript", "var a;", "sid"],
+    ["clear", "themes/startup-theme/js/startup.js"],
+    ["block", "themes/startup-theme/css/base.css"],
+    ["block", "sid"],
+    ["block", "silverstripe/admin: client/dist/js/vendor.js"],
+    ["javascript", "silverstripe/admin: client/dist/js/vendor.js"]
+  ]},
+  {"name": "clear all and restore", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"],
+    ["css", "themes/startup-theme/css/base.css"],
+    ["insertHeadTags", "<link rel=\"x\">"],
+    ["clear"],
+    ["javascript", "themes/startup-theme/js/accordion.js"],
+    ["restore"]
+  ]},
+  {"name": "unblock and unblockAll", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"],
+    ["css", "themes/startup-theme/css/base.css"],
+    ["block", "themes/startup-theme/js/startup.js"],
+    ["block", "themes/startup-theme/css/base.css"],
+    ["unblock", "themes/startup-theme/js/startup.js"]
+  ]},
+  {"name": "scripts at end of body", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"],
+    ["customScript", "var a;"],
+    ["setForceJSToBottom", true]
+  ]},
+  {"name": "scripts into head", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"],
+    ["setWriteJavascriptToBody", false]
+  ]},
+  {"name": "body without script", "html": "<html><HEAD><title>T</title></HEAD><body class=\"x\"><p>a</p></BODY></html>", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"],
+    ["css", "themes/startup-theme/css/base.css"]
+  ]},
+  {"name": "script in comment", "html": "<html><head></head><body><!-- <script>x</script> --><p>a</p></body></html>", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"]
+  ]},
+  {"name": "nothing inserted without head", "html": "<div>fragment</div>", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"]
+  ]},
+  {"name": "uppercase HEAD not inserted", "html": "<html><HEAD></HEAD><body></body></html>", "ops": [
+    ["javascript", "themes/startup-theme/js/startup.js"]
+  ]},
+  {"name": "themedCSS and themedJavascript", "ops": [
+    ["themedCSS", "base"],
+    ["themedCSS", "typography", "screen"],
+    ["themedJavascript", "startup"],
+    ["themedJavascript", "accordion", "module"],
+    ["themedCSS", "nonexistent"],
+    ["themedJavascript", "nonexistent"]
+  ]},
+  {"name": "add_i18n_javascript", "ops": [
+    ["add_i18n_javascript", "silverstripe/admin:client/lang", true],
+    ["add_i18n_javascript", "silverstripe/admin:client/lang"],
+    ["add_i18n_javascript", "silverstripe/cms: client/lang"]
+  ]},
+  {"name": "combineFiles js", "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["javascript", "themes/startup-theme/js/desktop-menu.js"],
+    ["combineFiles", "site.js", ["themes/startup-theme/js/startup.js", "themes/startup-theme/js/accordion.js"], {"defer": true}],
+    ["javascript", "themes/startup-theme/js/mobile-menu.js"]
+  ]},
+  {"name": "combineFiles css and types", "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["combineFiles", "site.css", ["themes/startup-theme/css/base.css", ["themes/startup-theme/css/layout.css", "css"], {"path": "themes/startup-theme/css/page.css", "type": "css"}], {"media": "screen"}]
+  ]},
+  {"name": "combineFiles without header and folder", "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["setWriteHeaderComment", false],
+    ["setCombinedFilesFolder", "_mycombined"],
+    ["combineFiles", "a.js", ["themes/startup-theme/js/startup.js", "themes/startup-theme/js/accordion.js"]]
+  ]},
+  {"name": "combineFiles errors", "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["combineFiles", "mix.js", ["themes/startup-theme/js/startup.js", "themes/startup-theme/css/base.css"]],
+    ["combineFiles", "a.js", ["themes/startup-theme/js/accordion.js"]],
+    ["combineFiles", "b.js", ["themes/startup-theme/js/accordion.js", "themes/startup-theme/js/mobile-menu.js"]],
+    ["combineFiles", "a.js", ["themes/startup-theme/js/desktop-menu.js"]]
+  ]},
+  {"name": "combineFiles with blocked file and provides", "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["javascript", "themes/startup-theme/js/desktop-menu.js", {"provides": ["themes/startup-theme/js/accordion.js"]}],
+    ["combineFiles", "c.js", ["themes/startup-theme/js/startup.js", "themes/startup-theme/js/accordion.js", "themes/startup-theme/js/mobile-menu.js"]],
+    ["block", "themes/startup-theme/js/mobile-menu.js"]
+  ]},
+  {"name": "combineFiles disabled", "ops": [
+    ["setCombinedFilesEnabled", false],
+    ["combineFiles", "d.js", ["themes/startup-theme/js/startup.js", "themes/startup-theme/js/accordion.js"]]
+  ]},
+  {"name": "combineFiles fully blocked", "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["combineFiles", "e.js", ["themes/startup-theme/js/startup.js"]],
+    ["block", "e.js"]
+  ]},
+  {"name": "combine_hash_querystring", "config": {"combine_hash_querystring": true}, "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["combineFiles", "q.css", ["themes/startup-theme/css/base.css"]]
+  ]},
+  {"name": "combine_hash_querystring without suffix", "config": {"combine_hash_querystring": true}, "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["setSuffixRequirements", false],
+    ["combineFiles", "q.css", ["themes/startup-theme/css/base.css"]]
+  ]},
+  {"name": "resolve_relative_css_refs", "config": {"resolve_relative_css_refs": true}, "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["combineFiles", "fonts.css", ["themes/startup-theme/css/fonts.css", "themes/startup-theme/css/button.css"]]
+  ]},
+  {"name": "combineFiles nonexistent file", "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["combineFiles", "x.js", ["themes/startup-theme/js/nonexistent.js"]]
+  ]},
+  {"name": "default_combined_files_folder", "config": {"default_combined_files_folder": "_iny"}, "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["combineFiles", "f.js", ["themes/startup-theme/js/startup.js"]]
+  ]},
+  {"name": "clearCombinedFiles and deleteAllCombinedFiles", "ops": [
+    ["setCombinedFilesEnabled", true],
+    ["combineFiles", "g.js", ["themes/startup-theme/js/startup.js"]],
+    ["clearCombinedFiles"],
+    ["deleteAllCombinedFiles"]
+  ]}
+]

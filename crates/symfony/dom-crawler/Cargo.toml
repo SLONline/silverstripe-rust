@@ -1,0 +1,16 @@
+[package]
+name = "symfony-dom-crawler"
+version.workspace = true
+edition.workspace = true
+license = "BSD-3-Clause AND MIT"
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+html5ever = { workspace = true }
+markup5ever_rcdom = { workspace = true }
+html5 = { workspace = true }
+regex = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

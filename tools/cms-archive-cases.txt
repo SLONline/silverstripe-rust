@@ -1,0 +1,8 @@
+# CMSMain::getRecord() outside draft (tools/cms-archive-compare.sh): 12 archived, 10 only on live
+admin /admin/pages/edit/show/12 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/10 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/12
+admin /admin/pages/edit/show/12 -H 'X-Pjax: Breadcrumbs' -H 'X-Requested-With: XMLHttpRequest'
+admin /admin/pages/edit/show/10 -H 'X-Pjax: Breadcrumbs' -H 'X-Requested-With: XMLHttpRequest'
+# waits for TreeDropdownField_Readonly / TreeMultiselectField_Readonly (forms thread)
+#admin /admin/pages/settings/show/12 -H 'X-Pjax: CurrentForm' -H 'X-Requested-With: XMLHttpRequest'

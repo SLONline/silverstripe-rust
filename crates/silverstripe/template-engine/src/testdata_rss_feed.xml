@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>My &lt;Feed&gt;</title>
+		<link>http://x/feed/rss</link>
+		<atom:link href="http://x/feed/rss" rel="self" type="application/rss+xml" />
+		<description>Desc &amp; more</description>
+
+		
+		<item>
+			<title>A &amp; B</title>
+			<link>http://x/about-us</link>
+			<description><![CDATA[<p><a href="http://x/about-us">x</a></p>]]></description>
+			<pubDate>Fri, 02 Jan 2026 03:04:05 +0000</pubDate>
+			<dc:creator>Jo</dc:creator>
+			<guid>http://x/about-us</guid>
+		</item>
+		
+		<item>
+			<title>C</title>
+			<link>http://x/c</link>
+			
+			<pubDate>Tue, 03 Feb 2026 00:00:00 +0000</pubDate>
+			
+			
+			<guid>http://x/c</guid>
+		</item>
+		
+	</channel>
+</rss>

@@ -1,0 +1,6644 @@
+[
+{
+"name": "text",
+"field": {
+"_class": "TextField",
+"args": [
+"Title",
+"Heading",
+"Hello <b>&amp;</b> \"x\""
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"SmallFieldHolder",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "text-maxlength",
+"field": {
+"_class": "TextField",
+"args": [
+"Code",
+null,
+"abcdef",
+3
+],
+"calls": [
+[
+"setDescription",
+"Description <i>x</i>"
+],
+[
+"setRightTitle",
+"right"
+],
+[
+"addExtraClass",
+"foo bar"
+],
+[
+"setAttribute",
+"placeholder",
+"type here"
+],
+[
+"setAutofocus",
+true
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Validate"
+]
+},
+{
+"name": "text-readonly",
+"field": {
+"_class": "TextField",
+"args": [
+"RO",
+"Read only",
+"x"
+],
+"calls": [
+[
+"setReadonly",
+true
+],
+[
+"setDisabled",
+true
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema"
+]
+},
+{
+"name": "text-message",
+"field": {
+"_class": "TextField",
+"args": [
+"Msg"
+],
+"calls": [
+[
+"setMessage",
+"Error <b>here</b>",
+"warning"
+]
+]
+},
+"out": [
+"FieldHolder",
+"State"
+]
+},
+{
+"name": "email",
+"field": {
+"_class": "EmailField",
+"args": [
+"Email",
+"E-mail",
+"a@b"
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"Validate"
+]
+},
+{
+"name": "email-ok",
+"field": {
+"_class": "EmailField",
+"args": [
+"Email",
+"E-mail",
+"jan@example.com"
+]
+},
+"out": [
+"Field",
+"Validate"
+]
+},
+{
+"name": "password",
+"field": {
+"_class": "PasswordField",
+"args": [
+"Pass",
+"Your password",
+"secret"
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "hidden",
+"field": {
+"_class": "HiddenField",
+"args": [
+"ID",
+null,
+5
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State"
+]
+},
+{
+"name": "checkbox",
+"field": {
+"_class": "CheckboxField",
+"args": [
+"Agree",
+"I agree",
+1
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Value"
+]
+},
+{
+"name": "checkbox-off",
+"field": {
+"_class": "CheckboxField",
+"args": [
+"Agree"
+]
+},
+"out": [
+"FieldHolder",
+"Value"
+]
+},
+{
+"name": "textarea",
+"field": {
+"_class": "TextareaField",
+"args": [
+"Body",
+"Text",
+"line 1\nline <2> & 3"
+],
+"calls": [
+[
+"setRows",
+4
+],
+[
+"setMaxLength",
+100
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Validate"
+]
+},
+{
+"name": "dropdown",
+"field": {
+"_class": "DropdownField",
+"args": [
+"Color",
+"Colour",
+{
+"r": "Red",
+"g": "Green",
+"5": "Five"
+},
+"g"
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Validate"
+]
+},
+{
+"name": "dropdown-empty",
+"field": {
+"_class": "DropdownField",
+"args": [
+"Color",
+"Colour",
+{
+"r": "Red",
+"g": "Green"
+}
+],
+"calls": [
+[
+"setEmptyString",
+"-- choose --"
+],
+[
+"setDisabledItems",
+[
+"g"
+]
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "dropdown-invalid",
+"field": {
+"_class": "DropdownField",
+"args": [
+"Color",
+"Colour",
+{
+"r": "Red"
+},
+"x"
+]
+},
+"out": [
+"Validate",
+"Value"
+]
+},
+{
+"name": "optionset",
+"field": {
+"_class": "OptionsetField",
+"args": [
+"Size",
+"Dimension",
+{
+"s": "Small",
+"m": "Medium",
+"l": "Large"
+},
+"m"
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Validate"
+]
+},
+{
+"name": "literal",
+"field": {
+"_class": "LiteralField",
+"args": [
+"Lit",
+"<p>Hello <b>world</b></p>"
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State"
+]
+},
+{
+"name": "header",
+"field": {
+"_class": "HeaderField",
+"args": [
+"Head",
+"Heading & <x>",
+3
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema"
+]
+},
+{
+"name": "action",
+"field": {
+"_class": "FormAction",
+"args": [
+"doSave",
+"Save changes"
+]
+},
+"out": [
+"Field",
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "action-button",
+"field": {
+"_class": "FormAction",
+"args": [
+"doGo",
+"Go"
+],
+"calls": [
+[
+"setUseButtonTag",
+true
+],
+[
+"addExtraClass",
+"btn-primary"
+]
+]
+},
+"out": [
+"Field",
+"Schema"
+]
+},
+{
+"name": "numeric",
+"field": {
+"_class": "NumericField",
+"args": [
+"Num",
+"Number",
+"1234"
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "numeric-scale",
+"field": {
+"_class": "NumericField",
+"args": [
+"Num",
+"Number"
+],
+"calls": [
+[
+"setScale",
+2
+],
+[
+"setSubmittedValue",
+"1,234.5"
+]
+]
+},
+"out": [
+"Field",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "numeric-bad",
+"field": {
+"_class": "NumericField",
+"args": [
+"Num"
+],
+"calls": [
+[
+"setSubmittedValue",
+"abc"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "numeric-html5",
+"field": {
+"_class": "NumericField",
+"args": [
+"Num"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setScale",
+null
+],
+[
+"setValue",
+12.5
+]
+]
+},
+"out": [
+"Field",
+"Schema",
+"State",
+"Value"
+]
+},
+{
+"name": "date",
+"field": {
+"_class": "DateField",
+"args": [
+"Date",
+"On date",
+"2024-03-05"
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "date-bad",
+"field": {
+"_class": "DateField",
+"args": [
+"Date"
+],
+"calls": [
+[
+"setSubmittedValue",
+"something"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "date-minmax",
+"field": {
+"_class": "DateField",
+"args": [
+"Date",
+"On date",
+"2020-01-01"
+],
+"calls": [
+[
+"setMinDate",
+"2021-01-01"
+],
+[
+"setMaxDate",
+"2022-12-31"
+]
+]
+},
+"out": [
+"Field",
+"Validate"
+]
+},
+{
+"name": "composite",
+"field": {
+"_class": "CompositeField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"B"
+]
+}
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "composite-legend",
+"field": {
+"_class": "CompositeField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+],
+"calls": [
+[
+"setTag",
+"fieldset"
+],
+[
+"setLegend",
+"Group"
+],
+[
+"setColumnCount",
+2
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema"
+]
+},
+{
+"name": "tabset",
+"field": {
+"_class": "TabSet",
+"args": [
+"Root",
+{
+"_class": "Tab",
+"args": [
+"Main",
+"Main tab",
+{
+"_class": "TextField",
+"args": [
+"Title"
+]
+}
+]
+},
+{
+"_class": "Tab",
+"args": [
+"Settings",
+{
+"_class": "CheckboxField",
+"args": [
+"Flag"
+]
+}
+]
+}
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "form-basic",
+"form": {
+"name": "Contact",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"Name",
+"Your name"
+]
+},
+{
+"_class": "EmailField",
+"args": [
+"Email"
+]
+},
+{
+"_class": "TextareaField",
+"args": [
+"Message",
+"Your message"
+]
+}
+],
+"actions": [
+{
+"_class": "FormAction",
+"args": [
+"send",
+"Send"
+]
+}
+],
+"required": [
+"Name",
+"Email"
+]
+},
+"out": [
+"Form",
+"Schema",
+"State"
+]
+},
+{
+"name": "form-submit-invalid",
+"form": {
+"name": "Contact",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"Name",
+"Your name"
+]
+},
+{
+"_class": "EmailField",
+"args": [
+"Email"
+]
+},
+{
+"_class": "CheckboxField",
+"args": [
+"Agree"
+]
+}
+],
+"actions": [
+{
+"_class": "FormAction",
+"args": [
+"send",
+"Send"
+]
+}
+],
+"required": [
+"Name",
+"Email"
+],
+"submit": {
+"Name": "",
+"Email": "wrong"
+}
+},
+"out": [
+"Form",
+"Schema",
+"State"
+]
+},
+{
+"name": "form-submit-ok",
+"form": {
+"name": "Contact",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"Name",
+"Your name"
+]
+},
+{
+"_class": "EmailField",
+"args": [
+"Email"
+]
+},
+{
+"_class": "CheckboxField",
+"args": [
+"Agree"
+]
+},
+{
+"_class": "NumericField",
+"args": [
+"Count"
+]
+}
+],
+"actions": [
+{
+"_class": "FormAction",
+"args": [
+"send",
+"Send"
+]
+}
+],
+"required": [
+"Name"
+],
+"submit": {
+"Name": "John",
+"Email": "john@example.com",
+"Agree": "1",
+"Count": "1,234"
+}
+},
+"out": [
+"Form",
+"State"
+]
+},
+{
+"name": "form-load",
+"form": {
+"name": "Edit",
+"fields": [
+{
+"_class": "HiddenField",
+"args": [
+"ID"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"Title"
+]
+},
+{
+"_class": "DropdownField",
+"args": [
+"Type",
+"Kind",
+{
+"a": "A",
+"b": "B"
+}
+]
+}
+],
+"load": {
+"ID": 7,
+"Title": "Caption",
+"Type": "b"
+},
+"calls": [
+[
+"setLegend",
+"Editing"
+],
+[
+"addExtraClass",
+"cms-edit"
+],
+[
+"setFormMethod",
+"GET"
+],
+[
+"setMessage",
+"Saved",
+"good"
+]
+]
+},
+"out": [
+"Form",
+"Schema",
+"State"
+]
+},
+{
+"name": "form-tabs",
+"form": {
+"name": "EditForm",
+"fields": [
+{
+"_class": "TabSet",
+"args": [
+"Root",
+{
+"_class": "Tab",
+"args": [
+"Main",
+{
+"_class": "TextField",
+"args": [
+"Title"
+]
+},
+{
+"_class": "TextareaField",
+"args": [
+"Content"
+]
+}
+]
+}
+]
+}
+],
+"actions": [
+{
+"_class": "FormAction",
+"args": [
+"save",
+"Save changes"
+]
+}
+],
+"required": [
+"Title"
+],
+"submit": {
+"Content": "x"
+}
+},
+"out": [
+"Form",
+"Schema",
+"State"
+]
+},
+{
+"name": "form-put",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+],
+"calls": [
+[
+"setFormMethod",
+"PUT"
+],
+[
+"setHTMLID",
+"MyForm"
+],
+[
+"setAttribute",
+"data-x",
+"1"
+]
+]
+},
+"out": [
+"Form",
+"Schema"
+]
+},
+{
+"name": "htmleditor",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Content",
+"Contents",
+"<p>Hello &amp; &eacute; é &lt;x&gt; &#039; &quot; &foo;</p>",
+{
+"_class": "HTMLEditor\\TextAreaConfig"
+}
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "htmleditor-maxlength",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Content",
+null,
+"x",
+{
+"_class": "HTMLEditor\\TextAreaConfig"
+}
+],
+"calls": [
+[
+"setMaxLength",
+5
+],
+[
+"setReadonly",
+true
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "tabset-nested",
+"field": {
+"_class": "TabSet",
+"args": [
+"Root",
+{
+"_class": "TabSet",
+"args": [
+"Inner",
+"Inner tab",
+{
+"_class": "Tab",
+"args": [
+"One",
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+]
+}
+]
+},
+{
+"_class": "Tab",
+"args": [
+"Two",
+{
+"_class": "LiteralField",
+"args": [
+"L",
+"<b>x</b>"
+]
+}
+]
+}
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "composite-readonly",
+"field": {
+"_class": "CompositeField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"A",
+null,
+"a"
+]
+},
+{
+"_class": "DropdownField",
+"args": [
+"D",
+"D",
+{
+"1": "First one"
+},
+1
+]
+}
+],
+"calls": [
+[
+"setReadonly",
+true
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "form-html-message",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+],
+"calls": [
+[
+"setMessage",
+"<b>Warning</b> & so",
+"warning",
+"html"
+],
+[
+"setFieldMessage",
+"A",
+"bad <i>x</i>",
+"error",
+"html"
+]
+]
+},
+"out": [
+"Form",
+"State"
+]
+},
+{
+"name": "form-custom-required",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"A",
+"<em>Field</em> A"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"B"
+],
+"calls": [
+[
+"setCustomValidationMessage",
+"B is missing!"
+]
+]
+},
+{
+"_class": "DropdownField",
+"args": [
+"C",
+"C",
+{
+"x": "X"
+}
+]
+}
+],
+"required": [
+"A",
+"B",
+"C",
+"Missing"
+],
+"submit": {
+"A": "  ",
+"C": ""
+}
+},
+"out": [
+"Form",
+"Schema",
+"State"
+]
+},
+{
+"name": "form-array-names",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"Data[Name]"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"Data[Sub][Key]"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"Dot.Name"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"Keep"
+],
+"calls": [
+[
+"setValue",
+"original"
+]
+]
+}
+],
+"load": {
+"Data": {
+"Name": "name",
+"Sub": {
+"Key": "key"
+}
+},
+"Dot_Name": "dot",
+"Keep": "new",
+"Keep_unchanged": "1"
+}
+},
+"out": [
+"Form",
+"State"
+]
+},
+{
+"name": "form-optionset-submit",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "OptionsetField",
+"args": [
+"O",
+"Choice",
+{
+"a": "A",
+"b": "B"
+}
+]
+},
+{
+"_class": "DateField",
+"args": [
+"D"
+]
+},
+{
+"_class": "PasswordField",
+"args": [
+"P"
+]
+}
+],
+"actions": [
+{
+"_class": "FormAction",
+"args": [
+"go",
+"Go"
+]
+}
+],
+"required": [
+"O"
+],
+"submit": {
+"O": "z",
+"D": "2024-13-45",
+"P": "classified"
+}
+},
+"out": [
+"Form",
+"State"
+]
+},
+{
+"name": "form-xss-message",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+],
+"calls": [
+[
+"setMessage",
+"<b onclick=\"x\">Warning</b> & so<script>alert(1)</script><a href=\" java script:x\" accesskey=\"k\">x</a><svg><g>t</g></svg><img src=\"DATA:image/svg+xml,1\" onerror=1 alt=\"\"><style>p{}</style><p data-x=1>&nbsp;é</p>",
+"bad",
+"html"
+],
+[
+"setFieldMessage",
+"A",
+"<i onmouseover=1>i</i><object data=\"javascript:1\">o</object>",
+"error",
+"html"
+]
+]
+},
+"out": [
+"Form",
+"State"
+]
+},
+{
+"name": "checkboxset",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"Fruit",
+"Fruits",
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+},
+[
+"a",
+"3"
+]
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "checkboxset-empty",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"Fruit",
+"Fruits",
+{}
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"Validate",
+"Value"
+]
+},
+{
+"name": "checkboxset-invalid",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"Fruit",
+"Fruits",
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+}
+],
+"calls": [
+[
+"setSubmittedValue",
+[
+"a",
+"x"
+]
+],
+[
+"setDisabledItems",
+[
+"b"
+]
+],
+[
+"setDefaultItems",
+[
+"3"
+]
+]
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "checkboxset-csv",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"Fruit",
+null,
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+},
+"a,b"
+]
+},
+"out": [
+"Field",
+"Value",
+"Validate"
+]
+},
+{
+"name": "checkboxset-readonly",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"Fruit",
+"Fruits",
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+},
+[
+"b"
+]
+],
+"calls": [
+[
+"setDisabled",
+true
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema"
+]
+},
+{
+"name": "listbox",
+"field": {
+"_class": "ListboxField",
+"args": [
+"Tags",
+"Labels",
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+},
+[
+"b"
+],
+5
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "listbox-json",
+"field": {
+"_class": "ListboxField",
+"args": [
+"Tags",
+"Labels",
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+}
+],
+"calls": [
+[
+"setSubmittedValue",
+[
+"a",
+"{\"value\":\"3\",\"title\":\"Three\"}"
+]
+],
+[
+"setDisabledItems",
+[
+"b"
+]
+]
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "listbox-scalar",
+"field": {
+"_class": "ListboxField",
+"args": [
+"Tags",
+null,
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+},
+"a"
+]
+},
+"out": [
+"Field",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "currency",
+"field": {
+"_class": "CurrencyField",
+"args": [
+"Price",
+"Cost",
+"1234.5"
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "currency-empty",
+"field": {
+"_class": "CurrencyField",
+"args": [
+"Price"
+]
+},
+"out": [
+"Field",
+"Value",
+"Validate"
+]
+},
+{
+"name": "currency-neg",
+"field": {
+"_class": "CurrencyField",
+"args": [
+"Price",
+"Cost"
+],
+"calls": [
+[
+"setSubmittedValue",
+"-$12,345.678 USD"
+]
+]
+},
+"out": [
+"Field",
+"Value",
+"Validate"
+]
+},
+{
+"name": "currency-junk",
+"field": {
+"_class": "CurrencyField",
+"args": [
+"Price",
+"Cost"
+],
+"calls": [
+[
+"setValue",
+"1.2.3abc"
+]
+]
+},
+"out": [
+"Field",
+"Value",
+"Validate"
+]
+},
+{
+"name": "currency-round",
+"field": {
+"_class": "CurrencyField",
+"args": [
+"Price",
+"Cost",
+1.005
+]
+},
+"out": [
+"Value"
+]
+},
+{
+"name": "fieldgroup",
+"field": {
+"_class": "FieldGroup",
+"args": [
+"First and last name",
+{
+"_class": "TextField",
+"args": [
+"First",
+"Your name",
+"Zoë"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"Last",
+"Surname"
+]
+}
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"SmallFieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "fieldgroup-zebra-msg",
+"field": {
+"_class": "FieldGroup",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"A"
+],
+"calls": [
+[
+"setMessage",
+"Bad A.",
+"error"
+]
+]
+},
+{
+"_class": "EmailField",
+"args": [
+"B"
+],
+"calls": [
+[
+"setMessage",
+"Bad <b>B</b>",
+"warning"
+]
+]
+},
+{
+"_class": "NumericField",
+"args": [
+"C"
+],
+"calls": [
+[
+"setMessage",
+"Html <i>C</i>.",
+"good",
+"html"
+]
+]
+}
+],
+"calls": [
+[
+"setZebra",
+"odd"
+],
+[
+"setRightTitle",
+"right"
+],
+[
+"setDescription",
+"description"
+]
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"State",
+"Schema"
+]
+},
+{
+"name": "fieldgroup-readonly",
+"field": {
+"_class": "FieldGroup",
+"args": [
+"Group",
+[
+{
+"_class": "TextField",
+"args": [
+"X"
+]
+},
+{
+"_class": "CheckboxField",
+"args": [
+"Y"
+]
+}
+]
+],
+"calls": [
+[
+"setReadonly",
+true
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema"
+]
+},
+{
+"name": "time",
+"field": {
+"_class": "TimeField",
+"args": [
+"T",
+"Time of day",
+"14:05:00"
+],
+"calls": []
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-empty",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": []
+},
+"out": [
+"Field",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-1",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"12:30:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-1",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"12:30:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-2",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"12:30"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-2",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"12:30"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-3",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"1:5:7"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-3",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"1:5:7"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-4",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"25:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-4",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"25:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-5",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"12:60:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-5",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"12:60:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-6",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"3:15:00 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-6",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"3:15:00 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-7",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"3:15 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-7",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"3:15 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-8",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"12:30:00x"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-8",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"12:30:00x"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-9",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"15:30"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-9",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"15:30"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-10",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"3pm"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-10",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"3pm"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-11",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"noon"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-11",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"noon"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-12",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"2024-01-02 10:11:12"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-12",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"2024-01-02 10:11:12"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-13",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"13:00:00 AM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-13",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"13:00:00 AM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-14",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"24:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-14",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setValue",
+"24:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-15",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"12:30:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-15",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"12:30:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-16",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"12:30"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-16",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"12:30"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-17",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"1:5:7"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-17",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"1:5:7"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-18",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"25:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-18",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"25:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-19",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"12:60:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-19",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"12:60:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-20",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"3:15:00 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-20",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"3:15:00 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-21",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"3:15 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-21",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"3:15 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-22",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"12:30:00x"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-22",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"12:30:00x"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-23",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"15:30"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-23",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"15:30"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-24",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"3pm"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-24",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"3pm"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-25",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"noon"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-25",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"noon"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-26",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"2024-01-02 10:11:12"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-26",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"2024-01-02 10:11:12"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-27",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"13:00:00 AM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-27",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"13:00:00 AM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-sub-28",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"24:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-set-28",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setValue",
+"24:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-locale",
+"field": {
+"_class": "TimeField",
+"args": [
+"T",
+"Time of day",
+"18:45:10"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setLocale",
+"nl_NL"
+]
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "time-format",
+"field": {
+"_class": "TimeField",
+"args": [
+"T",
+"Time of day",
+"18:45:10"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setTimeFormat",
+"HH 'h' mm"
+]
+]
+},
+"out": [
+"Field",
+"Value",
+"Schema"
+]
+},
+{
+"name": "time-short",
+"field": {
+"_class": "TimeField",
+"args": [
+"T",
+"Time of day",
+"18:45:10"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setTimeLength",
+3
+]
+]
+},
+"out": [
+"Field",
+"Value"
+]
+},
+{
+"name": "time-sub-short",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setTimeLength",
+3
+],
+[
+"setSubmittedValue",
+"6:45 PM"
+]
+]
+},
+"out": [
+"Field",
+"Value"
+]
+},
+{
+"name": "datetime",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D",
+"Date and time",
+"2024-03-05 14:05:09"
+],
+"calls": []
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-empty",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": []
+},
+"out": [
+"Field",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-minmax",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D",
+"When",
+"2020-01-01 00:00:00"
+],
+"calls": [
+[
+"setMinDatetime",
+"2021-06-01 10:00:00"
+],
+[
+"setMaxDatetime",
+"2022-01-01"
+]
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-max",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D",
+"When",
+"2023-01-01 00:00:01"
+],
+"calls": [
+[
+"setMinDatetime",
+"2021-06-01 10:00:00"
+],
+[
+"setMaxDatetime",
+"2022-01-01"
+]
+]
+},
+"out": [
+"Validate"
+]
+},
+{
+"name": "datetime-loc",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D",
+"When",
+"2024-03-05 14:05:09"
+],
+"calls": [
+[
+"setHTML5",
+false
+]
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-loc-nl",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D",
+"When",
+"2024-03-05 14:05:09"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setLocale",
+"nl_NL"
+],
+[
+"setDateLength",
+3
+],
+[
+"setTimeLength",
+3
+]
+]
+},
+"out": [
+"Field",
+"Value"
+]
+},
+{
+"name": "datetime-fmt",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D",
+"When",
+"2024-03-05 14:05:09"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setDatetimeFormat",
+"dd/MM/y HH:mm"
+]
+]
+},
+"out": [
+"Field",
+"Value",
+"Schema"
+]
+},
+{
+"name": "datetime-sub-1",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"2024-03-05T14:05:09"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-2",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"2024-03-05T14:05"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-3",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"2024-03-05 14:05:09"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-4",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"2024-13-05T14:05:09"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-5",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"Mar 5, 2024, 2:05:09 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-6",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"Mar 5, 2024, 2:05 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-7",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"2024-03-05"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-8",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setSubmittedValue",
+"x"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-9",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"2024-03-05T14:05:09"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-10",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"2024-03-05T14:05"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-11",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"2024-03-05 14:05:09"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-12",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"2024-13-05T14:05:09"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-13",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"Mar 5, 2024, 2:05:09 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-14",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"Mar 5, 2024, 2:05 PM"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-15",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"2024-03-05"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-sub-16",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setHTML5",
+false
+],
+[
+"setSubmittedValue",
+"x"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-set-17",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setValue",
+"2024-03-05T14:05:09"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-set-18",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setValue",
+"2024-03-05"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-set-19",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setValue",
+"2024-03-05 14:05"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-set-20",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setValue",
+"2024-02-30 10:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-set-21",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setValue",
+"bad"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "datetime-set-22",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": [
+[
+"setValue",
+"2024-03-05 25:00:00"
+]
+]
+},
+"out": [
+"Field",
+"Validate",
+"Value"
+]
+},
+{
+"name": "cpf",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Password"
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "cpf-title",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass",
+"New password",
+"abc",
+null,
+false,
+"Repeat"
+]
+},
+"out": [
+"FieldHolder",
+"Validate",
+"Value"
+]
+},
+{
+"name": "cpf-mismatch",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass"
+],
+"calls": [
+[
+"setValue",
+{
+"_Password": "abc",
+"_ConfirmPassword": "abd"
+}
+]
+]
+},
+"out": [
+"Validate",
+"Value"
+]
+},
+{
+"name": "cpf-empty",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass"
+],
+"calls": [
+[
+"setValue",
+{
+"_Password": "",
+"_ConfirmPassword": ""
+}
+]
+]
+},
+"out": [
+"Validate"
+]
+},
+{
+"name": "cpf-canbeempty",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass"
+],
+"calls": [
+[
+"setCanBeEmpty",
+true
+],
+[
+"setValue",
+{
+"_Password": "",
+"_ConfirmPassword": ""
+}
+]
+]
+},
+"out": [
+"FieldHolder",
+"Validate"
+]
+},
+{
+"name": "cpf-minmax",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass"
+],
+"calls": [
+[
+"setMinLength",
+5
+],
+[
+"setMaxLength",
+8
+],
+[
+"setValue",
+{
+"_Password": "abc",
+"_ConfirmPassword": "abc"
+}
+]
+]
+},
+"out": [
+"Validate"
+]
+},
+{
+"name": "cpf-min",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass"
+],
+"calls": [
+[
+"setMinLength",
+5
+],
+[
+"setValue",
+{
+"_Password": "abcdef",
+"_ConfirmPassword": "abcdef"
+}
+]
+]
+},
+"out": [
+"Validate"
+]
+},
+{
+"name": "cpf-max",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass"
+],
+"calls": [
+[
+"setMaxLength",
+3
+],
+[
+"setValue",
+{
+"_Password": "abcdef",
+"_ConfirmPassword": "abcdef"
+}
+]
+]
+},
+"out": [
+"Validate"
+]
+},
+{
+"name": "cpf-showonclick",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass",
+"Your password",
+"",
+null,
+true
+],
+"calls": [
+[
+"setRightTitle",
+"right"
+]
+]
+},
+"out": [
+"FieldHolder",
+"Validate"
+]
+},
+{
+"name": "cpf-showonclick-visible",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass",
+"Your password",
+"",
+null,
+true
+],
+"calls": [
+[
+"setShowOnClickTitle",
+"Change"
+],
+[
+"setValue",
+{
+"_Password": "x",
+"_ConfirmPassword": "y",
+"_PasswordFieldVisible": "1"
+}
+]
+]
+},
+"out": [
+"Field",
+"Validate"
+]
+},
+{
+"name": "cpf-existing",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass"
+],
+"calls": [
+[
+"setRequireExistingPassword",
+true
+],
+[
+"setChildrenTitles",
+[
+"A",
+"B",
+"C"
+]
+],
+[
+"setValue",
+{
+"_Password": "x",
+"_ConfirmPassword": "x"
+}
+]
+]
+},
+"out": [
+"Field",
+"Validate"
+]
+},
+{
+"name": "cpf-readonly",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass"
+],
+"calls": [
+[
+"setReadonly",
+true
+],
+[
+"setAttribute",
+"data-x",
+"1"
+]
+]
+},
+"out": [
+"Field"
+]
+},
+{
+"name": "ro-text",
+"field": {
+"_class": "TextField",
+"args": [
+"Title",
+"Heading",
+"Hello <b>&amp;</b> \"x\""
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-text-maxlength",
+"field": {
+"_class": "TextField",
+"args": [
+"Code",
+null,
+"abcdef",
+3
+],
+"calls": [
+[
+"setDescription",
+"Description <i>x</i>"
+],
+[
+"setRightTitle",
+"right"
+],
+[
+"addExtraClass",
+"foo bar"
+],
+[
+"setAttribute",
+"placeholder",
+"type here"
+],
+[
+"setAutofocus",
+true
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-text-message",
+"field": {
+"_class": "TextField",
+"args": [
+"Msg"
+],
+"calls": [
+[
+"setMessage",
+"Error <b>here</b>",
+"warning"
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-email",
+"field": {
+"_class": "EmailField",
+"args": [
+"Email",
+"E-mail",
+"a@b"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-password",
+"field": {
+"_class": "PasswordField",
+"args": [
+"Pass",
+"Your password",
+"secret"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-hidden",
+"field": {
+"_class": "HiddenField",
+"args": [
+"ID",
+null,
+5
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-checkbox",
+"field": {
+"_class": "CheckboxField",
+"args": [
+"Agree",
+"I agree",
+1
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-checkbox-off",
+"field": {
+"_class": "CheckboxField",
+"args": [
+"Agree"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-textarea",
+"field": {
+"_class": "TextareaField",
+"args": [
+"Body",
+"Text",
+"line 1\nline <2> & 3"
+],
+"calls": [
+[
+"setRows",
+4
+],
+[
+"setMaxLength",
+100
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-dropdown",
+"field": {
+"_class": "DropdownField",
+"args": [
+"Color",
+"Colour",
+{
+"r": "Red",
+"g": "Green",
+"5": "Five"
+},
+"g"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-dropdown-empty",
+"field": {
+"_class": "DropdownField",
+"args": [
+"Color",
+"Colour",
+{
+"r": "Red",
+"g": "Green"
+}
+],
+"calls": [
+[
+"setEmptyString",
+"-- choose --"
+],
+[
+"setDisabledItems",
+[
+"g"
+]
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-checkboxset",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"Fruit",
+"Fruits",
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+},
+[
+"a",
+"3"
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-checkboxset-invalid",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"Fruit",
+"Fruits",
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+}
+],
+"calls": [
+[
+"setSubmittedValue",
+[
+"a",
+"x"
+]
+],
+[
+"setDisabledItems",
+[
+"b"
+]
+],
+[
+"setDefaultItems",
+[
+"3"
+]
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-checkboxset-empty",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"Fruit",
+"Fruits",
+{}
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-listbox",
+"field": {
+"_class": "ListboxField",
+"args": [
+"Tags",
+"Labels",
+{
+"a": "Apple",
+"b": "Banana <b>",
+"3": "Three"
+},
+[
+"b"
+],
+5
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-currency",
+"field": {
+"_class": "CurrencyField",
+"args": [
+"Price",
+"Cost",
+"1234.5"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-currency-empty",
+"field": {
+"_class": "CurrencyField",
+"args": [
+"Price"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-fieldgroup",
+"field": {
+"_class": "FieldGroup",
+"args": [
+"First and last name",
+{
+"_class": "TextField",
+"args": [
+"First",
+"Your name",
+"Zoë"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"Last",
+"Surname"
+]
+}
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-fieldgroup-readonly",
+"field": {
+"_class": "FieldGroup",
+"args": [
+"Group",
+[
+{
+"_class": "TextField",
+"args": [
+"X"
+]
+},
+{
+"_class": "CheckboxField",
+"args": [
+"Y"
+]
+}
+]
+],
+"calls": [
+[
+"setReadonly",
+true
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-time",
+"field": {
+"_class": "TimeField",
+"args": [
+"T",
+"Time of day",
+"14:05:00"
+],
+"calls": []
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-time-empty",
+"field": {
+"_class": "TimeField",
+"args": [
+"T"
+],
+"calls": []
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-datetime",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D",
+"Date and time",
+"2024-03-05 14:05:09"
+],
+"calls": []
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-datetime-empty",
+"field": {
+"_class": "DatetimeField",
+"args": [
+"D"
+],
+"calls": []
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-cpf",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Password"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-cpf-title",
+"field": {
+"_class": "ConfirmedPasswordField",
+"args": [
+"Pass",
+"New password",
+"abc",
+null,
+false,
+"Repeat"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-optionset",
+"field": {
+"_class": "OptionsetField",
+"args": [
+"Size",
+"Dimension",
+{
+"s": "Small",
+"m": "Medium",
+"l": "Large"
+},
+"m"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-literal",
+"field": {
+"_class": "LiteralField",
+"args": [
+"Lit",
+"<p>Hello <b>world</b></p>"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-header",
+"field": {
+"_class": "HeaderField",
+"args": [
+"Head",
+"Heading & <x>",
+3
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-action",
+"field": {
+"_class": "FormAction",
+"args": [
+"doSave",
+"Save changes"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-action-button",
+"field": {
+"_class": "FormAction",
+"args": [
+"doGo",
+"Go"
+],
+"calls": [
+[
+"setUseButtonTag",
+true
+],
+[
+"addExtraClass",
+"btn-primary"
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-numeric",
+"field": {
+"_class": "NumericField",
+"args": [
+"Num",
+"Number",
+"1234"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-numeric-scale",
+"field": {
+"_class": "NumericField",
+"args": [
+"Num",
+"Number"
+],
+"calls": [
+[
+"setScale",
+2
+],
+[
+"setSubmittedValue",
+"1,234.5"
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-numeric-bad",
+"field": {
+"_class": "NumericField",
+"args": [
+"Num"
+],
+"calls": [
+[
+"setSubmittedValue",
+"abc"
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-numeric-html5",
+"field": {
+"_class": "NumericField",
+"args": [
+"Num"
+],
+"calls": [
+[
+"setHTML5",
+true
+],
+[
+"setScale",
+null
+],
+[
+"setValue",
+12.5
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-date",
+"field": {
+"_class": "DateField",
+"args": [
+"Date",
+"On date",
+"2024-03-05"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-date-bad",
+"field": {
+"_class": "DateField",
+"args": [
+"Date"
+],
+"calls": [
+[
+"setSubmittedValue",
+"something"
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-date-minmax",
+"field": {
+"_class": "DateField",
+"args": [
+"Date",
+"On date",
+"2020-01-01"
+],
+"calls": [
+[
+"setMinDate",
+"2021-01-01"
+],
+[
+"setMaxDate",
+"2022-12-31"
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-composite",
+"field": {
+"_class": "CompositeField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"B"
+]
+}
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-composite-legend",
+"field": {
+"_class": "CompositeField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+],
+"calls": [
+[
+"setTag",
+"fieldset"
+],
+[
+"setLegend",
+"Group"
+],
+[
+"setColumnCount",
+2
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-tabset",
+"field": {
+"_class": "TabSet",
+"args": [
+"Root",
+{
+"_class": "Tab",
+"args": [
+"Main",
+"Main tab",
+{
+"_class": "TextField",
+"args": [
+"Title"
+]
+}
+]
+},
+{
+"_class": "Tab",
+"args": [
+"Settings",
+{
+"_class": "CheckboxField",
+"args": [
+"Flag"
+]
+}
+]
+}
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-htmleditor",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Content",
+"Contents",
+"<p>Hello &amp; &eacute; é &lt;x&gt; &#039; &quot; &foo;</p>",
+{
+"_class": "HTMLEditor\\TextAreaConfig"
+}
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-htmleditor-maxlength",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Content",
+null,
+"x",
+{
+"_class": "HTMLEditor\\TextAreaConfig"
+}
+],
+"calls": [
+[
+"setMaxLength",
+5
+],
+[
+"setReadonly",
+true
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-tabset-nested",
+"field": {
+"_class": "TabSet",
+"args": [
+"Root",
+{
+"_class": "TabSet",
+"args": [
+"Inner",
+"Inner tab",
+{
+"_class": "Tab",
+"args": [
+"One",
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+]
+}
+]
+},
+{
+"_class": "Tab",
+"args": [
+"Two",
+{
+"_class": "LiteralField",
+"args": [
+"L",
+"<b>x</b>"
+]
+}
+]
+}
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "ro-composite-readonly",
+"field": {
+"_class": "CompositeField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"A",
+null,
+"a"
+]
+},
+{
+"_class": "DropdownField",
+"args": [
+"D",
+"D",
+{
+"1": "First one"
+},
+1
+]
+}
+],
+"calls": [
+[
+"setReadonly",
+true
+]
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROSchema",
+"ROState",
+"DisClass",
+"DisFieldHolder",
+"DisSchema"
+]
+},
+{
+"name": "date-past-ro",
+"field": {
+"_class": "DateField",
+"args": [
+"D",
+"On date",
+"2019-05-06"
+]
+},
+"out": [
+"ROClass",
+"ROFieldHolder",
+"ROField",
+"DisFieldHolder",
+"ROSchema"
+]
+},
+{
+"name": "dropdown-nolabel-ro",
+"field": {
+"_class": "DropdownField",
+"args": [
+"C",
+"Colour",
+{
+"r": "Ç"
+},
+"x"
+]
+},
+"out": [
+"ROField",
+"ROState"
+]
+},
+{
+"name": "lookup-string-ro",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"C",
+"Colour",
+{
+"r": "Ç"
+}
+],
+"calls": [
+[
+"setValue",
+"nothing <b>"
+]
+]
+},
+"out": [
+"ROField"
+]
+},
+{
+"name": "lookup-default-ro",
+"field": {
+"_class": "CheckboxSetField",
+"args": [
+"C",
+"Colour",
+{
+"r": "Ç",
+"g": "Z"
+}
+],
+"calls": [
+[
+"setDefaultItems",
+[
+"g"
+]
+]
+]
+},
+"out": [
+"ROField",
+"ROValue"
+]
+},
+{
+"name": "ro-form-form-basic",
+"form": {
+"name": "Contact",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"Name",
+"Your name"
+]
+},
+{
+"_class": "EmailField",
+"args": [
+"Email"
+]
+},
+{
+"_class": "TextareaField",
+"args": [
+"Message",
+"Your message"
+]
+}
+],
+"actions": [
+{
+"_class": "FormAction",
+"args": [
+"send",
+"Send"
+]
+}
+],
+"required": [
+"Name",
+"Email"
+],
+"calls": [
+[
+"makeReadonly"
+]
+]
+},
+"out": [
+"Form",
+"Schema",
+"State"
+]
+},
+{
+"name": "ro-form-form-load",
+"form": {
+"name": "Edit",
+"fields": [
+{
+"_class": "HiddenField",
+"args": [
+"ID"
+]
+},
+{
+"_class": "TextField",
+"args": [
+"Title"
+]
+},
+{
+"_class": "DropdownField",
+"args": [
+"Type",
+"Kind",
+{
+"a": "A",
+"b": "B"
+}
+]
+}
+],
+"load": {
+"ID": 7,
+"Title": "Caption",
+"Type": "b"
+},
+"calls": [
+[
+"setLegend",
+"Editing"
+],
+[
+"addExtraClass",
+"cms-edit"
+],
+[
+"setFormMethod",
+"GET"
+],
+[
+"setMessage",
+"Saved",
+"good"
+],
+[
+"makeReadonly"
+]
+]
+},
+"out": [
+"Form",
+"Schema",
+"State"
+]
+},
+{
+"name": "ro-form-form-put",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+],
+"calls": [
+[
+"setFormMethod",
+"PUT"
+],
+[
+"setHTMLID",
+"MyForm"
+],
+[
+"setAttribute",
+"data-x",
+"1"
+],
+[
+"makeReadonly"
+]
+]
+},
+"out": [
+"Form",
+"Schema"
+]
+},
+{
+"name": "ro-form-form-html-message",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+],
+"calls": [
+[
+"setMessage",
+"<b>Warning</b> & so",
+"warning",
+"html"
+],
+[
+"setFieldMessage",
+"A",
+"bad <i>x</i>",
+"error",
+"html"
+],
+[
+"makeReadonly"
+]
+]
+},
+"out": [
+"Form",
+"State"
+]
+},
+{
+"name": "htmleditor-tinymce-cms",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Content",
+"Contents",
+"<p>Hello &amp; é</p>",
+{
+"_config": "cms"
+}
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Requirements",
+"EditorJS",
+"ROFieldHolder"
+]
+},
+{
+"name": "htmleditor-tinymce-default",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Body",
+null,
+"x"
+]
+},
+"out": [
+"Field",
+"State",
+"Requirements",
+"EditorJS"
+]
+},
+{
+"name": "htmleditor-tinymce-rows",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Short",
+"Brief",
+"",
+{
+"_config": "cms"
+}
+],
+"calls": [
+[
+"setRows",
+5
+]
+]
+},
+"out": [
+"Field",
+"State"
+]
+},
+{
+"name": "htmleditor-save-cms",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Content",
+null,
+"<p class=\"x\" style=\"color:red\" onclick=\"a()\" data-x=\"1\">Hello <b class=\"y\" id=\"z\">a<i>b</i>c</b> <u>d</u></p><script>alert(1)</script><style>p{}</style><foo>x<bar>y</bar></foo>",
+{
+"_config": "cms"
+}
+]
+},
+"out": [
+"SaveInto",
+"ROSaveInto",
+"DisSaveInto"
+]
+},
+{
+"name": "htmleditor-save-links",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Content",
+null,
+"<a href=\"x\" target=\"_blank\">l</a><a rel=\"noopener noreferrer\" href=\"y\">m</a><a href=\"javascript:alert(1)\" title=\"t\">n</a><img src=\"data:image/svg+xml,1\" onerror=\"x\"><img src=\"/a.jpg\" alt=\"0\">",
+{
+"_config": "cms"
+}
+]
+},
+"out": [
+"SaveInto"
+]
+},
+{
+"name": "htmleditor-save-tables",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Content",
+null,
+"<table><tbody><tr><td colspan=\"2\" onmouseover=\"x\">a</td></tr></tbody></table><div></div><h2></h2><blockquote>q</blockquote><ul><li>1</li></ul><p>&nbsp;é &amp; &lt;</p>",
+{
+"_config": "cms"
+}
+]
+},
+"out": [
+"SaveInto"
+]
+},
+{
+"name": "htmleditor-save-default",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Body",
+null,
+"<p class=\"x\">t<b>b</b></p><embed src=\"a\"><svg><g>s</g></svg>",
+null
+]
+},
+"out": [
+"SaveInto"
+]
+},
+{
+"name": "htmleditor-save-title",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Title",
+null,
+"<p>t</p>",
+{
+"_config": "cms"
+}
+]
+},
+"out": [
+"SaveInto"
+]
+},
+{
+"name": "htmleditor-save-rules",
+"field": {
+"_class": "HTMLEditor\\HTMLEditorField",
+"args": [
+"Body",
+null,
+"<p></p><p class=\"0\" id=\"i\" title=\"t\" style=\"x\">t</p><span>x</span><span id=\"1\">y</span><q>z</q><q cite=\"0\" id=\"2\">w</q><a>n</a><a href=\"h\" target=\"_self\">o</a><a href=\"0\" target=\"_blank\">p</a><div></div><dl data-foo=\"1\" data-bar=\"2\" class=\"z\">q</dl><i title=\"t\" id=\"x\">1<b>2</b>3</i>",
+{
+"_config": "sanitise-probe",
+"rules": {
+"_global": {
+"attributes": {
+"id": true,
+"title": true
+}
+},
+"p": {
+"padEmpty": true,
+"attributes": {
+"class": {
+"value": "a",
+"valueType": "default"
+}
+}
+},
+"span": {
+"removeIfNoAttributes": true
+},
+"q": {
+"removeIfNoAttributes": false,
+"attributes": {
+"cite": {
+"value": "c",
+"valueType": "default"
+}
+}
+},
+"a": {
+"attributes": {
+"href": {
+"isRequired": true
+},
+"target": {
+"value": [
+"_blank"
+]
+}
+}
+},
+"d*": {
+"removeIfEmpty": true,
+"attributes": {
+"data-*": true
+}
+},
+"i": {
+"convertTo": "em"
+},
+"em": {
+"attributes": {
+"class": {
+"value": "F",
+"valueType": "forced"
+}
+}
+}
+}
+}
+]
+},
+"out": [
+"SaveInto"
+]
+},
+{
+"name": "label",
+"field": {
+"_class": "LabelField",
+"args": [
+"Info",
+"Text <b>x</b>"
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"SmallFieldHolder",
+"Schema",
+"State",
+"ROFieldHolder",
+"ROClass"
+]
+},
+{
+"name": "label-one-arg",
+"field": {
+"_class": "LabelField",
+"args": [
+"Title only"
+],
+"calls": [
+[
+"addExtraClass",
+"foo"
+]
+]
+},
+"out": [
+"FieldHolder",
+"Schema"
+]
+},
+{
+"name": "url",
+"field": {
+"_class": "UrlField",
+"args": [
+"Web",
+"Web",
+"https://example.com/a?b=1"
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Validate",
+"ROFieldHolder"
+]
+},
+{
+"name": "url-bad",
+"field": {
+"_class": "UrlField",
+"args": [
+"Web",
+"Web",
+"example.com"
+]
+},
+"out": [
+"Validate"
+]
+},
+{
+"name": "url-relative",
+"field": {
+"_class": "UrlField",
+"args": [
+"Web",
+"Web",
+"//example.com/x"
+],
+"calls": [
+[
+"setAllowRelativeProtocol",
+true
+]
+]
+},
+"out": [
+"Validate",
+"Schema"
+]
+},
+{
+"name": "url-ftp",
+"field": {
+"_class": "UrlField",
+"args": [
+"Web",
+"Web",
+"ftp://example.com/x"
+]
+},
+"out": [
+"Validate"
+]
+},
+{
+"name": "url-ftp-allowed",
+"field": {
+"_class": "UrlField",
+"args": [
+"Web",
+"Web",
+"ftp://example.com/x"
+],
+"calls": [
+[
+"setAllowedProtocols",
+[
+"ftp"
+]
+]
+]
+},
+"out": [
+"Validate"
+]
+},
+{
+"name": "toggle",
+"field": {
+"_class": "ToggleCompositeField",
+"args": [
+"Adv",
+"Advanced",
+{
+"_list": [
+{
+"_class": "TextField",
+"args": [
+"A",
+"Ålpha",
+"x"
+]
+},
+{
+"_class": "CheckboxField",
+"args": [
+"B",
+"Bëta",
+1
+]
+}
+]
+}
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State"
+]
+},
+{
+"name": "toggle-open",
+"field": {
+"_class": "ToggleCompositeField",
+"args": [
+"Adv",
+"Advanced",
+{
+"_list": [
+{
+"_class": "TextField",
+"args": [
+"A"
+]
+}
+]
+}
+],
+"calls": [
+[
+"setStartClosed",
+false
+],
+[
+"setHeadingLevel",
+4
+]
+]
+},
+"out": [
+"FieldHolder"
+]
+},
+{
+"name": "toggle-ro",
+"field": {
+"_class": "ToggleCompositeField",
+"args": [
+"Adv",
+"Advanced",
+{
+"_list": [
+{
+"_class": "TextField",
+"args": [
+"A",
+"Ålpha",
+"x"
+]
+},
+{
+"_class": "CheckboxField",
+"args": [
+"B",
+"Bëta",
+1
+]
+}
+]
+}
+]
+},
+"out": [
+"ROFieldHolder",
+"ROClass"
+]
+},
+{
+"name": "toggle-dis",
+"field": {
+"_class": "ToggleCompositeField",
+"args": [
+"Adv",
+"Advanced",
+{
+"_list": [
+{
+"_class": "TextField",
+"args": [
+"A",
+"Ålpha",
+"x"
+]
+}
+]
+}
+]
+},
+"out": [
+"DisFieldHolder"
+]
+},
+{
+"name": "grouped",
+"field": {
+"_class": "GroupedDropdownField",
+"args": [
+"Kind",
+"Kind",
+{
+"Fruits": {
+"1": "Apple",
+"2": "Pear <b>"
+},
+"Vegetables": {
+"car": "Carrot"
+},
+"x": "Standalone"
+},
+"2"
+]
+},
+"out": [
+"FieldHolder",
+"Schema",
+"State",
+"Validate",
+"Value"
+]
+},
+{
+"name": "grouped-empty",
+"field": {
+"_class": "GroupedDropdownField",
+"args": [
+"Kind",
+null,
+{
+"G \"1\"": {
+"a": "A",
+"b": "B"
+},
+"c": "C"
+}
+],
+"calls": [
+[
+"setEmptyString",
+"-- choose --"
+],
+[
+"setDisabledItems",
+[
+"b"
+]
+]
+]
+},
+"out": [
+"Field",
+"State",
+"Validate"
+]
+},
+{
+"name": "grouped-invalid",
+"field": {
+"_class": "GroupedDropdownField",
+"args": [
+"Kind",
+"Kind",
+{
+"G": {
+"a": "A"
+},
+"c": "C"
+},
+"G"
+]
+},
+"out": [
+"Validate",
+"State"
+]
+},
+{
+"name": "grouped-nested-ok",
+"field": {
+"_class": "GroupedDropdownField",
+"args": [
+"Kind",
+"Kind",
+{
+"G": {
+"a": "A",
+"H": {
+"z": "Z"
+}
+},
+"c": "C"
+},
+"z"
+]
+},
+"out": [
+"Field",
+"Validate"
+]
+},
+{
+"name": "grouped-ro",
+"field": {
+"_class": "GroupedDropdownField",
+"args": [
+"Kind",
+"Kind",
+{
+"Fruits": {
+"1": "Apple",
+"2": "Pear"
+},
+"x": "Standalone"
+},
+"2"
+]
+},
+"out": [
+"ROFieldHolder",
+"ROClass",
+"ROSchema"
+]
+},
+{
+"name": "grouped-numeric-submit",
+"field": {
+"_class": "GroupedDropdownField",
+"args": [
+"Kind",
+"Kind",
+{
+"G": {
+"1": "A",
+"2": "B"
+}
+}
+],
+"calls": [
+[
+"setSubmittedValue",
+"2"
+]
+]
+},
+"out": [
+"Validate",
+"Value",
+"State"
+]
+},
+{
+"name": "nullable",
+"field": {
+"_class": "NullableField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"Nick",
+"Nickname",
+"John"
+]
+}
+]
+},
+"out": [
+"FieldHolder",
+"Field",
+"Schema",
+"State",
+"Value"
+]
+},
+{
+"name": "nullable-null",
+"field": {
+"_class": "NullableField",
+"args": [
+{
+"_class": "NumericField",
+"args": [
+"Age",
+"Years"
+]
+},
+"Unknown <i>"
+],
+"calls": [
+[
+"setValue",
+null
+]
+]
+},
+"out": [
+"FieldHolder",
+"Value"
+]
+},
+{
+"name": "nullable-ro",
+"field": {
+"_class": "NullableField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"Nick",
+"Nickname",
+"John"
+]
+}
+]
+},
+"out": [
+"ROFieldHolder",
+"ROClass"
+]
+},
+{
+"name": "nullable-ro-ctor",
+"field": {
+"_class": "NullableField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"Nick",
+"Nickname",
+"x"
+],
+"calls": [
+[
+"setReadonly",
+true
+],
+[
+"setRightTitle",
+"right"
+]
+]
+}
+]
+},
+"out": [
+"FieldHolder"
+]
+},
+{
+"name": "nullable-rename",
+"field": {
+"_class": "NullableField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"Nick",
+"Nickname",
+"John"
+]
+}
+],
+"calls": [
+[
+"setName",
+"Alias"
+]
+]
+},
+"out": [
+"Field"
+]
+},
+{
+"name": "nullable-form-submit-null",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "NullableField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"Nick",
+"Nickname"
+]
+}
+]
+}
+],
+"submit": {
+"Nick": "John",
+"Nick_IsNull": "1"
+}
+},
+"out": [
+"Form"
+]
+},
+{
+"name": "nullable-form-submit",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "NullableField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"Nick",
+"Nickname"
+]
+}
+]
+}
+],
+"submit": {
+"Nick": "John",
+"Nick_IsNull": "0"
+}
+},
+"out": [
+"Form"
+]
+},
+{
+"name": "nullable-form-load-empty",
+"form": {
+"name": "F",
+"fields": [
+{
+"_class": "NullableField",
+"args": [
+{
+"_class": "TextField",
+"args": [
+"Nick",
+"Nickname"
+]
+}
+]
+}
+],
+"load": {
+"Nick": ""
+}
+},
+"out": [
+"Form"
+]
+},
+{"name":"money","field":{"_class":"MoneyField","args":["Price","Cost","44.5 eur"]},"out":["FieldHolder","Field","Schema","State","Value","Validate"]},
+{"name":"money-empty","field":{"_class":"MoneyField","args":["Price","Cost"]},"out":["FieldHolder","Value","Validate"]},
+{"name":"money-noccy","field":{"_class":"MoneyField","args":["Price"],"calls":[["setValue","12"]]},"out":["Field","Value"]},
+{"name":"money-array","field":{"_class":"MoneyField","args":["Price","Cost",{"Currency":"USD","Amount":3.256}]},"out":["Field","Value"]},
+{"name":"money-one","field":{"_class":"MoneyField","args":["Price","Cost"],"calls":[["setAllowedCurrencies","EUR"],["setValue","10"]]},"out":["FieldHolder","Value","Validate"]},
+{"name":"money-many","field":{"_class":"MoneyField","args":["Price","Cost"],"calls":[["setAllowedCurrencies",["EUR","USD"]],["setValue","10 USD"]]},"out":["FieldHolder","Value","Validate"]},
+{"name":"money-assoc","field":{"_class":"MoneyField","args":["Price","Cost"],"calls":[["setAllowedCurrencies",{"EUR":"Euro","USD":"Dollar"}],["setValue","10 USD"]]},"out":["Field","Value","Validate"]},
+{"name":"money-bad-ccy","field":{"_class":"MoneyField","args":["Price","Cost"],"calls":[["setAllowedCurrencies",["EUR","USD"]],["setValue","10 CZK"]]},"out":["Field","Value","Validate"]},
+{"name":"money-submit","field":{"_class":"MoneyField","args":["Price","Cost"],"calls":[["setAllowedCurrencies",["EUR","USD"]],["setSubmittedValue",{"Currency":"USD","Amount":"1,234.567"}]]},"out":["Field","Value","Validate"]},
+{"name":"money-submit-bad","field":{"_class":"MoneyField","args":["Price","Cost"],"calls":[["setSubmittedValue",{"Currency":"EUR","Amount":"abc"}]]},"out":["Value","Validate"]},
+{"name":"money-ro","field":{"_class":"MoneyField","args":["Price","Cost","5 EUR"]},"out":["ROFieldHolder","ROClass"]},
+{"name":"money-dis","field":{"_class":"MoneyField","args":["Price","Cost","5 EUR"],"calls":[["setDisabled",true]]},"out":["FieldHolder"]},
+{"name":"money-form-submit","form":{"name":"F","fields":[{"_class":"MoneyField","args":["Price","Cost"]}],"submit":{"Price":{"Currency":"NZD","Amount":"7.1"}}},"out":["Form"]},
+{"name":"money-form-load","form":{"name":"F","fields":[{"_class":"MoneyField","args":["Price","Cost"]}],"load":{"Price":{"Currency":"GBP","Amount":"99.99"}}},"out":["Form"]},
+{"name":"tip-text","field":{"_class":"TextField","args":["Nick","Nickname"],"calls":[["setTip",{"_class":"Tip","args":["Warning <b>"]}]]},"out":["Schema","FieldHolder"]},
+{"name":"tip-high","field":{"_class":"TextField","args":["Nick"],"calls":[["setTip",{"_class":"Tip","args":["Important","high","info"]}],["setTitleTip",{"_class":"Tip","args":["Heading"]}]]},"out":["Schema"]},
+{"name":"tip-unset","field":{"_class":"TextField","args":["Nick"],"calls":[["setTip",{"_class":"Tip","args":["x"]}],["setTip",null]]},"out":["Schema"]},
+{"name":"tip-title-checkbox","field":{"_class":"CheckboxField","args":["Agree","Consent"],"calls":[["setTitleTip",{"_class":"Tip","args":["Title tip","normal","help"]}]]},"out":["Schema"]},
+{"name":"tip-url","field":{"_class":"UrlField","args":["Web"],"calls":[["setTip",{"_class":"Tip","args":["https://"]}]]},"out":["Schema"]},
+{"name":"sdd","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"}]},"out":["FieldHolder","Schema","State","Value","Validate"]},
+{"name":"sdd-value","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"},2]},"out":["Schema","State","Value","Validate"]},
+{"name":"sdd-bad","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"},99]},"out":["State","Value","Validate"]},
+{"name":"sdd-noempty","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"}],"calls":[["setHasEmptyDefault",false]]},"out":["Schema","State"]},
+{"name":"sdd-lazy","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"},"3"],"calls":[["setIsLazyLoaded",true],["setIsClearable",false]]},"out":["State"]},
+{"name":"sdd-placeholder","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"}],"calls":[["setPlaceholder","Choose…"],["setIsSearchable",false]]},"out":["Schema"]},
+{"name":"sdd-empty-string","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"}],"calls":[["setEmptyString","(none)"],["setUseDynamicPlaceholder",false]]},"out":["Schema"]},
+{"name":"sdd-code","field":{"_class":"SearchableDropdownField","args":["Groups","Member groups",{"_datalist":"SilverStripe\\Security\\Group"},["1","3"],"Code"]},"out":["Schema","Value","Validate"]},
+{"name":"sdd-formbuilder","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"},{"label":"x","value":"3"}]},"out":["State","Value"]},
+{"name":"sdd-ro","field":{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"},2]},"out":["ROFieldHolder","ROClass"]},
+{"name":"sdd-form-submit","form":{"name":"F","fields":[{"_class":"SearchableDropdownField","args":["GroupID","Group",{"_datalist":"SilverStripe\\Security\\Group"}]}],"submit":{"GroupID":"1"}},"out":["Form"]},
+{"name":"sudo-password","field":{"_class":"SudoModePasswordField","args":[]},"out":["FieldHolder","Field","Schema","State","ROClass"]},
+{"name":"sudo-password-gridfield","field":{"_class":"SudoModePasswordField","args":[],"calls":[["setInitiallyCollapsed",true],["setForGridField",true],["setSectionTitle","Members <b>x</b>"]]},"out":["FieldHolder","Schema","State"]},
+{"name":"date-l10n-en_US-None-None-Mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","Mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5. 3. 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5. 3. 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-05.03.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","05.03.2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5 Mar 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5 Mar 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-3/5/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","3/5/24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5/3/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5/3/2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-2024-03-05","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","2024-03-05"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-05/03/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","05/03/2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5.3.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5.3.24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-March 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","March 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5 maart 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5 maart 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5. März 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5. März 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-05.03.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","05.03.24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5 mars 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5 mars 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-32.13.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","32.13.2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-Feb 30, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","Feb 30, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-x","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","x"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5.3.2024 ","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5.3.2024 "]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-  5.3.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","  5.3.2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5/3/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5/3/24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-Mar 5 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","Mar 5 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-5. 3. 24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","5. 3. 24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-None-1. 1. 0024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setSubmittedValue","1. 1. 0024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-Mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","Mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5. 3. 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5. 3. 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-05.03.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","05.03.2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5 Mar 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5 Mar 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-3/5/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","3/5/24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5/3/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5/3/2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-2024-03-05","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","2024-03-05"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-05/03/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","05/03/2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5.3.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5.3.24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-March 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","March 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5 maart 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5 maart 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5. März 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5. März 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-05.03.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","05.03.24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5 mars 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5 mars 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-32.13.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","32.13.2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-Feb 30, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","Feb 30, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-x","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","x"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5.3.2024 ","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5.3.2024 "]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-  5.3.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","  5.3.2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5/3/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5/3/24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-Mar 5 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","Mar 5 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-5. 3. 24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","5. 3. 24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-None-1. 1. 0024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setSubmittedValue","1. 1. 0024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-Mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","Mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5. 3. 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5. 3. 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-05.03.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","05.03.2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5 Mar 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5 Mar 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-3/5/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","3/5/24"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5/3/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5/3/2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-2024-03-05","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","2024-03-05"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-05/03/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","05/03/2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5.3.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5.3.24"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-March 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","March 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5 maart 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5 maart 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5. März 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5. März 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-05.03.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","05.03.24"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5 mars 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5 mars 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-32.13.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","32.13.2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-Feb 30, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","Feb 30, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-x","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","x"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5.3.2024 ","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5.3.2024 "]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-  5.3.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","  5.3.2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5/3/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5/3/24"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-Mar 5 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","Mar 5 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-5. 3. 24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","5. 3. 24"]]},"out":["Value"]},
+{"name":"date-l10n-de_DE-1-None-1. 1. 0024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setDateLength",1],["setSubmittedValue","1. 1. 0024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-Mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","Mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5. 3. 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5. 3. 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-05.03.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","05.03.2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5 Mar 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5 Mar 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-3/5/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","3/5/24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5/3/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5/3/2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-2024-03-05","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","2024-03-05"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-05/03/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","05/03/2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5.3.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5.3.24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-March 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","March 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5 maart 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5 maart 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5. März 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5. März 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-05.03.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","05.03.24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5 mars 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5 mars 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-32.13.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","32.13.2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-Feb 30, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","Feb 30, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-x","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","x"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5.3.2024 ","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5.3.2024 "]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-  5.3.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","  5.3.2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5/3/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5/3/24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-Mar 5 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","Mar 5 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-5. 3. 24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","5. 3. 24"]]},"out":["Value"]},
+{"name":"date-l10n-en_US-None-dd/MM/yyyy-1. 1. 0024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","en_US"],["setDateFormat","dd/MM/yyyy"],["setSubmittedValue","1. 1. 0024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-Mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","Mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5. 3. 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5. 3. 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-05.03.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","05.03.2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5 Mar 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5 Mar 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-3/5/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","3/5/24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5/3/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5/3/2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-2024-03-05","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","2024-03-05"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-05/03/2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","05/03/2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5.3.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5.3.24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-March 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","March 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5 maart 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5 maart 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5. März 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5. März 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-05.03.24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","05.03.24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5 mars 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5 mars 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-32.13.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","32.13.2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-Feb 30, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","Feb 30, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-x","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","x"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5.3.2024 ","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5.3.2024 "]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-  5.3.2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","  5.3.2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5/3/24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5/3/24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-Mar 5 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","Mar 5 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-mar 5, 2024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","mar 5, 2024"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-5. 3. 24","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","5. 3. 24"]]},"out":["Value"]},
+{"name":"date-l10n-nl_NL-None-d.M.y-1. 1. 0024","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","nl_NL"],["setDateFormat","d.M.y"],["setSubmittedValue","1. 1. 0024"]]},"out":["Value"]},
+{"name":"date-l10n-field","field":{"_class":"DateField","args":["D","On date","2024-03-05"],"calls":[["setHTML5",false],["setLocale","nl_NL"]]},"out":["FieldHolder","Schema","State","Validate"]},
+{"name":"date-l10n-bad-validate","field":{"_class":"DateField","args":["D"],"calls":[["setHTML5",false],["setLocale","de_DE"],["setSubmittedValue","x"]]},"out":["Field","Validate","Value"]},
+{"name":"tabset-printable","field":{"_class":"TabSet","args":["Root",{"_class":"Tab","args":["Main","Main tab",{"_class":"TextField","args":["Title"]}]},{"_class":"Tab","args":["Settings",{"_class":"CheckboxField","args":["Flag"]}]}]},"out":["PrintClass","PrintFieldHolder"]},
+{"name":"tabset-printable-nested","field":{"_class":"TabSet","args":["Root",{"_class":"Tab","args":["Main","Main tab",{"_class":"TextField","args":["Title",null,"Hello"]}]},{"_class":"TabSet","args":["Inner",{"_class":"Tab","args":["Sub","Sub",{"_class":"CheckboxField","args":["Flag"]}]}]}]},"out":["PrintClass","PrintFieldHolder"]},
+{"name":"text-printable","field":{"_class":"TextField","args":["T","Text","x"]},"out":["PrintClass","PrintFieldHolder"]}
+]

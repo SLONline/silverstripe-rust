@@ -1,0 +1,106 @@
+# Write actions of the Files section (AssetAdmin) – ASSETS=1 CASES=tools/files-write-cases.txt tools/cms-write-flow.sh
+# apiDelete
+delete file|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":[4]}|ajax json
+delete images|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":[3,2]}|ajax json
+delete protected draft|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":[5]}|ajax json
+delete folder|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":[1]}|ajax json
+delete ID as string|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":["7"]}|ajax json
+delete without token|/admin/assets/api/delete|{"ids":[4]}|ajax json
+delete empty ids|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":[]}|ajax json
+delete ids not array|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":4}|ajax json
+delete without ids|/admin/assets/api/delete?SecurityID=@TOKEN@|{"x":1}|ajax json
+delete nonexistent|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":[4,999]}|ajax json
+delete duplicate|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":[4,4]}|ajax json
+delete editor|/admin/assets/api/delete?SecurityID=@TOKEN@|{"ids":[4]}|ajax json editor
+# apiMove
+move to root|/admin/assets/api/move?SecurityID=@TOKEN@|{"ids":[4,3],"folderID":0}|ajax json
+move protected to root|/admin/assets/api/move?SecurityID=@TOKEN@|{"ids":[6,5],"folderID":0}|ajax json
+move no change|/admin/assets/api/move?SecurityID=@TOKEN@|{"ids":[4],"folderID":1}|ajax json
+move into file|/admin/assets/api/move?SecurityID=@TOKEN@|{"ids":[4],"folderID":2}|ajax json
+move into nonexistent|/admin/assets/api/move?SecurityID=@TOKEN@|{"ids":[4],"folderID":999}|ajax json
+move folderID "0"|/admin/assets/api/move?SecurityID=@TOKEN@|{"ids":[4],"folderID":"0"}|ajax json
+move without folderID|/admin/assets/api/move?SecurityID=@TOKEN@|{"ids":[4]}|ajax json
+move without token|/admin/assets/api/move|{"ids":[4],"folderID":0}|ajax json
+move editor|/admin/assets/api/move?SecurityID=@TOKEN@|{"ids":[4],"folderID":0}|ajax json editor
+# fileEditForm: save / publish / unpublish (the response is the form schema and state + record)
+save title|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Brochure caffè&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+publish title|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Brochure caffè&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_publish=1|ajax schema
+save rename|/admin/assets/fileEditForm/4|ID=4&Name=caffè.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+publish rename|/admin/assets/fileEditForm/4|ID=4&Name=caffè.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_publish=1|ajax schema
+save move to root|/admin/assets/fileEditForm/3|ID=3&Name=photo.jpg&Title=Photo&ParentID=0&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/photo.jpg&FileHash=b8188976e0bb54fd6121b740388dff8323b3e3db&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+save protected draft|/admin/assets/fileEditForm/5|ID=5&Name=prot-draft.jpg&Title=Draft&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/prot-draft.jpg&FileHash=c46ef5210319aac8bbb0097afb2e278d816d7d6e&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+publish protected draft form|/admin/assets/fileEditForm/5|ID=5&Name=prot-draft.jpg&Title=Draft image&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/prot-draft.jpg&FileHash=c46ef5210319aac8bbb0097afb2e278d816d7d6e&FileVariant=&SecurityID=@TOKEN@&action_publish=1|ajax schema
+save access logged-in only|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=LoggedInUsers&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+publish access logged-in only|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=LoggedInUsers&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_publish=1|ajax schema
+unpublish file form|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_unpublish=1|ajax schema
+unpublish protected form|/admin/assets/fileEditForm/7|ID=7&Name=prot-members.pdf&Title=Members PDF&ParentID=1&ShowInSearch=1&CanViewType=LoggedInUsers&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/prot-members.pdf&FileHash=7b0016fe5327cbdbdfb0bf39b5cf951910d792dc&FileVariant=&SecurityID=@TOKEN@&action_unpublish=1|ajax schema
+unpublish draft form|/admin/assets/fileEditForm/5|ID=5&Name=prot-draft.jpg&Title=Draft image&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/prot-draft.jpg&FileHash=c46ef5210319aac8bbb0097afb2e278d816d7d6e&FileVariant=&SecurityID=@TOKEN@&action_unpublish=1|ajax schema
+save change extension to image|/admin/assets/fileEditForm/4|ID=4&Name=brochure.png&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.png&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+save empty name|/admin/assets/fileEditForm/4|ID=4&Name=&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+save without token|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&x=1&action_save=1|ajax schema
+save without ID in data|/admin/assets/fileEditForm/4|ID=&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+save nonexistent|/admin/assets/fileEditForm/999|ID=4&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+save ID 0|/admin/assets/fileEditForm/0|ID=4&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema
+save editor|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Editor&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|ajax schema editor
+save folder rename|/admin/assets/fileEditForm/1|ID=1&Name=Documents&ParentID=0&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_save=1|ajax schema
+publish folder form|/admin/assets/fileEditForm/1|ID=1&Name=Uploads&ParentID=0&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_publish=1|ajax schema
+action delete|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_delete=1|ajax schema
+action delete folder|/admin/assets/fileEditForm/1|ID=1&Name=Uploads&ParentID=0&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_delete=1|ajax schema
+action createfolder on file|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Brochure&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_createfolder=1|ajax schema
+save without ajax|/admin/assets/fileEditForm/4|ID=4&Name=brochure.pdf&Title=Without ajax&ParentID=1&ShowInSearch=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&FileFilename=Uploads/brochure.pdf&FileHash=eca506fee6f6b89888f01ae3798c510e1c56ad93&FileVariant=&SecurityID=@TOKEN@&action_save=1|schema
+# folderCreateForm: createfolder
+createfolder in root|/admin/assets/folderCreateForm/0|Name=Caffè folder&ParentID=0&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_createfolder=1|ajax schema
+createfolder in Uploads|/admin/assets/folderCreateForm/1|Name=Sub&ParentID=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_createfolder=1|ajax schema
+createfolder existing name|/admin/assets/folderCreateForm/0|Name=Uploads&ParentID=0&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_createfolder=1|ajax schema
+createfolder parent not folder|/admin/assets/folderCreateForm/2|Name=X&ParentID=2&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_createfolder=1|ajax schema
+createfolder parent nonexistent|/admin/assets/folderCreateForm/0|Name=X&ParentID=999&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_createfolder=1|ajax schema
+createfolder without name|/admin/assets/folderCreateForm/0|Name=&ParentID=0&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_createfolder=1|ajax schema
+createfolder editor|/admin/assets/folderCreateForm/1|Name=Editors&ParentID=1&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_createfolder=1|ajax schema editor
+createfolder without ParentID in URL|/admin/assets/folderCreateForm|Name=X&ParentID=0&CanViewType=Inherit&ViewerGroups=unchanged&CanEditType=Inherit&EditorGroups=unchanged&SecurityID=@TOKEN@&action_createfolder=1|ajax schema
+# apiPublish / apiUnpublish
+publish file|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[4]}|ajax json
+publish images|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[3,2]}|ajax json
+publish protected draft|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[5]}|ajax json
+publish folder|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[1]}|ajax json
+publish folder and file|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[1,4]}|ajax json
+publish without token|/admin/assets/api/publish|{"ids":[4]}|ajax json
+publish nonexistent|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[4,999]}|ajax json
+publish duplicate|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[4,4]}|ajax json
+publish empty ids|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[]}|ajax json
+publish editor|/admin/assets/api/publish?SecurityID=@TOKEN@|{"ids":[4]}|ajax json editor
+unpublish file|/admin/assets/api/unpublish?SecurityID=@TOKEN@|{"ids":[4]}|ajax json
+unpublish images|/admin/assets/api/unpublish?SecurityID=@TOKEN@|{"ids":[3,2]}|ajax json
+unpublish protected|/admin/assets/api/unpublish?SecurityID=@TOKEN@|{"ids":[6]}|ajax json
+unpublish folder|/admin/assets/api/unpublish?SecurityID=@TOKEN@|{"ids":[1]}|ajax json
+unpublish without token|/admin/assets/api/unpublish|{"ids":[4]}|ajax json
+unpublish nonexistent|/admin/assets/api/unpublish?SecurityID=@TOKEN@|{"ids":[999]}|ajax json
+unpublish editor|/admin/assets/api/unpublish?SecurityID=@TOKEN@|{"ids":[4]}|ajax json editor
+# apiCreateFile (multipart, token in body)
+createFile file into Uploads|/admin/assets/api/createFile|Upload=@tools/upload/note.txt&ParentID=1&SecurityID=@TOKEN@|ajax multipart
+createFile into root|/admin/assets/api/createFile|Upload=@tools/upload/note.txt&ParentID=0&SecurityID=@TOKEN@|ajax multipart
+createFile without ParentID|/admin/assets/api/createFile|Upload=@tools/upload/note.txt&SecurityID=@TOKEN@|ajax multipart
+createFile image|/admin/assets/api/createFile|Upload=@tools/upload/photo.png&ParentID=1&SecurityID=@TOKEN@|ajax multipart
+createFile existing name|/admin/assets/api/createFile|Upload=@tools/upload/brochure.pdf&ParentID=1&SecurityID=@TOKEN@|ajax multipart
+createFile disallowed extension|/admin/assets/api/createFile|Upload=@tools/upload/bad.exe&ParentID=1&SecurityID=@TOKEN@|ajax multipart
+createFile empty file|/admin/assets/api/createFile|Upload=@tools/upload/empty.txt&ParentID=1&SecurityID=@TOKEN@|ajax multipart
+createFile parent file|/admin/assets/api/createFile|Upload=@tools/upload/note.txt&ParentID=4&SecurityID=@TOKEN@|ajax multipart
+createFile parent nonexistent|/admin/assets/api/createFile|Upload=@tools/upload/note.txt&ParentID=999&SecurityID=@TOKEN@|ajax multipart
+createFile without token|/admin/assets/api/createFile|Upload=@tools/upload/note.txt&ParentID=1|ajax multipart
+createFile token in URL|/admin/assets/api/createFile?SecurityID=@TOKEN@|Upload=@tools/upload/note.txt&ParentID=1|ajax multipart
+createFile editor|/admin/assets/api/createFile|Upload=@tools/upload/note.txt&ParentID=1&SecurityID=@TOKEN@|ajax multipart editor
+createFile editor root|/admin/assets/api/createFile|Upload=@tools/upload/note.txt&ParentID=0&SecurityID=@TOKEN@|ajax multipart editor
+# apiUploadFile (new content of an existing file)
+uploadFile same extension|/admin/assets/api/uploadFile|Upload=@tools/upload/brochure.pdf&ID=4&Name=brochure.pdf&SecurityID=@TOKEN@|ajax multipart
+uploadFile different extension|/admin/assets/api/uploadFile|Upload=@tools/upload/note.txt&ID=4&Name=brochure.pdf&SecurityID=@TOKEN@|ajax multipart
+uploadFile image different extension|/admin/assets/api/uploadFile|Upload=@tools/upload/photo.png&ID=3&Name=photo.jpg&SecurityID=@TOKEN@|ajax multipart
+uploadFile image same extension|/admin/assets/api/uploadFile|Upload=@tools/upload/other/image.png&ID=2&Name=blue-sun.png&SecurityID=@TOKEN@|ajax multipart
+uploadFile different name|/admin/assets/api/uploadFile|Upload=@tools/upload/brochure.pdf&ID=4&Name=caffè.pdf&SecurityID=@TOKEN@|ajax multipart
+uploadFile folder|/admin/assets/api/uploadFile|Upload=@tools/upload/note.txt&ID=1&Name=Uploads&SecurityID=@TOKEN@|ajax multipart
+uploadFile without ID|/admin/assets/api/uploadFile|Upload=@tools/upload/brochure.pdf&Name=brochure.pdf&SecurityID=@TOKEN@|ajax multipart
+uploadFile without Name|/admin/assets/api/uploadFile|Upload=@tools/upload/brochure.pdf&ID=4&SecurityID=@TOKEN@|ajax multipart
+uploadFile empty Name|/admin/assets/api/uploadFile|Upload=@tools/upload/brochure.pdf&ID=4&Name=&SecurityID=@TOKEN@|ajax multipart
+uploadFile nonexistent|/admin/assets/api/uploadFile|Upload=@tools/upload/brochure.pdf&ID=999&Name=brochure.pdf&SecurityID=@TOKEN@|ajax multipart
+uploadFile disallowed extension|/admin/assets/api/uploadFile|Upload=@tools/upload/bad.exe&ID=4&Name=brochure.exe&SecurityID=@TOKEN@|ajax multipart
+uploadFile empty file|/admin/assets/api/uploadFile|Upload=@tools/upload/empty.txt&ID=4&Name=brochure.txt&SecurityID=@TOKEN@|ajax multipart
+uploadFile without token|/admin/assets/api/uploadFile|Upload=@tools/upload/brochure.pdf&ID=4&Name=brochure.pdf|ajax multipart
+uploadFile editor|/admin/assets/api/uploadFile|Upload=@tools/upload/brochure.pdf&ID=4&Name=brochure.pdf&SecurityID=@TOKEN@|ajax multipart editor

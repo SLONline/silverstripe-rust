@@ -1,0 +1,25 @@
+external|/admin/modals/linkModalFormSchema/EditorExternalLink/1
+external text|/admin/modals/linkModalFormSchema/EditorExternalLink/1?requireLinkText=1
+email|/admin/modals/linkModalFormSchema/EditorEmailLink/1
+email text|/admin/modals/linkModalFormSchema/EditorEmailLink/1?requireLinkText
+phone|/admin/modals/linkModalFormSchema/EditorPhoneLink/0
+phone text|/admin/modals/linkModalFormSchema/EditorPhoneLink/0?requireLinkText=0
+internal|/admin/modals/linkModalFormSchema/editorInternalLink/1
+internal text|/admin/modals/linkModalFormSchema/editorInternalLink/1?requireLinkText=1
+anchor|/admin/modals/linkModalFormSchema/editorAnchorLink/2
+anchor text|/admin/modals/linkModalFormSchema/editorAnchorLink/2?requireLinkText=1
+unknown modal|/admin/modals/linkModalFormSchema/Nope/1
+missing item|/admin/modals/linkModalFormSchema/EditorExternalLink
+missing all|/admin/modals/linkModalFormSchema
+form get|/admin/modals/linkModalForm/EditorExternalLink/1
+form get unknown|/admin/modals/linkModalForm/Nope/1
+case|/admin/modals/linkmodalformschema/editorexternallink/1
+editor external|/admin/modals/linkModalFormSchema/EditorExternalLink/1|editor
+file link|/admin/modals/linkModalFormSchema/editorFileLink/1
+form field tree|/admin/modals/linkModalForm/editorAnchorLink/2/field/PageID/tree
+form field tree node|/admin/modals/linkModalForm/editorInternalLink/1/field/PageID/tree/1
+anchors|/admin/modals/linkModalForm/editorAnchorLink/2/field/Anchor/anchors/1
+anchors abc|/admin/modals/linkModalForm/editorAnchorLink/2/field/Anchor/anchors/abc
+field missing|/admin/modals/linkModalForm/editorAnchorLink/2/field/Nope
+field missing more|/admin/modals/linkModalForm/editorAnchorLink/2/field/Nope/x
+field bad action|/admin/modals/linkModalForm/editorAnchorLink/2/field/Description/foo

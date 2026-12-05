@@ -1,0 +1,16 @@
+[package]
+name = "silverstripe-htmleditor-tinymce"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "htmleditor_tinymce"
+
+[dependencies]
+framework.workspace = true
+assets.workspace = true
+regex.workspace = true
+sha1.workspace = true

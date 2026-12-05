@@ -1,0 +1,34 @@
+# getQuery: without parameters, sort false (list order), limit null
+getQuery	false	null	
+getQuery	Title DESC	null	
+getQuery	null	null	
+getQuery	Title	3	
+getQuery	Title	{"limit":2,"start":1}	
+getQuery	ID DESC	{"start":2}	
+# general search q (split into words) and fields
+getQuery	ID	null	q=about
+getQuery	ID	null	q=about%20us
+getQuery	ID	null	q[]=about&q[]=contact
+getQuery	ID	null	Title=Home
+getQuery	ID	null	URLSegment=contact
+getQuery	ID	null	ClassName=SilverStripe%5CCMS%5CModel%5CRedirectorPage
+getQuery	ID	null	LastEdited_SearchFrom=2000-01-01&LastEdited_SearchTo=2099-12-31
+getQuery	ID	null	LastEdited_SearchFrom=2099-01-01
+getQuery	ID	null	Title=&q=
+getQuery	ID	null	Unknown=x
+# existing list of another class
+getQuery	false	null	Title=x	SilverStripe\Assets\File
+getQuery	ID	2	Title=e	SilverStripe\CMS\Model\SiteTree
+# getResults: empty values are skipped
+getResults	ID	null	Title=&URLSegment=home
+getResults	Title DESC	{"limit":3}	q=
+# BasicSearchContext on an ArrayList: general search (PartialMatch:nocase over Title/Note/Year), fields, sort, limit
+basic	false	null	
+basic	Title	null	q=ETA
+basic	Title DESC	null	q=a%20e
+basic	ID	null	Title=a
+basic	ID	null	Title=a&Note=y
+basic	Year DESC	{"limit":2,"start":1}	q=20
+basic	ID	2	Title__=e
+basic	false	null	Year=2020&q=
+basic	ID	{"limit":2}	

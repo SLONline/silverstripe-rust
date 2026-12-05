@@ -1,0 +1,18 @@
+[package]
+name = "silverstripe-assets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+framework.workspace = true
+html5.workspace = true
+regex.workspace = true
+image.workspace = true
+md-5.workspace = true
+sea-query.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+versioned.workspace = true

@@ -1,0 +1,41 @@
+//! SilverStripe\ORM\FieldType – the database side of DBField (writeToManipulation & co.).
+//! Template casting of field values lives in `view::dbfield`.
+
+pub mod db_date;
+pub mod db_field;
+pub mod db_field_schema;
+pub mod db_field_scaffold;
+pub mod db_field_validation;
+pub mod db_indexable;
+pub mod db_string;
+pub mod db_varchar;
+pub mod db_text;
+pub mod db_email;
+pub mod db_url;
+pub mod db_ip;
+pub mod dbhtml_text;
+pub mod dbhtml_varchar;
+pub mod db_int;
+pub mod db_big_int;
+pub mod db_foreign_key;
+pub mod db_primary_key;
+pub mod db_year;
+pub mod db_boolean;
+pub mod db_decimal;
+pub mod db_currency;
+pub mod db_percentage;
+pub mod db_float;
+pub mod db_double;
+pub mod db_enum;
+pub mod db_multi_enum;
+pub mod db_datetime;
+pub mod db_time;
+pub mod db_class_name_trait;
+pub mod db_class_name;
+pub mod db_class_name_varchar;
+pub mod db_composite;
+pub mod db_money;
+pub mod db_polymorphic_foreign_key;
+pub mod db_polymorphic_relation_aware_foreign_key;
+pub mod db_generated;
+pub mod db_locale;

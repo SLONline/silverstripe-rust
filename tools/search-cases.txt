@@ -1,0 +1,47 @@
+# tools/search-compare.sh: the line format is described in tools/search-php.php
+keywords	foo
+keywords	  foo   bar  
+keywords	"foo bar" baz
+keywords	"foo bar
+keywords	+foo -bar
+keywords	
+results	Live	about		
+results	Live	About Us		
+results	Live	contact		
+results	Live	page		
+results	Live	page	2	
+results	Live	page	abc	
+results	Live	page	-5	
+results	Live	about and us		
+results	Live	page not about		
+results	Live	"about us"		
+results	Live	"about us" and contact		
+results	Live	ab*		
+results	Live	nothingmatcheshere		
+results	Live			
+results	Live	page		["SilverStripe\\CMS\\Model\\SiteTree"]
+results	Live	page		["SilverStripe\\Assets\\File"]
+results	Live	page		["Page"]
+results	Stage	page		
+results	Stage	about		
+results	Live	it's		
+results	Live	caffè		
+results	Live	<b>		
+form	1	
+form	2	about
+form	1	"quoted" & <x>
+results	Live	brochure		
+results	Live	brochure.pdf		
+results	Live	photo		
+results	Live	uploads		
+results	Stage	brochure		["SilverStripe\\Assets\\File"]
+http	/about-us/SearchForm?Search=page
+http	/about-us/SearchForm?Search=page&action_results=Go
+http	/home/SearchForm?Search=brochure
+http	/about-us/searchform?Search=x
+http	/about-us/SearchForm?Search=page&start=1
+http	/services/web-design/SearchForm?Search=design
+http	/members-only/SearchForm?Search=page
+http	/SearchForm?Search=page
+http	/about-us/SearchForm
+keywords	+"a b" +"c d"

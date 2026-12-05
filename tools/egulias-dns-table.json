@@ -1,0 +1,14 @@
+{
+  "example.com|16385": {"records": [{"host": "example.com", "type": "A", "ip": "1.2.3.4"}, {"host": "example.com", "type": "MX", "pri": 10, "target": "mx.example.com"}], "error": false},
+  "sk.sk|16385": {"records": [], "error": true},
+  "a.b|16385": {"records": [{"host": "a.b", "type": "MX", "pri": 0, "target": "."}], "error": false},
+  "x.com|16385": {"records": [{"host": "x.com", "type": "A", "ip": "1.2.3.4"}], "error": false},
+  "x.jp|16385": {"records": [{"host": "x.jp", "type": "MX", "pri": 5, "target": "mail.x.jp"}], "error": false},
+  "b.c|16385": {"records": [{"host": "b.c"}], "error": false},
+  "c.d|16385": {"records": [], "error": false},
+  "c.d|134217728": {"records": [{"host": "c.d", "type": "AAAA", "ipv6": "::1"}], "error": false},
+  "x.ру|16385": {"records": [{"host": "x.ру", "type": "A", "ip": "1.1.1.1"}], "error": false},
+  "xn--h1ah.xn--p1ag|16385": {"records": [{"host": "x", "type": "MX", "pri": 1, "target": "0"}], "error": false},
+  "co.uk|16385": {"records": [{"host": "co.uk", "type": "MX", "pri": 1, "target": ""}, {"host": "co.uk", "type": "A", "ip": "1.1.1.1"}], "error": false},
+  "example.co.uk|16385": {"records": [], "error": false}
+}

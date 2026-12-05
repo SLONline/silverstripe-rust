@@ -1,0 +1,18 @@
+[package]
+name = "egulias-email-validator"
+version.workspace = true
+edition.workspace = true
+license = "BSD-3-Clause AND MIT"
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+lexer = { workspace = true }
+regex = { workspace = true }
+idna = "1.1.0"
+icu_properties = "2.4"
+icu_normalizer = "2.4"
+
+[dev-dependencies]
+serde_json = { workspace = true }
+icu_properties = "2.4"

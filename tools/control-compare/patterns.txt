@@ -1,0 +1,16 @@
+
+/
+admin
+admin//$Action/$ID/$OtherID
+$Action//$ID/$OtherID
+$Action/$ID/$OtherID
+POST admin
+GET admin//$Action
+$Action!
+$URLSegment//$Action/$ID/$OtherID
+$Action/$@
+$Action/$*
+Security//$Action/$ID/$OtherID
+admin/pages//$Action
+dev
+$Controller//$Action/$ID/$OtherID

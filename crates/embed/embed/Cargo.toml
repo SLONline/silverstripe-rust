@@ -1,0 +1,15 @@
+[package]
+name = "embed-embed"
+version.workspace = true
+edition.workspace = true
+license = "BSD-3-Clause AND MIT"
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "embed"
+
+[dependencies]
+html5.workspace = true
+regex.workspace = true
+ureq = { version = "2", default-features = false, features = ["tls"] }

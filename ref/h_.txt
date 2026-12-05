@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Server: nginx/1.29.4
+Date: Wed, 02 Dec 2026 14:44:57 GMT
+Content-Type: text/html; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+X-Powered-By: PHP/8.5.3
+vary: X-Forwarded-Protocol
+cache-control: no-cache, must-revalidate
+etag: "13b09f321c28649996bd84146fa1f6db"
+

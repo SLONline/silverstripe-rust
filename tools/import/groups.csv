@@ -1,0 +1,4 @@
+Title,Code,ParentCode,PermissionCodes
+New group,new-group,content-authors,"CMS_ACCESS_CMSMain,CMS_ACCESS_AssetAdmin"
+Content Authors updated,content-authors,,CMS_ACCESS_ReportAdmin
+Subgroup,subgroup,new-group,

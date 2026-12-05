@@ -1,0 +1,17 @@
+[
+{"name": "video iframe, dimensions from arguments", "args": [["url", "https://www.youtube.com/watch?v=abc"], ["width", "480"], ["height", "270"]], "extractor": {"url": "https://www.youtube.com/watch?v=abc", "title": "Clip", "image": "https://i.ytimg.com/vi/abc/hq.jpg", "html": "<iframe width=\"640\" height=\"360\" src=\"https://www.youtube.com/embed/abc\" frameborder=\"0\" allowfullscreen onload=\"x()\"></iframe>", "width": 640, "height": 360}},
+{"name": "video iframe, width from embed", "args": [["url", "https://vimeo.com/1"]], "extractor": {"url": "https://vimeo.com/1", "title": "V", "html": "<iframe src='https://player.vimeo.com/video/1' width='640' height='360'></iframe>", "width": 640, "height": 360}},
+{"name": "video with caption and class", "args": [["url", "https://x.com/v"], ["class", "left ss-htmleditorfield-file embed"], ["caption", "A & B &amp; 'C' <b>"], ["thumbnail", "https://x.com/t.jpg"], ["width", "640px"]], "extractor": {"url": "https://x.com/v", "html": "<video src=\"https://x.com/v.mp4\" controls></video>", "width": 0}},
+{"name": "rich with script (sandbox)", "args": [["url", "https://twitter.com/a/status/1"], ["width", "500"], ["height", "300"]], "extractor": {"url": "https://twitter.com/a/status/1", "title": "Tweet", "html": "<blockquote class=\"twitter-tweet\"><p>Hello &amp; world</p></blockquote>\n<script async src=\"https://platform.twitter.com/widgets.js\" charset=\"utf-8\"></script>"}},
+{"name": "rich iframe with javascript src", "args": [["url", "https://e.com/x"]], "extractor": {"url": "https://e.com/x", "html": "<iframe src=\" java\tscript:alert(1)\" title=\"t\" style=\"x\"></iframe>", "width": 300, "height": 150}},
+{"name": "photo", "args": [["url", "https://flickr.com/p/1"], ["class", "photo"], ["width", "100"]], "extractor": {"url": "https://live.staticflickr.com/1.jpg", "title": "Photo", "html": "<img src=\"https://live.staticflickr.com/1.jpg\" alt=\"\">"}},
+{"name": "link with title", "args": [["url", "https://example.com/article"]], "extractor": {"url": "https://example.com/article", "title": "Article <1>"}},
+{"name": "link with caption", "args": [["url", "https://example.com/article"], ["caption", "My caption"]], "extractor": {"url": "https://example.com/article", "title": "Article"}},
+{"name": "link without title", "args": [["url", "https://example.com/a/b/file.pdf"]], "extractor": {"url": "https://example.com/a/b/file.pdf"}},
+{"name": "URL in content", "args": [], "content": "https://example.com/content", "extractor": {"url": "https://example.com/content", "title": "Content"}},
+{"name": "audio (without HTML)", "args": [["url", "https://e.com/a"]], "extractor": {"url": "https://e.com/a", "html": "<audio src=\"a.mp3\"></audio>"}},
+{"name": "empty embed code", "args": [["url", "https://e.com/b"]], "extractor": {"url": "https://e.com/b", "title": "B", "html": ""}},
+{"name": "network error", "args": [["url", "https://unreachable.example/x"]], "error": "Could not resolve host: unreachable.example"},
+{"name": "without URL", "args": [["width", "100"]], "extractor": {"url": "https://e.com/"}},
+{"name": "URL zero", "args": [["url", "0"]], "extractor": {"url": "https://e.com/"}}
+]

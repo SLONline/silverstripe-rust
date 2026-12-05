@@ -1,0 +1,5 @@
+[
+{"name": "YouTube (network)", "args": [["url", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"]], "container_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"},
+{"name": "Vimeo with width (network)", "args": [["url", "https://vimeo.com/76979871"], ["width", "400"]], "container_url": "https://vimeo.com/76979871"},
+{"name": "nonexistent host (network)", "args": [["url", "https://unreachable.invalid/x"]], "container_url": "https://unreachable.invalid/x"}
+]

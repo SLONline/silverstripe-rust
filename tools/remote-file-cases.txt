@@ -1,0 +1,17 @@
+# Inserting media from a URL (RemoteFileModalExtension) – JARS=… CASES=tools/remote-file-cases.txt tools/assets-api-compare.sh
+schema remoteCreateForm|/admin/modals/schema/remoteCreateForm
+schema remoteEditForm|/admin/modals/schema/remoteEditForm
+schema unknown form|/admin/modals/schema/nope
+schema without name|/admin/modals/schema
+remoteEditFormSchema without URL|/admin/modals/remoteEditFormSchema
+remoteEditFormSchema empty URL|/admin/modals/remoteEditFormSchema?embedurl=
+remoteEditFormSchema zero|/admin/modals/remoteEditFormSchema?embedurl=0
+remoteEditFormSchema spaces|/admin/modals/remoteEditFormSchema?embedurl=%20%20
+remoteEditFormSchema ftp|/admin/modals/remoteEditFormSchema?embedurl=ftp://x.com/a
+remoteEditFormSchema relative|/admin/modals/remoteEditFormSchema?embedurl=%2Frel
+remoteEditFormSchema port|/admin/modals/remoteEditFormSchema?embedurl=http://x.com:8080/a
+remoteEditFormSchema without host|/admin/modals/remoteEditFormSchema?embedurl=http:///a
+remoteEditFormSchema mailto|/admin/modals/remoteEditFormSchema?embedurl=mailto:a@b.sk
+remoteEditFormSchema editor|/admin/modals/remoteEditFormSchema?embedurl=ftp://x.com/a|editor
+remoteCreateForm GET|/admin/modals/remoteCreateForm
+remoteEditForm GET|/admin/modals/remoteEditForm

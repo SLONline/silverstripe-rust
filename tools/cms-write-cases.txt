@@ -1,0 +1,79 @@
+# savetreenode: move to another parent and sibling order
+savetreenode parent+sort|/admin/pages/savetreenode|ID=3&ParentID=6&SiblingIDs[]=7&SiblingIDs[]=3&SiblingIDs[]=10&SiblingIDs[]=11&SecurityID=@TOKEN@|ajax
+savetreenode order only|/admin/pages/savetreenode|ID=9&ParentID=7&SiblingIDs[]=9&SiblingIDs[]=8&SecurityID=@TOKEN@|ajax
+savetreenode to root|/admin/pages/savetreenode|ID=8&ParentID=0&SecurityID=@TOKEN@|ajax
+savetreenode no change|/admin/pages/savetreenode|ID=2&ParentID=0&SecurityID=@TOKEN@|ajax
+savetreenode without token|/admin/pages/savetreenode|ID=3&ParentID=6|ajax
+savetreenode bad ID|/admin/pages/savetreenode|ID=abc&ParentID=6&SecurityID=@TOKEN@|ajax
+savetreenode nonexistent|/admin/pages/savetreenode|ID=999&ParentID=6&SecurityID=@TOKEN@|ajax
+savetreenode editor|/admin/pages/savetreenode|ID=3&ParentID=6&SecurityID=@TOKEN@|ajax editor
+savetreenode without ajax|/admin/pages/savetreenode|ID=3&ParentID=6&SecurityID=@TOKEN@|
+# batch actions (CMSBatchActionHandler)
+batch publish applicablepages|/admin/pages/batchactions/publish/applicablepages?csvIDs=2,3,20,999|SecurityID=@TOKEN@|ajax
+batch unpublish applicablepages|/admin/pages/batchactions/unpublish/applicablepages?csvIDs=2,20,7|SecurityID=@TOKEN@|ajax
+batch archive applicablepages editor|/admin/pages/batchactions/archive/applicablepages?csvIDs=6,7,2|SecurityID=@TOKEN@|ajax editor
+batch confirmation|/admin/pages/batchactions/publish/confirmation?csvIDs=2|SecurityID=@TOKEN@|ajax
+batch publish|/admin/pages/batchactions/publish|csvIDs=2,20,19&SecurityID=@TOKEN@|ajax
+batch unpublish|/admin/pages/batchactions/unpublish|csvIDs=3,20,16&SecurityID=@TOKEN@|ajax
+batch archive|/admin/pages/batchactions/archive|csvIDs=7,13&SecurityID=@TOKEN@|ajax
+batch archive editor|/admin/pages/batchactions/archive|csvIDs=6,2&SecurityID=@TOKEN@|ajax editor
+batch publish without token|/admin/pages/batchactions/publish|csvIDs=2|ajax
+batch publish without ajax|/admin/pages/batchactions/publish|csvIDs=2&SecurityID=@TOKEN@|
+batch unknown action|/admin/pages/batchactions/nope|csvIDs=2&SecurityID=@TOKEN@|ajax
+batch publish ErrorPage|/admin/pages/batchactions/publish|csvIDs=4&SecurityID=@TOKEN@|ajax
+# version history: HistoryViewerController api/revert (rollbackRecursive)
+historyviewer revert|/admin/historyviewer/api/revert?SecurityID=@TOKEN@|{"id":2,"dataClass":"Page","toVersion":1}|
+historyviewer revert virtual|/admin/historyviewer/api/revert?SecurityID=@TOKEN@|{"id":16,"dataClass":"SilverStripe\\CMS\\Model\\VirtualPage","toVersion":1}|
+historyviewer revert editor|/admin/historyviewer/api/revert?SecurityID=@TOKEN@|{"id":11,"dataClass":"Page","toVersion":1}|editor
+historyviewer revert editor without permission|/admin/historyviewer/api/revert?SecurityID=@TOKEN@|{"id":17,"dataClass":"Page","toVersion":1}|editor
+historyviewer revert bad version|/admin/historyviewer/api/revert?SecurityID=@TOKEN@|{"id":2,"dataClass":"Page","toVersion":99}|
+historyviewer revert without toVersion|/admin/historyviewer/api/revert?SecurityID=@TOKEN@|{"id":2,"dataClass":"Page"}|
+historyviewer revert without token|/admin/historyviewer/api/revert|{"id":2,"dataClass":"Page","toVersion":1}|
+historyviewer revert invalid JSON|/admin/historyviewer/api/revert?SecurityID=@TOKEN@|not-json|
+historyviewer revert to published version|/admin/historyviewer/api/revert?SecurityID=@TOKEN@|{"id":2,"dataClass":"Page","toVersion":2}|
+# page EditForm: CMSMain save/publish/unpublish/archive/delete (form as submitted by a browser)
+editform save|/admin/pages/edit/EditForm/2|@FORM:/admin/pages/edit/show/2@Title=About change&MetaDescription=Description "x" and <b>y</b>&action_save=1|ajax pjax
+editform publish|/admin/pages/edit/EditForm/2|@FORM:/admin/pages/edit/show/2@Content=<p>New <script>alert(1)</script> content <a href="[sitetree_link,id=3]">link</a></p>&action_publish=1|ajax pjax
+editform unpublish|/admin/pages/edit/EditForm/2|@FORM:/admin/pages/edit/show/2@action_unpublish=1|ajax pjax
+editform archive|/admin/pages/edit/EditForm/7|@FORM:/admin/pages/edit/show/7@action_archive=1|ajax pjax
+editform save without ajax|/admin/pages/edit/EditForm/2|@FORM:/admin/pages/edit/show/2@Title=Without ajax&action_save=1|
+editform save editor|/admin/pages/edit/EditForm/2|@FORM:/admin/pages/edit/show/2@Title=Editor&action_save=1|ajax pjax editor
+editform bad ID|/admin/pages/edit/EditForm/999|ID=999&Title=x&action_save=1&SecurityID=@TOKEN@|ajax pjax
+editform without token|/admin/pages/edit/EditForm/2|ID=2&Title=x&action_save=1|ajax pjax
+editform unknown action|/admin/pages/edit/EditForm/2|@FORM:/admin/pages/edit/show/2@action_foo=1|ajax pjax
+# page settings: many_many groups (TreeMultiselectField → ManyManyList::setByIDList)
+settings groups|/admin/pages/settings/EditForm/2|@FORM:/admin/pages/settings/show/2@CanViewType=OnlyTheseUsers&ViewerGroups=1,3&CanEditType=OnlyTheseUsers&EditorGroups=2&action_save=1|ajax pjax
+settings groups remove|/admin/pages/settings/EditForm/1|@FORM:/admin/pages/settings/show/1@ViewerGroups=&EditorGroups=2&action_save=1|ajax pjax
+# UploadField has_one (RedirectorPage.LinkToFile): FileUploadReceiver::setValue()/saveInto(), UploadField::validate()
+uploadfield has_one other file|/admin/pages/edit/EditForm/22|@FORM:/admin/pages/edit/show/22@LinkToFile[Files][]=3&action_save=1|ajax pjax
+uploadfield has_one remove|/admin/pages/edit/EditForm/22|@FORM:/admin/pages/edit/show/22@LinkToFile[Files]=&action_save=1|ajax pjax
+uploadfield has_one new publish|/admin/pages/edit/EditForm/14|@FORM:/admin/pages/edit/show/14@LinkToFile[Files][]=2&action_publish=1|ajax pjax
+uploadfield has_one nonexistent|/admin/pages/edit/EditForm/22|@FORM:/admin/pages/edit/show/22@LinkToFile[Files][]=999&action_save=1|ajax pjax
+uploadfield has_one two files|/admin/pages/edit/EditForm/22|@FORM:/admin/pages/edit/show/22@LinkToFile[Files][]=3&LinkToFile[Files][]=2&action_save=1|ajax pjax
+uploadfield has_one folder|/admin/pages/edit/EditForm/22|@FORM:/admin/pages/edit/show/22@LinkToFile[Files][]=1&action_save=1|ajax pjax
+uploadfield has_one string|/admin/pages/edit/EditForm/22|@FORM:/admin/pages/edit/show/22@LinkToFile=3&action_save=1|ajax pjax
+uploadfield has_one protected editor|/admin/pages/edit/EditForm/22|@FORM:/admin/pages/edit/show/22@LinkToFile[Files][]=6&action_save=1|ajax pjax editor
+uploadfield has_one draft editor|/admin/pages/edit/EditForm/22|@FORM:/admin/pages/edit/show/22@LinkToFile[Files][]=5&action_save=1|ajax pjax editor
+# CMSMain duplicate / duplicatewithchildren (Hierarchy::duplicateWithChildren)
+duplicate|/admin/pages/duplicate/2|SecurityID=@TOKEN@|ajax get
+duplicate content|/admin/pages/duplicate/2|SecurityID=@TOKEN@|get
+duplicate parentID|/admin/pages/duplicate/3|SecurityID=@TOKEN@&parentID=6|ajax get
+duplicate POST|/admin/pages/duplicate/2|SecurityID=@TOKEN@|ajax
+duplicate without token|/admin/pages/duplicate/2|x=1|ajax get
+duplicate nonexistent|/admin/pages/duplicate/999|SecurityID=@TOKEN@|ajax get
+duplicate bad ID|/admin/pages/duplicate/abc|SecurityID=@TOKEN@|ajax get
+duplicate without ID|/admin/pages/duplicate|SecurityID=@TOKEN@|ajax get
+duplicate editor|/admin/pages/duplicate/2|SecurityID=@TOKEN@|ajax get editor
+duplicate virtual|/admin/pages/duplicate/16|SecurityID=@TOKEN@|ajax get
+duplicate redirector|/admin/pages/duplicate/22|SecurityID=@TOKEN@|ajax get
+duplicate error page|/admin/pages/duplicate/4|SecurityID=@TOKEN@|ajax get
+duplicatewithchildren|/admin/pages/duplicatewithchildren/6|SecurityID=@TOKEN@|ajax get
+duplicatewithchildren without children|/admin/pages/duplicatewithchildren/2|SecurityID=@TOKEN@|ajax get
+duplicatewithchildren without token|/admin/pages/duplicatewithchildren/6|x=1|ajax get
+duplicatewithchildren editor|/admin/pages/duplicatewithchildren/6|SecurityID=@TOKEN@|ajax get editor
+# EditForm rollback / doRollback
+editform rollback|/admin/pages/edit/EditForm/2|@FORM:/admin/pages/edit/show/2@action_rollback=1|ajax pjax
+editform doRollback version|/admin/pages/edit/EditForm/2|@FORM:/admin/pages/edit/show/2@Version=1&action_doRollback=1|ajax pjax
+duplicate with files|/admin/pages/duplicate/21|SecurityID=@TOKEN@|ajax get
+duplicate with links|/admin/pages/duplicate/13|SecurityID=@TOKEN@|ajax get
+duplicate child|/admin/pages/duplicate/8|SecurityID=@TOKEN@|ajax get

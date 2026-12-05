@@ -1,0 +1,77 @@
+<p>a < b and c > d & e</p>
+----
+<p>x</p><script><b>bold</b></script>y
+----
+<script></script>after<p>z</p>
+----
+<textarea>a<b>&amp;</textarea><title>T &lt; x</title>
+----
+<b><i>x</b>y</i>z<a href="1">a<a href="2">b</a></a>
+----
+<table><tr><td>1<td>2<tr><td>3</table><dl><dt>a<dd>b<dt>c</dl>
+----
+<select><option>a<option>b<optgroup><option>c</select>
+----
+<p>one<p>two<ul><li>a<li>b</ul><h1>t</h1><pre>x</pre>
+----
+<div><p>Text <span>in <div>block</div> span</span> end</p></div>
+----
+&#65;&#x42;&#0;&#x0;&#99999999;&#;&#xZZ;&copy;&copy &AMP; &amp &lt;&gt;&quot;&apos;&nbsp;&hellip;
+----
+<a title='a&amp;b' data-x=y&amp;z data-e= data-n checked=checked DISABLED class="A B">t</a>
+----
+<p x="1" x="2" 1a="z" .b="q" -c="r" a:b="s" _u="v">dup</p>
+----
+<!-- c1 --><!----><!--->x<!-- a -- b -->--><!DOCTYPE html><![CDATA[c]]><?xml version="1.0"?>end
+----
+<svg viewBox="0 0 10 10"><foreignObject><p>x</p></foreignObject><linearGradient gradientUnits="u"/></svg><math definitionURL="x"><mi>y</mi></math>
+----
+<image src="i.png"><br/><br></br></p><hr/><img src="a.png"/><input value=x />
+----
+<head><title>t</title></head><body class="x"><header>h</header><headline>z</headline><html5>q</html5></body>
+----
+<p>[sitetree_link,id=1]</p><p>[sitetree_link id="6"]Services[/sitetree_link]</p><p>[sitetree_link,id=999]</p><p>[unknown id=1]x[/unknown]</p>
+----
+<p>[[sitetree_link,id=6]] [sitetree_link,id=6]] [[sitetree_link,id=6] [[image id=2]]</p>
+----
+<a href="[sitetree_link,id=6]#anchor" title="[file_link,id=4] &amp; more">x</a><img src="[file_link,id=4]" alt="a [image id=2] b">
+----
+<p>[file_link id=4]PDF <b>bold</b>[/file_link] [file_link,id=4] [file_link id=9999]gone[/file_link] [file_link id=x]</p>
+----
+<p>[image id="2"]</p><p>[image id="2" width="400" height="300"]</p><p>[image id="2" width="200"]</p><p>[image id=2 height="150"]</p>
+----
+<div><p>A [image id="3" class="right" width="200" height="150"] B</p></div><p>[image id="3" location="left"]</p><h2>[image id=3 class=left]</h2>
+----
+<p>[image id="2" loading="lazy" alt="L &amp; &quot;q&quot;" title="t&#039;s" data-x="1" style="x"]</p><p>[image id="2" loading="EAGER" width="0" height="0"]</p><p>[image id="4" alt="pdf"]</p>
+----
+<p>[image id="9999"]</p><p>[image src="x.png"]</p><p>[image id="2" width="abc" height="10"]</p>
+----
+<p>[sitetree_link,id=6]text[/sitetree_link] and [sitetree_link id=6][/sitetree_link]</p><p>[image id=2][/image]</p>
+----
+<p>[sitetree_link,id=0]</p><p>[0]x[/0]</p><p>[sitetree_link,id=6][/file_link]</p><p>[/sitetree_link]</p>
+----
+<p>Ünïcödè “ø” 😀 [sitetree_link,id=6] ßçœ</p><script>var a = "[sitetree_link,id=6]";</script><style>.a{}</style>
+----
+<!-- [sitetree_link,id=6] --><p title="it's [sitetree_link,id=6]">q</p><p data-x="a'b [sitetree_link,id=6]">r</p>
+----
+just text [sitetree_link,id=6]
+----
+   
+----
+<li></li><ul><li></li></ul><p></p><div></div><span></span><td></td><colgroup><col></colgroup>
+----
+<p>line1
+line2	tab</p>
+<div>
+
+</div>
+----
+<form><fieldset><legend>l</legend><label for="a">x</label><input id="a" type="text" readonly><button disabled>b</button></fieldset></form>
+----
+<video controls><source src="a.mp4" type="video/mp4"><track kind="captions"></video><audio><source src="b"></audio><iframe src="x"></iframe>
+----
+<p>a</p></div></span>text</p><p>b
+----
+<table><caption>c</caption><thead><tr><th>h</th></tr></thead><tbody><tr><td>d</td></tr></tbody><tfoot><tr><td>f</td></tr></tfoot></table>
+----
+<blockquote>q<p>in</p></blockquote><figure><img src="x"><figcaption>c</figcaption></figure><address>a</address>

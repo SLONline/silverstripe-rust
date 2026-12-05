@@ -1,0 +1,15 @@
+[package]
+name = "silverstripe-admin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+framework.workspace = true
+# File.allowed_extensions and the upload maximum of the import form's FileField
+assets.workspace = true
+regex.workspace = true
+sea-query.workspace = true
+md-5.workspace = true

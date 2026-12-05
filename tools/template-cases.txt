@@ -1,0 +1,87 @@
+# Text, escapes, injections
+plain text only
+$Title|{$Title}|$Name.XML|$Title.RAW|$Title.ATT|$Html|$Html.RAW
+a\b\\c\$Name \{$Name} \' "q" \n x
+{$Name}x|$Name.|$ Name|$1|{$ x}|{ $Name}|{$}|$$Name|{$Name.Missing}y
+$Missing|[$Null]|[$Empty]|[$Zero]|[$T]|[$F]|$Num|$Str5|$Float
+$Rec.Name|$Rec.Deep.Name|$Rec.Missing.Name|{$Rec.Deep.Name}!
+$Name.LimitCharacters(3)|$Name.LimitCharacters(3, '..')|$Name.UpperCase|$Name.LowerCase()
+$Items.Count|$Items.First.Title|$Items.Last.Num|$Items.Find(Title, b).Num|$Items.Find('Title', 'c').Num
+<% loop $Items.Sort(Num, DESC) %>$Title<% end_loop %>|<% loop $Items.Sort('Title', 'DESC') %>$Title<% end_loop %>
+<% loop $Items.Limit(2) %>$Title<% end_loop %>|<% loop $Items.Limit(1, 1) %>$Title<% end_loop %>
+<% loop $Items.Filter(Num, 2) %>$Title<% end_loop %>|<% loop $Items.Filter('Num', 0x2) %>$Title<% end_loop %>
+<% loop $Items.Limit(+1) %>$Title<% end_loop %>|<% loop $Items.Limit(0b10) %>$Title<% end_loop %>|<% loop $Items.Limit(02) %>$Title<% end_loop %>
+# comments
+a<%-- comment $Name <% if %> --%>b<%----%>c<%-- multi¶line --%>d
+# if / comparisons
+<% if $Num %>y<% end_if %><% if $Zero %>y<% else %>n<% end_if %><% if $Missing %>y<% else_if $Name %>e<% end_if %>
+<% if $Num == 5 %>a<% end_if %><% if $Num = '5' %>b<% end_if %><% if $Num > 4 %>c<% end_if %><% if $Num < 10 %>d<% end_if %><% if $Num >= 5 && $Num <= 5 %>e<% end_if %><% if $Num != 5 %>f<% else %>g<% end_if %>
+<% if $Num == 5.0 %>a<% end_if %><% if $Num == 0x5 %>b<% end_if %><% if $Num == 05 %>c<% end_if %><% if $Num == '05' %>d<% end_if %><% if $Num == 5e0 %>e<% end_if %><% if $Num == -5 %>f<% end_if %>
+<% if $Float > 7 %>a<% end_if %><% if $Float == 7.5 %>b<% end_if %><% if $Float < 10 %>c<% end_if %><% if $Float == '7.50' %>d<% end_if %>
+<% if $Name == Hello %>a<% end_if %><% if Name == Hello %>b<% end_if %><% if $Name == 'hello' %>c<% end_if %><% if $Name > 'Abc' %>d<% end_if %><% if $Name < 'abc' %>e<% end_if %>
+<% if $Title == 'Hello & <World>' %>a<% end_if %><% if $Title == 'Hello &amp; &lt;World&gt;' %>b<% end_if %>
+<% if $Empty == '' %>a<% end_if %><% if $Null == '' %>b<% end_if %><% if $Null == null %>c<% end_if %><% if $Zero == null %>d<% end_if %><% if $Zero == '' %>e<% end_if %><% if $Zero == false %>f<% end_if %>
+<% if $T == true %>a<% end_if %><% if $T == 1 %>b<% end_if %><% if $F == false %>c<% end_if %><% if $F == '' %>d<% end_if %><% if $Name == true %>e<% end_if %><% if $Name == 0 %>f<% end_if %>
+<% if not $Empty %>a<% end_if %><% if not $Name %>b<% else %>c<% end_if %><% if not $Null && $Num %>d<% end_if %>
+<% if $Zero || $Num && $Empty %>a<% else %>b<% end_if %><% if $Num || $Zero && $Empty %>c<% end_if %>
+<% if 'x' %>a<% end_if %><% if '0' %>b<% end_if %><% if 0 %>c<% end_if %><% if 1 %>d<% end_if %><% if null %>e<% end_if %><% if true %>f<% end_if %><% if false %>g<% end_if %>
+<% if $Items %>a<% end_if %><% if $Items.Count > 2 %>b<% end_if %><% if $Items.Filter(Num, 9) %>c<% else %>d<% end_if %><% if $Rec %>e<% end_if %><% if $Rec.Missing %>f<% end_if %>
+<% if $Html %>a<% end_if %><% if $Html == '<b>bold</b>' %>b<% end_if %>
+<%if $Num%>tight<%end_if%>|<%   if   $Num   %>spaced<%   end_if   %>
+# loops, with, scope
+<% loop $Items %>[$Pos/$TotalItems $Title <% if $IsFirst %>F<% end_if %><% if $IsLast %>L<% end_if %> $EvenOdd $Even $Odd $FirstLast $Middle $MiddleString $FromEnd $Modulus(2) $MultipleOf(2)]<% end_loop %>
+<% loop $Items %><% loop $Children %>$Up.Title/$Title/$Pos <% end_loop %><% end_loop %>
+<% loop $Items %>$Top.Name:$Title:$Up.Name <% end_loop %>
+<% with $Rec %>$Name/$Deep.Name/$Up.Name/$Top.Name<% end_with %>|<% with $Rec.Deep %>$Name<% end_with %>|<% with $Missing %>x<% end_with %>
+<% loop $Items %><% with $Children.First %>$Title.$Up.Title<% end_with %>,<% end_loop %>
+<% loop $Items %><% loop %>$Title<% end_loop %><% end_loop %>
+<% loop $Missing %>x<% end_loop %>|<% loop $Items.Limit(1) %>[$Title]<% end_loop %>
+<% control $Items %>$Title<% end_control %>
+<% loop $Items %>$Name<% end_loop %>
+<% with $Rec %>$Title<% end_with %>
+<% loop $Items %>$Me.Title<% end_loop %>|$Me.Name
+# translate
+<%t Foo.BAR 'Default' %>|<%t Foo.BAR "Double {name}" name=$Name %>|<%t Foo.BAR 'It\'s' %>|<%t Foo.BAR 'Ctx' is 'context' %>
+<%t Foo.BAR 'Hi {a} {b}' a=$Title b='lit' %>|<%t Foo.BAR 'x {a}' a=5 %>
+# include / require / base_tag
+<% require css('a.css') %>x|<% require javascript("b.js") %>y
+# errors
+<% if $Num %>no end
+abc<% end_if %>def
+<% loop $Items %>x<% end_with %>
+<% foo %>
+<% foo $Num %>x<% end_foo %>
+<% if $Num %>x<% else_if %>y<% end_if %>
+{$Name
+$Name<% end_loop %>
+<% with %>x<% end_with %>
+<% with $A, $B %>x<% end_with %>
+<% loop $A, $B %>x<% end_loop %>
+<% loop 'str' %>x<% end_loop %>
+<% base_tag $Num %>
+<% if $Num ==== 5 %>x<% end_if %>
+<% end_if %>
+line1¶line2¶<% end_loop %>
+line1¶line2¶<% foo %>
+<% if $Num %>¶x¶<% foo %>¶<% end_if %>
+<% cached 'a' %>x<% loop $Items %><% cached %>y<% end_cached %><% end_loop %><% end_cached %>
+<%--
+<% cached %><% if $Num %><% if $Num %><% cached %>x<% end_cached %><% end_if %><% end_if %><% end_cached %>
+<% cached 'k' %>a<% uncached %>b<% end_uncached %>c<% cached $Name %>d<% end_cached %><% end_cached %>|<% cached if $Zero %>e<% end_cached %>|<% cacheblock unless $Num %>f<% end_cacheblock %>
+$Name.LimitCharacters(3, 'a\'b')|$Name.LimitCharacters(3, "x\\y")|$Name.LimitCharacters(4, x y)
+<% loop $Items%>x<% end_loop %>
+<% loop $Items %>x<% end_loop%>
+<% LOOP $Items %>$Title<% end_LOOP %>|<% With $Rec %>$Name<% end_With %>
+<% if notThing %>a<% end_if %><% if not %>b<% end_if %>
+<% if $Name == hello world %>a<% else %>b<% end_if %><% if $Num == 5 || %>c<% end_if %>
+<%t Foo.BAR 'x {a}' a = 5 %>
+<%tFoo.BAR 'y'%>
+<% base_tag %>|<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"><% base_tag %>
+   
+<% if $Num¶%>x<% end_if %>
+a\
+a¶b¶<% if $X %>c¶<% end_loop %>
+x<% if $Num %>y
+{$Num}{$Num.Nice}|$Float.Nice
+a¶b¶<% if $X %>c¶<% end_if %>¶<% end_loop %>
+a¶<% if $X %>c

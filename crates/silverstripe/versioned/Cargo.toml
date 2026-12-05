@@ -1,0 +1,12 @@
+[package]
+name = "silverstripe-versioned"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+framework.workspace = true
+chrono.workspace = true
+md-5.workspace = true

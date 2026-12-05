@@ -1,0 +1,7 @@
+# ArchiveRestoreAction::doRestore of archived files (Files tab, only with keep_archived_assets – see
+# tools/archive-files-cases.txt). CASES=$PWD/tools/archive-files-restore-cases.txt tools/cms-write-flow.sh
+restore file|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/6/ItemEditForm|@ITEM:/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/6/view@action_doRestore=1|ajax pjax
+restore image|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/7/ItemEditForm|@ITEM:/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/7/view@action_doRestore=1|ajax pjax
+restore without content|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/8/ItemEditForm|@ITEM:/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/8/view@action_doRestore=1|ajax pjax
+restore without ajax|/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/6/ItemEditForm|@ITEM:/admin/archive/SilverStripe-Assets-File/EditForm/field/Files/item/6/view@action_doRestore=1|
+list after restore|/admin/archive/SilverStripe-Assets-File||get ajax pjax
