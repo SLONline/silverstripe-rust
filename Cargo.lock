@@ -1335,6 +1335,7 @@ version = "0.1.0"
 dependencies = [
  "crc32fast",
  "md-5",
+ "php-igbinary",
  "rustls",
  "rustls-pki-types",
  "webpki-roots 1.0.12",

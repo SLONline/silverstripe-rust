@@ -1,12 +1,15 @@
-//! The `\Redis` client of the phpredis extension (6.x), as far as Symfony's RedisAdapter uses it: one
-//! node over TCP or a Unix socket, AUTH (password or ACL), SELECT, pipelines and the commands of the
-//! cache (GET, MGET, SET, SETEX, EXISTS, DEL, UNLINK, SCAN, FLUSHDB, INFO), with the return values
-//! phpredis gives (true/false, ints, false for a missing key) and its RedisException messages.
+//! The `\Redis` client of the phpredis extension (6.1.0): one node over TCP, TLS or a Unix socket.
+//! [`Redis::call_method`] runs any of its methods over PHP values ([`zval::Zval`]) with the commands,
+//! reply conversions, options (serializer, prefix, scan, reply literal …), MULTI and pipelines of
+//! phpredis; the typed API of [`Redis`] serves the Rust callers (Symfony Cache).
 
+pub mod methods;
 pub mod redis;
 pub mod redis_array;
 pub mod redis_cluster;
 pub mod redis_sentinel;
+pub mod serial;
 pub mod tls;
+pub mod zval;
 
 pub use redis::{Redis, Reply};

@@ -1,4 +1,9 @@
-//! `\Redis` (phpredis)
+//! `\Redis` (phpredis 6.1): the connection (TCP, TLS, Unix socket), the RESP reading primitives of
+//! phpredis' library.c (they read a reply as phpredis does, line by line, so that a reply a method does
+//! not expect gives the same value), the options (serializer, prefix, scan, reply literal, null
+//! multi-bulk, timeouts, keepalive, retries), the ATOMIC / MULTI / PIPELINE modes and the error
+//! handling (getLastError(), the errors that throw a RedisException). The methods themselves are in
+//! crate::methods; this module also keeps the typed API the cache adapters use (call(), mget(), …).
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -6,14 +11,79 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
 
-/// Redis::OPT_PREFIX / OPT_SCAN / OPT_TCP_KEEPALIVE / SCAN_PREFIX / PIPELINE
+use crate::serial;
+use crate::zval::{atof, atol, PhpArray, Zval};
+
+/// Redis::OPT_* / SERIALIZER_* / SCAN_* / ATOMIC, MULTI, PIPELINE
+pub const OPT_SERIALIZER: i64 = 1;
 pub const OPT_PREFIX: i64 = 2;
+pub const OPT_READ_TIMEOUT: i64 = 3;
 pub const OPT_SCAN: i64 = 4;
 pub const OPT_TCP_KEEPALIVE: i64 = 6;
+pub const OPT_COMPRESSION: i64 = 7;
+pub const OPT_REPLY_LITERAL: i64 = 8;
+pub const OPT_COMPRESSION_LEVEL: i64 = 9;
+pub const OPT_NULL_MULTIBULK_AS_NULL: i64 = 10;
+pub const OPT_MAX_RETRIES: i64 = 11;
+pub const OPT_BACKOFF_ALGORITHM: i64 = 12;
+pub const OPT_BACKOFF_BASE: i64 = 13;
+pub const OPT_BACKOFF_CAP: i64 = 14;
+pub const SERIALIZER_NONE: i64 = 0;
+pub const SERIALIZER_PHP: i64 = 1;
+pub const SERIALIZER_IGBINARY: i64 = 2;
+pub const SERIALIZER_JSON: i64 = 4;
+pub const SCAN_NORETRY: i64 = 0;
+pub const SCAN_RETRY: i64 = 1;
 pub const SCAN_PREFIX: i64 = 2;
+pub const SCAN_NOPREFIX: i64 = 3;
+pub const ATOMIC: i64 = 0;
+pub const MULTI: i64 = 1;
 pub const PIPELINE: i64 = 2;
 
-/// a RESP2 reply
+/// the class constants of `\Redis`, as ReflectionClass::getConstants() lists them
+pub const CONSTANTS: &[(&str, i64)] = &[
+    ("REDIS_NOT_FOUND", 0),
+    ("REDIS_STRING", 1),
+    ("REDIS_SET", 2),
+    ("REDIS_LIST", 3),
+    ("REDIS_ZSET", 4),
+    ("REDIS_HASH", 5),
+    ("REDIS_STREAM", 6),
+    ("ATOMIC", 0),
+    ("MULTI", 1),
+    ("PIPELINE", 2),
+    ("OPT_SERIALIZER", 1),
+    ("OPT_PREFIX", 2),
+    ("OPT_READ_TIMEOUT", 3),
+    ("OPT_TCP_KEEPALIVE", 6),
+    ("OPT_COMPRESSION", 7),
+    ("OPT_REPLY_LITERAL", 8),
+    ("OPT_COMPRESSION_LEVEL", 9),
+    ("OPT_NULL_MULTIBULK_AS_NULL", 10),
+    ("SERIALIZER_NONE", 0),
+    ("SERIALIZER_PHP", 1),
+    ("SERIALIZER_IGBINARY", 2),
+    ("SERIALIZER_JSON", 4),
+    ("COMPRESSION_NONE", 0),
+    ("OPT_SCAN", 4),
+    ("SCAN_RETRY", 1),
+    ("SCAN_NORETRY", 0),
+    ("SCAN_PREFIX", 2),
+    ("SCAN_NOPREFIX", 3),
+    ("OPT_MAX_RETRIES", 11),
+    ("OPT_BACKOFF_ALGORITHM", 12),
+    ("BACKOFF_ALGORITHM_DEFAULT", 0),
+    ("BACKOFF_ALGORITHM_CONSTANT", 6),
+    ("BACKOFF_ALGORITHM_UNIFORM", 5),
+    ("BACKOFF_ALGORITHM_EXPONENTIAL", 4),
+    ("BACKOFF_ALGORITHM_FULL_JITTER", 2),
+    ("BACKOFF_ALGORITHM_EQUAL_JITTER", 3),
+    ("BACKOFF_ALGORITHM_DECORRELATED_JITTER", 1),
+    ("OPT_BACKOFF_BASE", 13),
+    ("OPT_BACKOFF_CAP", 14),
+];
+
+/// a RESP2 reply (the typed API)
 #[derive(Clone, Debug, PartialEq)]
 pub enum Reply {
     Status(String),
@@ -30,7 +100,23 @@ impl Reply {
     }
 }
 
-enum Stream {
+/// an exception a method throws: the class (RedisException, TypeError, ArgumentCountError, ValueError)
+/// and the message
+#[derive(Clone, Debug, PartialEq)]
+pub struct Exception {
+    pub class: &'static str,
+    pub message: String,
+}
+
+impl Exception {
+    pub fn redis(m: impl Into<String>) -> Exception {
+        Exception { class: "RedisException", message: m.into() }
+    }
+}
+
+pub type Res<T> = Result<T, Exception>;
+
+pub(crate) enum Stream {
     Tcp(TcpStream),
     Unix(UnixStream),
     Tls(Box<crate::tls::TlsStream>),
@@ -63,6 +149,16 @@ impl Write for Stream {
     }
 }
 
+impl Stream {
+    pub(crate) fn set_read_timeout(&self, t: Option<Duration>) {
+        let _ = match self {
+            Stream::Tcp(s) => s.set_read_timeout(t),
+            Stream::Unix(s) => s.set_read_timeout(t),
+            Stream::Tls(s) => s.sock.set_read_timeout(t),
+        };
+    }
+}
+
 /// the auth of connect()'s context, or of auth(): a password or [user, password]
 #[derive(Clone, Debug, PartialEq)]
 pub enum Auth {
@@ -70,19 +166,149 @@ pub enum Auth {
     Acl(String, String),
 }
 
-/// \Redis
-#[derive(Default)]
-pub struct Redis {
-    conn: Option<BufReader<Stream>>,
-    host: String,
-    port: u16,
-    last_error: Option<String>,
-    pipeline: Option<Vec<Vec<Vec<u8>>>>,
-    options: HashMap<i64, i64>,
-    prefix: String,
+/// how a reply turns into the PHP value: the reply callbacks of phpredis (library.c), queued in MULTI
+/// and PIPELINE mode
+#[derive(Clone, Debug)]
+pub(crate) enum H {
+    /// redis_boolean_response: a status reply is true
+    Bool,
+    /// the boolean reply of SELECT: the database number is kept on success
+    Select(i64),
+    /// the boolean reply of AUTH: the credentials are kept on success
+    Auth(Zval),
+    /// redis_1_response: ":1…" is true
+    One,
+    /// redis_long_response
+    Long,
+    /// redis_string_response (unserialized) or redis_ping_response (as is)
+    Str(bool),
+    /// redis_bulk_double_response
+    Double,
+    /// redis_type_response
+    Type,
+    /// redis_info_response
+    Info,
+    /// redis_client_list_reply / CLIENT INFO
+    ClientList,
+    ClientInfo,
+    /// redis_sock_read_multibulk_reply (unserialized) or the _raw variant
+    Mbulk(bool),
+    /// the zipped multi-bulk replies: keys (unserialized?) and the values as the decoding says
+    Zipped(bool, Decode),
+    /// redis_mbulk_reply_assoc: the values of the fields asked (HMGET)
+    Assoc(Vec<Zval>),
+    /// redis_read_variant_reply (status true, or as text with OPT_REPLY_LITERAL)
+    Variant,
+    /// redis_read_raw_variant_reply: a status reply as text
+    RawVariant,
+    /// LPOS without / with COUNT
+    Lpos(bool),
+    /// a command queued inside MULTI within a pipeline: its +QUEUED is consumed, no result
+    Queued,
+    /// EXEC inside a pipeline after MULTI: the transaction result with these callbacks
+    PipelineExec(Vec<H>),
+    /// a custom reply decoder of crate::methods
+    Custom(crate::methods::Custom),
+    /// the reply that the next mode switch makes: MULTI in pipeline mode
+    MultiStart,
 }
 
-fn command(args: &[Vec<u8>]) -> Vec<u8> {
+/// how the values of a zipped reply are decoded
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Decode {
+    None,
+    Unpack,
+    Int,
+    Double,
+}
+
+/// \Redis
+pub struct Redis {
+    pub(crate) conn: Option<BufReader<Stream>>,
+    pub(crate) host: String,
+    pub(crate) port: u16,
+    /// connect() or pconnect() was called (getHost() etc. answer)
+    pub(crate) has_sock: bool,
+    /// AUTH and SELECT done on the open socket (phpredis sends them before the first command)
+    pub(crate) ready: bool,
+    /// a failed connect() freed the socket: everything fails with "Redis server went away"
+    pub(crate) freed: bool,
+    pub(crate) timeout: f64,
+    pub(crate) read_timeout: f64,
+    pub(crate) persistent_id: Option<String>,
+    pub(crate) persistent: bool,
+    pub(crate) ssl: Option<crate::tls::SslOptions>,
+    pub(crate) auth: Option<Zval>,
+    pub(crate) dbnum: i64,
+    pub(crate) last_error: Option<Vec<u8>>,
+    pub(crate) mode: i64,
+    pub(crate) pipeline_buf: Vec<u8>,
+    pub(crate) callbacks: Vec<H>,
+    /// in a pipeline: the callbacks of the MULTI being queued (None outside)
+    pub(crate) pipeline_multi: Option<Vec<H>>,
+    pub(crate) serializer: i64,
+    pub(crate) prefix: Option<Vec<u8>>,
+    pub(crate) scan: i64,
+    pub(crate) reply_literal: bool,
+    pub(crate) null_mbulk_as_null: bool,
+    pub(crate) compression_level: i64,
+    pub(crate) tcp_keepalive: i64,
+    pub(crate) max_retries: i64,
+    pub(crate) backoff_algorithm: i64,
+    pub(crate) backoff_base: i64,
+    pub(crate) backoff_cap: i64,
+    pub(crate) tx: i64,
+    pub(crate) rx: i64,
+    /// the warnings (E_WARNING) the last call raised
+    pub warnings: Vec<String>,
+    // the typed API's pipeline
+    pipeline: Option<Vec<Vec<Vec<u8>>>>,
+    options: HashMap<i64, i64>,
+}
+
+impl Default for Redis {
+    fn default() -> Redis {
+        Redis {
+            conn: None,
+            host: String::new(),
+            port: 6379,
+            has_sock: false,
+            ready: false,
+            freed: false,
+            timeout: 0.0,
+            read_timeout: 0.0,
+            persistent_id: None,
+            persistent: false,
+            ssl: None,
+            auth: None,
+            dbnum: 0,
+            last_error: None,
+            mode: ATOMIC,
+            pipeline_buf: vec![],
+            callbacks: vec![],
+            pipeline_multi: None,
+            serializer: SERIALIZER_NONE,
+            prefix: None,
+            scan: SCAN_NORETRY,
+            reply_literal: false,
+            null_mbulk_as_null: false,
+            compression_level: 0,
+            tcp_keepalive: 0,
+            max_retries: 10,
+            backoff_algorithm: 0,
+            backoff_base: 0,
+            backoff_cap: 0,
+            tx: 0,
+            rx: 0,
+            warnings: vec![],
+            pipeline: None,
+            options: HashMap::new(),
+        }
+    }
+}
+
+/// the RESP of a command
+pub(crate) fn command(args: &[Vec<u8>]) -> Vec<u8> {
     let mut out = format!("*{}\r\n", args.len()).into_bytes();
     for a in args {
         out.extend_from_slice(format!("${}\r\n", a.len()).as_bytes());
@@ -96,10 +322,22 @@ fn arg(s: impl AsRef<[u8]>) -> Vec<u8> {
     s.as_ref().to_vec()
 }
 
+/// the message of a failed connect() (php_network "Connection refused" …)
+fn connect_error(e: &std::io::Error) -> String {
+    match e.kind() {
+        std::io::ErrorKind::ConnectionRefused => "Connection refused".into(),
+        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock => "Connection timed out".into(),
+        std::io::ErrorKind::NotFound => "No such file or directory".into(),
+        _ => e.to_string(),
+    }
+}
+
 impl Redis {
     pub fn new() -> Redis {
         Redis::default()
     }
+
+    // ---- the connection ----
 
     /// connect($host, $port, $timeout, $persistent_id, $retry_interval, $read_timeout, ['auth' => …]):
     /// Err is the RedisException
@@ -113,19 +351,82 @@ impl Redis {
         self.conn = None;
         self.host = host.to_string();
         self.port = port;
+        self.has_sock = true;
+        self.timeout = timeout;
+        self.read_timeout = read_timeout;
+        self.ssl = ssl.cloned();
+        self.auth = auth.map(|a| match a {
+            Auth::Password(p) => Zval::str(p),
+            Auth::Acl(u, p) => Zval::Arr(PhpArray::list([Zval::str(u), Zval::str(p)])),
+        });
+        self.open().map_err(|e| e.message)?;
+        Ok(true)
+    }
+
+    /// redis_sock_server_open(): the socket, then AUTH and SELECT of the kept credentials and database
+    /// (an AUTH failure is an error with its message)
+    pub(crate) fn open(&mut self) -> Res<()> {
+        self.open_socket()?;
+        if let Err(e) = self.prepare()? {
+            self.set_err(&e);
+            self.conn = None;
+            return Err(Exception::redis(cstr(&e)));
+        }
+        Ok(())
+    }
+
+    /// the socket only: AUTH and SELECT follow before the first command ([`Redis::prepare`])
+    pub(crate) fn open_socket(&mut self) -> Res<()> {
+        self.conn = None;
+        self.ready = false;
+        let stream = self.open_stream().map_err(Exception::redis)?;
+        self.conn = Some(BufReader::new(stream));
+        Ok(())
+    }
+
+    /// AUTH with the kept credentials and SELECT of the database on a new socket; the error text
+    /// when AUTH fails
+    pub(crate) fn prepare(&mut self) -> Res<Result<(), Vec<u8>>> {
+        if self.ready {
+            return Ok(Ok(()));
+        }
+        if let Some(a) = self.auth.clone() {
+            let mut args = vec![arg("AUTH")];
+            match &a {
+                Zval::Arr(x) => args.extend(x.values().map(|v| v.to_bytes())),
+                v => args.push(v.to_bytes()),
+            }
+            self.send(&command(&args))?;
+            let line = self.gets()?;
+            if line.first() != Some(&b'+') {
+                return Ok(Err(line.get(1..).unwrap_or_default().to_vec()));
+            }
+        }
+        if self.dbnum != 0 {
+            self.send(&command(&[arg("SELECT"), arg(self.dbnum.to_string())]))?;
+            self.gets()?;
+        }
+        self.ready = true;
+        Ok(Ok(()))
+    }
+
+    fn open_stream(&mut self) -> Result<Stream, String> {
+        let host = self.host.clone();
+        let port = self.port;
         let to = |t: f64| (t > 0.0).then(|| Duration::from_secs_f64(t));
-        let stream = if host.starts_with('/') {
-            let s = UnixStream::connect(host).map_err(|e| connect_error(&e))?;
-            let _ = s.set_read_timeout(to(read_timeout));
+        let read_to = to(self.read_timeout);
+        let stream = if host.starts_with('/') || host.starts_with("unix://") {
+            let path = host.strip_prefix("unix://").unwrap_or(&host);
+            let s = UnixStream::connect(path).map_err(|e| connect_error(&e))?;
             Stream::Unix(s)
         } else {
-            let tls = host.starts_with("tls://") || host.starts_with("ssl://") || (ssl.is_some() && !host.starts_with("tcp://"));
-            let host = host.strip_prefix("tcp://").or_else(|| host.strip_prefix("tls://")).or_else(|| host.strip_prefix("ssl://")).unwrap_or(host);
-            let host = host.trim_start_matches('[').trim_end_matches(']');
-            let addrs: Vec<_> = (host, port).to_socket_addrs().map_err(|_| format!("php_network_getaddresses: getaddrinfo for {host} failed: nodename nor servname provided, or not known"))?.collect();
+            let tls = host.starts_with("tls://") || host.starts_with("ssl://") || (self.ssl.is_some() && !host.starts_with("tcp://"));
+            let h = host.strip_prefix("tcp://").or_else(|| host.strip_prefix("tls://")).or_else(|| host.strip_prefix("ssl://")).unwrap_or(&host);
+            let h = h.trim_start_matches('[').trim_end_matches(']');
+            let addrs: Vec<_> = (h, port).to_socket_addrs().map_err(|_| format!("php_network_getaddresses: getaddrinfo for {h} failed: nodename nor servname provided, or not known"))?.collect();
             let mut last = Err(std::io::Error::other("no address"));
             for a in addrs {
-                last = match to(timeout) {
+                last = match to(self.timeout) {
                     Some(t) => TcpStream::connect_timeout(&a, t),
                     None => TcpStream::connect(a),
                 };
@@ -135,27 +436,18 @@ impl Redis {
             }
             let s = last.map_err(|e| connect_error(&e))?;
             let _ = s.set_nodelay(true);
-            let _ = s.set_read_timeout(to(read_timeout));
             if tls {
                 // the handshake within the connect timeout
-                let _ = s.set_read_timeout(to(timeout));
+                let _ = s.set_read_timeout(to(self.timeout));
                 let empty = vec![];
-                let t = crate::tls::connect(s, host, ssl.unwrap_or(&empty))?;
-                let _ = t.sock.set_read_timeout(to(read_timeout));
+                let t = crate::tls::connect(s, h, self.ssl.as_ref().unwrap_or(&empty))?;
                 Stream::Tls(Box::new(t))
             } else {
                 Stream::Tcp(s)
             }
         };
-        self.conn = Some(BufReader::new(stream));
-        if let Some(a) = auth {
-            if !self.auth(a)? {
-                let e = self.last_error.clone().unwrap_or_default();
-                self.conn = None;
-                return Err(e);
-            }
-        }
-        Ok(true)
+        stream.set_read_timeout(read_to);
+        Ok(stream)
     }
 
     /// isConnected()
@@ -165,26 +457,299 @@ impl Redis {
 
     /// getLastError()
     pub fn get_last_error(&self) -> Option<String> {
-        self.last_error.clone()
+        self.last_error.as_ref().map(|e| String::from_utf8_lossy(e).into_owned())
     }
 
-    /// getOption($option)
+    /// the socket for a command: connected again after close() or a lost connection (as
+    /// redis_sock_get() does); Err is "Redis server … went away"
+    /// redis_sock_get(): the socket ready for a command: (re)connected if needed, then AUTH and
+    /// SELECT; a \Redis never connected tries phpredis' default 127.0.0.1:6379
+    pub(crate) fn ensure_connected(&mut self) -> Res<()> {
+        if self.freed {
+            return Err(Exception::redis("Redis server went away"));
+        }
+        if self.conn.is_none() {
+            if !self.has_sock {
+                self.host = "127.0.0.1".into();
+                self.port = 6379;
+            }
+            if let Err(e) = self.open_socket() {
+                self.last_error = Some(e.message.into_bytes());
+                if !self.has_sock {
+                    self.host = String::new();
+                    self.port = 0;
+                }
+                return Err(Exception::redis(format!("Redis server {}:{} went away", if self.has_sock { self.host.as_str() } else { "127.0.0.1" }, if self.has_sock { self.port } else { 6379 })));
+            }
+            self.has_sock = true;
+        }
+        match self.prepare()? {
+            Ok(()) => Ok(()),
+            Err(_) => Err(Exception::redis(format!("Redis server {}:{} went away", self.host, self.port))),
+        }
+    }
+
+    pub(crate) fn send(&mut self, bytes: &[u8]) -> Res<()> {
+        let host = format!("{}:{}", self.host, self.port);
+        let r = self.conn.as_mut().ok_or_else(|| Exception::redis("Redis server went away"))?;
+        if r.get_mut().write_all(bytes).and_then(|_| r.get_mut().flush()).is_err() {
+            self.conn = None;
+            return Err(Exception::redis(format!("write error on connection to {host}")));
+        }
+        self.tx += bytes.len() as i64;
+        Ok(())
+    }
+
+    fn read_error(&mut self) -> Exception {
+        self.conn = None;
+        Exception::redis(format!("read error on connection to {}:{}", self.host, self.port))
+    }
+
+    // ---- the reading primitives of library.c ----
+
+    /// redis_sock_gets(): a line without its CRLF
+    pub(crate) fn gets(&mut self) -> Res<Vec<u8>> {
+        let mut line = vec![];
+        let n = match self.conn.as_mut() {
+            Some(r) => r.read_until(b'\n', &mut line),
+            None => return Err(Exception::redis("Redis server went away")),
+        };
+        match n {
+            Ok(0) | Err(_) => return Err(self.read_error()),
+            Ok(n) => self.rx += n as i64,
+        }
+        if !line.ends_with(b"\n") {
+            return Err(self.read_error());
+        }
+        line.pop();
+        if line.last() == Some(&b'\r') {
+            line.pop();
+        }
+        Ok(line)
+    }
+
+    /// redis_sock_read_bulk_reply(): the payload of a bulk of `n` bytes (None for -1)
+    pub(crate) fn read_bulk(&mut self, n: i64) -> Res<Option<Vec<u8>>> {
+        if n < 0 {
+            return Ok(None);
+        }
+        let mut b = vec![0u8; n as usize + 2];
+        let ok = match self.conn.as_mut() {
+            Some(r) => r.read_exact(&mut b).is_ok(),
+            None => false,
+        };
+        if !ok {
+            return Err(self.read_error());
+        }
+        self.rx += b.len() as i64;
+        b.truncate(n as usize);
+        Ok(Some(b))
+    }
+
+    /// redis_sock_set_err()
+    pub(crate) fn set_err(&mut self, e: &[u8]) {
+        self.last_error = Some(e.to_vec());
+    }
+
+    /// redis_error_throw(): the errors that are a RedisException (all but "ERR …" other than "ERR AUTH",
+    /// NOSCRIPT, NOQUORUM, NOGOODSLAVE, WRONGTYPE, BUSYGROUP and NOGROUP)
+    pub(crate) fn error_throw(&self) -> Res<()> {
+        let Some(e) = &self.last_error else { return Ok(()) };
+        if e.starts_with(b"ERR") && !e.starts_with(b"ERR AUTH") {
+            return Ok(());
+        }
+        for p in [&b"NOSCRIPT"[..], b"NOQUORUM", b"NOGOODSLAVE", b"WRONGTYPE", b"BUSYGROUP", b"NOGROUP"] {
+            if e.starts_with(p) {
+                return Ok(());
+            }
+        }
+        Err(Exception::redis(cstr(e)))
+    }
+
+    /// redis_sock_read(): a status or integer line as is ("+OK", ":1"), a bulk's payload, None for a nil
+    /// or an error (kept with the trailing NUL phpredis copies)
+    pub(crate) fn sock_read(&mut self) -> Res<Option<Vec<u8>>> {
+        let line = self.gets()?;
+        match line.first() {
+            Some(b'-') => {
+                let mut e = line[1..].to_vec();
+                e.push(0);
+                self.set_err(&e);
+                self.error_throw()?;
+                Ok(None)
+            }
+            Some(b'$') => {
+                let n = atol(&line[1..]);
+                self.read_bulk(n)
+            }
+            Some(b'*') if line[1..].starts_with(b"-1") => Ok(None),
+            Some(b'*' | b'+' | b':') if line.len() > 1 => Ok(Some(line)),
+            c => Err(Exception::redis(format!("protocol error, got '{}' as reply type byte\n", c.map(|c| *c as char).unwrap_or('\0')))),
+        }
+    }
+
+    /// redis_read_reply_type(): the type byte and, for integers, bulks and multi-bulks, the number
+    pub(crate) fn read_reply_type(&mut self) -> Res<(u8, i64)> {
+        let mut c = [0u8; 1];
+        let ok = match self.conn.as_mut() {
+            Some(r) => r.read_exact(&mut c).is_ok(),
+            None => false,
+        };
+        if !ok {
+            self.conn = None;
+            return Err(Exception::redis("socket error on read socket"));
+        }
+        self.rx += 1;
+        if matches!(c[0], b':' | b'$' | b'*') {
+            let line = self.gets()?;
+            return Ok((c[0], atol(&line)));
+        }
+        Ok((c[0], 0))
+    }
+
+    /// redis_read_variant_reply(): every reply type, recursively
+    pub(crate) fn read_variant(&mut self, literal: bool) -> Res<Zval> {
+        let line = self.gets()?;
+        self.variant_of(&line, literal, true)
+    }
+
+    pub(crate) fn variant_of(&mut self, line: &[u8], literal: bool, top: bool) -> Res<Zval> {
+        let rest = line.get(1..).unwrap_or_default();
+        match line.first() {
+            Some(b'-') => {
+                self.set_err(rest);
+                self.error_throw()?;
+                Ok(Zval::Bool(false))
+            }
+            Some(b'+') => Ok(if literal { Zval::str(rest) } else { Zval::Bool(true) }),
+            Some(b':') => Ok(Zval::Long(atol(rest))),
+            Some(b'$') => Ok(match self.read_bulk(atol(rest))? {
+                Some(b) => Zval::Str(b),
+                None => Zval::Bool(false),
+            }),
+            Some(b'*') => {
+                let n = atol(rest);
+                if n < 0 {
+                    return Ok(if self.null_mbulk_as_null && top { Zval::Null } else { Zval::Arr(PhpArray::new()) });
+                }
+                let mut a = PhpArray::new();
+                for _ in 0..n {
+                    let l = self.gets()?;
+                    a.push(self.variant_of(&l, literal, false)?);
+                }
+                Ok(Zval::Arr(a))
+            }
+            c => Err(Exception::redis(format!("protocol error, got '{}' as reply type byte\n", c.map(|c| *c as char).unwrap_or('\0')))),
+        }
+    }
+
+    /// the header of a multi-bulk reply: Some(count) (-1 for nil), None (false) for another reply; an
+    /// error reply is kept as the last error
+    pub(crate) fn mbulk_header(&mut self) -> Res<Option<i64>> {
+        let line = self.gets()?;
+        match line.first() {
+            Some(b'*') => Ok(Some(atol(&line[1..]))),
+            Some(b'-') => {
+                self.set_err(&line[1..]);
+                self.error_throw()?;
+                Ok(None)
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// the value of an empty (nil) multi-bulk: [] or null with OPT_NULL_MULTIBULK_AS_NULL
+    pub(crate) fn nil_mbulk(&self) -> Zval {
+        if self.null_mbulk_as_null { Zval::Null } else { Zval::Arr(PhpArray::new()) }
+    }
+
+    /// redis_mbulk_reply_loop(): `n` items as sock_read() reads them, unserialized or not, false for nil
+    pub(crate) fn mbulk_items(&mut self, n: i64, unpack: bool) -> Res<Vec<Zval>> {
+        let mut out = vec![];
+        for _ in 0..n.max(0) {
+            out.push(match self.sock_read()? {
+                Some(b) if unpack => self.unpack(&b),
+                Some(b) => Zval::Str(b),
+                None => Zval::Bool(false),
+            });
+        }
+        Ok(out)
+    }
+
+    // ---- values ----
+
+    /// redis_key_prefix()
+    pub(crate) fn key(&self, k: &[u8]) -> Vec<u8> {
+        match &self.prefix {
+            Some(p) => [p.as_slice(), k].concat(),
+            None => k.to_vec(),
+        }
+    }
+
+    /// redis_serialize()
+    pub(crate) fn serialize(&mut self, v: &Zval) -> Vec<u8> {
+        match self.serializer {
+            SERIALIZER_PHP => serial::php_serialize(v),
+            SERIALIZER_IGBINARY => serial::igbinary_serialize(v),
+            SERIALIZER_JSON => serial::json_encode(v).unwrap_or_default(),
+            _ => match v {
+                Zval::Arr(_) => b"Array".to_vec(),
+                Zval::Object(_) => b"Object".to_vec(),
+                v => v.to_bytes(),
+            },
+        }
+    }
+
+    /// redis_pack(): serialized (no compression is compiled into the reference build)
+    pub(crate) fn pack(&mut self, v: &Zval) -> Vec<u8> {
+        self.serialize(v)
+    }
+
+    /// redis_unserialize(): None where the serializer fails (or there is none)
+    pub(crate) fn unserialize(&self, b: &[u8]) -> Option<Zval> {
+        match self.serializer {
+            SERIALIZER_PHP => serial::php_unserialize(b),
+            SERIALIZER_IGBINARY => {
+                if b.len() < 5 || !(b.starts_with(b"\x00\x00\x00\x01") || b.starts_with(b"\x00\x00\x00\x02")) {
+                    return None;
+                }
+                serial::igbinary_unserialize(b)
+            }
+            SERIALIZER_JSON => serial::json_decode(b),
+            _ => None,
+        }
+    }
+
+    /// redis_unpack(): the unserialized value, or the string as is
+    pub(crate) fn unpack(&self, b: &[u8]) -> Zval {
+        self.unserialize(b).unwrap_or_else(|| Zval::str(b))
+    }
+
+    // ---- the typed API of the cache adapters ----
+
+    /// getOption($option) as text (None: null / unknown)
     pub fn get_option(&self, option: i64) -> Option<String> {
         match option {
-            OPT_PREFIX => (!self.prefix.is_empty()).then(|| self.prefix.clone()),
+            OPT_PREFIX => self.prefix.as_ref().map(|p| String::from_utf8_lossy(p).into_owned()),
+            OPT_SERIALIZER => Some(self.serializer.to_string()),
+            OPT_SCAN => Some(self.scan.to_string()),
+            OPT_TCP_KEEPALIVE => Some(self.tcp_keepalive.to_string()),
+            OPT_COMPRESSION => Some("0".into()),
             o => self.options.get(&o).map(|v| v.to_string()),
         }
     }
 
-    /// setOption($option, $value)
+    /// setOption($option, $value) with a text value
     pub fn set_option(&mut self, option: i64, value: &str) -> bool {
-        match option {
-            OPT_PREFIX => self.prefix = value.to_string(),
-            o => {
-                self.options.insert(o, value.parse().unwrap_or(0));
-            }
+        let v = match value.parse::<i64>() {
+            Ok(i) if option != OPT_PREFIX => Zval::Long(i),
+            _ => Zval::str(value),
+        };
+        let ok = self.set_option_zval(option, &v);
+        if ok {
+            self.options.insert(option, value.parse().unwrap_or(0));
         }
-        true
+        ok
     }
 
     fn read_reply(&mut self) -> Result<Reply, String> {
@@ -203,42 +768,34 @@ impl Redis {
             p.push(args);
             return Ok(Reply::Status("QUEUED".into()));
         }
-        let host = format!("{}:{}", self.host, self.port);
-        let r = self.conn.as_mut().ok_or("Redis server went away")?;
-        if r.get_mut().write_all(&command(&args)).is_err() {
-            self.conn = None;
-            return Err(format!("write error on connection to {host}"));
-        }
+        self.ensure_connected().map_err(|e| e.message)?;
+        self.send(&command(&args)).map_err(|e| e.message)?;
         let reply = self.read_reply()?;
         if let Reply::Error(e) = &reply {
-            self.last_error = Some(e.clone());
+            self.last_error = Some(e.clone().into_bytes());
         }
         Ok(reply)
     }
 
-    /// multi(Redis::PIPELINE)
+    /// multi(Redis::PIPELINE) of the typed API
     pub fn multi_pipeline(&mut self) {
         self.pipeline = Some(vec![]);
     }
 
-    /// exec() of a pipeline: the replies
+    /// exec() of the typed API's pipeline: the replies
     pub fn exec(&mut self) -> Result<Vec<Reply>, String> {
         let cmds = self.pipeline.take().unwrap_or_default();
-        let host = format!("{}:{}", self.host, self.port);
-        let r = self.conn.as_mut().ok_or("Redis server went away")?;
+        self.ensure_connected().map_err(|e| e.message)?;
         let mut req = vec![];
         for c in &cmds {
             req.extend_from_slice(&command(c));
         }
-        if r.get_mut().write_all(&req).is_err() {
-            self.conn = None;
-            return Err(format!("write error on connection to {host}"));
-        }
+        self.send(&req).map_err(|e| e.message)?;
         let mut out = vec![];
         for _ in &cmds {
             let reply = self.read_reply()?;
             if let Reply::Error(e) = &reply {
-                self.last_error = Some(e.clone());
+                self.last_error = Some(e.clone().into_bytes());
             }
             out.push(reply);
         }
@@ -252,11 +809,7 @@ impl Redis {
 
     /// _prefix($key)
     pub fn prefix_key(&self, k: &str) -> String {
-        format!("{}{k}", self.prefix)
-    }
-
-    fn key(&self, k: &str) -> Vec<u8> {
-        format!("{}{k}", self.prefix).into_bytes()
+        String::from_utf8_lossy(&self.key(k.as_bytes())).into_owned()
     }
 
     /// auth($auth)
@@ -270,13 +823,17 @@ impl Redis {
 
     /// select($db)
     pub fn select(&mut self, db: i64) -> Result<bool, String> {
-        Ok(self.call(vec![arg("SELECT"), arg(db.to_string())])?.as_bool())
+        let ok = self.call(vec![arg("SELECT"), arg(db.to_string())])?.as_bool();
+        if ok {
+            self.dbnum = db;
+        }
+        Ok(ok)
     }
 
     /// mget($keys): false (None) for a missing key
     pub fn mget(&mut self, keys: &[String]) -> Result<Option<Vec<Option<Vec<u8>>>>, String> {
         let mut args = vec![arg("MGET")];
-        args.extend(keys.iter().map(|k| self.key(k)));
+        args.extend(keys.iter().map(|k| self.key(k.as_bytes())));
         Ok(match self.call(args)? {
             Reply::Array(Some(items)) => Some(items.into_iter().map(|i| if let Reply::Bulk(b) = i { b } else { None }).collect()),
             _ => None,
@@ -285,7 +842,7 @@ impl Redis {
 
     /// exists($key)
     pub fn exists(&mut self, key: &str) -> Result<i64, String> {
-        let k = self.key(key);
+        let k = self.key(key.as_bytes());
         Ok(match self.call(vec![arg("EXISTS"), k])? {
             Reply::Int(i) => i,
             _ => 0,
@@ -294,7 +851,7 @@ impl Redis {
 
     fn del_like(&mut self, cmd: &str, keys: &[String]) -> Result<Option<i64>, String> {
         let mut args = vec![arg(cmd)];
-        args.extend(keys.iter().map(|k| self.key(k)));
+        args.extend(keys.iter().map(|k| self.key(k.as_bytes())));
         Ok(match self.call(args)? {
             Reply::Int(i) => Some(i),
             _ => None,
@@ -355,24 +912,32 @@ impl Redis {
 
     /// set($key, $value)
     pub fn set(&mut self, key: &str, value: &[u8]) -> Result<Reply, String> {
-        let k = self.key(key);
+        let k = self.key(key.as_bytes());
         self.call(vec![arg("SET"), k, value.to_vec()])
     }
 
     /// setEx($key, $ttl, $value)
     pub fn set_ex(&mut self, key: &str, ttl: i64, value: &[u8]) -> Result<Reply, String> {
-        let k = self.key(key);
+        let k = self.key(key.as_bytes());
         self.call(vec![arg("SETEX"), k, arg(ttl.to_string()), value.to_vec()])
     }
 }
 
-/// the message of a failed connect() (php_network "Connection refused" …)
-fn connect_error(e: &std::io::Error) -> String {
-    match e.kind() {
-        std::io::ErrorKind::ConnectionRefused => "Connection refused".into(),
-        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock => "Connection timed out".into(),
-        std::io::ErrorKind::NotFound => "No such file or directory".into(),
-        _ => e.to_string(),
+/// a C string's text: up to the first NUL
+pub(crate) fn cstr(b: &[u8]) -> String {
+    let end = b.iter().position(|c| *c == 0).unwrap_or(b.len());
+    String::from_utf8_lossy(&b[..end]).into_owned()
+}
+
+/// the score decoding of array_zip_values_and_scores()
+pub(crate) fn decode_score(v: &Zval, how: Decode) -> Zval {
+    match how {
+        Decode::Double => Zval::Double(atof(&v.to_bytes())),
+        Decode::Int => {
+            let b = v.to_bytes();
+            Zval::Long(atol(b.get(1..).unwrap_or_default()))
+        }
+        _ => v.clone(),
     }
 }
 
