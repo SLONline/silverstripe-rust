@@ -1,0 +1,62 @@
+# ManyManyThroughList: existing LinkTracking / FileTracking of pages (ids, join records, info)
+get Page 13
+through $1 LinkTracking ids
+through $1 LinkTracking join
+through $1 LinkTracking info
+through $1 FileTracking ids
+get SilverStripe\CMS\Model\SiteTree 21
+through $2 LinkTracking join
+through $2 FileTracking ids
+through $2 FileTracking join
+through $2 FileTracking info
+----
+# ManyManyThroughList::add(): by ID, again (no new join record), with extra fields, a record (getJoin() set)
+get Page 13
+through $1 LinkTracking add 1
+through $1 LinkTracking add 1
+through $1 LinkTracking add 2 Nope=x
+through $1 LinkTracking addObj Page 3
+through $1 LinkTracking addObj SilverStripe\CMS\Model\SiteTree 6
+through $1 LinkTracking ids
+through $1 LinkTracking join
+through $1 FileTracking addObj SilverStripe\Assets\File 4
+through $1 FileTracking add 2
+through $1 FileTracking ids
+----
+# ManyManyThroughList::add() errors: no ID, a record of another class
+get Page 13
+through $1 LinkTracking add 0
+through $1 LinkTracking addObj SilverStripe\Assets\File 4
+through $1 FileTracking addObj Page 1
+through $1 LinkTracking ids
+----
+# ManyManyThroughList::removeByID(), remove() (also of another class), removeAll()
+get Page 13
+get SilverStripe\CMS\Model\SiteTree 21
+through $1 LinkTracking remove 7
+through $1 LinkTracking remove 12345
+through $1 LinkTracking ids
+through $1 LinkTracking removeObj Page 6
+through $1 LinkTracking removeObj SilverStripe\Assets\File 4
+through $1 LinkTracking ids
+through $2 FileTracking removeObj SilverStripe\Assets\Image 2
+through $2 FileTracking ids
+through $2 FileTracking removeAll
+through $2 FileTracking ids
+through $2 LinkTracking removeAll
+through $2 LinkTracking ids
+through $1 LinkTracking removeAll
+through $1 LinkTracking ids
+----
+# ManyManyThroughList of a new page (written): add then removeAll
+new Page Title=Through
+write $1
+through $1 LinkTracking ids
+through $1 LinkTracking info
+through $1 LinkTracking add 1
+through $1 LinkTracking add 8
+through $1 LinkTracking join
+through $1 FileTracking add 3
+through $1 FileTracking join
+through $1 LinkTracking removeAll
+through $1 LinkTracking ids

@@ -768,6 +768,85 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                     };
                     out.push_str(&format!("{cmd} {rest} -> {res}\n"));
                 }
+                // ManyManyThroughList (LinkTracking, FileTracking), see tools/orm-php.php
+                "through" => {
+                    use framework::orm::data_object_schema::{data_object_many_many_through, DataObjectSchema};
+                    use framework::orm::many_many_through_list::{ManyManyThroughList, ThroughItem};
+                    let p: Vec<&str> = rest.split_whitespace().collect();
+                    let rel = p.get(1).copied().unwrap_or("");
+                    let Some(Some(o)) = objs.get(idx(p.first().copied().unwrap_or(""))) else { return Ok(()) };
+                    let Some(t) = data_object_many_many_through().into_iter().find(|t| t.name == rel) else {
+                        out.push_str(&format!("through {rest} -> unknown relation\n"));
+                        return Ok(());
+                    };
+                    let l = ManyManyThroughList::for_owner(o, &DataObjectSchema::has_one_component(t.through, t.to).unwrap_or_default(), t.through, t.from, t.to);
+                    let int = |i: usize| p.get(i).and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                    let res: Result<String, framework::orm::data_object::OrmError> = (|| {
+                        Ok(match p.get(2).copied().unwrap_or("") {
+                            "ids" => {
+                                let mut ids = l.data_list().ids(ds)?;
+                                ids.sort();
+                                ids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(",")
+                            }
+                            "join" => {
+                                let mut items = l.items_with_join(ds, ds.get_stage())?;
+                                items.sort_by_key(|(i, _)| i.id());
+                                items
+                                    .iter()
+                                    .map(|(i, j)| {
+                                        let mut m: Vec<(String, PhpValue)> = j.to_map().into_iter().filter(|(k, _)| k != "LastEdited" && k != "Created").collect();
+                                        m.sort_by(|a, b| a.0.cmp(&b.0));
+                                        let map = PhpValue::assoc(m.iter().map(|(k, v)| (k.as_str(), v.clone())).collect());
+                                        format!("{}:{}#{}{}", i.id(), j.class(), j.id(), map.json_encode())
+                                    })
+                                    .collect::<Vec<_>>()
+                                    .join(" ")
+                            }
+                            "info" => {
+                                let extra = l.get_extra_fields();
+                                // Config::get($joinClass, 'db'): an empty array for the link classes
+                                let extra = if extra.is_empty() { PhpValue::list(vec![]) } else { PhpValue::assoc(extra.iter().map(|(k, v)| (k.as_str(), PhpValue::Str(v.clone()))).collect()) };
+                                let fid = match l.get_foreign_id() {
+                                    Some(framework::orm::relation_list::ForeignId::One(i)) => PhpValue::Int(*i),
+                                    Some(framework::orm::relation_list::ForeignId::Many(v)) => PhpValue::list(v.iter().map(|i| PhpValue::Int(*i)).collect()),
+                                    None => PhpValue::Null,
+                                };
+                                PhpValue::list(vec![extra, PhpValue::Str(l.get_join_table()), PhpValue::Str("SilverStripe\\ORM\\ManyManyThroughList".into()), fid]).json_encode()
+                            }
+                            "add" => {
+                                l.add_with_extra_fields(ds, int(3), &args_of(&p.get(4..).map(|x| x.join(" ")).unwrap_or_default()))?;
+                                "ok".into()
+                            }
+                            "addObj" => {
+                                let Some(mut i) = DataObject::get_by_id(ds, p.get(3).copied().unwrap_or(""), int(4))? else { return Ok("no record".into()) };
+                                l.add_item(ds, ThroughItem::Record(&mut i), &[])?;
+                                match i.get_join() {
+                                    Some(j) => format!("{}#{}", j.class(), j.id()),
+                                    None => "none".into(),
+                                }
+                            }
+                            "remove" => {
+                                l.remove_by_id(ds, int(3))?;
+                                "ok".into()
+                            }
+                            "removeObj" => {
+                                let Some(i) = DataObject::get_by_id(ds, p.get(3).copied().unwrap_or(""), int(4))? else { return Ok("no record".into()) };
+                                l.remove(ds, &i)?;
+                                "ok".into()
+                            }
+                            "removeAll" => {
+                                l.remove_all(ds)?;
+                                "ok".into()
+                            }
+                            _ => "unknown op".into(),
+                        })
+                    })();
+                    let r = match res {
+                        Ok(r) => r,
+                        Err(e) => format!("{}: {}", e.class, e.message),
+                    };
+                    out.push_str(&format!("through {rest} -> {r}\n"));
+                }
                 "listAdd" | "listRemove" | "listRemoveAll" | "listIDs" => {
                     let p: Vec<&str> = rest.split_whitespace().collect();
                     let rel = p.get(1).copied().unwrap_or("");

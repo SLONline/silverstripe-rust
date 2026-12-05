@@ -138,6 +138,36 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                     elseif ($cmd === 'listRemoveAll') { $l->removeAll(); }
                     else { echo "$cmd $rest -> " . implode(',', $l->sort('ID')->column('ID')) . "\n"; break; }
                     echo "$cmd $rest\n"; break;
+                // ManyManyThroughList (LinkTracking, FileTracking): `through $n rel op …` with op ids, join (each item's
+                // getJoin() record: class, ID, sorted toMap() without times; its source query params are not compared, as the
+                // Rust CLI always has a reading mode where PHP's has none), info (getExtraFields,
+                // getJoinTable, class, getForeignID), add ID [F=V…], addObj Class ID (then the item's getJoin()), remove ID,
+                // removeObj Class ID, removeAll
+                case 'through':
+                    $p = preg_split('/\s+/', $rest); $o = $objs[(int)substr($p[0], 1) - 1]; $l = $o->{$p[1]}();
+                    try {
+                        switch ($p[2]) {
+                            case 'ids': $r = implode(',', $l->sort('ID')->column('ID')); break;
+                            case 'join':
+                                $r = implode(' ', array_map(function ($i) {
+                                    $j = $i->getJoin();
+                                    if (!$j) { return $i->ID . ':none'; }
+                                    $m = $j->toMap(); unset($m['LastEdited'], $m['Created']); ksort($m);
+                                    return $i->ID . ':' . get_class($j) . '#' . (int)$j->ID . json_encode($m);
+                                }, $l->sort('ID')->toArray()));
+                                break;
+                            case 'info': $r = json_encode([$l->getExtraFields(), $l->getJoinTable(), get_class($l), $l->getForeignID()]); break;
+                            case 'add': $l->add((int)$p[3], args_of(implode(' ', array_slice($p, 4)))); $r = 'ok'; break;
+                            case 'addObj':
+                                $i = DataList::create($p[3])->byID((int)$p[4]); $l->add($i); $j = $i->getJoin();
+                                $r = $j ? get_class($j) . '#' . (int)$j->ID : 'none'; break;
+                            case 'remove': $l->removeByID((int)$p[3]); $r = 'ok'; break;
+                            case 'removeObj': $l->remove(DataList::create($p[3])->byID((int)$p[4])); $r = 'ok'; break;
+                            case 'removeAll': $l->removeAll(); $r = 'ok'; break;
+                            default: $r = 'unknown op';
+                        }
+                    } catch (\Throwable $e) { $r = get_class($e) . ': ' . $e->getMessage(); }
+                    echo "through $rest -> $r\n"; break;
                 // DataList: `dlAggregate max|min|avg|sum Class Field [F=V]`, `dlExists Class [F=V]`,
                 // `dlByList filter|exclude Class Other fieldTo fieldFrom [OtherF=V]`, `dlUnion Class F=V F=V [ALL|DISTINCT]`
                 // `dlFilter filter|filterAny|exclude|excludeAny Class {"Field:Filter:mod": value, …}` -> sorted IDs

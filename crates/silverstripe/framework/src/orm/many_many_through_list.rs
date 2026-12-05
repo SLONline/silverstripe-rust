@@ -135,7 +135,33 @@ impl ManyManyThroughList {
         if !join_record.get_field("ID").truthy() {
             join_record = DataObject::hydrated(&join_class, join_record.record().iter().filter(|(k, _)| k != "ID").cloned().collect());
         }
+        join_record.set_source_query_params(Some(self.extract_inheritable_query_parameters(list)));
         (record, Some(join_record))
+    }
+
+    /// ManyManyThroughQueryManipulator::extractInheritableQueryParameters($query): the list's query
+    /// params without the `Foreign.` ones, through `getInheritableQueryParams()` of a new record of the
+    /// data class (Versioned::updateInheritableQueryParams(): `all_versions` and `version` fall back to
+    /// the draft stage; the new record has no ID, so getLastEditedAndStageForVersion() finds no version)
+    pub fn extract_inheritable_query_parameters(&self, list: &DataList) -> Vec<(String, String)> {
+        let mut params: Vec<(String, String)> = list
+            .get_query_params_in(crate::orm::Stage::Draft)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|(k, _)| !k.to_ascii_lowercase().starts_with("foreign."))
+            .collect();
+        let versioned = DataObjectSchema::has_extension(&self.data_class, "SilverStripe\\Versioned\\Versioned");
+        let mode = params.iter().find(|(k, _)| k == "Versioned.mode").map(|(_, v)| v.clone());
+        if versioned && matches!(mode.as_deref(), Some("all_versions") | Some("version")) {
+            params.retain(|(k, _)| k != "Versioned.version");
+            let mut set = |k: &str, v: &str| match params.iter_mut().find(|(n, _)| n == k) {
+                Some(e) => e.1 = v.to_string(),
+                None => params.push((k.to_string(), v.to_string())),
+            };
+            set("Versioned.mode", "stage");
+            set("Versioned.stage", "Stage");
+        }
+        params
     }
 
     /// the related records read in `stage`, each with its join record (`$item->getJoin()`)
@@ -283,6 +309,10 @@ impl ManyManyThroughList {
                 .add(ds, &mut record)?;
         } else {
             HasManyList::new(&self.manipulator.join_class, &self.manipulator.foreign_key).for_foreign_id(ids).add(ds, &mut record)?;
+        }
+        // Link the join object to the $item, as if it were queried from within this list
+        if let Some(r) = record_item.as_deref_mut() {
+            r.set_join(record.clone(), Some(&self.manipulator.get_join_alias()))?;
         }
         if let Some(cb) = &self.add_callbacks {
             match record_item.as_deref_mut() {

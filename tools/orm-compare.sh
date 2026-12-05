@@ -22,8 +22,8 @@ for f in $T/case*; do
   rm -rf $T/a_php $T/a_rs; assets a_php; assets a_rs
   ORM_ASSETS=$T/a_php SS_PROTECTED_ASSETS_PATH=$T/a_php/.protected SS_DATABASE_NAME=${ORM_DB}_php perl -e "alarm 120; exec @ARGV" $PHPDIR/php -c "$INI" tools/orm-php.php < $f > $T/op 2>&1
   SS_RUST_ASSETS_PATH=$T/a_rs SS_PROTECTED_ASSETS_PATH=$T/a_rs/.protected SS_BASE_PATH=$SS_PHP SS_DATABASE_NAME=${ORM_DB}_rs perl -e "alarm 120; exec @ARGV" ./target/release/ss-rust orm < $f > $T/or 2>&1
-  # times written during the run (today's date) in the script output (e.g. a DataDifferencer diff of LastEdited)
-  sed -i '' -E "s/$(date +%Y-%m-%d) [0-9]{2}:[0-9]{2}:[0-9]{2}/NOW/g" $T/op $T/or
+  # times written during the run (today's date, local or UTC) in the script output (e.g. a DataDifferencer diff of LastEdited)
+  sed -i '' -E "s/($(date +%Y-%m-%d)|$(date -u +%Y-%m-%d)) [0-9]{2}:[0-9]{2}:[0-9]{2}/NOW/g" $T/op $T/or
   dump ${ORM_DB}_php > $T/dp; dump ${ORM_DB}_rs > $T/dr
   tree a_php >> $T/dp; tree a_rs >> $T/dr
   title=$(grep -v '^#' $f | head -1)
