@@ -1,0 +1,89 @@
+#!/bin/bash
+# Compares phpredis' \Redis (PHP + redis.so) with the Rust port (crates/php/redis, bin redis-cases):
+# both run the method calls of the case files against tools/fake-servers/redis.py (PHP on :8160,
+# Rust on :8161) and the printed return values and the commands on the wire are compared per case line.
+# Usage: tools/redis-compare.sh [CASEFILE ...]   (default: tools/redis-cases.txt tools/redis-cases-replies.txt)
+# Env: VERBOSE=1 prints every difference (otherwise the first 40), OUT=dir keeps the outputs there.
+set -u
+source "$(dirname "$0")/env.sh"
+cd "$ROOT"
+FILES=("$@")
+[ ${#FILES[@]} -eq 0 ] && FILES=(tools/redis-cases.txt tools/redis-cases-replies.txt)
+OUT=${OUT:-$(mktemp -d "${TMPDIR:-/tmp}/redis-compare.XXXXXX")}
+mkdir -p "$OUT"
+cargo build -q -p php-redis --bin redis-cases || exit 1
+BIN=$ROOT/target/debug/redis-cases
+
+start() { # PORT LOG -> pid in SP
+    : > "$OUT/ready-$1"
+    python3 tools/fake-servers/redis.py "$1" --log-full "$2" > "$OUT/ready-$1" 2>&1 &
+    SP=$!
+    for _ in $(seq 100); do grep -q ready "$OUT/ready-$1" 2>/dev/null && return; sleep 0.1; done
+    echo "fake server on :$1 did not start"; cat "$OUT/ready-$1"; kill $SP; exit 1
+}
+
+TOTAL_OK=0; TOTAL_DIFF=0
+for f in "${FILES[@]}"; do
+    name=$(basename "$f" .txt)
+    : > "$OUT/$name.php.log"; : > "$OUT/$name.rs.log"
+    start 8160 "$OUT/$name.php.log"; P1=$SP
+    start 8161 "$OUT/$name.rs.log"; P2=$SP
+    "$PHPDIR/php" -c "$INI" -d extension=redis.so tools/redis-php.php 8160 "$f" > "$OUT/$name.php.out" 2>&1
+    "$BIN" 8161 "$f" > "$OUT/$name.rs.out" 2>&1
+    kill $P1 $P2 2>/dev/null; wait $P1 $P2 2>/dev/null
+    python3 - "$OUT/$name" "${VERBOSE:-0}" <<'PY'
+import json, sys, collections
+base, verbose = sys.argv[1], sys.argv[2] == '1'
+def outs(p):
+    d = collections.OrderedDict()
+    for l in open(p, encoding='latin1'):
+        l = l.rstrip('\n')
+        n = l.split(' ', 1)[0]
+        if n.isdigit():
+            d[n] = l
+        else:
+            d.setdefault('?', '')
+            d['?'] += l + '\n'
+    return d
+def wire(p):
+    w = collections.defaultdict(list); case = '0'
+    for l in open(p, encoding='latin1'):
+        try:
+            e = json.loads(l)
+        except ValueError:
+            continue
+        if 'case' in e:
+            case = str(e['case'])
+        elif 'cmd' in e:
+            w[case].append(' '.join(json.dumps(a)[1:-1] if a and ' ' not in a else json.dumps(a) for a in e['cmd']))
+    return w
+po, ro = outs(base + '.php.out'), outs(base + '.rs.out')
+ro = collections.OrderedDict((k, v.replace('8161', '8160')) for k, v in ro.items())
+pw, rw = wire(base + '.php.log'), wire(base + '.rs.log')
+ok = diff = 0; shown = 0
+for n in list(po) + [k for k in ro if k not in po]:
+    a, b = po.get(n), ro.get(n)
+    if n != '?' and a is not None and a.split(' ', 1)[1].startswith('@'):
+        continue
+    wa, wb = pw.get(n, []), rw.get(n, [])
+    if a == b and wa == wb:
+        ok += 1
+        continue
+    diff += 1
+    if verbose or shown < 40:
+        shown += 1
+        print('DIFF %s' % n)
+        if a != b:
+            print('  php: %s' % a)
+            print('  rs:  %s' % b)
+        if wa != wb:
+            print('  php wire: %s' % ' | '.join(wa))
+            print('  rs wire:  %s' % ' | '.join(wb))
+print('%s: OK %d, DIFF %d' % (base.rsplit('/', 1)[-1], ok, diff))
+open(base + '.sum', 'w').write('%d %d\n' % (ok, diff))
+PY
+    read o d < "$OUT/$name.sum"
+    TOTAL_OK=$((TOTAL_OK+o)); TOTAL_DIFF=$((TOTAL_DIFF+d))
+done
+echo "outputs in $OUT"
+echo "redis: OK $TOTAL_OK, DIFF $TOTAL_DIFF"
