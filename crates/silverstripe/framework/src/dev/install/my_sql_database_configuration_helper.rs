@@ -219,7 +219,10 @@ mod tests {
                 .collect()
         };
         let r = h.require_database_connection(&c("bad"));
-        assert_eq!(r, CheckResult { success: false, error: Some("Access denied for user 'root'@'localhost' (using password: YES)".into()), ..Default::default() });
+        // the server's message names the client host ('localhost' locally, the bridge address in a container)
+        let error = r.error.clone().unwrap_or_default();
+        assert!(!r.success && error.starts_with("Access denied for user 'root'@'") && error.ends_with("' (using password: YES)"), "{r:?}");
+        assert_eq!((r.already_exists, r.applies), (None, None));
         assert!(h.require_database_connection(&c("root")).success);
         assert!(h.require_database_version(&c("root")).success);
         assert_eq!(h.require_database_alter_permissions(&c("root")), CheckResult { success: true, applies: Some(true), ..Default::default() });
