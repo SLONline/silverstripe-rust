@@ -1,10 +1,26 @@
 <?php
 // fixture: \Memcached operations (set of every value type with every serializer and compression,
 // get/GET_EXTENDED, increment/decrement, cas, touch, getStats, options) on the fake servers
-// (tools/fake-servers/memcached.py 21211 21212), with what PHP returned and what it stored.
-// php -c <ini with memcached> memcached-ops.php out.json; then
-// MEMC_OPS=out.json cargo test -p php-memcached --test compare_php -- --ignored
-$ports = [21211, 21212];
+// (tools/fake-servers/memcached.py 21211 21212 --log <log>), with what PHP returned and what it
+// stored, and with MEMC_LOG=<log> the requests every operation sent (the server's log).
+// [MEMC_PORTS=21211,21212] [MEMC_LOG=<log>] php -c <ini with memcached> memcached-ops.php out.json; then
+// MEMC_OPS=out.json [MEMC_LOG=<log>] cargo test -p php-memcached --test compare_php -- --ignored
+$ports = array_map('intval', explode(',', getenv('MEMC_PORTS') ?: '21211,21212'));
+$logPath = getenv('MEMC_LOG') ?: null;
+// the requests logged since the last call (sorted by server: the servers interleave)
+function wire() {
+    global $logPath;
+    static $offset = 0;
+    if (!$logPath) return null;
+    usleep(5000);
+    clearstatcache();
+    $data = (string) file_get_contents($logPath, false, null, $offset);
+    $offset += strlen($data);
+    $lines = [];
+    foreach (explode("\n", $data) as $l) if ($l !== '') { $j = json_decode($l, true); $lines[] = [$j['port'], $j['op'], $j['key'], $j['args']]; }
+    usort($lines, fn($a, $b) => $a[0] <=> $b[0]);
+    return $lines;
+}
 function dump($port) { $f = fsockopen('127.0.0.1', $port); fwrite($f, "stats dump\r\n"); $j = fgets($f); fclose($f); return json_decode($j, true); }
 mt_srand(7);
 $big = str_repeat('abcdefgh', 700) . 'end';
@@ -42,20 +58,21 @@ $configs = [
     'bin-jsonarray-zlib0-ketama' => [Memcached::OPT_BINARY_PROTOCOL => true, Memcached::OPT_LIBKETAMA_COMPATIBLE => true, Memcached::OPT_SERIALIZER => Memcached::SERIALIZER_JSON_ARRAY, Memcached::OPT_COMPRESSION_TYPE => Memcached::COMPRESSION_ZLIB, Memcached::OPT_COMPRESSION_LEVEL => 0],
     'text-nocompress' => [Memcached::OPT_BINARY_PROTOCOL => false, Memcached::OPT_COMPRESSION => false, Memcached::OPT_STORE_RETRY_COUNT => 2],
 ];
-$out = ['values' => [], 'configs' => []];
+$out = ['ports' => $ports, 'values' => [], 'configs' => []];
 foreach ($values as $k => $v) {
     $out['values'][$k] = ['v' => enc($v), 'php' => is_array($v) ? bin2hex(serialize($v)) : null, 'igbinary' => is_array($v) ? bin2hex(igbinary_serialize($v)) : null, 'json' => is_array($v) ? bin2hex(json_encode($v)) : null];
 }
 foreach ($configs as $name => $options) {
     $m = new Memcached();
-    $m->addServer('127.0.0.1', 21211);
-    $m->addServer('127.0.0.1', 21212);
+    $m->addServer('127.0.0.1', $ports[0]);
+    $m->addServer('127.0.0.1', $ports[1]);
     $m->setOptions($options);
     $m->flush();
+    wire();
     $ops = [];
     $op = function ($desc, $f) use (&$ops, $m) {
         $r = @$f();
-        $ops[] = ['op' => $desc, 'ret' => enc($r), 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage()];
+        $ops[] = ['op' => $desc, 'ret' => enc($r), 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage(), 'wire' => wire()];
         return $r;
     };
     foreach ($values as $k => $v) $op(['set', $k, $k, 0], fn() => $m->set($k, $v));
@@ -102,7 +119,7 @@ foreach ($configs as $name => $options) {
     $op(['option', Memcached::OPT_ITEM_SIZE_LIMIT, 0], fn() => $m->setOption(Memcached::OPT_ITEM_SIZE_LIMIT, 0));
     $deep = function ($desc, $f) use (&$ops, $m) {
         $r = @$f();
-        $ops[] = ['op' => $desc, 'ret' => is_array($r) && !array_key_exists('cas', $r) ? encdeep($r) : enc($r), 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage()];
+        $ops[] = ['op' => $desc, 'ret' => is_array($r) && !array_key_exists('cas', $r) ? encdeep($r) : enc($r), 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage(), 'wire' => wire()];
     };
     $op(['add', 'str', 'str', 0], fn() => $m->add('str', 'hello'));
     $op(['add', 'newadd', 'int', 0], fn() => $m->add('newadd', 42));
@@ -165,13 +182,16 @@ foreach ($configs as $name => $options) {
     $op(['quit'], fn() => $m->quit());
     $op(['get', 'str'], fn() => $m->get('str'));
     $stats = $m->getStats();
-    $ops[] = ['op' => ['stats', null], 'ret' => is_array($stats) ? array_map(fn($s) => array_map(fn($v) => [gettype($v), $v], $s), $stats) : $stats, 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage()];
+    $ops[] = ['op' => ['stats', null], 'ret' => is_array($stats) ? array_map(fn($s) => array_map(fn($v) => [gettype($v), $v], $s), $stats) : $stats, 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage(), 'wire' => wire()];
     $stats = $m->getStats('settings');
-    $ops[] = ['op' => ['stats', 'settings'], 'ret' => is_array($stats) ? array_map(fn($s) => array_map(fn($v) => [gettype($v), $v], $s), $stats) : $stats, 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage()];
+    $ops[] = ['op' => ['stats', 'settings'], 'ret' => is_array($stats) ? array_map(fn($s) => array_map(fn($v) => [gettype($v), $v], $s), $stats) : $stats, 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage(), 'wire' => wire()];
     $stats = @$m->getStats('bogus');
-    $ops[] = ['op' => ['stats', 'bogus'], 'ret' => is_array($stats) ? array_map(fn($s) => array_map(fn($v) => [gettype($v), $v], $s), $stats) : $stats, 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage()];
+    $ops[] = ['op' => ['stats', 'bogus'], 'ret' => is_array($stats) ? array_map(fn($s) => array_map(fn($v) => [gettype($v), $v], $s), $stats) : $stats, 'code' => $m->getResultCode(), 'msg' => $m->getResultMessage(), 'wire' => wire()];
     $stored = [];
     foreach ($ports as $p) foreach (dump($p) as $k => $it) $stored[$k] = [$p, $it[0], $it[1], $it[2] > 0];
+    // the instance quits (the closures hold it too)
+    unset($op, $deep, $m);
+    wire();
     ksort($stored);
     $optionsOut = [];
     foreach ($options as $o => $v) $optionsOut[] = [$o, $v];

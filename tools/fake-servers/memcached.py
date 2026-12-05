@@ -2,9 +2,11 @@
 """A fake memcached server (binary and text protocol) for the interop tests of the Rust memcached client:
 no memcached is installed. Usage: memcached.py PORT [PORT ...] [--log FILE]
 Items are shared between the ports only when --shared is given; every request is logged as JSON lines
-{"port", "op", "key"} to --log. A request "stats dump" (text) prints the items as JSON.
+{"port", "op", "key", "args"} to --log (args: the rest of a text command line, the extras of a binary
+request in hex). A request "stats dump" (text) prints the items as JSON; "stats cachedump <slab> <limit>"
+lists the keys of a slab class as memcached 1.6 does (the class from the item size, 64 classes).
 Items carry CAS tokens; incr/decr, touch, cas/gets and stats answer as memcached 1.6 does."""
-import json, select, socketserver, struct, sys, threading, time
+import json, os, select, socketserver, struct, sys, threading, time
 
 args = sys.argv[1:]
 log_path = None
@@ -16,6 +18,8 @@ stores = {}
 lock = threading.Lock()
 cas_counter = [0]
 started = time.time()
+# the version the server reports (MEMC_FAKE_VERSION)
+version = os.environ.get('MEMC_FAKE_VERSION', '1.6.21').encode()
 
 
 def next_cas():
@@ -64,10 +68,22 @@ def store(port):
     return stores.setdefault(0 if shared else port, {})
 
 
-def log(port, op, key=b''):
+def log(port, op, key=b'', args=b''):
     if log_path:
         with lock, open(log_path, 'a') as f:
-            f.write(json.dumps({'port': port, 'op': op, 'key': key.decode('latin1')}) + '\n')
+            f.write(json.dumps({'port': port, 'op': op, 'key': key.decode('latin1'), 'args': args.decode('latin1')}) + '\n')
+
+
+def slab_class(key, value):
+    """the slab class of an item (memcached 1.6 defaults: 48 byte header with CAS, chunks from 96
+    bytes growing by 1.25, aligned to 8; at most 63 classes)"""
+    size = 48 + len(key) + 1 + len(value) + 2
+    chunk, cls = 96, 1
+    while size > chunk and cls < 63:
+        chunk = int(chunk * 1.25)
+        chunk += (8 - chunk % 8) % 8
+        cls += 1
+    return cls
 
 
 def alive(item):
@@ -129,7 +145,8 @@ class Handler(socketserver.BaseRequestHandler):
         body = self.recv(blen)
         extras, key, value = body[:elen], body[elen:elen + klen], body[elen + klen:]
         s = store(port)
-        log(port, 'b%02x' % op, key)
+        # a SASL request is logged with its data
+        log(port, 'b%02x' % op, key, (extras + value if op in (0x21, 0x22) else extras).hex().encode())
         if op in (0x00, 0x09, 0x0c, 0x0d):  # get, getq, getk, getkq
             with lock:
                 item = s.get(key)
@@ -211,20 +228,27 @@ class Handler(socketserver.BaseRequestHandler):
                 self.reply(op, opaque=opaque)
         elif op == 0x0a:  # noop
             self.reply(op, opaque=opaque)
+        elif op in (0x07, 0x17):  # quit, quitq: the connection is closed (after the reply of quit)
+            if op == 0x07:
+                self.reply(op, opaque=opaque)
+            self.request.sendall(self.pending)
+            raise EOFError
         elif op == 0x20:  # sasl list mechs
             self.reply(op, value=b'PLAIN', opaque=opaque)
         elif op == 0x21:  # sasl auth
-            ok = value == b'\0user\0pass'
+            # PLAIN: authzid NUL authcid NUL password (cyrus-sasl sends the user as authzid too)
+            parts = value.split(b'\0')
+            ok = len(parts) == 3 and parts[0] in (b'', b'user') and parts[1:] == [b'user', b'pass']
             self.reply(op, 0 if ok else 0x20, value=b'Authenticated' if ok else b'Auth failure', opaque=opaque)
         elif op == 0x0b:  # version
-            self.reply(op, value=b'1.6.21', opaque=opaque)
+            self.reply(op, value=version, opaque=opaque)
         else:
             self.reply(op, 0x81, value=b'Unknown command', opaque=opaque)
 
     def text(self, port, line, buf):
         parts = line.split(b' ')
         cmd, s = parts[0], store(port)
-        log(port, 't' + cmd.decode(), parts[1] if len(parts) > 1 else b'')
+        log(port, 't' + cmd.decode(), parts[1] if len(parts) > 1 else b'', b' '.join(parts[1:]))
         out = b''
         if cmd in (b'get', b'gets'):
             for k in parts[1:]:
@@ -291,12 +315,27 @@ class Handler(socketserver.BaseRequestHandler):
             with lock:
                 s.clear()
             out = b'' if parts[-1] == b'noreply' else b'OK\r\n'
+        elif cmd == b'quit':
+            raise EOFError
         elif cmd == b'version':
-            out = b'VERSION 1.6.21\r\n'
+            out = b'VERSION %s\r\n' % version
         elif cmd == b'stats' and parts[1:] == [b'dump']:
             with lock:
                 d = {k.decode('latin1'): [v[0], v[1].hex(), v[2]] for k, v in s.items()}
             out = json.dumps(d).encode() + b'\r\nEND\r\n'
+        elif cmd == b'stats' and parts[1:2] == [b'cachedump']:
+            # memcached 1.6: MAX_NUMBER_OF_SLAB_CLASSES is 64; the most recent item first
+            if len(parts) < 4 or not parts[2].isdigit() or not parts[3].isdigit():
+                out = b'CLIENT_ERROR bad command line format\r\n'
+            elif int(parts[2]) >= 64:
+                out = b'CLIENT_ERROR Illegal slab id\r\n'
+            else:
+                cls, limit = int(parts[2]), int(parts[3])
+                with lock:
+                    items = sorted(((v[3], k, v) for k, v in s.items() if alive(v) and slab_class(k, v[1]) == cls), reverse=True)
+                if limit:
+                    items = items[:limit]
+                out = b''.join(b'ITEM %s [%d b; %d s]\r\n' % (k, len(v[1]), int(v[2]) if v[2] else int(started)) for _, k, v in items) + b'END\r\n'
         elif cmd == b'stats':
             st = stats(s, b' '.join(parts[1:]).strip())
             out = b'ERROR\r\n' if st is None else b''.join(b'STAT %s %s\r\n' % kv for kv in st) + b'END\r\n'
