@@ -8,7 +8,7 @@
 // the server (C escapes: \r \n \xHH \\), `@bulk TEXT` queues TEXT as a bulk reply; `@new` makes a new
 // \Redis without connecting; `@reconnect` makes a new connected \Redis; `@fresh` makes every
 // later call use a new connected \Redis (so that a reply the method does not expect cannot affect the
-// next one); `#` comments.
+// next one); `$PORT` in arguments is the fake server's port; `#` comments.
 [, $port, $file] = $argv;
 
 function esc(string $s): string
@@ -113,7 +113,7 @@ foreach (file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
         echo "$no @new\n";
         continue;
     }
-    [$method, $json] = array_pad(explode(' ', $line, 2), 2, '[]');
+    [$method, $json] = array_pad(explode(' ', str_replace('$PORT', $port, $line), 2), 2, '[]');
     $args = json_decode($json, true);
     if (!is_array($args)) {
         echo "$no $method BAD ARGS\n";

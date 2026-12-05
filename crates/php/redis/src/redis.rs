@@ -229,6 +229,10 @@ pub struct Redis {
     pub(crate) port: u16,
     /// connect() or pconnect() was called (getHost() etc. answer)
     pub(crate) has_sock: bool,
+    /// AUTH and SELECT done on the open socket (phpredis sends them before the first command)
+    pub(crate) ready: bool,
+    /// a failed connect() freed the socket: everything fails with "Redis server went away"
+    pub(crate) freed: bool,
     pub(crate) timeout: f64,
     pub(crate) read_timeout: f64,
     pub(crate) persistent_id: Option<String>,
@@ -269,6 +273,8 @@ impl Default for Redis {
             host: String::new(),
             port: 6379,
             has_sock: false,
+            ready: false,
+            freed: false,
             timeout: 0.0,
             read_timeout: 0.0,
             persistent_id: None,
@@ -358,10 +364,32 @@ impl Redis {
     }
 
     /// redis_sock_server_open(): the socket, then AUTH and SELECT of the kept credentials and database
+    /// (an AUTH failure is an error with its message)
     pub(crate) fn open(&mut self) -> Res<()> {
+        self.open_socket()?;
+        if let Err(e) = self.prepare()? {
+            self.set_err(&e);
+            self.conn = None;
+            return Err(Exception::redis(cstr(&e)));
+        }
+        Ok(())
+    }
+
+    /// the socket only: AUTH and SELECT follow before the first command ([`Redis::prepare`])
+    pub(crate) fn open_socket(&mut self) -> Res<()> {
         self.conn = None;
+        self.ready = false;
         let stream = self.open_stream().map_err(Exception::redis)?;
         self.conn = Some(BufReader::new(stream));
+        Ok(())
+    }
+
+    /// AUTH with the kept credentials and SELECT of the database on a new socket; the error text
+    /// when AUTH fails
+    pub(crate) fn prepare(&mut self) -> Res<Result<(), Vec<u8>>> {
+        if self.ready {
+            return Ok(Ok(()));
+        }
         if let Some(a) = self.auth.clone() {
             let mut args = vec![arg("AUTH")];
             match &a {
@@ -369,18 +397,17 @@ impl Redis {
                 v => args.push(v.to_bytes()),
             }
             self.send(&command(&args))?;
-            let ok = matches!(self.sock_read()?, Some(r) if r.first() == Some(&b'+'));
-            if !ok {
-                let e = self.last_error.clone().map(|e| cstr(&e)).unwrap_or_default();
-                self.conn = None;
-                return Err(Exception::redis(e));
+            let line = self.gets()?;
+            if line.first() != Some(&b'+') {
+                return Ok(Err(line.get(1..).unwrap_or_default().to_vec()));
             }
         }
         if self.dbnum != 0 {
             self.send(&command(&[arg("SELECT"), arg(self.dbnum.to_string())]))?;
-            self.sock_read()?;
+            self.gets()?;
         }
-        Ok(())
+        self.ready = true;
+        Ok(Ok(()))
     }
 
     fn open_stream(&mut self) -> Result<Stream, String> {
@@ -435,32 +462,30 @@ impl Redis {
 
     /// the socket for a command: connected again after close() or a lost connection (as
     /// redis_sock_get() does); Err is "Redis server … went away"
+    /// redis_sock_get(): the socket ready for a command: (re)connected if needed, then AUTH and
+    /// SELECT; a \Redis never connected tries phpredis' default 127.0.0.1:6379
     pub(crate) fn ensure_connected(&mut self) -> Res<()> {
-        if self.conn.is_some() {
-            return Ok(());
+        if self.freed {
+            return Err(Exception::redis("Redis server went away"));
         }
-        if !self.has_sock {
-            // a \Redis never connected: phpredis tries its default 127.0.0.1:6379
-            let mut probe = Redis { host: "127.0.0.1".into(), port: 6379, ..Redis::default() };
-            return match probe.open() {
-                Ok(()) => {
-                    self.conn = probe.conn.take();
-                    self.host = probe.host;
-                    self.port = probe.port;
-                    Ok(())
-                }
-                Err(e) => {
-                    self.last_error = Some(e.message.into_bytes());
-                    Err(Exception::redis("Redis server 127.0.0.1:6379 went away"))
-                }
-            };
-        }
-        match self.open() {
-            Ok(()) => Ok(()),
-            Err(e) => {
-                self.last_error = Some(e.message.into_bytes());
-                Err(Exception::redis(format!("Redis server {}:{} went away", self.host, self.port)))
+        if self.conn.is_none() {
+            if !self.has_sock {
+                self.host = "127.0.0.1".into();
+                self.port = 6379;
             }
+            if let Err(e) = self.open_socket() {
+                self.last_error = Some(e.message.into_bytes());
+                if !self.has_sock {
+                    self.host = String::new();
+                    self.port = 0;
+                }
+                return Err(Exception::redis(format!("Redis server {}:{} went away", if self.has_sock { self.host.as_str() } else { "127.0.0.1" }, if self.has_sock { self.port } else { 6379 })));
+            }
+            self.has_sock = true;
+        }
+        match self.prepare()? {
+            Ok(()) => Ok(()),
+            Err(_) => Err(Exception::redis(format!("Redis server {}:{} went away", self.host, self.port))),
         }
     }
 

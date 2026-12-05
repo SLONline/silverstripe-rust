@@ -201,6 +201,62 @@ impl Redis {
         out
     }
 
+    /// subscribe() / psubscribe() / ssubscribe() with a Rust callback: `kind` is the command
+    /// (SUBSCRIBE, PSUBSCRIBE or SSUBSCRIBE); the callback gets ($redis, [pattern,] channel, message)
+    /// as its arguments ([pattern, channel, message] for PSUBSCRIBE, [channel, message] otherwise) and
+    /// ends the loop by returning false; the loop also ends when the server confirms that no
+    /// subscription is left. Not compared with phpredis (its callback is a PHP callable).
+    pub fn subscribe_with(&mut self, kind: &str, channels: &[Vec<u8>], mut callback: impl FnMut(&mut Redis, Vec<Zval>) -> bool) -> Res<Zval> {
+        if channels.is_empty() || self.mode != ATOMIC {
+            return Ok(Zval::Bool(false));
+        }
+        let mut c = vec![kind.to_ascii_uppercase().into_bytes()];
+        for ch in channels {
+            c.push(self.key(ch));
+        }
+        self.ensure_connected()?;
+        self.send(&command(&c))?;
+        let confirm = kind.to_ascii_lowercase().into_bytes();
+        for _ in channels {
+            let Some(n) = self.mbulk_header()? else { return Ok(Zval::Bool(false)) };
+            let items = self.mbulk_items(n, false)?;
+            if !matches!(items.first(), Some(Zval::Str(t)) if *t == confirm) {
+                return Ok(Zval::Bool(false));
+            }
+        }
+        loop {
+            let Some(n) = self.mbulk_header()? else { return Ok(Zval::Bool(false)) };
+            let items = self.mbulk_items(n, false)?;
+            let typ = items.first().map(|t| t.to_bytes()).unwrap_or_default();
+            let args = match typ.as_slice() {
+                b"message" | b"smessage" if items.len() == 3 => {
+                    let msg = match &items[2] {
+                        Zval::Str(b) => self.unpack(b),
+                        v => v.clone(),
+                    };
+                    vec![items[1].clone(), msg]
+                }
+                b"pmessage" if items.len() == 4 => {
+                    let msg = match &items[3] {
+                        Zval::Str(b) => self.unpack(b),
+                        v => v.clone(),
+                    };
+                    vec![items[1].clone(), items[2].clone(), msg]
+                }
+                b"unsubscribe" | b"punsubscribe" | b"sunsubscribe" => {
+                    if matches!(items.get(2), Some(Zval::Str(c)) if c.as_slice() == b":0") {
+                        return Ok(Zval::Bool(true));
+                    }
+                    continue;
+                }
+                _ => continue,
+            };
+            if !callback(self, args) {
+                return Ok(Zval::Bool(true));
+            }
+        }
+    }
+
     /// zval_get_string() with its "Array to string conversion" warning
     pub(crate) fn zstr(&mut self, v: &Zval) -> Vec<u8> {
         if matches!(v, Zval::Arr(_)) {
@@ -800,13 +856,14 @@ impl Redis {
                 self.last_error = None;
                 Ok(Zval::Bool(true))
             }
+            "getlasterror" if self.freed => Err(Exception::redis("Redis server went away")),
             "getlasterror" => Ok(self.last_error.as_ref().map(|e| Zval::Str(e.clone())).unwrap_or(Zval::Null)),
-            "getauth" => Ok(self.auth.clone().unwrap_or(Zval::Null)),
-            "gethost" | "getport" | "getdbnum" | "gettimeout" | "getreadtimeout" | "getpersistentid" if !self.has_sock && self.conn.is_none() => {
-                // redis_sock_get_connected(): a \Redis never connected tries the default server
-                let _ = self.ensure_connected();
+            "gethost" | "getport" | "getdbnum" | "gettimeout" | "getreadtimeout" | "getpersistentid" | "getauth" if (self.freed || !self.has_sock || self.conn.is_some() && !self.ready) && (self.ensure_connected().is_err() || !self.has_sock) => {
+                // redis_sock_get_connected(): false when the socket is not ready (AUTH and SELECT
+                // are sent first; a \Redis never connected tries the default server)
                 Ok(Zval::Bool(false))
             }
+            "getauth" => Ok(self.auth.clone().unwrap_or(Zval::Null)),
             "getdbnum" => Ok(if self.has_sock { Zval::Long(self.dbnum) } else { Zval::Bool(false) }),
             "gethost" => Ok(if self.has_sock { Zval::str(&self.host) } else { Zval::Bool(false) }),
             "getport" => Ok(if self.has_sock { Zval::Long(self.port as i64) } else { Zval::Bool(false) }),
@@ -1073,7 +1130,7 @@ impl Redis {
                 }
                 self.run(c, H::Custom(Custom::Unsubscribe(chans.len())))
             }
-            "subscribe" | "psubscribe" | "ssubscribe" => Err(Exception { class: "Error", message: format!("Redis::{name}() needs a PHP callback: use Redis::subscribe_with()") }),
+            "subscribe" | "psubscribe" | "ssubscribe" => Err(Exception { class: "Error", message: format!("Redis::{name}() needs a callback: use Redis::subscribe_with()") }),
             "rawcommand" => {
                 let mut c = vec![a.v[0].to_bytes()];
                 for v in &a.v[1..] {
@@ -2205,8 +2262,12 @@ impl Redis {
             if let Some(v) = get("auth") {
                 self.auth = Some(v);
             }
-            if let Some(v) = get("database") {
-                self.dbnum = v.to_long();
+            for (k, _) in o.iter() {
+                let k = k.to_bytes();
+                let known = [&b"host"[..], b"port", b"connectTimeout", b"readTimeout", b"persistent", b"retryInterval", b"ssl", b"auth", b"backoff"];
+                if !known.iter().any(|x| k.eq_ignore_ascii_case(x)) {
+                    self.warn(format!("Redis::__construct(): Skip unknown option '{}'", String::from_utf8_lossy(&k)));
+                }
             }
             if let Some(v) = get("persistent") {
                 self.persistent = v.truthy();
@@ -2234,12 +2295,12 @@ impl Redis {
                 self.host = h.to_string_lossy();
                 self.port = p.to_long() as u16;
                 self.has_sock = true;
-                self.open()?;
+                self.open_socket()?;
             } else if let Some(h) = get("host") {
                 self.host = h.to_string_lossy();
                 self.port = 6379;
                 self.has_sock = true;
-                self.open()?;
+                self.open_socket()?;
             }
         }
         Ok(Zval::Null)
@@ -2253,10 +2314,10 @@ impl Redis {
         } else if port == -1 || port == 0 {
             port = 6379;
         }
-        if a.v[2].to_double() < 0.0 || a.v[2].to_double() > i32::MAX as f64 {
+        if a.v[2].to_double() > i32::MAX as f64 {
             return Err(Exception { class: "RedisException", message: "Invalid connect timeout".into() });
         }
-        if a.v[5].to_double() < 0.0 || a.v[5].to_double() > i32::MAX as f64 {
+        if a.v[5].to_double() > i32::MAX as f64 {
             return Err(Exception { class: "RedisException", message: "Invalid read timeout".into() });
         }
         self.conn = None;
@@ -2267,7 +2328,9 @@ impl Redis {
         self.read_timeout = a.v[5].to_double();
         self.persistent = persistent;
         self.persistent_id = if persistent { a.v[3].is_null().then(|| None).unwrap_or_else(|| Some(a.v[3].to_string_lossy())) } else { None };
+        // a new socket: the credentials only from the context
         self.dbnum = 0;
+        self.auth = None;
         self.mode = ATOMIC;
         self.callbacks.clear();
         self.pipeline_buf.clear();
@@ -2279,10 +2342,13 @@ impl Redis {
                 self.ssl = Some(ssl.iter().map(|(k, v)| (String::from_utf8_lossy(&k.to_bytes()).into_owned(), if matches!(v, Zval::Bool(true)) { "1".into() } else { v.to_string_lossy() })).collect());
             }
         }
-        match self.open() {
+        // the socket only (AUTH and SELECT come before the first command); a failure frees it
+        self.freed = false;
+        match self.open_socket() {
             Ok(()) => Ok(Zval::Bool(true)),
             Err(e) => {
-                self.last_error = Some(e.message.clone().into_bytes());
+                self.freed = true;
+                self.has_sock = false;
                 Err(e)
             }
         }
@@ -2995,8 +3061,8 @@ impl Redis {
         // GEORADIUSBYMEMBER's radius is sent as an integer by phpredis 6.1
         c.push(if bymember { a.v[next].to_long().to_string().into_bytes() } else { fmt_g17(a.v[next].to_double()).into_bytes() });
         c.push(a.v[next + 1].to_bytes());
-        let with = self.geo_options(&a.v[next + 2], &mut c, !m.ends_with("_ro"));
-        let _ = with;
+        // the WITH* data stays as the server sends it (strings)
+        self.geo_options(&a.v[next + 2], &mut c, !m.ends_with("_ro"));
         self.run(c, H::Variant)
     }
 
@@ -3104,7 +3170,6 @@ impl Redis {
             let (mut wc, mut wd, mut wh, mut any) = (false, false, false, false);
             let mut sort = None;
             let mut count = None;
-            let mut storedist = false;
             for (key, v) in o.iter() {
                 match key {
                     Key::Int(_) => {
@@ -3127,8 +3192,6 @@ impl Redis {
                             } else {
                                 count = Some(v.to_long());
                             }
-                        } else if up == b"STOREDIST" {
-                            storedist = v.truthy();
                         }
                     }
                 }
@@ -3154,8 +3217,7 @@ impl Redis {
                     c.push(b"ANY".to_vec());
                 }
             }
-            // phpredis 6.1 does not send STOREDIST
-            let _ = storedist;
+            // (phpredis 6.1 does not send STOREDIST)
             with = !store && (wc || wd || wh);
         }
         let h = if store { H::Long } else if with { H::Custom(Custom::GeoSearch) } else { H::Mbulk(false) };

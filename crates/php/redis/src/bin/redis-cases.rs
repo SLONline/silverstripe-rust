@@ -113,7 +113,8 @@ fn main() {
             writeln!(out, "{no} @new").unwrap();
             continue;
         }
-        let (method, json) = line.split_once(' ').unwrap_or((line, "[]"));
+        let line = line.replace("$PORT", port);
+        let (method, json) = line.split_once(' ').unwrap_or((&line, "[]"));
         let mut args: Vec<Zval> = match json_decode(json.as_bytes()) {
             Some(Zval::Arr(a)) => a.into_values().collect(),
             _ => {

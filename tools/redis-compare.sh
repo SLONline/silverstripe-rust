@@ -55,6 +55,10 @@ def wire(p):
         if 'case' in e:
             case = str(e['case'])
         elif 'cmd' in e:
+            # phpredis checks a reused persistent connection with "ECHO phpredis:<uniqid>:<n>" (the
+            # Rust port keeps no connection pool)
+            if len(e['cmd']) == 2 and e['cmd'][0] == 'ECHO' and e['cmd'][1].startswith('phpredis:'):
+                continue
             w[case].append(' '.join(json.dumps(a)[1:-1] if a and ' ' not in a else json.dumps(a) for a in e['cmd']))
     return w
 po, ro = outs(base + '.php.out'), outs(base + '.rs.out')

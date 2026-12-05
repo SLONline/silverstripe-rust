@@ -919,3 +919,132 @@ isConnected
 get ["k"]
 getLastError
 close
+
+# ---- connect, pconnect, __construct, compression ----
+@new
+connect ["127.0.0.1", $PORT]
+isConnected
+getTimeout
+getReadTimeout
+getPersistentID
+set ["c1", "v"]
+open ["127.0.0.1", $PORT, 1.5, null, 0, 2.5]
+getTimeout
+getReadTimeout
+get ["c1"]
+pconnect ["127.0.0.1", $PORT]
+getPersistentID
+pconnect ["127.0.0.1", $PORT, 0, "pid1"]
+getPersistentID
+popen ["127.0.0.1", $PORT, 0, "pid2", 0, 1]
+getPersistentID
+getReadTimeout
+connect ["127.0.0.1", $PORT, -1]
+connect ["127.0.0.1", $PORT, 0, null, 0, -1]
+connect ["127.0.0.1", 8169]
+getLastError
+isConnected
+connect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": "secret"}]
+connect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": ["user", "secret"]}]
+getAuth
+getLastError
+@new
+__construct [{"host": "127.0.0.1", "port": $PORT, "readTimeout": 1, "database": 3}]
+getDbNum
+getReadTimeout
+isConnected
+set ["c2", "x"]
+select [0]
+@new
+__construct [{"host": "127.0.0.1", "port": $PORT, "auth": "pw"}]
+@new
+__construct [{"host": "127.0.0.1", "port": $PORT, "backoff": {"algorithm": 1, "base": 5, "cap": 50}}]
+getOption [12]
+getOption [13]
+getOption [14]
+@new
+__construct
+isConnected
+@reconnect
+_compress ["abc"]
+_uncompress ["abc"]
+setOption [9, 3]
+_compress ["abc"]
+
+# ---- lazy AUTH and SELECT, failed connect ----
+@new
+connect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": "secret"}]
+get ["a"]
+getLastError
+getAuth
+ping
+isConnected
+getDbNum
+getHost
+connect ["127.0.0.1", 8169]
+getHost
+isConnected
+get ["a"]
+getLastError
+connect ["127.0.0.1", $PORT]
+getLastError
+select [3]
+set ["db3", "x"]
+close
+get ["db3"]
+getDbNum
+connect ["127.0.0.1", $PORT]
+getDbNum
+get ["db3"]
+
+# ---- serializer edge cases ----
+@reconnect
+flushAll
+set ["raw1", "plain"]
+set ["raw2", "i:5;"]
+set ["raw3", "{\"a\":1}"]
+set ["raw4", "123"]
+setOption [1, 1]
+get ["raw1"]
+get ["raw2"]
+mget [["raw1", "raw2", "raw4"]]
+hSet ["rh", "f", "plain"]
+hGetAll ["rh"]
+setOption [1, 2]
+get ["raw1"]
+get ["raw2"]
+setOption [1, 4]
+get ["raw1"]
+get ["raw3"]
+get ["raw4"]
+set ["jf", 1.0]
+set ["jnull", null]
+set ["jbool", true]
+get ["jf"]
+get ["jnull"]
+get ["jbool"]
+mget [["jf", "jnull", "jbool"]]
+multi
+set ["mj", [1, "a"]]
+get ["mj"]
+exec
+pipeline
+set ["pj", {"x": [1]}]
+get ["pj"]
+hSet ["ph", "a", [2]]
+hGetAll ["ph"]
+exec
+setOption [1, 1]
+setOption [2, "z:"]
+hscan ["ph", null]
+zAdd ["zz", 1, [1]]
+zscan ["zz", null]
+sAdd ["sz", "a", [2]]
+sscan ["sz", null]
+sMembers ["sz"]
+lPush ["lz", [3]]
+blPop ["lz", 1]
+setOption [2, ""]
+setOption [1, 0]
+get ["z:lz"]
+keys ["*"]
