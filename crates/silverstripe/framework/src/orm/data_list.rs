@@ -463,6 +463,51 @@ impl DataList {
         (!params.is_empty()).then_some(params)
     }
 
+    /// DataQuery::removeFilterOn($fieldExpression): drop the WHERE conditions whose predicate contains
+    /// the expression (an array: its first key)
+    pub fn remove_filter_on(mut self, field_expression: &str) -> Result<DataList, String> {
+        let mut probe = self.clone();
+        probe.class = DataObjectSchema::base_data_class(&self.class);
+        let mut matched = false;
+        let mut kept = vec![];
+        for f in std::mem::take(&mut self.filters) {
+            probe.filters = vec![f.clone()];
+            let (wheres, _) = probe.where_predicates(Stage::Draft);
+            let predicate = wheres.first().map(|(w, _)| w.clone()).unwrap_or_default();
+            if predicate.contains(field_expression) {
+                matched = true;
+            } else {
+                kept.push(f);
+            }
+        }
+        if !matched {
+            return Err(format!("InvalidArgumentException: Couldn't find {field_expression} in the query filter."));
+        }
+        self.filters = kept;
+        Ok(self)
+    }
+
+    /// DataQuery::selectFromTable($table, $fields): the select replaced by the table's fields (the
+    /// class columns are still added when the query is finalised)
+    pub fn select_from_table(mut self, table: &str, fields: &[String]) -> DataList {
+        self.select_from_table = vec![(table.to_string(), fields.to_vec())];
+        self
+    }
+
+    /// DataQuery::firstRow(): the first row of the finalised query, executed
+    pub fn first_row(&self, ds: &DataStore) -> Result<Option<crate::orm::data_object::Record>, OrmError> {
+        let q = self.data_query(None, ds.get_stage())?.first_row();
+        let (sql, params) = q.sql();
+        Ok(ds.prepared(&sql, &params)?.into_iter().next())
+    }
+
+    /// DataQuery::lastRow(): the last row of the finalised query, executed
+    pub fn last_row(&self, ds: &DataStore) -> Result<Option<crate::orm::data_object::Record>, OrmError> {
+        let q = self.data_query(None, ds.get_stage())?.last_row(ds).map_err(OrmError::db)?;
+        let (sql, params) = q.sql();
+        Ok(ds.prepared(&sql, &params)?.into_iter().next())
+    }
+
     /// DataQuery::getQueryParam()
     pub fn get_query_param(&self, key: &str) -> Option<&str> {
         self.query_params.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())

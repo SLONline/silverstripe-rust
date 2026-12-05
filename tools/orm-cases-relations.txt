@@ -584,3 +584,13 @@ dcall $7 getManyManyComponents LinkTracking
 dcall $7 getManyManyComponents FileTracking
 dcall $8 getManyManyComponents LinkTracking
 dcall $8 getManyManyComponents FileTracking
+----
+stage Stage
+dlList Page filter:ParentID=0 removeFilterOn:ParentID sort:ID ids
+dlList Page filter:ParentID=0 removeFilterOn:"SiteTree"."ParentID" sort:ID count
+dlList Page filter:ParentID=0 removeFilterOn:Nope ids
+dlList Page where:"SiteTree"."Sort"~>~3 filter:ParentID=0 removeFilterOn:Sort sort:ID ids
+dlList Page sort:ID selectFromTable:SiteTree|ID,Title firstRow
+dlList Page sort:ID selectFromTable:SiteTree|ID,Title lastRow
+dlList Page sort:ID filter:ID=9999 selectFromTable:SiteTree|ID firstRow
+dlList SilverStripe\Security\Group sort:ID selectFromTable:Group|Title firstRow
