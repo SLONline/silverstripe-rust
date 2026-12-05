@@ -44,3 +44,4 @@ tools/mime-compare.sh | tail -1
 tools/useragent-compare.sh | tail -1
 tools/egulias-extra-compare.sh 5000 | tail -1
 tools/igbinary-compare.sh 3000 1 | tail -1
+tools/redis-compare.sh | tail -1
