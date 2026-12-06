@@ -9,9 +9,11 @@ use crate::dev::sapphire_test::{SapphireTest, TestClass};
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\State\\GlobalsTestState";
 
 #[derive(Default)]
+/// `GlobalsTestState`: the backed up environment variables
 pub struct GlobalsTestState {
     /// Var backed up for the class
     static_vars: HashMap<String, PhpValue>,

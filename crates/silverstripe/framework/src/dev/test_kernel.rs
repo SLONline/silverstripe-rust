@@ -4,9 +4,12 @@
 use crate::core::core_kernel::CoreKernel;
 use crate::core::kernel::{Kernel, DEV};
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\TestKernel";
 
+/// `TestKernel`: a CoreKernel set up for the tests
 pub struct TestKernel {
+    /// the CoreKernel (the PHP parent class)
     pub core: CoreKernel,
 }
 

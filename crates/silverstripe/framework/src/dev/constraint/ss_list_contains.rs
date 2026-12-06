@@ -4,16 +4,20 @@ use super::model_data_contains::ModelDataContains;
 use super::{failure_message, FieldAccess, Match};
 use crate::php_serialize::PhpValue;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\Constraint\\SSListContains";
 
 #[derive(Clone, Debug)]
+/// `SSListContains`: the constraint that each match is matched by a different item of a list
 pub struct SSListContains {
     /// the matches not yet matched by an item
     pub matches: Vec<Match>,
+    /// `$hasLeftoverItems`: some matches were not matched by an item
     pub has_leftover_items: bool,
 }
 
 impl SSListContains {
+    /// `__construct($matches)`
     pub fn new(matches: Vec<Match>) -> SSListContains {
         SSListContains { matches, has_leftover_items: false }
     }

@@ -14,13 +14,17 @@ use crate::view::i18n::Translator;
 
 use super::bulk_loader_result::BulkLoaderResult;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\BulkLoader";
 
-/// canView() / canEdit() / canCreate() / canDelete() of a record
+/// canEdit() / canCreate() / canDelete() of a record
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Can {
+    /// canEdit()
     Edit,
+    /// canCreate()
     Create,
+    /// canDelete()
     Delete,
 }
 
@@ -31,7 +35,9 @@ pub type RecordAccess = Rc<dyn Fn(&DataStore, &DataObject, Can) -> bool>;
 /// any other exception ends the import with "Failed to parse"
 #[derive(Clone, Debug)]
 pub enum LoaderError {
+    /// an HTTPResponse_Exception: status code and message
     Http(u16, String),
+    /// any other exception, with its message
     Exception(String),
 }
 
@@ -44,7 +50,9 @@ impl From<OrmError> for LoaderError {
 /// getImportSpec(): the database columns with their labels and the relations with their classes
 #[derive(Clone, Debug, Default)]
 pub struct ImportSpec {
+    /// database field => label
     pub fields: Vec<(String, String)>,
+    /// relation name => related class
     pub relations: Vec<(String, String)>,
 }
 
@@ -57,12 +65,14 @@ pub struct BulkLoaderSettings {
     pub delete_existing_records: bool,
     /// setCheckPermissions()
     pub check_permissions: bool,
+    /// the permission check of a record (None: everything is allowed)
     pub access: Option<RecordAccess>,
     /// Director::isDev(): the reason of a failed parse is printed too
     pub is_dev: bool,
 }
 
 impl BulkLoaderSettings {
+    /// The settings for importing `object_class`: no deletion, no permission checks, not dev
     pub fn new(object_class: &str) -> BulkLoaderSettings {
         BulkLoaderSettings { object_class: object_class.into(), delete_existing_records: false, check_permissions: false, access: None, is_dev: false }
     }
@@ -86,7 +96,9 @@ pub fn singular_name_of(t: &Translator, class: &str) -> String {
 
 /// The importer: a subclass implements processAll() and processRecord()
 pub trait BulkLoader {
+    /// The loader's properties
     fn settings(&self) -> &BulkLoaderSettings;
+    /// The loader's properties, mutably
     fn settings_mut(&mut self) -> &mut BulkLoaderSettings;
 
     /// processAll($filepath, $preview): the result and what the loader printed

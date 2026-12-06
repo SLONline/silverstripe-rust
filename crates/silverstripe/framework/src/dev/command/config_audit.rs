@@ -6,6 +6,7 @@ use crate::orm::DataStore;
 use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::PolyOutput;
 
+/// `ConfigAudit`: the `config:audit` command (reports that the port has no YAML config manifest)
 pub struct ConfigAudit;
 
 impl PolyCommand for ConfigAudit {

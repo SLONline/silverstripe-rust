@@ -10,12 +10,14 @@ use crate::core::class_info::ClassInfo;
 use crate::core::config::config::Config;
 use crate::orm::db::DB;
 
+/// The PHP class name
 pub const RELATION_VALIDATION_SERVICE: &str = "SilverStripe\\Dev\\Validation\\RelationValidationService";
 const DATA_OBJECT: &str = "SilverStripe\\ORM\\DataObject";
 /// DataObjectSchema::HAS_ONE_MULTI_RELATIONAL
 const HAS_ONE_MULTI_RELATIONAL: &str = "multirelational";
 
 #[derive(Default)]
+/// `RelationValidationService`: the settings of a validation run and the issues it found
 pub struct RelationValidationService {
     /// Ignore any configuration, useful for debugging specific classes
     pub ignore_config: bool,
@@ -88,6 +90,7 @@ impl RelationValidationService {
         SINGLETON.with(|s| f(&mut s.borrow_mut()))
     }
 
+    /// clearErrors(): forgets the issues found
     pub fn clear_errors(&mut self) {
         self.errors.clear();
     }

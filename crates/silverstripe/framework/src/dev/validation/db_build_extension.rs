@@ -4,6 +4,7 @@
 use crate::core::config::config::Config;
 use crate::dev::validation::relation_validation_service::{RelationValidationService, RELATION_VALIDATION_SERVICE};
 
+/// `DbBuildExtension`: the DbBuild extension
 pub struct DbBuildExtension;
 
 impl DbBuildExtension {

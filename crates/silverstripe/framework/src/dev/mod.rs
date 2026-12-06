@@ -32,4 +32,5 @@ pub mod yaml_fixture;
 pub mod development_admin;
 pub mod task_runner;
 pub mod tasks;
+/// `SilverStripe\Dev\Validation`: the relation validation run after dev/build (DbBuildExtension, RelationValidationService)
 pub mod validation;

@@ -2,14 +2,17 @@
 
 use super::{failure_message, first_match_to_string, FieldAccess, Match};
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\Constraint\\ModelDataContains";
 
 #[derive(Clone, Debug)]
+/// `ModelDataContains`: the constraint that an item has all the field values of a match
 pub struct ModelDataContains {
     pub(crate) r#match: Match,
 }
 
 impl ModelDataContains {
+    /// `__construct($match)`
     pub fn new(r#match: Match) -> ModelDataContains {
         ModelDataContains { r#match }
     }

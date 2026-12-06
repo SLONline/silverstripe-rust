@@ -7,7 +7,9 @@ use crate::php_serialize::PhpValue;
 use crate::view::dbfield::raw2xml;
 use crate::view::Engine;
 
+/// `SilverStripe\Dev\DebugView`: renders the /dev pages, errors and debug values as HTML
 pub struct DebugView<'a> {
+    /// the templates of the /dev pages
     pub engine: &'a Engine,
     /// `$_SERVER['REQUEST_METHOD']`
     pub request_method: String,
@@ -185,15 +187,25 @@ pub fn is_known_error_type(errno: i64) -> bool {
     error_type(errno).0 != "Unknown Error"
 }
 
+/// PHP's `E_WARNING`
 pub const E_WARNING: i64 = 2;
+/// PHP's `E_NOTICE`
 pub const E_NOTICE: i64 = 8;
+/// PHP's `E_CORE_ERROR`
 pub const E_CORE_ERROR: i64 = 16;
+/// PHP's `E_CORE_WARNING`
 pub const E_CORE_WARNING: i64 = 32;
+/// PHP's `E_USER_ERROR`
 pub const E_USER_ERROR: i64 = 256;
+/// PHP's `E_USER_WARNING`
 pub const E_USER_WARNING: i64 = 512;
+/// PHP's `E_USER_NOTICE`
 pub const E_USER_NOTICE: i64 = 1024;
+/// PHP's `E_RECOVERABLE_ERROR`
 pub const E_RECOVERABLE_ERROR: i64 = 4096;
+/// PHP's `E_DEPRECATED`
 pub const E_DEPRECATED: i64 = 8192;
+/// PHP's `E_USER_DEPRECATED`
 pub const E_USER_DEPRECATED: i64 = 16384;
 
 /// DebugView::formatCaller()

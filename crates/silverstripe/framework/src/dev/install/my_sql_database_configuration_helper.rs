@@ -7,8 +7,10 @@ use regex::Regex;
 use super::database_adapter_registry::DatabaseAdapterRegistry;
 use super::database_configuration_helper::{CheckResult, DatabaseConfig, DatabaseConfigurationHelper};
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\Install\\MySQLDatabaseConfigurationHelper";
 
+/// `MySQLDatabaseConfigurationHelper`: the DatabaseConfigurationHelper of MySQL
 pub struct MySQLDatabaseConfigurationHelper;
 
 fn get<'a>(config: &'a DatabaseConfig, key: &str) -> &'a str {

@@ -28,12 +28,15 @@ use crate::php_serialize::PhpValue;
 use crate::security::Member;
 use super::constraint::{FieldAccess, Match};
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\SapphireTest";
 
 /// the extensions of a class in `$illegal_extensions`: `'*'` or a list
 #[derive(Clone, Debug)]
 pub enum Extensions {
+    /// `'*'`: every extension
     All,
+    /// the listed extensions
     List(Vec<String>),
 }
 
@@ -57,6 +60,7 @@ pub struct TestClass {
 }
 
 impl TestClass {
+    /// A test class named `name` whose file is in `path`, without configuration
     pub fn new(name: &str, path: impl Into<PathBuf>) -> TestClass {
         TestClass { name: name.to_string(), path: path.into(), ..Default::default() }
     }
@@ -71,7 +75,9 @@ thread_local! {
     static IS_RUNNING_TEST: Cell<bool> = const { Cell::new(false) };
 }
 
+/// `SapphireTest`: one test (the instance PHPUnit creates for a test method)
 pub struct SapphireTest {
+    /// the static configuration of the test class
     pub class: Rc<TestClass>,
     /// the database connection (DB::get_conn()); its viewer is the logged in member
     pub ds: DataStore,
@@ -96,6 +102,7 @@ pub struct SapphireTest {
 }
 
 impl SapphireTest {
+    /// A test of `class` on the database connection `ds`
     pub fn new(class: Rc<TestClass>, ds: DataStore) -> SapphireTest {
         SapphireTest {
             class,

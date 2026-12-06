@@ -6,10 +6,12 @@ use std::sync::Mutex;
 use super::build_task::{task_name, BuildTask};
 use crate::core::class_info::ClassInfo;
 
+/// Creates a registered BuildTask
 pub type TaskFactory = fn() -> Box<dyn BuildTask>;
 
 static TASKS: Mutex<Vec<TaskFactory>> = Mutex::new(vec![]);
 
+/// `TaskRunner`: the `dev/tasks` controller and the task registry
 pub struct TaskRunner;
 
 impl TaskRunner {
@@ -52,6 +54,7 @@ use crate::poly_execution::poly_output::{Format, PolyOutput};
 use crate::view::dbfield::{nl2br, raw2xml};
 use crate::view::value::Value;
 
+/// The PHP class name
 pub const TASK_RUNNER_CLASS: &str = "SilverStripe\\Dev\\TaskRunner";
 
 /// TaskRunner.init_permissions

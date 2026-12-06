@@ -10,6 +10,7 @@ use crate::orm::DataStore;
 use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::PolyOutput;
 
+/// `CleanupTestDatabasesTask`: the build task that deletes the temporary test databases
 pub struct CleanupTestDatabasesTask;
 
 impl CleanupTestDatabasesTask {

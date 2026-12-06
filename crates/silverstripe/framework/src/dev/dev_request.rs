@@ -12,9 +12,13 @@ use crate::view::render::Renderer;
 use crate::view::value::Value;
 use crate::view::Engine;
 
+/// The request a /dev controller handles, with what it needs to answer it
 pub struct DevRequest<'a> {
+    /// the ORM; its viewer is the current member
     pub store: &'a DataStore,
+    /// the HTTP request
     pub req: &'a HttpRequest,
+    /// the request's session
     pub session: &'a mut Session,
     /// the site's templates (framework/templates for the /dev pages)
     pub engine: &'a Engine,
@@ -24,6 +28,7 @@ pub struct DevRequest<'a> {
 
 /// What a /dev controller answers
 pub enum DevResult {
+    /// a response to send
     Response(Response),
     /// Security::permissionFailure()
     PermissionFailure,
@@ -54,6 +59,7 @@ impl DevRequest<'_> {
         format!("{}://{}", self.req.scheme(), self.req.host)
     }
 
+    /// The DebugView of this request (method, URI and base URL)
     pub fn debug_view(&self) -> DebugView<'_> {
         let uri = match self.req.query.as_deref() {
             Some(q) => format!("{}?{q}", self.req.path),
@@ -72,6 +78,7 @@ impl DevRequest<'_> {
         join_links(&[&link, "?stage=Stage"])
     }
 
+    /// The request context the templates are rendered with
     pub fn request_context(&self) -> RequestContext {
         RequestContext { scheme: self.req.scheme().into(), host: self.req.host.clone(), url: self.url(), query: self.req.query.clone() }
     }
