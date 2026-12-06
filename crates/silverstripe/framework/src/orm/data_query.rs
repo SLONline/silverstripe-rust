@@ -1293,27 +1293,15 @@ impl DataQuery {
 
     /// count(): the number of records (the ORDER BY is dropped)
     pub fn count(&self, ds: &DataStore) -> Result<i64, OrmError> {
-        // DataQuery::count() drops the ORDER BY
-        if !self.sort.is_empty() {
-            let mut l = self.clone();
-            l.sort.clear();
-            return l.count(ds);
-        }
         let stage = self.stage.unwrap_or(ds.get_stage());
-        let base = DataObjectSchema::stage_table(&DataObjectSchema::base_data_class(&self.class), stage);
-        let (sql, params) = if self.uses_query() {
-            // DataQuery::count(): SQLSelect::count() of the finalised query, DISTINCT when joined
-            let base = DataObjectSchema::table_name(&DataObjectSchema::base_data_class(&self.class));
-            let mut q = self.get_finalised_query(None, stage)?;
-            q.set_use_cache(self.use_cache, &self.class);
-            let quoted = format!("\"{base}\".\"ID\"");
-            let column = if q.get_from_aliases().len() == 1 { quoted } else { format!("DISTINCT {quoted}") };
-            return q.count(ds, Some(&column)).map_err(OrmError::from);
-        } else {
-            self.sql(Some(&format!("\"{base}\".\"ID\"")), stage)
-        };
-        let rows = self.execute(ds, &format!("SELECT COUNT(*) FROM ({sql}) AS c"), &params)?;
-        Ok(rows.first().and_then(|r| r.first()).map(|(_, v)| v.to_int()).unwrap_or(0))
+        // DataQuery::count(): SQLSelect::count() of the finalised query – `count(ID)` without the limit and
+        // the sort, the limit applied to the result (COUNT(DISTINCT …) when a join is added)
+        let base = DataObjectSchema::table_name(&DataObjectSchema::base_data_class(&self.class));
+        let mut q = self.get_finalised_query(None, stage)?;
+        q.set_use_cache(self.use_cache, &self.class);
+        let quoted = format!("\"{base}\".\"ID\"");
+        let column = if q.get_from_aliases().len() == 1 { quoted } else { format!("DISTINCT {quoted}") };
+        q.count(ds, Some(&column)).map_err(OrmError::from)
     }
 }
 

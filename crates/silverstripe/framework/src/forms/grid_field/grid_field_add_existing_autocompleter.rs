@@ -93,7 +93,7 @@ impl GridFieldAddExistingAutocompleter {
             params.push(PhpValue::Str(like.clone()));
         }
         // excludeByList($gridField->getList())
-        let ids: Vec<String> = gf.list.iter().map(|r| r.id().to_string()).collect();
+        let ids: Vec<String> = gf.list.ids().iter().map(|id| id.to_string()).collect();
         let exclude = if ids.is_empty() { String::new() } else { format!(" AND \"{table}\".\"ID\" NOT IN ({})", ids.join(", ")) };
         let first = search_fields.first().and_then(|f| f.split(':').next()).unwrap_or("ID");
         let sql = format!(

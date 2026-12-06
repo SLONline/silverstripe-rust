@@ -29,7 +29,7 @@ impl GridFieldPrintReportButton {
     /// getManipulatedList()
     fn generate_print_data(&self, gf: &GridField, ctx: &UrlContext, r: &Renderer) -> Response {
         let columns = print_columns_for_grid_field(gf, &self.parent.print_columns);
-        let rows: Vec<Vec<Value>> = gf.list.iter().map(|item| columns.iter().map(|(field, _)| item.field(field)).collect()).collect();
+        let rows: Vec<Vec<Value>> = gf.list.items(r).iter().map(|item| columns.iter().map(|(field, _)| item.field(field)).collect()).collect();
         print_response(gf, &columns, rows, ctx, r)
     }
 }

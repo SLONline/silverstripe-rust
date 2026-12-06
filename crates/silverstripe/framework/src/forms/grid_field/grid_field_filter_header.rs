@@ -10,10 +10,10 @@ use crate::php_serialize::PhpValue;
 use crate::search::search_context_form::SearchContextForm;
 use crate::view::render::Renderer;
 
-use super::grid_field::{GridField, GridFieldComponent, GridRecord, UrlContext};
+use super::grid_field::{GridField, GridFieldComponent, GridFieldList, UrlContext};
 use crate::forms::schema::form_schema::FormSchema;
-use crate::search::search_context::get_search_fields;
-use crate::search::search_context_form::build_form;
+use crate::search::search_context::{get_search_fields, SearchContext, SearchableField};
+use crate::search::search_context_form::{build_form, prepare_values_for_search_context};
 use super::grid_field_form_action::GridFieldFormAction;
 use super::grid_state::GridStateData;
 
@@ -32,6 +32,24 @@ pub struct GridFieldFilterHeader {
 }
 
 impl GridFieldFilterHeader {
+    /// getSearchContext(): `singleton($modelClass)->getDefaultSearchContext()` – the searchable fields with
+    /// their default filters (PartialMatchFilter)
+    fn search_context(&self, gf: &GridField) -> SearchContext {
+        let specs: Vec<SearchableField> = gf
+            .model
+            .searchable_fields
+            .iter()
+            .map(|name| SearchableField {
+                name: name.clone(),
+                general: true,
+                title: gf.model.search_fields.iter().find(|f| f.name == *name).map(|f| f.title.clone()).unwrap_or_default(),
+                ..SearchableField::default()
+            })
+            .collect();
+        let filters = SearchContext::default_search_filters(&specs);
+        SearchContext::new(&gf.model.class, gf.model.searchable_fields.clone(), filters, specs)
+    }
+
     /// canFilterAnyColumns()
     fn can_filter_any_columns(&self, gf: &GridField) -> bool {
         let m = &gf.model;
@@ -90,11 +108,12 @@ impl GridFieldComponent for GridFieldFilterHeader {
         true
     }
 
-    /// getManipulatedData(): SearchContext::getQuery() – partial matches; the general search
-    /// field matches any searchable field
-    fn manipulate(&self, gf: &GridField, list: Vec<Rc<dyn GridRecord>>, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
-        let args: Vec<(String, Json)> = gf.with_state(|s| s.child("GridFieldFilterHeader").child_array("Columns"));
-        let args: Vec<(String, String)> = args
+    /// getManipulatedData(): SearchContext::getQuery() of the filter state on a clone of the list – SQL
+    /// filters for a DataList; an ArrayList is filtered in memory (partial matches, the general search
+    /// field matches any searchable field)
+    fn manipulate(&self, gf: &GridField, list: GridFieldList, r: &Renderer) -> GridFieldList {
+        let columns: Vec<(String, Json)> = gf.with_state(|s| s.child("GridFieldFilterHeader").child_array("Columns"));
+        let args: Vec<(String, String)> = columns
             .into_iter()
             .map(|(k, v)| {
                 let v = match v {
@@ -111,21 +130,34 @@ impl GridFieldComponent for GridFieldFilterHeader {
             return list;
         }
         let general = self.search_field.clone().unwrap_or_else(|| gf.model.general_search_field.clone());
-        list.into_iter()
-            .filter(|rec| {
-                args.iter().all(|(k, v)| {
-                    let needle = v.to_lowercase();
-                    if *k == general {
-                        gf.model.searchable_fields.iter().any(|f| rec.field(f).raw(r).to_lowercase().contains(&needle))
-                    } else if gf.model.searchable_fields.contains(k) {
-                        rec.field(k).raw(r).to_lowercase().contains(&needle)
-                    } else {
-                        // SearchContext::getQuery() skips params without a filter
-                        true
-                    }
-                })
-            })
-            .collect()
+        match list {
+            GridFieldList::DataList(data_list, record) => {
+                // $form->prepareValuesForSearchContext($filterArguments)
+                let fields = get_search_fields(&gf.model.search_fields, &general, r.engine);
+                let form = build_form(fields, &gf.link(""), &format!("GridField_{}_SearchForm", gf.name), &PhpValue::Array(vec![]));
+                let params = prepare_values_for_search_context(&form, args.into_iter().map(|(k, v)| (k, PhpValue::Str(v))).collect());
+                let mut context = self.search_context(gf);
+                GridFieldList::DataList(context.get_query(params, Some(data_list), None), record)
+            }
+            GridFieldList::ArrayList(items) => GridFieldList::ArrayList(
+                items
+                    .into_iter()
+                    .filter(|rec| {
+                        args.iter().all(|(k, v)| {
+                            let needle = v.to_lowercase();
+                            if *k == general {
+                                gf.model.searchable_fields.iter().any(|f| rec.field(f).raw(r).to_lowercase().contains(&needle))
+                            } else if gf.model.searchable_fields.contains(k) {
+                                rec.field(k).raw(r).to_lowercase().contains(&needle)
+                            } else {
+                                // SearchContext::getQuery() skips params without a filter
+                                true
+                            }
+                        })
+                    })
+                    .collect(),
+            ),
+        }
     }
 
     fn actions(&self, _gf: &GridField) -> Vec<String> {

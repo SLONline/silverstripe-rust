@@ -12,7 +12,7 @@ use admin::left_and_main::LeftAndMain;
 use admin::model_admin::{self, sanitise_class_name, MODEL_ADMIN};
 use framework::array_data::ArrayData;
 use framework::control::{join_links, parse_query};
-use framework::forms::grid_field::grid_field::{ArrayRecord, GridFieldComponent, GridModel, GridRecord};
+use framework::forms::grid_field::grid_field::{ArrayRecord, GridFieldComponent, GridFieldList, GridModel, GridRecord};
 use framework::forms::grid_field::grid_field_data_columns::{Formatter, GridFieldDataColumns};
 use framework::forms::grid_field::{
     grid_field_action_menu::GridFieldActionMenu, grid_field_button_row::GridFieldButtonRow, grid_field_detail_form::GridFieldDetailForm,
@@ -384,10 +384,14 @@ fn site_tree_archive_grid_field(lam: &Rc<LeftAndMain>, action: &str, r: &Rendere
 
 /// Versioned::getRemovedFromDraft(SiteTree::class)->sort('LastEdited DESC'): the latest version
 /// (including the archive version) of each record missing from the draft table
-fn model_list(lam: &Rc<LeftAndMain>, class: &str, r: &Renderer) -> Option<(GridModel, Vec<Rc<dyn GridRecord>>)> {
-    if class == FILE {
-        return file_archive_extension::model_list(lam, r);
-    }
+fn model_list(lam: &Rc<LeftAndMain>, class: &str, r: &Renderer) -> Option<(GridModel, GridFieldList)> {
+    let (model, records) = if class == FILE { file_archive_extension::model_list(lam, r)? } else { removed_from_draft(lam, class, r)? };
+    // an ArrayList: the versions are read with their latest version and author, filtered by canView()
+    Some((model, records.into()))
+}
+
+/// The records of model_list(): the latest version of each SiteTree record removed from draft
+fn removed_from_draft(lam: &Rc<LeftAndMain>, _class: &str, r: &Renderer) -> Option<(GridModel, Vec<Rc<dyn GridRecord>>)> {
     let e = r.engine;
     let store = &lam.st.store;
     let sql = "SELECT v.\"RecordID\", v.\"ClassName\", v.\"Title\", v.\"Content\", v.\"LastEdited\", v.\"ParentID\", \

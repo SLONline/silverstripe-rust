@@ -10,7 +10,7 @@ use std::sync::RwLock;
 use framework::control::request::HttpRequest;
 use framework::control::session::Session;
 use framework::control::{join_links, RequestContext, Response};
-use framework::forms::grid_field::grid_field::{GridModel, GridRecord};
+use framework::forms::grid_field::grid_field::{GridFieldList, GridModel};
 use framework::forms::Form;
 use framework::view::render::Renderer;
 use framework::view::value::Value;
@@ -117,7 +117,7 @@ pub struct ManagedModel {
 }
 
 /// ModelAdmin::getList() + the model's GridField metadata for a managed model class
-pub type ModelListHook = fn(&Rc<LeftAndMain>, &str, &Renderer) -> Option<(GridModel, Vec<Rc<dyn GridRecord>>)>;
+pub type ModelListHook = fn(&Rc<LeftAndMain>, &str, &Renderer) -> Option<(GridModel, GridFieldList)>;
 
 /// One AdminController subclass: its merged config and overridden methods.
 pub struct AdminClass {

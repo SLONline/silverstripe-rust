@@ -230,7 +230,7 @@ pub fn handle_item(
         return plain_error(500, "");
     }
     let id = n.to_int();
-    if !gf.list.iter().any(|rec| rec.id() == id) {
+    if !gf.list.has_id(id) {
         return error_response(lam, r, 404, "That record was not found");
     }
     let Some(record) = ArchivedRecord::load(lam, model_class, id, r) else { return plain_error(500, "") };

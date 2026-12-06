@@ -160,7 +160,7 @@ impl GridFieldComponent for GridFieldDeleteAction {
             return Ok(());
         }
         let id = args.get("RecordID").map(|v| v.to_int()).unwrap_or(0);
-        let Some(item) = gf.list.iter().find(|r| r.id() == id) else { return Ok(()) };
+        let Some(item) = gf.list.by_id(id, ctx.renderer) else { return Ok(()) };
         if action == "deleterecord" {
             if !item.can_delete() {
                 return Err(validation_error(&ctx.i18n.t(&format!("{CLASS}.DeletePermissionsFailure"), "No delete permissions", &[])));

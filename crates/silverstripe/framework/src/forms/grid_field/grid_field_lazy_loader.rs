@@ -2,11 +2,10 @@
 //! renders without its records; the client loads them (`X-Pjax: CurrentField`) when its tab is shown.
 
 use std::any::Any;
-use std::rc::Rc;
 
 use crate::view::render::Renderer;
 
-use super::grid_field::{GridField, GridFieldComponent, GridRecord};
+use super::grid_field::{GridField, GridFieldComponent, GridFieldList};
 
 /// PHP class name (`SilverStripe\Forms\GridField\GridFieldLazyLoader`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldLazyLoader";
@@ -31,8 +30,16 @@ impl GridFieldComponent for GridFieldLazyLoader {
     }
 
     /// getManipulatedData(): an empty list when lazy loading (`byIDs([-1])`)
-    fn manipulate(&self, gf: &GridField, list: Vec<Rc<dyn GridRecord>>, _r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
-        if Self::is_lazy(gf) { vec![] } else { list }
+    fn manipulate(&self, gf: &GridField, list: GridFieldList, _r: &Renderer) -> GridFieldList {
+        if Self::is_lazy(gf) {
+            match list {
+                // `$dataList->byIDs([-1])`
+                GridFieldList::DataList(l, record) => GridFieldList::DataList(l.by_ids(&[-1]), record),
+                GridFieldList::ArrayList(_) => GridFieldList::ArrayList(vec![]),
+            }
+        } else {
+            list
+        }
     }
 
     /// getHTMLFragments(): only the extra class

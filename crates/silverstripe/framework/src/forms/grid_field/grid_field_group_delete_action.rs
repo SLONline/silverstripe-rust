@@ -101,8 +101,8 @@ impl GridFieldComponent for GridFieldGroupDeleteAction {
     /// handleAction(): `!$actionName == 'unlinkrelation'` is always false – a found record must be unlinkable
     fn handle_action(&self, gf: &GridField, action: &str, args: &PhpValue, data: &[(String, String)], ctx: &GridActionContext) -> Result<(), OrmError> {
         let id = args.get("RecordID").map(|v| v.to_int()).unwrap_or(0);
-        let record = gf.list.iter().find(|r| r.id() == id);
-        if record.is_none_or(|r| self.can_unlink(r)) {
+        let record = gf.list.by_id(id, ctx.renderer);
+        if record.as_ref().is_none_or(|r| self.can_unlink(r)) {
             return self.parent.handle_action(gf, action, args, data, ctx);
         }
         Err(super::grid_field_delete_action::validation_error(&ctx.i18n.t(

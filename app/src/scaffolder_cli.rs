@@ -62,6 +62,8 @@ impl StoreHolder for CliStore {
 pub fn run(store: DataStore, e: &Engine, cases: &str) -> String {
     let env = Rc::new(CliStore(store));
     let ds = &env.0;
+    // the current store (PHP's global connection): a GridField DataList counts through it
+    let _current = ds.enter();
     // the HTMLEditorConfig attributes read the current render
     let req = RequestContext { scheme: "http".into(), host: "127.0.0.1".into(), url: String::new(), query: None };
     let globals = NoGlobals;
@@ -127,7 +129,7 @@ pub fn run(store: DataStore, e: &Engine, cases: &str) -> String {
                 }
                 let columns = PhpValue::Array(g.model.summary_fields.iter().map(|(k, v)| (Key::from_str(k), PhpValue::str(v))).collect());
                 row.push(PhpValue::list(components));
-                row.push(PhpValue::list(vec![PhpValue::str(&g.model.class), PhpValue::Int(g.list.len() as i64), columns]));
+                row.push(PhpValue::list(vec![PhpValue::str(&g.model.class), PhpValue::Int(g.list.count()), columns]));
             } else if !f.is_composite() {
                 row.push(f.get_attributes());
                 if let Some(s) = f.as_any().downcast_ref::<SearchableDropdownField>() {

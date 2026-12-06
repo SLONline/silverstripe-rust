@@ -356,7 +356,7 @@ fn detail_record(lam: &LeftAndMain, data_class: &str, gf: &GridField, item_id: &
     }
     let id = n.to_int();
     // GridFieldDetailForm::handleItem(): `$gridField->getList()->byID($id)`
-    if !gf.list.iter().any(|rec| rec.id() == id) {
+    if !gf.list.has_id(id) {
         return Ok(None);
     }
     match data_class {
@@ -422,7 +422,7 @@ fn grid_field_alter_action(
     // `$request->requestVars()`
     let mut data = parse_query(st.req.query.as_deref().unwrap_or(""));
     data.extend(st.http.post_vars());
-    let ctx = framework::forms::grid_field::grid_field::GridActionContext { ds: &st.store, i18n: &r.engine.i18n };
+    let ctx = framework::forms::grid_field::grid_field::GridActionContext { ds: &st.store, i18n: &r.engine.i18n, renderer: r };
     let load = |id: &str| session.get(id).cloned().unwrap_or(framework::php_serialize::PhpValue::Null);
     match gf.grid_field_alter_action(&data, &load, &ctx) {
         Ok(true) => {}
