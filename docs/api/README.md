@@ -1,5 +1,9 @@
 # API documentation
 
+The published API reference of the `master` branch is at
+<https://slonline.github.io/silverstripe-rust/api/>, next to these guides
+(<https://slonline.github.io/silverstripe-rust/>). `.github/workflows/docs.yml` rebuilds both on every push.
+
 The API reference is generated from the doc comments in the source with `rustdoc`:
 
 ```bash

@@ -1,0 +1,64 @@
+name: Documentation
+
+# Builds the guides (mdBook, docs/) and the API reference (rustdoc with tools/api-index.py) and publishes
+# them on GitHub Pages: the guides at the site root (like docs.silverstripe.org), the API under /api/
+# (like api.silverstripe.org).
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build the documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install mdBook
+        uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook
+      - name: Guides (mdBook)
+        run: mdbook build docs
+      - name: API reference (rustdoc)
+        run: |
+          cargo doc --workspace --no-deps --lib --locked
+          python3 tools/api-index.py target/doc
+      - name: Assemble the site
+        run: |
+          mkdir -p site
+          cp -R docs/book/. site/
+          # the API index replaces the guides' short "API documentation" page at /api/
+          mkdir -p site/api
+          cp -R target/doc/. site/api/
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Publish on GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

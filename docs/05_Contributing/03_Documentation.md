@@ -2,6 +2,9 @@
 
 ## These pages
 
+The guides and the API reference of `master` are published on GitHub Pages at
+<https://slonline.github.io/silverstripe-rust/> (API under `/api/`) by `.github/workflows/docs.yml` on every push.
+
 The guides are Markdown files in `docs/`, organised like the official
 [Silverstripe documentation](https://docs.silverstripe.org/en/6/): `00_Getting_Started`, `02_Developer_Guides`,
 `03_Upgrading`, `04_Changelogs`, `05_Contributing`. They are readable on GitHub as they are. Write in English,

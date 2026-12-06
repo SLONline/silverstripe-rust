@@ -1,0 +1,22 @@
+[package]
+name = "ezyang-htmlpurifier"
+version.workspace = true
+edition.workspace = true
+license = "LGPL-2.1-or-later"
+authors.workspace = true
+repository.workspace = true
+description = "Port of ezyang/htmlpurifier 4.19.1 (HTML Purifier) to Rust"
+
+[lib]
+name = "htmlpurifier"
+
+[dependencies]
+regex.workspace = true
+fancy-regex = "0.14"
+sha1.workspace = true
+sha2.workspace = true
+idna = "1"
+encoding_rs = "0.8"
+
+[dev-dependencies]
+serde_json = { workspace = true }

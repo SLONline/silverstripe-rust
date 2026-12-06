@@ -9,6 +9,7 @@ repository.workspace = true
 [dependencies]
 config.workspace = true
 html5.workspace = true
+htmlpurifier.workspace = true
 dom-crawler.workspace = true
 email-validator.workspace = true
 php-memcached.workspace = true

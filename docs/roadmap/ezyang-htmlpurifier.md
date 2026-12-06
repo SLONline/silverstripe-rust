@@ -1,0 +1,442 @@
+# ezyang/htmlpurifier
+
+Classes of ezyang/htmlpurifier 4.19.1 (`library/`), ported as `crates/ezyang/htmlpurifier` (lib `htmlpurifier`).
+The reference install (ss-php) does not require the package, so `tools/roadmap-gen.py` does not scan it and this file
+is kept by hand. `[x]` = ported 1:1 and verified against PHP, `[ ]` = not ported (the reason after `—`).
+State: 206 of 232 classes ported; the 26 others are not needed by purify() (see the notes).
+
+Verification: `tools/htmlpurifier-compare.sh` runs every case with both lexers (DirectLex and DOMLex) against PHP:
+purified output, E_USER_* errors, the error collector and exceptions. Case files: `tools/htmlpurifier-cases.txt`
+(own cases) and `tools/htmlpurifier-cases-upstream.txt` (inputs of the HTML Purifier test suite and smoketests/xssAttacks.xml).
+
+`HTMLPurifier_Lexer_DOMLex` relies on `DOMDocument::loadHTML`, i.e. the libxml2 HTML parser. Its port is
+`crates/ezyang/htmlpurifier/src/libxml/` (HTMLparser.c and the SAX2.c tree builder of libxml2 2.10.3, the version of
+the reference PHP); `tools/htmlpurifier-libxml-compare.sh` compares the whole parsed tree with PHP
+(`tools/htmlpurifier-libxml-cases.txt`).
+
+- [x] `HTMLPurifier` → `crates/ezyang/htmlpurifier/src/htmlpurifier.rs`
+  - __construct, addFilter, purify, purifyArray, ::instance, ::getInstance
+- [x] `HTMLPurifier_Arborize` → `crates/ezyang/htmlpurifier/src/arborize.rs`
+  - ::arborize, ::flatten
+- [x] `HTMLPurifier_AttrCollections` → `crates/ezyang/htmlpurifier/src/attr_collections.rs`
+  - __construct, doConstruct, performInclusions, expandIdentifiers
+- [x] `HTMLPurifier_AttrDef` → `crates/ezyang/htmlpurifier/src/attr_def.rs`
+  - validate, parseCDATA, make
+- [x] `HTMLPurifier_AttrDef_CSS` → `crates/ezyang/htmlpurifier/src/attr_def/css.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_CSS_AlphaValue` → `crates/ezyang/htmlpurifier/src/attr_def/css/alpha_value.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Background` → `crates/ezyang/htmlpurifier/src/attr_def/css/background.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_BackgroundPosition` → `crates/ezyang/htmlpurifier/src/attr_def/css/background_position.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Border` → `crates/ezyang/htmlpurifier/src/attr_def/css/border.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Color` → `crates/ezyang/htmlpurifier/src/attr_def/css/color.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Composite` → `crates/ezyang/htmlpurifier/src/attr_def/css/composite.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_DenyElementDecorator` → `crates/ezyang/htmlpurifier/src/attr_def/css/deny_element_decorator.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Filter` → `crates/ezyang/htmlpurifier/src/attr_def/css/filter.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Font` → `crates/ezyang/htmlpurifier/src/attr_def/css/font.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_FontFamily` → `crates/ezyang/htmlpurifier/src/attr_def/css/font_family.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Ident` → `crates/ezyang/htmlpurifier/src/attr_def/css/ident.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_CSS_ImportantDecorator` → `crates/ezyang/htmlpurifier/src/attr_def/css/important_decorator.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Length` → `crates/ezyang/htmlpurifier/src/attr_def/css/length.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_ListStyle` → `crates/ezyang/htmlpurifier/src/attr_def/css/list_style.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Multiple` → `crates/ezyang/htmlpurifier/src/attr_def/css/multiple.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Number` → `crates/ezyang/htmlpurifier/src/attr_def/css/number.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Percentage` → `crates/ezyang/htmlpurifier/src/attr_def/css/percentage.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_CSS_Ratio` → `crates/ezyang/htmlpurifier/src/attr_def/css/ratio.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_CSS_TextDecoration` → `crates/ezyang/htmlpurifier/src/attr_def/css/text_decoration.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_CSS_URI` → `crates/ezyang/htmlpurifier/src/attr_def/css/uri.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_Clone` → `crates/ezyang/htmlpurifier/src/attr_def/clone.rs`
+  - __construct, validate, make
+- [x] `HTMLPurifier_AttrDef_Enum` → `crates/ezyang/htmlpurifier/src/attr_def/enum.rs`
+  - __construct, validate, make
+- [x] `HTMLPurifier_AttrDef_HTML_Bool` → `crates/ezyang/htmlpurifier/src/attr_def/html/bool.rs`
+  - __construct, validate, make
+- [x] `HTMLPurifier_AttrDef_HTML_Class` → `crates/ezyang/htmlpurifier/src/attr_def/html/class.rs`
+- [x] `HTMLPurifier_AttrDef_HTML_Color` → `crates/ezyang/htmlpurifier/src/attr_def/html/color.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_HTML_ContentEditable` → `crates/ezyang/htmlpurifier/src/attr_def/html/content_editable.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_HTML_FrameTarget` → `crates/ezyang/htmlpurifier/src/attr_def/html/frame_target.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_HTML_ID` → `crates/ezyang/htmlpurifier/src/attr_def/html/id.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_HTML_Length` → `crates/ezyang/htmlpurifier/src/attr_def/html/length.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_HTML_LinkTypes` → `crates/ezyang/htmlpurifier/src/attr_def/html/link_types.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_HTML_MultiLength` → `crates/ezyang/htmlpurifier/src/attr_def/html/multi_length.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_HTML_Nmtokens` → `crates/ezyang/htmlpurifier/src/attr_def/html/nmtokens.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_HTML_Pixels` → `crates/ezyang/htmlpurifier/src/attr_def/html/pixels.rs`
+  - __construct, validate, make
+- [x] `HTMLPurifier_AttrDef_Integer` → `crates/ezyang/htmlpurifier/src/attr_def/integer.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_Lang` → `crates/ezyang/htmlpurifier/src/attr_def/lang.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_Switch` → `crates/ezyang/htmlpurifier/src/attr_def/switch.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_Text` → `crates/ezyang/htmlpurifier/src/attr_def/text.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_URI` → `crates/ezyang/htmlpurifier/src/attr_def/uri.rs`
+  - __construct, make, validate
+- [x] `HTMLPurifier_AttrDef_URI_Email` → `crates/ezyang/htmlpurifier/src/attr_def/uri/email.rs`
+  - unpack
+- [x] `HTMLPurifier_AttrDef_URI_Email_SimpleCheck` → `crates/ezyang/htmlpurifier/src/attr_def/uri/email/simple_check.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_URI_Host` → `crates/ezyang/htmlpurifier/src/attr_def/uri/host.rs`
+  - __construct, validate
+- [x] `HTMLPurifier_AttrDef_URI_IPv4` → `crates/ezyang/htmlpurifier/src/attr_def/uri/ipv4.rs`
+  - validate
+- [x] `HTMLPurifier_AttrDef_URI_IPv6` → `crates/ezyang/htmlpurifier/src/attr_def/uri/ipv6.rs`
+  - validate
+- [x] `HTMLPurifier_AttrTransform` → `crates/ezyang/htmlpurifier/src/attr_transform.rs`
+  - transform, prependCSS, confiscateAttr
+- [x] `HTMLPurifier_AttrTransform_Background` → `crates/ezyang/htmlpurifier/src/attr_transform/background.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_BdoDir` → `crates/ezyang/htmlpurifier/src/attr_transform/bdo_dir.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_BgColor` → `crates/ezyang/htmlpurifier/src/attr_transform/bg_color.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_BoolToCSS` → `crates/ezyang/htmlpurifier/src/attr_transform/bool_to_css.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_Border` → `crates/ezyang/htmlpurifier/src/attr_transform/border.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_EnumToCSS` → `crates/ezyang/htmlpurifier/src/attr_transform/enum_to_css.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_ImgRequired` → `crates/ezyang/htmlpurifier/src/attr_transform/img_required.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_ImgSpace` → `crates/ezyang/htmlpurifier/src/attr_transform/img_space.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_Input` → `crates/ezyang/htmlpurifier/src/attr_transform/input.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_Lang` → `crates/ezyang/htmlpurifier/src/attr_transform/lang.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_Length` → `crates/ezyang/htmlpurifier/src/attr_transform/length.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_Name` → `crates/ezyang/htmlpurifier/src/attr_transform/name.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_NameSync` → `crates/ezyang/htmlpurifier/src/attr_transform/name_sync.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_Nofollow` → `crates/ezyang/htmlpurifier/src/attr_transform/nofollow.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_SafeEmbed` → `crates/ezyang/htmlpurifier/src/attr_transform/safe_embed.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_SafeObject` → `crates/ezyang/htmlpurifier/src/attr_transform/safe_object.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_SafeParam` → `crates/ezyang/htmlpurifier/src/attr_transform/safe_param.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_ScriptRequired` → `crates/ezyang/htmlpurifier/src/attr_transform/script_required.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_TargetBlank` → `crates/ezyang/htmlpurifier/src/attr_transform/target_blank.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_AttrTransform_TargetNoopener` → `crates/ezyang/htmlpurifier/src/attr_transform/target_noopener.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_TargetNoreferrer` → `crates/ezyang/htmlpurifier/src/attr_transform/target_noreferrer.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTransform_Textarea` → `crates/ezyang/htmlpurifier/src/attr_transform/textarea.rs`
+  - transform
+- [x] `HTMLPurifier_AttrTypes` → `crates/ezyang/htmlpurifier/src/attr_types.rs`
+  - __construct, get, set
+- [x] `HTMLPurifier_AttrValidator` → `crates/ezyang/htmlpurifier/src/attr_validator.rs`
+  - validateToken
+- [ ] `HTMLPurifier_Bootstrap` — autoloader and bootstrap of the PHP library; Rust modules need none
+- [x] `HTMLPurifier_CSSDefinition` → `crates/ezyang/htmlpurifier/src/css_definition.rs`
+- [x] `HTMLPurifier_ChildDef` → `crates/ezyang/htmlpurifier/src/child_def.rs`
+  - getAllowedElements, validateChildren
+- [x] `HTMLPurifier_ChildDef_Chameleon` → `crates/ezyang/htmlpurifier/src/child_def/chameleon.rs`
+  - __construct, validateChildren
+- [x] `HTMLPurifier_ChildDef_Custom` → `crates/ezyang/htmlpurifier/src/child_def/custom.rs`
+  - __construct, validateChildren
+- [x] `HTMLPurifier_ChildDef_Empty` → `crates/ezyang/htmlpurifier/src/child_def/empty.rs`
+  - __construct, validateChildren
+- [x] `HTMLPurifier_ChildDef_List` → `crates/ezyang/htmlpurifier/src/child_def/list.rs`
+  - validateChildren
+- [x] `HTMLPurifier_ChildDef_Optional` → `crates/ezyang/htmlpurifier/src/child_def/optional.rs`
+  - validateChildren
+- [x] `HTMLPurifier_ChildDef_Required` → `crates/ezyang/htmlpurifier/src/child_def/required.rs`
+  - __construct, validateChildren
+- [x] `HTMLPurifier_ChildDef_StrictBlockquote` → `crates/ezyang/htmlpurifier/src/child_def/strict_blockquote.rs`
+  - getAllowedElements, validateChildren
+- [x] `HTMLPurifier_ChildDef_Table` → `crates/ezyang/htmlpurifier/src/child_def/table.rs`
+  - __construct, validateChildren
+- [x] `HTMLPurifier_Config` → `crates/ezyang/htmlpurifier/src/config.rs`
+  - __construct, ::create, ::inherit, ::createDefault, get, getBatch, getBatchSerial, getSerial, getAll, set, getHTMLDefinition, getCSSDefinition, getURIDefinition, getDefinition, maybeGetRawDefinition, maybeGetRawHTMLDefinition, maybeGetRawCSSDefinition, maybeGetRawURIDefinition, loadArray, ::getAllowedDirectivesForForm, ::loadArrayFromForm, mergeArrayFromForm, ::prepareArrayFromForm, loadIni, isFinalized, autoFinalize, finalize, serialize
+- [x] `HTMLPurifier_ConfigSchema` → `crates/ezyang/htmlpurifier/src/config_schema.rs`
+  - __construct, ::makeFromSerial, ::instance, add, addValueAliases, addAllowedValues, addAlias, postProcess
+- [ ] `HTMLPurifier_ConfigSchema_Builder_ConfigSchema` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [ ] `HTMLPurifier_ConfigSchema_Builder_Xml` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [ ] `HTMLPurifier_ConfigSchema_Exception` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [ ] `HTMLPurifier_ConfigSchema_Interchange` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [ ] `HTMLPurifier_ConfigSchema_Interchange_Directive` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [ ] `HTMLPurifier_ConfigSchema_Interchange_Id` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [ ] `HTMLPurifier_ConfigSchema_InterchangeBuilder` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [ ] `HTMLPurifier_ConfigSchema_Validator` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [ ] `HTMLPurifier_ConfigSchema_ValidatorAtom` — build-time schema tooling of the library; the built schema (schema.ser) is generated into config_schema/schema_ser.rs by tools/htmlpurifier/gen-schema.php
+- [x] `HTMLPurifier_ContentSets` → `crates/ezyang/htmlpurifier/src/content_sets.rs`
+  - __construct, generateChildDef, generateChildDefCallback, getChildDef
+- [x] `HTMLPurifier_Context` → `crates/ezyang/htmlpurifier/src/context.rs`
+  - register, get, destroy, exists, loadArray
+- [x] `HTMLPurifier_Definition` → `crates/ezyang/htmlpurifier/src/definition.rs`
+  - setup
+- [ ] `HTMLPurifier_DefinitionCache` — definition cache (a speed-up only): definitions are built for each Config, as with %Cache.DefinitionImpl = null; the comparison runs PHP with that setting
+- [ ] `HTMLPurifier_DefinitionCache_Decorator` — definition cache (a speed-up only): definitions are built for each Config, as with %Cache.DefinitionImpl = null; the comparison runs PHP with that setting
+- [ ] `HTMLPurifier_DefinitionCache_Decorator_Cleanup` — definition cache (a speed-up only): definitions are built for each Config, as with %Cache.DefinitionImpl = null; the comparison runs PHP with that setting
+- [ ] `HTMLPurifier_DefinitionCache_Decorator_Memory` — definition cache (a speed-up only): definitions are built for each Config, as with %Cache.DefinitionImpl = null; the comparison runs PHP with that setting
+- [ ] `HTMLPurifier_DefinitionCache_Null` — definition cache (a speed-up only): definitions are built for each Config, as with %Cache.DefinitionImpl = null; the comparison runs PHP with that setting
+- [ ] `HTMLPurifier_DefinitionCache_Serializer` — definition cache (a speed-up only): definitions are built for each Config, as with %Cache.DefinitionImpl = null; the comparison runs PHP with that setting
+- [ ] `HTMLPurifier_DefinitionCacheFactory` — definition cache (a speed-up only): definitions are built for each Config, as with %Cache.DefinitionImpl = null; the comparison runs PHP with that setting
+- [x] `HTMLPurifier_Doctype` → `crates/ezyang/htmlpurifier/src/doctype.rs`
+  - __construct
+- [x] `HTMLPurifier_DoctypeRegistry` → `crates/ezyang/htmlpurifier/src/doctype_registry.rs`
+  - register, get, make, getDoctypeFromConfig
+- [x] `HTMLPurifier_ElementDef` → `crates/ezyang/htmlpurifier/src/element_def.rs`
+  - ::create, mergeIn
+- [x] `HTMLPurifier_Encoder` → `crates/ezyang/htmlpurifier/src/encoder.rs`
+  - ::muteErrorHandler, ::unsafeIconv, ::iconv, ::cleanUTF8, ::unichr, ::iconvAvailable, ::convertToUTF8, ::convertFromUTF8, ::convertToASCIIDumbLossless, ::testIconvTruncateBug, ::testEncodingSupportsASCII
+- [x] `HTMLPurifier_EntityLookup` → `crates/ezyang/htmlpurifier/src/entity_lookup.rs`
+  - setup, ::instance
+- [x] `HTMLPurifier_EntityParser` → `crates/ezyang/htmlpurifier/src/entity_parser.rs`
+  - __construct, substituteTextEntities, substituteAttrEntities, substituteNonSpecialEntities, substituteSpecialEntities
+- [x] `HTMLPurifier_ErrorCollector` → `crates/ezyang/htmlpurifier/src/error_collector.rs`
+  - __construct, send, getRaw, getHTMLFormatted
+- [x] `HTMLPurifier_ErrorStruct` → `crates/ezyang/htmlpurifier/src/error_struct.rs`
+  - getChild, addError
+- [x] `HTMLPurifier_Exception` → `crates/ezyang/htmlpurifier/src/exception.rs`
+- [x] `HTMLPurifier_Filter` → `crates/ezyang/htmlpurifier/src/filter.rs`
+  - preFilter, postFilter
+- [ ] `HTMLPurifier_Filter_ExtractStyleBlocks` — needs the third-party csstidy library; Filter::create() throws `Error: Class "csstidy" not found` as PHP without it
+- [x] `HTMLPurifier_Filter_YouTube` → `crates/ezyang/htmlpurifier/src/filter/you_tube.rs`
+  - preFilter, postFilter
+- [x] `HTMLPurifier_Generator` → `crates/ezyang/htmlpurifier/src/generator.rs`
+  - __construct, generateFromTokens, generateFromToken, generateScriptFromToken, generateAttributes, escape
+- [x] `HTMLPurifier_HTMLDefinition` → `crates/ezyang/htmlpurifier/src/html_definition.rs`
+  - addAttribute, addElement, addBlankElement, getAnonymousModule, __construct, parseTinyMCEAllowedList
+- [x] `HTMLPurifier_HTMLModule` → `crates/ezyang/htmlpurifier/src/html_module.rs`
+  - getChildDef, addElement, addBlankElement, addElementToContentSet, parseContents, mergeInAttrIncludes, makeLookup, setup
+- [x] `HTMLPurifier_HTMLModule_Bdo` → `crates/ezyang/htmlpurifier/src/html_module/bdo.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_CommonAttributes` → `crates/ezyang/htmlpurifier/src/html_module/common_attributes.rs`
+- [x] `HTMLPurifier_HTMLModule_Edit` → `crates/ezyang/htmlpurifier/src/html_module/edit.rs`
+  - setup, getChildDef
+- [x] `HTMLPurifier_HTMLModule_Forms` → `crates/ezyang/htmlpurifier/src/html_module/forms.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Hypertext` → `crates/ezyang/htmlpurifier/src/html_module/hypertext.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Iframe` → `crates/ezyang/htmlpurifier/src/html_module/iframe.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Image` → `crates/ezyang/htmlpurifier/src/html_module/image.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Legacy` → `crates/ezyang/htmlpurifier/src/html_module/legacy.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_List` → `crates/ezyang/htmlpurifier/src/html_module/list.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Name` → `crates/ezyang/htmlpurifier/src/html_module/name.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Nofollow` → `crates/ezyang/htmlpurifier/src/html_module/nofollow.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_NonXMLCommonAttributes` → `crates/ezyang/htmlpurifier/src/html_module/non_xml_common_attributes.rs`
+- [x] `HTMLPurifier_HTMLModule_Object` → `crates/ezyang/htmlpurifier/src/html_module/object.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Presentation` → `crates/ezyang/htmlpurifier/src/html_module/presentation.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Proprietary` → `crates/ezyang/htmlpurifier/src/html_module/proprietary.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Ruby` → `crates/ezyang/htmlpurifier/src/html_module/ruby.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_SafeEmbed` → `crates/ezyang/htmlpurifier/src/html_module/safe_embed.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_SafeObject` → `crates/ezyang/htmlpurifier/src/html_module/safe_object.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_SafeScripting` → `crates/ezyang/htmlpurifier/src/html_module/safe_scripting.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Scripting` → `crates/ezyang/htmlpurifier/src/html_module/scripting.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_StyleAttribute` → `crates/ezyang/htmlpurifier/src/html_module/style_attribute.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Tables` → `crates/ezyang/htmlpurifier/src/html_module/tables.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Target` → `crates/ezyang/htmlpurifier/src/html_module/target.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_TargetBlank` → `crates/ezyang/htmlpurifier/src/html_module/target_blank.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_TargetNoopener` → `crates/ezyang/htmlpurifier/src/html_module/target_noopener.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_TargetNoreferrer` → `crates/ezyang/htmlpurifier/src/html_module/target_noreferrer.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Text` → `crates/ezyang/htmlpurifier/src/html_module/text.rs`
+  - setup
+- [x] `HTMLPurifier_HTMLModule_Tidy` → `crates/ezyang/htmlpurifier/src/html_module/tidy.rs`
+  - setup, getFixesForLevel, makeFixesForLevel, populate, getFixType, makeFixes
+- [x] `HTMLPurifier_HTMLModule_Tidy_Name` → `crates/ezyang/htmlpurifier/src/html_module/tidy/name.rs`
+  - makeFixes
+- [x] `HTMLPurifier_HTMLModule_Tidy_Proprietary` → `crates/ezyang/htmlpurifier/src/html_module/tidy/proprietary.rs`
+  - makeFixes
+- [x] `HTMLPurifier_HTMLModule_Tidy_Strict` → `crates/ezyang/htmlpurifier/src/html_module/tidy/strict.rs`
+  - makeFixes, getChildDef
+- [x] `HTMLPurifier_HTMLModule_Tidy_Transitional` → `crates/ezyang/htmlpurifier/src/html_module/tidy/transitional.rs`
+- [x] `HTMLPurifier_HTMLModule_Tidy_XHTML` → `crates/ezyang/htmlpurifier/src/html_module/tidy/xhtml.rs`
+  - makeFixes
+- [x] `HTMLPurifier_HTMLModule_Tidy_XHTMLAndHTML4` → `crates/ezyang/htmlpurifier/src/html_module/tidy/xhtml_and_html4.rs`
+  - makeFixes
+- [x] `HTMLPurifier_HTMLModule_XMLCommonAttributes` → `crates/ezyang/htmlpurifier/src/html_module/xml_common_attributes.rs`
+- [x] `HTMLPurifier_HTMLModuleManager` → `crates/ezyang/htmlpurifier/src/html_module_manager.rs`
+  - __construct, registerModule, addModule, addPrefix, setup, processModule, getElements, getElement
+- [x] `HTMLPurifier_IDAccumulator` → `crates/ezyang/htmlpurifier/src/id_accumulator.rs`
+  - ::build, add, load
+- [x] `HTMLPurifier_Injector` → `crates/ezyang/htmlpurifier/src/injector.rs`
+  - rewindOffset, getRewindOffset, prepare, checkNeeded, allowsElement, handleText, handleElement, handleEnd, notifyEnd
+- [x] `HTMLPurifier_Injector_AutoParagraph` → `crates/ezyang/htmlpurifier/src/injector/auto_paragraph.rs`
+  - handleText, handleElement
+- [x] `HTMLPurifier_Injector_DisplayLinkURI` → `crates/ezyang/htmlpurifier/src/injector/display_link_uri.rs`
+  - handleElement, handleEnd
+- [x] `HTMLPurifier_Injector_Linkify` → `crates/ezyang/htmlpurifier/src/injector/linkify.rs`
+  - handleText
+- [x] `HTMLPurifier_Injector_PurifierLinkify` → `crates/ezyang/htmlpurifier/src/injector/purifier_linkify.rs`
+  - prepare, handleText
+- [x] `HTMLPurifier_Injector_RemoveEmpty` → `crates/ezyang/htmlpurifier/src/injector/remove_empty.rs`
+  - prepare, handleElement
+- [x] `HTMLPurifier_Injector_RemoveSpansWithoutAttributes` → `crates/ezyang/htmlpurifier/src/injector/remove_spans_without_attributes.rs`
+  - __construct, prepare, handleElement, handleEnd
+- [x] `HTMLPurifier_Injector_SafeObject` → `crates/ezyang/htmlpurifier/src/injector/safe_object.rs`
+  - prepare, handleElement, handleEnd
+- [x] `HTMLPurifier_Language` → `crates/ezyang/htmlpurifier/src/language.rs`
+  - __construct, load, getMessage, getErrorName, listify, formatMessage
+- [x] `HTMLPurifier_LanguageFactory` → `crates/ezyang/htmlpurifier/src/language_factory.rs`
+  - ::instance, setup, create, getFallbackFor, loadLanguage
+- [x] `HTMLPurifier_Length` → `crates/ezyang/htmlpurifier/src/length.rs`
+  - __construct, ::make, toString, getN, getUnit, isValid, compareTo
+- [x] `HTMLPurifier_Lexer` → `crates/ezyang/htmlpurifier/src/lexer.rs`
+  - ::create, __construct, parseText, parseAttr, parseData, tokenizeHTML, normalize, extractBody
+- [x] `HTMLPurifier_Lexer_DOMLex` → `crates/ezyang/htmlpurifier/src/lexer/dom_lex.rs` — over the libxml2 HTML parser port (src/libxml/), verified tools/htmlpurifier-libxml-compare.sh
+  - __construct, tokenizeHTML, muteErrorHandler, callbackUndoCommentSubst, callbackArmorCommentEntities
+- [x] `HTMLPurifier_Lexer_DirectLex` → `crates/ezyang/htmlpurifier/src/lexer/direct_lex.rs`
+  - tokenizeHTML, parseAttributeString
+- [ ] `HTMLPurifier_Lexer_PH5P` — not loadable through the library autoloader in PHP either; Lexer::create() throws the same `Error: Class "HTMLPurifier_Lexer_PH5P" not found`
+- [x] `HTMLPurifier_Node` → `crates/ezyang/htmlpurifier/src/node.rs`
+  - toTokenPair
+- [x] `HTMLPurifier_Node_Comment` → `crates/ezyang/htmlpurifier/src/node/comment.rs`
+  - __construct, toTokenPair
+- [x] `HTMLPurifier_Node_Element` → `crates/ezyang/htmlpurifier/src/node/element.rs`
+  - __construct, toTokenPair
+- [x] `HTMLPurifier_Node_Text` → `crates/ezyang/htmlpurifier/src/node/text.rs`
+  - __construct, toTokenPair
+- [x] `HTMLPurifier_PercentEncoder` → `crates/ezyang/htmlpurifier/src/percent_encoder.rs`
+  - __construct, encode, normalize
+- [ ] `HTMLPurifier_Printer` — HTML rendering of definitions and of a config form for the library demos; not used by purify()
+- [ ] `HTMLPurifier_Printer_CSSDefinition` — HTML rendering of definitions and of a config form for the library demos; not used by purify()
+- [ ] `HTMLPurifier_Printer_ConfigForm` — HTML rendering of definitions and of a config form for the library demos; not used by purify()
+- [ ] `HTMLPurifier_Printer_HTMLDefinition` — HTML rendering of definitions and of a config form for the library demos; not used by purify()
+- [x] `HTMLPurifier_PropertyList` → `crates/ezyang/htmlpurifier/src/property_list.rs`
+  - __construct, get, set, has, reset, squash, getParent, setParent
+- [ ] `HTMLPurifier_PropertyListIterator` — only used by the Printer classes
+- [x] `HTMLPurifier_Queue` → `crates/ezyang/htmlpurifier/src/queue.rs`
+  - __construct, shift, push, isEmpty
+- [x] `HTMLPurifier_Strategy` → `crates/ezyang/htmlpurifier/src/strategy.rs`
+  - execute
+- [x] `HTMLPurifier_Strategy_Composite` → `crates/ezyang/htmlpurifier/src/strategy/composite.rs`
+  - execute
+- [x] `HTMLPurifier_Strategy_Core` → `crates/ezyang/htmlpurifier/src/strategy/core.rs`
+  - __construct
+- [x] `HTMLPurifier_Strategy_FixNesting` → `crates/ezyang/htmlpurifier/src/strategy/fix_nesting.rs`
+  - execute
+- [x] `HTMLPurifier_Strategy_MakeWellFormed` → `crates/ezyang/htmlpurifier/src/strategy/make_well_formed.rs`
+  - execute
+- [x] `HTMLPurifier_Strategy_RemoveForeignElements` → `crates/ezyang/htmlpurifier/src/strategy/remove_foreign_elements.rs`
+  - execute
+- [x] `HTMLPurifier_Strategy_ValidateAttributes` → `crates/ezyang/htmlpurifier/src/strategy/validate_attributes.rs`
+  - execute
+- [ ] `HTMLPurifier_StringHash` — only used by the schema builder (ConfigSchema_InterchangeBuilder)
+- [ ] `HTMLPurifier_StringHashParser` — only used by the schema builder (ConfigSchema_InterchangeBuilder)
+- [x] `HTMLPurifier_TagTransform` → `crates/ezyang/htmlpurifier/src/tag_transform.rs`
+  - transform
+- [x] `HTMLPurifier_TagTransform_Font` → `crates/ezyang/htmlpurifier/src/tag_transform/font.rs`
+  - transform
+- [x] `HTMLPurifier_TagTransform_Simple` → `crates/ezyang/htmlpurifier/src/tag_transform/simple.rs`
+  - __construct, transform
+- [x] `HTMLPurifier_Token` → `crates/ezyang/htmlpurifier/src/token.rs`
+  - __get, position, rawPosition, toNode
+- [x] `HTMLPurifier_Token_Comment` → `crates/ezyang/htmlpurifier/src/token/comment.rs`
+  - __construct, toNode
+- [x] `HTMLPurifier_Token_Empty` → `crates/ezyang/htmlpurifier/src/token/empty.rs`
+  - toNode
+- [x] `HTMLPurifier_Token_End` → `crates/ezyang/htmlpurifier/src/token/end.rs`
+  - toNode
+- [x] `HTMLPurifier_Token_Start` → `crates/ezyang/htmlpurifier/src/token/start.rs`
+- [x] `HTMLPurifier_Token_Tag` → `crates/ezyang/htmlpurifier/src/token/tag.rs`
+  - __construct, toNode
+- [x] `HTMLPurifier_Token_Text` → `crates/ezyang/htmlpurifier/src/token/text.rs`
+  - __construct, toNode
+- [x] `HTMLPurifier_TokenFactory` → `crates/ezyang/htmlpurifier/src/token_factory.rs`
+  - __construct, createStart, createEnd, createEmpty, createText, createComment
+- [x] `HTMLPurifier_URI` → `crates/ezyang/htmlpurifier/src/uri.rs`
+  - __construct, getSchemeObj, validate, toString, isLocal, isBenign
+- [x] `HTMLPurifier_URIDefinition` → `crates/ezyang/htmlpurifier/src/uri_definition.rs`
+  - __construct, registerFilter, addFilter, getDefaultScheme, filter, postFilter
+- [x] `HTMLPurifier_URIFilter` → `crates/ezyang/htmlpurifier/src/uri_filter.rs`
+  - prepare, filter
+- [x] `HTMLPurifier_URIFilter_DisableExternal` → `crates/ezyang/htmlpurifier/src/uri_filter/disable_external.rs`
+  - prepare, filter
+- [x] `HTMLPurifier_URIFilter_DisableExternalResources` → `crates/ezyang/htmlpurifier/src/uri_filter/disable_external_resources.rs`
+  - filter
+- [x] `HTMLPurifier_URIFilter_DisableResources` → `crates/ezyang/htmlpurifier/src/uri_filter/disable_resources.rs`
+  - filter
+- [x] `HTMLPurifier_URIFilter_HostBlacklist` → `crates/ezyang/htmlpurifier/src/uri_filter/host_blacklist.rs`
+  - prepare, filter
+- [x] `HTMLPurifier_URIFilter_MakeAbsolute` → `crates/ezyang/htmlpurifier/src/uri_filter/make_absolute.rs`
+  - prepare, filter
+- [x] `HTMLPurifier_URIFilter_Munge` → `crates/ezyang/htmlpurifier/src/uri_filter/munge.rs`
+  - prepare, filter
+- [x] `HTMLPurifier_URIFilter_SafeIframe` → `crates/ezyang/htmlpurifier/src/uri_filter/safe_iframe.rs`
+  - prepare, filter
+- [x] `HTMLPurifier_URIParser` → `crates/ezyang/htmlpurifier/src/uri_parser.rs`
+  - __construct, parse
+- [x] `HTMLPurifier_URIScheme` → `crates/ezyang/htmlpurifier/src/uri_scheme.rs`
+  - doValidate, validate
+- [x] `HTMLPurifier_URIScheme_data` → `crates/ezyang/htmlpurifier/src/uri_scheme/data.rs`
+  - doValidate, muteErrorHandler
+- [x] `HTMLPurifier_URIScheme_file` → `crates/ezyang/htmlpurifier/src/uri_scheme/file.rs`
+  - doValidate
+- [x] `HTMLPurifier_URIScheme_ftp` → `crates/ezyang/htmlpurifier/src/uri_scheme/ftp.rs`
+  - doValidate
+- [x] `HTMLPurifier_URIScheme_http` → `crates/ezyang/htmlpurifier/src/uri_scheme/http.rs`
+  - doValidate
+- [x] `HTMLPurifier_URIScheme_https` → `crates/ezyang/htmlpurifier/src/uri_scheme/https.rs`
+- [x] `HTMLPurifier_URIScheme_mailto` → `crates/ezyang/htmlpurifier/src/uri_scheme/mailto.rs`
+  - doValidate
+- [x] `HTMLPurifier_URIScheme_news` → `crates/ezyang/htmlpurifier/src/uri_scheme/news.rs`
+  - doValidate
+- [x] `HTMLPurifier_URIScheme_nntp` → `crates/ezyang/htmlpurifier/src/uri_scheme/nntp.rs`
+  - doValidate
+- [x] `HTMLPurifier_URIScheme_tel` → `crates/ezyang/htmlpurifier/src/uri_scheme/tel.rs`
+  - doValidate
+- [x] `HTMLPurifier_URISchemeRegistry` → `crates/ezyang/htmlpurifier/src/uri_scheme_registry.rs`
+  - ::instance, getScheme, register
+- [x] `HTMLPurifier_UnitConverter` → `crates/ezyang/htmlpurifier/src/unit_converter.rs`
+  - __construct, convert, getSigFigs
+- [x] `HTMLPurifier_VarParser` → `crates/ezyang/htmlpurifier/src/var_parser.rs`
+  - parse, ::getTypeName
+- [x] `HTMLPurifier_VarParser_Flexible` → `crates/ezyang/htmlpurifier/src/var_parser/flexible.rs`
+- [x] `HTMLPurifier_VarParser_Native` → `crates/ezyang/htmlpurifier/src/var_parser/native.rs`
+- [x] `HTMLPurifier_VarParserException` → `crates/ezyang/htmlpurifier/src/var_parser_exception.rs`
+- [x] `HTMLPurifier_Zipper` → `crates/ezyang/htmlpurifier/src/zipper.rs`
+  - __construct, toArray, next, advance, prev, delete, done, insertBefore, insertAfter, splice
