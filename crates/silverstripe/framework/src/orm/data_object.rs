@@ -121,6 +121,14 @@ pub trait DataObjectHooks: Sync {
     fn hidden_class(&self) -> bool {
         false
     }
+    /// an override of singular_name() for `class` (this class or a subclass); None = DataObject's
+    fn singular_name(&self, _class: &str) -> Option<String> {
+        None
+    }
+    /// an override of plural_name() for `class` (this class or a subclass); None = DataObject's
+    fn plural_name(&self, _class: &str) -> Option<String> {
+        None
+    }
     /// ModelData::__set(): a `set<Field>()` setter; true when the class has one
     fn set_property(&self, _ds: &DataStore, _obj: &mut DataObject, _name: &str, _value: &PhpValue) -> bool {
         false
@@ -488,6 +496,109 @@ impl DataObject {
         &self.class
     }
 
+    /// DataObject::getObsoleteClassName(): the `ClassName` field when that class no longer exists
+    /// (the record was then created as the list's class), else null
+    pub fn get_obsolete_class_name(&self) -> PhpValue {
+        let class_name = self.get_field("ClassName");
+        if !crate::core::class_info::ClassInfo::exists(&class_name.to_php_string()) {
+            return class_name;
+        }
+        PhpValue::Null
+    }
+
+    /// DataObject::getClassName(): the `ClassName` field, or the instance's class when that class no
+    /// longer exists
+    pub fn get_class_name(&self) -> String {
+        let class_name = self.get_field("ClassName").to_php_string();
+        if !crate::core::class_info::ClassInfo::exists(&class_name) {
+            return self.class.clone();
+        }
+        class_name
+    }
+
+    /// DataObject::singular_name() of `class`: its `singular_name` config, else the short class name
+    /// split into words before capitals (`ucwords(trim(strtolower(...)))`)
+    pub fn singular_name_of(class: &str) -> String {
+        if let Some(n) = DataObjectSchema::ancestry(class).iter().rev().find_map(|c| DataObjectSchema::hooks(c).and_then(|h| h.singular_name(class))) {
+            return n;
+        }
+        if let Some(name) = crate::core::config::config::Config::for_class(class).get_string("singular_name").filter(|n| !n.is_empty() && n != "0") {
+            return name;
+        }
+        let short = class.rsplit('\\').next().unwrap_or(class);
+        let mut spaced = String::new();
+        let chars: Vec<char> = short.chars().collect();
+        let mut i = 0;
+        while i < chars.len() {
+            // preg_replace('/_?([A-Z])/', ' $1')
+            if chars[i] == '_' && chars.get(i + 1).is_some_and(|c| c.is_ascii_uppercase()) {
+                i += 1;
+            }
+            if chars[i].is_ascii_uppercase() {
+                spaced.push(' ');
+            }
+            spaced.push(chars[i]);
+            i += 1;
+        }
+        ucwords(spaced.to_ascii_lowercase().trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\0' | '\x0B')))
+    }
+
+    /// DataObject::plural_name() of `class`: its `plural_name` config, else the singular name with
+    /// `y` after a consonant replaced by `ie`, plus `s` (`ucfirst`)
+    pub fn plural_name_of(class: &str) -> String {
+        if let Some(n) = DataObjectSchema::ancestry(class).iter().rev().find_map(|c| DataObjectSchema::hooks(c).and_then(|h| h.plural_name(class))) {
+            return n;
+        }
+        if let Some(name) = crate::core::config::config::Config::for_class(class).get_string("plural_name").filter(|n| !n.is_empty() && n != "0") {
+            return name;
+        }
+        let mut name = Self::singular_name_of(class);
+        // preg_match('/[^aeiou]y$/i', $name)
+        let b = name.as_bytes();
+        if b.len() >= 2 && b[b.len() - 1].eq_ignore_ascii_case(&b'y') && !b"aeiouAEIOU".contains(&b[b.len() - 2]) && b[b.len() - 2] != b'\n' {
+            name.truncate(name.len() - 1);
+            name.push_str("ie");
+        }
+        ucfirst(&format!("{name}s"))
+    }
+
+    /// DataObject::singular_name()
+    pub fn singular_name(&self) -> String {
+        Self::singular_name_of(&self.class)
+    }
+
+    /// DataObject::plural_name()
+    pub fn plural_name(&self) -> String {
+        Self::plural_name_of(&self.class)
+    }
+
+    /// DataObject::i18n_singular_name(): `_t('<class>.SINGULARNAME', singular_name())`
+    pub fn i18n_singular_name(&self) -> String {
+        crate::i18n::i18n::I18n::t(&format!("{}.SINGULARNAME", self.class), Some(&self.singular_name()), &[])
+    }
+
+    /// DataObject::i18n_plural_name(): `_t('<class>.PLURALNAME', plural_name())`
+    pub fn i18n_plural_name(&self) -> String {
+        crate::i18n::i18n::I18n::t(&format!("{}.PLURALNAME", self.class), Some(&self.plural_name()), &[])
+    }
+
+    /// DataObject::i18n_pluralise($count): `_t('<class>.PLURALS', 'one <singular>|{count} <plural>')`
+    pub fn i18n_pluralise(&self, count: i64) -> String {
+        let default = format!("one {}|{{count}} {}", self.i18n_singular_name(), self.i18n_plural_name());
+        crate::i18n::i18n::I18n::t(&format!("{}.PLURALS", self.class), Some(&default), &[("count", count.to_string())])
+    }
+
+    /// DataObject::database_extensions($class): the class's own (uninherited) `database_extensions`
+    /// config, None (PHP false) when empty
+    pub fn database_extensions(class: &str) -> Option<::config::value::ConfigValue> {
+        crate::core::config::config::Config::for_class(class).uninherited("database_extensions").filter(|v| !v.is_empty())
+    }
+
+    /// DataObject::getGeneralSearchFieldName(): the `general_search_field_name` config (`q`)
+    pub fn get_general_search_field_name(&self) -> String {
+        crate::core::config::config::Config::for_class(&self.class).get_string("general_search_field_name").unwrap_or_default()
+    }
+
     /// The raw field values (PHP `$record`)
     pub fn record(&self) -> &Record {
         &self.record
@@ -611,6 +722,11 @@ impl DataObject {
                     return;
                 }
             }
+        }
+        // DataObject's own setter: setClassName() (method names are case-insensitive)
+        if name.eq_ignore_ascii_case("ClassName") {
+            self.set_class_name(&value.to_php_string());
+            return;
         }
         self.set_field(name, value);
     }
@@ -1209,7 +1325,15 @@ impl DataObject {
 
     /// a `get{Name}()` method of the class or an ancestor (leaf class first), for templates
     pub fn getter(&self, ds: &DataStore, name: &str) -> Option<PhpValue> {
-        DataObjectSchema::ancestry(&self.class).iter().rev().find_map(|c| DataObjectSchema::hooks(c).and_then(|h| h.getter(ds, self, name)))
+        DataObjectSchema::ancestry(&self.class).iter().rev().find_map(|c| DataObjectSchema::hooks(c).and_then(|h| h.getter(ds, self, name))).or_else(|| {
+            // DataObject's own getters
+            match name {
+                "classname" => Some(PhpValue::Str(self.get_class_name())),
+                "obsoleteclassname" => Some(self.get_obsolete_class_name()),
+                "generalsearchfieldname" => Some(PhpValue::Str(self.get_general_search_field_name())),
+                _ => None,
+            }
+        })
     }
 
     /// DataObject::getComponent() for a has_one: the record or None (an empty component)
@@ -1695,8 +1819,7 @@ impl DataObject {
         Ok(item)
     }
 
-    /// DataObject::flush_and_destroy_cache(): the get_one() cache emptied
-    /// (DataList::resetAndDestroyCache(): the query caches too)
+    /// The get_one() cache emptied (part of DataObject::flush_and_destroy_cache())
     pub fn flush_get_one_cache() {
         GET_ONE_CACHE.with(|c| c.borrow_mut().clear());
     }
@@ -1704,7 +1827,7 @@ impl DataObject {
     /// DataObject::flush_and_destroy_cache(): the get_one() cache and the DataList query caches emptied
     pub fn flush_and_destroy_cache() {
         DataObject::flush_get_one_cache();
-        DataList::reset("");
+        DataList::reset_and_destroy_cache();
     }
 
     /// DataObject::delete_by_id($className, $id); Ok(false) when there is no such record (PHP warns)
@@ -2021,4 +2144,24 @@ fn default_singular_name(class: &str) -> String {
         let mut c = w.chars();
         c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
     }).collect::<Vec<_>>().join(" ")
+}
+
+/// PHP ucwords() with the default delimiters (space, tab, CR, LF, form feed, vertical tab)
+fn ucwords(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut up = true;
+    for c in s.chars() {
+        out.push(if up { c.to_ascii_uppercase() } else { c });
+        up = matches!(c, ' ' | '\t' | '\r' | '\n' | '\x0C' | '\x0B');
+    }
+    out
+}
+
+/// PHP ucfirst()
+fn ucfirst(s: &str) -> String {
+    let mut c = s.chars();
+    match c.next() {
+        Some(f) => f.to_ascii_uppercase().to_string() + c.as_str(),
+        None => String::new(),
+    }
 }

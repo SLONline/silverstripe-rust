@@ -1,0 +1,66 @@
+# DataObject naming and small helpers: singular_name, plural_name, i18n_*, i18n_pluralise, getClassName, getObsoleteClassName, getGeneralSearchFieldName, database_extensions
+new Page
+new SilverStripe\Security\Member
+new SilverStripe\Security\Group
+new SilverStripe\Security\PermissionRole
+new SilverStripe\Assets\Image
+new SilverStripe\Assets\Folder
+new SilverStripe\CMS\Model\RedirectorPage
+new SilverStripe\Versioned\ChangeSet
+new SilverStripe\Reports\ExternalLinks\Model\BrokenExternalPageTrackStatus
+new SilverStripe\SiteConfig\SiteConfig
+new SilverStripe\ErrorPage\ErrorPage
+new SilverStripe\Security\LoginAttempt
+dcall $1 singular_name
+dcall $1 plural_name
+dcall $1 i18n_singular_name
+dcall $1 i18n_plural_name
+dcall $1 i18n_pluralise 0
+dcall $1 i18n_pluralise 1
+dcall $1 i18n_pluralise 5
+dcall $2 singular_name
+dcall $2 plural_name
+dcall $2 i18n_pluralise 1
+dcall $2 i18n_pluralise 3
+dcall $3 plural_name
+dcall $3 i18n_plural_name
+dcall $4 plural_name
+dcall $4 i18n_plural_name
+dcall $4 i18n_pluralise 2
+dcall $5 singular_name
+dcall $5 plural_name
+dcall $5 i18n_pluralise 7
+dcall $6 i18n_pluralise 1
+dcall $7 singular_name
+dcall $7 plural_name
+dcall $7 i18n_singular_name
+dcall $8 singular_name
+dcall $8 plural_name
+dcall $8 i18n_pluralise 2
+dcall $9 singular_name
+dcall $9 plural_name
+dcall $9 i18n_plural_name
+dcall $10 plural_name
+dcall $10 i18n_pluralise 1
+dcall $11 singular_name
+dcall $11 plural_name
+dcall $12 singular_name
+dcall $12 plural_name
+dcall $1 getClassName
+dcall $1 getObsoleteClassName
+dcall $2 getGeneralSearchFieldName
+dcall $1 database_extensions SilverStripe\CMS\Model\SiteTree
+dcall $1 database_extensions SilverStripe\ORM\DataObject
+set $1 ClassName=App\Gone\Missing
+dcall $1 getClassName
+dcall $1 getObsoleteClassName
+----
+# a record whose ClassName no longer exists: created as the list's class (DataList::createDataObject)
+dbQuery ALTER TABLE "SiteTree" MODIFY "ClassName" enum('SilverStripe\\CMS\\Model\\SiteTree','Page','SilverStripe\\ErrorPage\\ErrorPage','SilverStripe\\CMS\\Model\\RedirectorPage','SilverStripe\\CMS\\Model\\VirtualPage','App\\Gone\\Missing') DEFAULT 'Page'
+dbQuery UPDATE "SiteTree" SET "ClassName" = 'App\\Gone\\Missing' WHERE "ID" = 1
+get SilverStripe\CMS\Model\SiteTree 1
+dcall $1 getClassName
+dcall $1 getObsoleteClassName
+dcall $1 singular_name
+show $1 ClassName Title
+dlList SilverStripe\CMS\Model\SiteTree filter:ID=1 ids

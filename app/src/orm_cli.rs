@@ -425,7 +425,7 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                     let mut p = rest.split_whitespace();
                     if let Some(Some(o)) = objs.get(idx(p.next().unwrap_or(""))) {
                         for f in p {
-                            out.push_str(&format!("  {f} = {}\n", var_export(&o.get_field(f))));
+                            out.push_str(&format!("  {f} = {}\n", var_export(&o.getter(ds, &f.to_lowercase()).unwrap_or_else(|| o.get_field(f)))));
                         }
                     }
                 }
@@ -1096,6 +1096,18 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                                 json(pairs(a))
                             }
                             "hasDatabaseField" => o.has_database_field(&arg(0)).to_string(),
+                            "singular_name" => var_export(&PhpValue::Str(o.singular_name())),
+                            "plural_name" => var_export(&PhpValue::Str(o.plural_name())),
+                            "i18n_singular_name" => var_export(&PhpValue::Str(o.i18n_singular_name())),
+                            "i18n_plural_name" => var_export(&PhpValue::Str(o.i18n_plural_name())),
+                            "i18n_pluralise" => var_export(&PhpValue::Str(o.i18n_pluralise(arg(0).parse().unwrap_or(0)))),
+                            "getObsoleteClassName" => var_export(&o.get_obsolete_class_name()),
+                            "getClassName" => var_export(&PhpValue::Str(o.get_class_name())),
+                            "getGeneralSearchFieldName" => var_export(&PhpValue::Str(o.get_general_search_field_name())),
+                            "database_extensions" => match DataObject::database_extensions(&arg(0)) {
+                                None => "false".into(),
+                                Some(v) => format!("{v:?}"),
+                            },
                             "relObject" => rel(o.rel_object(ds, &arg(0))?),
                             "relField" => rel(o.rel_field(ds, &arg(0))?),
                             "getUniqueKey" => var_export(&PhpValue::Str(o.get_unique_key(ds))),
