@@ -10,11 +10,15 @@ use crate::warning::{
 
 use super::part_parser::PartParser;
 
+/// `DomainLiteral::IPV4_REGEX`.
 pub const IPV4_REGEX: &str = r"\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$";
 
+/// `DomainLiteral::OBSOLETE_WARNINGS`: the tokens that make a domain literal obsolete.
 pub const OBSOLETE_WARNINGS: [i32; 4] = [l::INVALID, l::C_DEL, l::S_LF, l::S_BACKSLASH];
 
+/// `DomainLiteral` parser.
 pub struct DomainLiteral<'a> {
+    /// The PartParser this parser extends.
     pub part: PartParser<'a>,
 }
 
@@ -25,6 +29,7 @@ fn ipv4_regex() -> &'static regex::Regex {
 }
 
 impl<'a> DomainLiteral<'a> {
+    /// `new DomainLiteral($lexer)`.
     pub fn new(lexer: &'a mut EmailLexer) -> DomainLiteral<'a> {
         DomainLiteral { part: PartParser::new(lexer) }
     }

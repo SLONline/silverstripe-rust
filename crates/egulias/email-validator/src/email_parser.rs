@@ -7,8 +7,10 @@ use crate::result::reason::no_local_part;
 use crate::result::EmailResult;
 use crate::warning::{email_too_long, Warnings};
 
+/// `EmailParser::EMAIL_MAX_LENGTH`.
 pub const EMAIL_MAX_LENGTH: usize = 254;
 
+/// `EmailParser`.
 pub struct EmailParser<'a> {
     warnings: Warnings,
     lexer: &'a mut EmailLexer,
@@ -17,6 +19,7 @@ pub struct EmailParser<'a> {
 }
 
 impl<'a> EmailParser<'a> {
+    /// `new EmailParser($lexer)`.
     pub fn new(lexer: &'a mut EmailLexer) -> EmailParser<'a> {
         EmailParser { warnings: Warnings::new(), lexer, domain_part: String::new(), local_part: String::new() }
     }

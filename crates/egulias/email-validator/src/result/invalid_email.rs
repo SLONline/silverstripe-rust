@@ -7,6 +7,7 @@ use super::reason::{empty_reason, Reason};
 /// Which class of InvalidEmail
 #[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
+    /// `InvalidEmail` itself.
     InvalidEmail,
     /// `MultipleErrors`: the reasons keyed by their code, in the order first added
     MultipleErrors(Vec<Reason>),
@@ -14,6 +15,7 @@ pub enum Kind {
     SpoofEmail,
 }
 
+/// `InvalidEmail`: an email that is not valid, with the reason and the token.
 #[derive(Clone, Debug, PartialEq)]
 pub struct InvalidEmail {
     token: String,
@@ -22,6 +24,7 @@ pub struct InvalidEmail {
 }
 
 impl InvalidEmail {
+    /// `new InvalidEmail($reason, $token)`.
     pub fn new(reason: Reason, token: &str) -> InvalidEmail {
         InvalidEmail { token: token.to_string(), reason, kind: Kind::InvalidEmail }
     }

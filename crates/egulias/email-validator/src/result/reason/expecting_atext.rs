@@ -2,6 +2,7 @@
 
 use super::reason::Reason;
 
+/// The code of `ExpectingATEXT` (getCode()).
 pub const CODE: i32 = 137;
 
 /// DetailedReason: the description followed by the details

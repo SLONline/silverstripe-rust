@@ -2,6 +2,7 @@
 
 use super::reason::Reason;
 
+/// The code of `UnusualElements` (getCode()).
 pub const CODE: i32 = 201;
 
 /// the element found is appended

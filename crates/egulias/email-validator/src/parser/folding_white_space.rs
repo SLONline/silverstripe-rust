@@ -7,13 +7,17 @@ use crate::warning::{cfws_near_at, cfws_with_fws, Warnings};
 
 use super::part_parser::{escaped, PartParser};
 
+/// `FoldingWhiteSpace::FWS_TYPES`: the token types of folding white space.
 pub const FWS_TYPES: [i32; 5] = [l::S_SP, l::S_HTAB, l::S_CR, l::S_LF, l::CRLF];
 
+/// `FoldingWhiteSpace` parser.
 pub struct FoldingWhiteSpace<'a> {
+    /// The PartParser this parser extends.
     pub part: PartParser<'a>,
 }
 
 impl<'a> FoldingWhiteSpace<'a> {
+    /// `new FoldingWhiteSpace($lexer)`.
     pub fn new(lexer: &'a mut EmailLexer) -> FoldingWhiteSpace<'a> {
         FoldingWhiteSpace { part: PartParser::new(lexer) }
     }

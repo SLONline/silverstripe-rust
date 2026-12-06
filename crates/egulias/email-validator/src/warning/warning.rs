@@ -1,6 +1,7 @@
 //! `Egulias\EmailValidator\Warning\Warning` – the message, RFC number and code of a warning. The
 //! PHP subclasses are the constructor functions of the sibling modules.
 
+/// A warning found while parsing an email.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Warning {
     /// static::CODE
@@ -10,6 +11,7 @@ pub struct Warning {
 }
 
 impl Warning {
+    /// A warning with its code, message and RFC number (the PHP subclasses pass their own).
     pub fn new(code: i64, message: String, rfc_number: i32) -> Warning {
         Warning { code, message, rfc_number }
     }
@@ -47,6 +49,7 @@ impl std::fmt::Display for Warning {
 pub struct Warnings(Vec<(i64, Warning)>);
 
 impl Warnings {
+    /// No warnings.
     pub fn new() -> Warnings {
         Warnings::default()
     }
@@ -64,6 +67,7 @@ impl Warnings {
         Warnings(a.0.iter().chain(b.0.iter()).enumerate().map(|(i, (_, w))| (i as i64, w.clone())).collect())
     }
 
+    /// Whether there are no warnings.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -73,6 +77,7 @@ impl Warnings {
         &self.0
     }
 
+    /// The warnings in order.
     pub fn values(&self) -> Vec<Warning> {
         self.0.iter().map(|(_, w)| w.clone()).collect()
     }

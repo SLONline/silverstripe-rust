@@ -8,6 +8,7 @@ use crate::result::reason::rfc_warnings;
 use crate::result::InvalidEmail;
 use crate::warning::Warning;
 
+/// `NoRFCWarningsValidation`.
 #[derive(Default)]
 pub struct NoRFCWarningsValidation {
     parent: RFCValidation,
@@ -15,6 +16,7 @@ pub struct NoRFCWarningsValidation {
 }
 
 impl NoRFCWarningsValidation {
+    /// `new NoRFCWarningsValidation()`.
     pub fn new() -> NoRFCWarningsValidation {
         NoRFCWarningsValidation::default()
     }

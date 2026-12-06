@@ -6,6 +6,7 @@ use crate::email_parser::EmailParser;
 use crate::result::{EmailResult, InvalidEmail};
 use crate::warning::Warning;
 
+/// `RFCValidation`.
 #[derive(Default)]
 pub struct RFCValidation {
     warnings: Vec<Warning>,
@@ -13,6 +14,7 @@ pub struct RFCValidation {
 }
 
 impl RFCValidation {
+    /// `new RFCValidation()`.
     pub fn new() -> RFCValidation {
         RFCValidation::default()
     }

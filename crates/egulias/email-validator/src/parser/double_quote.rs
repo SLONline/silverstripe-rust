@@ -7,11 +7,14 @@ use crate::warning::{cfws_with_fws, quoted_string, Warnings};
 
 use super::part_parser::PartParser;
 
+/// `DoubleQuote` parser.
 pub struct DoubleQuote<'a> {
+    /// The PartParser this parser extends.
     pub part: PartParser<'a>,
 }
 
 impl<'a> DoubleQuote<'a> {
+    /// `new DoubleQuote($lexer)`.
     pub fn new(lexer: &'a mut EmailLexer) -> DoubleQuote<'a> {
         DoubleQuote { part: PartParser::new(lexer) }
     }
