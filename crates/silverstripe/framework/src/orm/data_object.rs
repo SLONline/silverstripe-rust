@@ -1028,7 +1028,15 @@ impl DataObject {
                 h.flush_cache(ds, self, persistent);
             }
         }
-        // no get_one / DataList caches and no component cache in this port
+        if self.class == crate::orm::data_object_schema::DATA_OBJECT {
+            DataObject::flush_get_one_cache();
+            DataList::reset("");
+            return self;
+        }
+        let ancestry = DataObjectSchema::ancestry(&self.class.clone());
+        GET_ONE_CACHE.with(|c| c.borrow_mut().retain(|(k, _)| !ancestry.contains(&k.0)));
+        DataList::reset(&self.class.clone());
+        // getComponent() keeps no component cache in this port
         self.eager_loaded_data.clear();
         for e in DataObjectSchema::extensions(&self.class.clone()) {
             e.on_flush_cache(ds, self);
@@ -1688,8 +1696,15 @@ impl DataObject {
     }
 
     /// DataObject::flush_and_destroy_cache(): the get_one() cache emptied
+    /// (DataList::resetAndDestroyCache(): the query caches too)
     pub fn flush_get_one_cache() {
         GET_ONE_CACHE.with(|c| c.borrow_mut().clear());
+    }
+
+    /// DataObject::flush_and_destroy_cache(): the get_one() cache and the DataList query caches emptied
+    pub fn flush_and_destroy_cache() {
+        DataObject::flush_get_one_cache();
+        DataList::reset("");
     }
 
     /// DataObject::delete_by_id($className, $id); Ok(false) when there is no such record (PHP warns)

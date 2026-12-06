@@ -77,6 +77,8 @@ pub struct DataList {
     select_fields: Vec<(String, Option<String>)>,
     /// DataQuery::$allowCollidingFieldStatements
     allow_colliding_field_statements: bool,
+    /// private bool $useCache (DataList and DataQuery): the query results are cached per data class
+    use_cache: bool,
     /// `$eagerLoadRelationChains`: the longest chains to load
     eager_load_relation_chains: Vec<String>,
     /// `$eagerLoadAllRelations`: every chain and its part chains, with the callback that filters it
@@ -102,7 +104,7 @@ impl std::fmt::Debug for EagerLoadCallback {
 impl DataList {
     /// DataList::create($class) / Class::get()
     pub fn create(class: &str) -> DataList {
-        let mut l = DataList { class: class.to_string(), filters: vec![], sort: vec![], limit: None, stage: None, query_params: vec![], joins: vec![], group_by: vec![], having: vec![], by_query: vec![], unions: vec![], manipulators: vec![], sort_is_default: false, distinct: true, offset: 0, select_from_table: vec![], select_fields: vec![], allow_colliding_field_statements: false, eager_load_relation_chains: vec![], eager_load_all_relations: vec![], raw_order_by: None, with: vec![], queried_columns: None };
+        let mut l = DataList { class: class.to_string(), filters: vec![], sort: vec![], limit: None, stage: None, query_params: vec![], joins: vec![], group_by: vec![], having: vec![], by_query: vec![], unions: vec![], manipulators: vec![], sort_is_default: false, distinct: true, offset: 0, select_from_table: vec![], select_fields: vec![], allow_colliding_field_statements: false, use_cache: false, eager_load_relation_chains: vec![], eager_load_all_relations: vec![], raw_order_by: None, with: vec![], queried_columns: None };
         l.sort = Self::default_sort_of(class);
         l.sort_is_default = true;
         l
@@ -520,6 +522,51 @@ impl DataList {
         self.allow_colliding_field_statements
     }
 
+    /// DataList::reset($class = '') / DataQuery::reset($class): the cached queries of the class and its
+    /// ancestors (superclass queries include records of subclasses), or all of them
+    pub fn reset(class: &str) {
+        if class.is_empty() {
+            SQLSelect::reset("");
+            return;
+        }
+        for c in DataObjectSchema::ancestry(class) {
+            SQLSelect::reset(&c);
+        }
+    }
+
+    /// setUseCache(bool $useCache): cache the query results (SQLSelect::setUseCache with the data class
+    /// as the namespace) until DataList::reset() of the class
+    pub fn set_use_cache(mut self, use_cache: bool) -> DataList {
+        self.use_cache = use_cache;
+        self
+    }
+
+    /// SQLSelect::execute() of this list's query: the rows, through the query cache when it is used
+    fn execute(&self, ds: &DataStore, sql: &str, params: &[PhpValue]) -> Result<Vec<crate::orm::data_object::Record>, OrmError> {
+        Ok(SQLSelect::execute_sql(ds, sql, params, self.use_cache, &self.class)?)
+    }
+
+    /// prepopulateCaches(): the IDs of the list (unsorted unless a limit decides which records those
+    /// are, as on a page of a GridField) handed to the onPrepopulateCaches extensions
+    pub fn prepopulate_caches(&self, ds: &DataStore) -> Result<(), OrmError> {
+        let list = if self.limit.is_some() || self.offset > 0 { self.clone() } else { self.clone().sort_string(None)? };
+        let ids: Vec<i64> = list.column(ds, "ID")?.iter().map(PhpValue::to_int).collect();
+        let hooks = PREPOPULATE_CACHES_HOOKS.with(|h| h.borrow().clone());
+        for hook in hooks {
+            hook(ds, &self.class, &ids)?;
+        }
+        Ok(())
+    }
+
+    /// newObject($initialFields = null): a new record of the data class with the fields set
+    pub fn new_object(&self, ds: &DataStore, initial_fields: &[(String, PhpValue)]) -> DataObject {
+        let mut o = DataObject::create(ds, &self.class);
+        for (k, v) in initial_fields {
+            o.set_field(k, v.clone());
+        }
+        o
+    }
+
     /// DataQuery::getCacheKey(): the cache key of the finalised query
     pub fn get_cache_key(&self, ds: &DataStore) -> Result<String, OrmError> {
         Ok(self.data_query(None, ds.get_stage())?.get_cache_key(None, &[]))
@@ -529,14 +576,14 @@ impl DataList {
     pub fn first_row(&self, ds: &DataStore) -> Result<Option<crate::orm::data_object::Record>, OrmError> {
         let q = self.data_query(None, ds.get_stage())?.first_row();
         let (sql, params) = q.sql();
-        Ok(ds.prepared(&sql, &params)?.into_iter().next())
+        Ok(self.execute(ds, &sql, &params)?.into_iter().next())
     }
 
     /// DataQuery::lastRow(): the last row of the finalised query, executed
     pub fn last_row(&self, ds: &DataStore) -> Result<Option<crate::orm::data_object::Record>, OrmError> {
         let q = self.data_query(None, ds.get_stage())?.last_row(ds).map_err(OrmError::db)?;
         let (sql, params) = q.sql();
-        Ok(ds.prepared(&sql, &params)?.into_iter().next())
+        Ok(self.execute(ds, &sql, &params)?.into_iter().next())
     }
 
     /// DataQuery::getQueryParam()
@@ -691,7 +738,7 @@ impl DataList {
     pub fn aggregate(&self, ds: &DataStore, expression: &str) -> Result<PhpValue, OrmError> {
         let stage = self.stage.unwrap_or(ds.get_stage());
         let (sql, params) = self.data_query(None, stage)?.aggregate(expression, None).sql();
-        let rows = ds.prepared(&sql, &params)?;
+        let rows = self.execute(ds, &sql, &params)?;
         Ok(rows.into_iter().next().and_then(|r| r.into_iter().next()).map(|(_, v)| v).unwrap_or(PhpValue::Null))
     }
 
@@ -735,7 +782,7 @@ impl DataList {
             statement.set_group_by(vec![]);
         }
         let (sql, params) = statement.sql();
-        let rows = ds.prepared(&format!("SELECT 1 WHERE EXISTS ({sql})"), &params)?;
+        let rows = self.execute(ds, &format!("SELECT 1 WHERE EXISTS ({sql})"), &params)?;
         Ok(rows.into_iter().next().and_then(|r| r.into_iter().next()).is_some_and(|(_, v)| v.to_int() == 1))
     }
 
@@ -1407,7 +1454,7 @@ impl DataList {
     /// getFinalisedQuery() without the eager loading: the rows of the list
     pub fn rows(&self, ds: &DataStore) -> Result<Vec<crate::orm::data_object::Record>, OrmError> {
         let (sql, params) = self.finalised_sql(None, ds.get_stage())?;
-        let mut rows = ds.prepared(&sql, &params)?;
+        let mut rows = self.execute(ds, &sql, &params)?;
         self.load_lazy_fields(ds, &mut rows)?;
         Ok(rows)
     }
@@ -1556,7 +1603,7 @@ impl DataList {
             let base = DataObjectSchema::stage_table(&DataObjectSchema::base_data_class(&self.class), stage);
             self.sql(Some(&format!("\"{base}\".\"ID\"{order}")), stage)
         };
-        let rows = ds.prepared(&sql, &params)?;
+        let rows = self.execute(ds, &sql, &params)?;
         if sorted_query {
             return Ok(rows.iter().filter_map(|r| r.iter().find(|(k, _)| k == "ID")).map(|(_, v)| v.to_int()).collect());
         }
@@ -1591,7 +1638,7 @@ impl DataList {
             let order: String = self.sort.iter().filter(|(f, _)| f != col_name).map(|(f, _)| format!(", {}", self.field_column(f, stage))).collect();
             self.sql(Some(&format!("{field} AS \"_\"{order}")), stage)
         };
-        let rows = ds.prepared(&sql, &params)?;
+        let rows = self.execute(ds, &sql, &params)?;
         // the selected column "_" (a manipulator's columns come before it)
         Ok(rows.into_iter().filter_map(|r| r.into_iter().find(|(k, _)| k == "_")).map(|(_, v)| v).collect())
     }
@@ -1664,16 +1711,34 @@ impl DataList {
         let (sql, params) = if self.uses_query() {
             // DataQuery::count(): SQLSelect::count() of the finalised query, DISTINCT when joined
             let base = DataObjectSchema::table_name(&DataObjectSchema::base_data_class(&self.class));
-            let q = self.data_query(None, stage)?;
+            let mut q = self.data_query(None, stage)?;
+            q.set_use_cache(self.use_cache, &self.class);
             let quoted = format!("\"{base}\".\"ID\"");
             let column = if q.get_from_aliases().len() == 1 { quoted } else { format!("DISTINCT {quoted}") };
             return q.count(ds, Some(&column)).map_err(OrmError::from);
         } else {
             self.sql(Some(&format!("\"{base}\".\"ID\"")), stage)
         };
-        let rows = ds.prepared(&format!("SELECT COUNT(*) FROM ({sql}) AS c"), &params)?;
+        let rows = self.execute(ds, &format!("SELECT COUNT(*) FROM ({sql}) AS c"), &params)?;
         Ok(rows.first().and_then(|r| r.first()).map(|(_, v)| v.to_int()).unwrap_or(0))
     }
+}
+
+/// A DataList extension's onPrepopulateCaches($ids): (data class, IDs)
+pub type PrepopulateCachesHook = fn(&DataStore, &str, &[i64]) -> Result<(), OrmError>;
+
+thread_local! {
+    static PREPOPULATE_CACHES_HOOKS: std::cell::RefCell<Vec<PrepopulateCachesHook>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Register a DataList extension's onPrepopulateCaches() (e.g. Versioned's DataListExtension)
+pub fn register_prepopulate_caches_hook(hook: PrepopulateCachesHook) {
+    PREPOPULATE_CACHES_HOOKS.with(|h| {
+        let mut h = h.borrow_mut();
+        if !h.iter().any(|x| *x as usize == hook as usize) {
+            h.push(hook);
+        }
+    });
 }
 
 static COLLISION_TABLE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| regex::Regex::new(r#"^"([^"]+)"\."#).unwrap());

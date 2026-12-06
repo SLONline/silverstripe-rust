@@ -127,6 +127,8 @@ thread_local! {
 pub fn register() {
     use framework::orm::data_object_schema::{register_class, register_extension};
     register_extension(CLASS, &VERSIONED);
+    // _config/versionedcache.yml: DataList extensions: [DataListExtension]
+    framework::orm::data_list::register_prepopulate_caches_hook(crate::extensions::data_list_extension::DataListExtension::on_prepopulate_caches);
     register_class(&crate::change_set::SPEC, &crate::change_set::HOOKS);
     register_class(&crate::change_set_item::SPEC, &crate::change_set_item::HOOKS);
     framework::forms::form_scaffolder::register_field_labels(crate::change_set::CLASS, change_set_field_labels);

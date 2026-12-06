@@ -606,6 +606,11 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                     };
                     out.push_str(&format!("{cmd} {rest} -> {res}\n"));
                 }
+                "flushCache" => {
+                    // `flushCache Class`: singleton(Class)->flushCache() (DataObject: all the caches)
+                    DataObject::create(ds, rest).flush_cache(ds, true);
+                    out.push_str(&format!("{cmd} {rest}\n"));
+                }
                 "dbQuery" => {
                     use framework::orm::connect::database_exception::{DatabaseException, DUPLICATE_ENTRY_EXCEPTION};
                     let res = match ds.prepared(rest, &[]) {
@@ -645,6 +650,7 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                                 let (e, al) = a[1].split_once('|').map(|(e, al)| (e, Some(al))).unwrap_or((a[1], None));
                                 l.select_field(&e.replace('~', " "), al.filter(|x| !x.is_empty()))
                             }
+                            "useCache" => l.set_use_cache(true),
                             "allowColliding" => l.set_allow_colliding_field_statements(true),
                             "selectFromTable" => {
                                 let (t, f) = a[1].split_once('|').unwrap_or((a[1], ""));
