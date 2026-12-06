@@ -443,6 +443,20 @@ impl Redis {
         Ok(())
     }
 
+    /// redis_sock_server_open() without the exception of redis_sock_get(): connected, AUTH, SELECT
+    pub(crate) fn server_open(&mut self) -> Res<()> {
+        if self.status == Status::Failed {
+            return Err(Exception::redis("Redis server went away"));
+        }
+        if self.conn.is_none() {
+            self.sock_connect()?;
+        }
+        match self.prepare()? {
+            Ok(()) => Ok(()),
+            Err(e) => Err(Exception::redis(cstr(&e))),
+        }
+    }
+
     /// the socket only: AUTH and SELECT follow before the first command ([`Redis::prepare`])
     pub(crate) fn open_socket(&mut self) -> Res<()> {
         self.sock_connect()

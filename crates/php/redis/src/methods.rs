@@ -12,7 +12,7 @@ use crate::zval::{atof, atol, fmt_g17, numeric_string, Key, Number, PhpArray, Zv
 
 /// a parameter of a method's signature
 #[derive(Clone, Debug)]
-struct Param {
+pub(crate) struct Param {
     ty: String,
     name: String,
     by_ref: bool,
@@ -21,8 +21,8 @@ struct Param {
 }
 
 #[derive(Clone, Debug)]
-struct Sig {
-    name: String,
+pub(crate) struct Sig {
+    pub(crate) name: String,
     params: Vec<Param>,
 }
 
@@ -30,11 +30,23 @@ fn json_default(s: &str) -> Zval {
     crate::serial::json_decode(s.as_bytes()).unwrap_or(Zval::Null)
 }
 
-fn signatures() -> &'static Vec<Sig> {
-    static SIGS: OnceLock<Vec<Sig>> = OnceLock::new();
-    SIGS.get_or_init(|| {
-        include_str!("signatures.txt")
-            .lines()
+/// the method signatures of a class (ReflectionClass of phpredis 6.1: signatures*.txt)
+fn signatures_of(class: &str) -> &'static Vec<Sig> {
+    static REDIS: OnceLock<Vec<Sig>> = OnceLock::new();
+    static SENTINEL: OnceLock<Vec<Sig>> = OnceLock::new();
+    static ARRAY: OnceLock<Vec<Sig>> = OnceLock::new();
+    static CLUSTER: OnceLock<Vec<Sig>> = OnceLock::new();
+    match class {
+        "RedisSentinel" => SENTINEL.get_or_init(|| parse_signatures(include_str!("signatures-sentinel.txt"))),
+        "RedisArray" => ARRAY.get_or_init(|| parse_signatures(include_str!("signatures-array.txt"))),
+        "RedisCluster" => CLUSTER.get_or_init(|| parse_signatures(include_str!("signatures-cluster.txt"))),
+        _ => REDIS.get_or_init(|| parse_signatures(include_str!("signatures.txt"))),
+    }
+}
+
+fn parse_signatures(text: &str) -> Vec<Sig> {
+    {
+        text.lines()
             .filter(|l| !l.is_empty())
             .map(|l| {
                 let (name, rest) = l.split_once('(').unwrap();
@@ -59,11 +71,48 @@ fn signatures() -> &'static Vec<Sig> {
                 Sig { name: name.to_string(), params }
             })
             .collect()
-    })
+    }
 }
 
 fn type_error(method: &str, i: usize, p: &Param, v: &Zval) -> Exception {
-    Exception { class: "TypeError", message: format!("Redis::{method}(): Argument #{} (${}) must be of type {}, {} given", i + 1, p.name, p.ty, v.type_name()) }
+    Exception { class: "TypeError", message: format!("{method}(): Argument #{} (${}) must be of type {}, {} given", i + 1, p.name, p.ty, v.type_name()) }
+}
+
+/// the arguments of `$object->$name(...$args)` checked against the signature of the method of
+/// `class` (ArgumentCountError, TypeError, coercion, defaults): the method's declared name and the
+/// arguments; an unknown method is an Error
+pub(crate) fn check_args(class: &str, name: &str, args: &[Zval]) -> Res<(Sig, Args)> {
+    let sig = signatures_of(class).iter().find(|s| s.name.eq_ignore_ascii_case(name)).ok_or_else(|| Exception { class: "Error", message: format!("Call to undefined method {class}::{name}()") })?.clone();
+    let required = sig.params.iter().filter(|p| p.default.is_none() && !p.variadic).count();
+    let max = if sig.params.last().is_some_and(|p| p.variadic) { usize::MAX } else { sig.params.len() };
+    if args.len() < required || args.len() > max {
+        let what = if max == usize::MAX || args.len() < required && required != max { "at least" } else if required == max { "exactly" } else { "at most" };
+        let n = if args.len() < required { required } else { max };
+        return Err(Exception { class: "ArgumentCountError", message: format!("{class}::{}() expects {what} {n} argument{}, {} given", sig.name, if n == 1 { "" } else { "s" }, args.len()) });
+    }
+    let argc = args.len();
+    let full = format!("{class}::{}", sig.name);
+    let mut coerced = vec![];
+    for (i, v) in args.iter().enumerate() {
+        let p = &sig.params[i.min(sig.params.len() - 1)];
+        coerced.push(coerce(&full, i, p, v.clone())?);
+    }
+    for p in sig.params.iter().skip(argc) {
+        if p.variadic {
+            break;
+        }
+        coerced.push(p.default.clone().unwrap_or(Zval::Null));
+    }
+    Ok((sig, Args { v: coerced, argc }))
+}
+
+/// the by-reference arguments (the SCAN iterators) back into the caller's arguments
+pub(crate) fn write_back(sig: &Sig, a: &Args, args: &mut [Zval]) {
+    for (i, p) in sig.params.iter().enumerate() {
+        if p.by_ref && i < args.len() {
+            args[i] = a.v[i].clone();
+        }
+    }
 }
 
 /// the parameter coercion of PHP's internal functions in coercive typing mode
@@ -163,6 +212,9 @@ pub(crate) enum Custom {
     Reset,
     /// PING: a variant reply whose status is true even with OPT_REPLY_LITERAL
     Ping,
+    /// sentinel_mbulk_reply_zipped_assoc: a multi-bulk of zipped multi-bulks (an error reply is kept
+    /// as the last error, without an exception)
+    SentinelAssoc,
 }
 
 impl Redis {
@@ -170,34 +222,9 @@ impl Redis {
     /// arguments (the SCAN iterators) are updated in `args`; warnings are in `self.warnings`
     pub fn call_method(&mut self, name: &str, args: &mut Vec<Zval>) -> Res<Zval> {
         self.warnings.clear();
-        let sig = signatures().iter().find(|s| s.name.eq_ignore_ascii_case(name)).ok_or_else(|| Exception { class: "Error", message: format!("Call to undefined method Redis::{name}()") })?.clone();
-        let required = sig.params.iter().filter(|p| p.default.is_none() && !p.variadic).count();
-        let max = if sig.params.last().is_some_and(|p| p.variadic) { usize::MAX } else { sig.params.len() };
-        if args.len() < required || args.len() > max {
-            let what = if max == usize::MAX || args.len() < required && required != max { "at least" } else if required == max { "exactly" } else { "at most" };
-            let n = if args.len() < required { required } else { max };
-            return Err(Exception { class: "ArgumentCountError", message: format!("Redis::{}() expects {what} {n} argument{}, {} given", sig.name, if n == 1 { "" } else { "s" }, args.len()) });
-        }
-        let argc = args.len();
-        let mut coerced = vec![];
-        for (i, v) in args.iter().enumerate() {
-            let p = &sig.params[i.min(sig.params.len() - 1)];
-            coerced.push(coerce(&sig.name, i, p, v.clone())?);
-        }
-        for p in sig.params.iter().skip(argc) {
-            if p.variadic {
-                break;
-            }
-            coerced.push(p.default.clone().unwrap_or(Zval::Null));
-        }
-        let mut a = Args { v: coerced, argc };
+        let (sig, mut a) = check_args("Redis", name, args)?;
         let out = self.dispatch(&sig.name, &mut a);
-        // by-reference parameters
-        for (i, p) in sig.params.iter().enumerate() {
-            if p.by_ref && i < args.len() {
-                args[i] = a.v[i].clone();
-            }
-        }
+        write_back(&sig, &a, args);
         out
     }
 
@@ -526,6 +553,20 @@ impl Redis {
                 Zval::Arr(out)
             }
             Custom::Ping => self.read_variant(false)?,
+            Custom::SentinelAssoc => {
+                let line = self.gets()?;
+                if line.first() != Some(&b'*') {
+                    if line.first() == Some(&b'-') {
+                        self.set_err(&line[1..]);
+                    }
+                    return Ok(Zval::Bool(false));
+                }
+                let mut out = PhpArray::new();
+                for _ in 0..atol(&line[1..]).max(0) {
+                    out.push(self.apply(&H::Zipped(false, Decode::None))?);
+                }
+                Zval::Arr(out)
+            }
             Custom::Reset => {
                 let r = self.sock_read()?;
                 let ok = matches!(r, Some(ref r) if r.as_slice() == b"+RESET");
@@ -2263,72 +2304,105 @@ impl Redis {
 
     fn construct(&mut self, options: &Zval) -> Res<Zval> {
         if let Zval::Arr(o) = options {
-            let get = |k: &str| o.get_str(k).cloned();
-            if let Some(v) = get("connectTimeout") {
-                self.timeout = v.to_double();
-            }
-            if let Some(v) = get("readTimeout") {
-                self.read_timeout = v.to_double();
-            }
-            if let Some(v) = get("auth") {
-                self.auth = Some(v);
-            }
-            for (k, _) in o.iter() {
-                let k = k.to_bytes();
-                let known = [&b"host"[..], b"port", b"connectTimeout", b"readTimeout", b"persistent", b"retryInterval", b"ssl", b"auth", b"backoff"];
-                if !known.iter().any(|x| k.eq_ignore_ascii_case(x)) {
-                    self.warn(format!("Redis::__construct(): Skip unknown option '{}'", String::from_utf8_lossy(&k)));
-                }
-            }
-            if let Some(v) = get("persistent") {
-                self.persistent = v.truthy();
-                if let Zval::Str(id) = v {
-                    self.persistent_id = Some(String::from_utf8_lossy(&id).into_owned());
-                }
-            }
-            if let Some(Zval::Arr(ssl)) = get("ssl") {
-                self.ssl = Some(ssl.iter().map(|(k, v)| (String::from_utf8_lossy(&k.to_bytes()).into_owned(), if matches!(v, Zval::Bool(true)) { "1".into() } else { v.to_string_lossy() })).collect());
-            }
-            if let Some(v) = get("backoff") {
-                // redis_sock_set_backoff(): base and cap in milliseconds; the keys before a bad
-                // value stay set
-                let ok = match &v {
-                    Zval::Arr(b) => {
-                        let mut ok = true;
-                        for (k, x) in b.iter() {
-                            let Key::Str(k) = k else { continue };
-                            let n = x.to_long();
-                            match k.as_slice() {
-                                b"algorithm" if (0..crate::pool::BACKOFF_ALGORITHMS).contains(&n) => self.backoff.algorithm = n,
-                                b"base" if n >= 0 => self.backoff.base = (n as u64).wrapping_mul(1000),
-                                b"cap" if n >= 0 => self.backoff.cap = (n as u64).wrapping_mul(1000),
-                                b"algorithm" | b"base" | b"cap" => {
-                                    ok = false;
-                                    break;
-                                }
-                                k => self.warn(format!("Redis::__construct(): Skip unknown backoff option '{}'", String::from_utf8_lossy(k))),
-                            }
-                        }
-                        ok
-                    }
-                    _ => false,
-                };
-                if !ok {
-                    return Err(Exception { class: "ValueError", message: "Invalid backoff options".into() });
-                }
-            }
-            // the socket is created, not connected: the first command connects it
-            if let (Some(h), Some(p)) = (get("host"), get("port")) {
-                self.host = h.to_string_lossy();
-                self.port = p.to_long() as u16;
-                self.has_sock = true;
-            } else if let Some(h) = get("host") {
-                self.host = h.to_string_lossy();
-                self.port = 6379;
-                self.has_sock = true;
-            }
+            self.configure("Redis", o)?;
         }
         Ok(Zval::Null)
+    }
+
+    /// redis_sock_configure(): the options of `new Redis($options)` / `new RedisSentinel($options)` in
+    /// their order (the keys case-insensitive); a bad value is a ValueError and stops there, an
+    /// unknown key a warning. The socket is not connected.
+    pub(crate) fn configure(&mut self, class: &str, o: &PhpArray) -> Res<()> {
+        let value_error = |m: &str| Exception { class: "ValueError", message: m.into() };
+        for (k, v) in o.iter() {
+            let Key::Str(k) = k else { continue };
+            let key = String::from_utf8_lossy(k).to_ascii_lowercase();
+            match key.as_str() {
+                "host" => {
+                    let Zval::Str(h) = v else { return Err(value_error("Invalid host")) };
+                    self.host = String::from_utf8_lossy(h).into_owned();
+                    if !self.has_sock {
+                        self.port = if self.sentinel { 26379 } else { 6379 };
+                    }
+                    self.has_sock = true;
+                }
+                "port" => {
+                    let Zval::Long(p) = v else { return Err(value_error("Invalid port")) };
+                    if !self.has_sock {
+                        self.host = "127.0.0.1".into();
+                    }
+                    self.port = *p as u16;
+                    self.has_sock = true;
+                }
+                "connecttimeout" => {
+                    if !matches!(v, Zval::Long(_) | Zval::Double(_)) {
+                        return Err(value_error("Invalid connect timeout"));
+                    }
+                    self.timeout = v.to_double();
+                }
+                "readtimeout" => {
+                    if !matches!(v, Zval::Long(_) | Zval::Double(_)) {
+                        return Err(value_error("Invalid read timeout"));
+                    }
+                    self.read_timeout = v.to_double();
+                }
+                "persistent" => {
+                    if let Zval::Str(id) = v {
+                        self.persistent_id = Some(String::from_utf8_lossy(id).into_owned());
+                        self.persistent = true;
+                    } else {
+                        self.persistent = v.truthy();
+                    }
+                }
+                "retryinterval" => {
+                    if !matches!(v, Zval::Long(_) | Zval::Double(_)) {
+                        return Err(value_error("Invalid retry interval"));
+                    }
+                    // kept as given (redis_sock_create() scales connect()'s value only)
+                    self.retry_interval = v.to_long() as u64;
+                }
+                "ssl" => {
+                    let Zval::Arr(ssl) = v else { return Err(value_error("Invalid SSL context options")) };
+                    self.ssl = Some(ssl.iter().map(|(k, v)| (String::from_utf8_lossy(&k.to_bytes()).into_owned(), if matches!(v, Zval::Bool(true)) { "1".into() } else { v.to_string_lossy() })).collect());
+                }
+                "auth" => {
+                    if !matches!(v, Zval::Str(_) | Zval::Arr(_)) {
+                        return Err(value_error("Invalid auth credentials"));
+                    }
+                    self.auth = Some(v.clone());
+                }
+                "backoff" => {
+                    // redis_sock_set_backoff(): base and cap in milliseconds; the keys before a bad
+                    // value stay set
+                    let ok = match v {
+                        Zval::Arr(b) => {
+                            let mut ok = true;
+                            for (k, x) in b.iter() {
+                                let Key::Str(k) = k else { continue };
+                                let n = x.to_long();
+                                match k.as_slice() {
+                                    b"algorithm" if (0..crate::pool::BACKOFF_ALGORITHMS).contains(&n) => self.backoff.algorithm = n,
+                                    b"base" if n >= 0 => self.backoff.base = (n as u64).wrapping_mul(1000),
+                                    b"cap" if n >= 0 => self.backoff.cap = (n as u64).wrapping_mul(1000),
+                                    b"algorithm" | b"base" | b"cap" => {
+                                        ok = false;
+                                        break;
+                                    }
+                                    k => self.warn(format!("{class}::__construct(): Skip unknown backoff option '{}'", String::from_utf8_lossy(k))),
+                                }
+                            }
+                            ok
+                        }
+                        _ => false,
+                    };
+                    if !ok {
+                        return Err(value_error("Invalid backoff options"));
+                    }
+                }
+                _ => self.warn(format!("{class}::__construct(): Skip unknown option '{}'", String::from_utf8_lossy(k))),
+            }
+        }
+        Ok(())
     }
 
     fn connect_method(&mut self, a: &Args, persistent: bool) -> Res<Zval> {

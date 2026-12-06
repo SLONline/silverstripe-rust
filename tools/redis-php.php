@@ -10,11 +10,12 @@
 // later call use a new connected \Redis (so that a reply the method does not expect cannot affect the
 // next one); `$PORT` in arguments is the fake server's port; `#` comments.
 // Connection tests: `@ini NAME VALUE` sets a redis.* ini setting; `@fake CMD ARG…` sends a control
-// command to the fake server (FAKE.KILL, FAKE.LISTEN …); `$PORT2` (the port + 100) is a second port
+// command to the fake server (FAKE.KILL, FAKE.LISTEN …); `$PORT2` and `$PORT3` (the port + 100, + 200) are more ports
 // the fake server can listen on; `@use NAME` makes the calls go to the \Redis named NAME (a new one,
 // not connected, the first time; the first one is "default"); `@free` destroys the current \Redis
 // (its destructor runs: a pconnect() connection goes back to the pool) and puts a new one in its
-// place; `@sleep MS` waits; `@timing` adds the time of each call in tenths of a second (" t=N").
+// place; `@new CLASS [json args]` makes `new CLASS(...args)` (RedisSentinel, RedisArray …);
+// `@sleep MS` waits; `@timing` adds the time of each call in tenths of a second (" t=N").
 [, $port, $file] = $argv;
 
 function esc(string $s): string
@@ -90,6 +91,7 @@ $timing = false;
 $instances = [];
 $current = 'default';
 $port2 = (string)((int)$port + 100);
+$port3 = (string)((int)$port + 200);
 $byRef = ['scan' => 0, 'hscan' => 1, 'sscan' => 1, 'zscan' => 1];
 foreach (file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
     $line = trim($line);
@@ -113,7 +115,7 @@ foreach (file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
         continue;
     }
     if (str_starts_with($line, '@fake ')) {
-        control($control, ...explode(' ', str_replace(['$PORT2', '$PORT'], [$port2, $port], substr($line, 6))));
+        control($control, ...explode(' ', str_replace(['$PORT3', '$PORT2', '$PORT'], [$port3, $port2, $port], substr($line, 6))));
         continue;
     }
     if (str_starts_with($line, '@sleep ')) {
@@ -151,13 +153,30 @@ foreach (file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
         $lastError = null;
         continue;
     }
+    if (str_starts_with($line, '@new ')) {
+        [, $class, $json] = array_pad(explode(' ', str_replace(['$PORT3', '$PORT2', '$PORT'], [$port3, $port2, $port], $line), 3), 3, '[]');
+        $warnings = [];
+        $out = '';
+        try {
+            $redis = new $class(...json_decode($json, true));
+        } catch (Throwable $e) {
+            $redis = new Redis();
+            $out = ' EXC(' . get_class($e) . '): ' . $e->getMessage();
+        }
+        foreach ($warnings as $w) {
+            $out .= ' warning=' . d($w);
+        }
+        $lastError = null;
+        echo "$no @new$out\n";
+        continue;
+    }
     if ($line === '@new') {
         $redis = new Redis();
         $lastError = null;
         echo "$no @new\n";
         continue;
     }
-    [$method, $json] = array_pad(explode(' ', str_replace(['$PORT2', '$PORT'], [$port2, $port], $line), 2), 2, '[]');
+    [$method, $json] = array_pad(explode(' ', str_replace(['$PORT3', '$PORT2', '$PORT'], [$port3, $port2, $port], $line), 2), 2, '[]');
     $args = json_decode($json, true);
     if (!is_array($args)) {
         echo "$no $method BAD ARGS\n";

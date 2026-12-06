@@ -8,7 +8,7 @@ use std::net::TcpStream;
 
 use php_redis::serial::json_decode;
 use php_redis::zval::Zval;
-use php_redis::Redis;
+use php_redis::{Object, Redis};
 
 fn unescape(s: &str) -> Vec<u8> {
     let b = s.as_bytes();
@@ -53,13 +53,13 @@ impl Control {
     }
 }
 
-fn connect(port: &str) -> Redis {
+fn connect(port: &str) -> Object {
     let mut r = Redis::new();
     let mut args = vec![Zval::str("127.0.0.1"), Zval::Long(port.parse().unwrap()), Zval::Long(0), Zval::Null, Zval::Long(0), Zval::Double(0.3)];
     if let Err(e) = r.call_method("connect", &mut args) {
         eprintln!("connect: {}", e.message);
     }
-    r
+    Object::Redis(Box::new(r))
 }
 
 fn main() {
@@ -71,9 +71,10 @@ fn main() {
     let mut last_error = Zval::Null;
     let mut fresh = false;
     let mut timing = false;
-    let mut instances: std::collections::HashMap<String, Redis> = std::collections::HashMap::new();
+    let mut instances: std::collections::HashMap<String, Object> = std::collections::HashMap::new();
     let mut current = "default".to_string();
     let port2 = (port.parse::<u16>().unwrap() + 100).to_string();
+    let port3 = (port.parse::<u16>().unwrap() + 200).to_string();
     let by_ref = |m: &str| match m {
         "scan" => Some(0),
         "hscan" | "sscan" | "zscan" => Some(1),
@@ -108,7 +109,7 @@ fn main() {
             continue;
         }
         if let Some(r) = line.strip_prefix("@fake ") {
-            let r = r.replace("$PORT2", &port2).replace("$PORT", port);
+            let r = r.replace("$PORT3", &port3).replace("$PORT2", &port2).replace("$PORT", port);
             let args: Vec<&[u8]> = r.split(' ').map(|a| a.as_bytes()).collect();
             control.send(&args);
             continue;
@@ -122,14 +123,14 @@ fn main() {
             continue;
         }
         if let Some(name) = line.strip_prefix("@use ") {
-            let next = instances.remove(name).unwrap_or_default();
+            let next = instances.remove(name).unwrap_or_else(|| Object::Redis(Box::default()));
             instances.insert(std::mem::replace(&mut current, name.to_string()), std::mem::replace(&mut redis, next));
             last_error = Zval::Null;
             writeln!(out, "{no} @use").unwrap();
             continue;
         }
         if line == "@free" {
-            redis = Redis::new();
+            redis = Object::Redis(Box::default());
             last_error = Zval::Null;
             writeln!(out, "{no} @free").unwrap();
             continue;
@@ -143,13 +144,37 @@ fn main() {
             last_error = Zval::Null;
             continue;
         }
+        if let Some(r) = line.strip_prefix("@new ") {
+            let r = r.replace("$PORT3", &port3).replace("$PORT2", &port2).replace("$PORT", port);
+            let (class, json) = r.split_once(' ').unwrap_or((&r, "[]"));
+            let args: Vec<Zval> = match json_decode(json.as_bytes()) {
+                Some(Zval::Arr(a)) => a.into_values().collect(),
+                _ => vec![],
+            };
+            let mut res = String::new();
+            match Object::construct(class, &args) {
+                Ok((o, warnings)) => {
+                    redis = o;
+                    for w in warnings {
+                        res.push_str(&format!(" warning={}", Zval::str(w.as_bytes()).dump()));
+                    }
+                }
+                Err(e) => {
+                    redis = Object::Redis(Box::default());
+                    res = format!(" EXC({}): {}", e.class, e.message);
+                }
+            }
+            last_error = Zval::Null;
+            writeln!(out, "{no} @new{res}").unwrap();
+            continue;
+        }
         if line == "@new" {
-            redis = Redis::new();
+            redis = Object::Redis(Box::default());
             last_error = Zval::Null;
             writeln!(out, "{no} @new").unwrap();
             continue;
         }
-        let line = line.replace("$PORT2", &port2).replace("$PORT", port);
+        let line = line.replace("$PORT3", &port3).replace("$PORT2", &port2).replace("$PORT", port);
         let (method, json) = line.split_once(' ').unwrap_or((&line, "[]"));
         let mut args: Vec<Zval> = match json_decode(json.as_bytes()) {
             Some(Zval::Arr(a)) => a.into_values().collect(),
@@ -176,7 +201,7 @@ fn main() {
         {
             res.push_str(&format!(" ref={}", args[i].dump()));
         }
-        let warnings = std::mem::take(&mut redis.warnings);
+        let warnings = redis.take_warnings();
         let err = redis.call_method("getLastError", &mut vec![]).unwrap_or(Zval::Null);
         if err != last_error {
             res.push_str(&format!(" err={}", err.dump()));

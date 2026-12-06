@@ -16,10 +16,10 @@ CLIENT, COMMAND, SLOWLOG, ROLE, WAIT ...). "DEBUG DUMP" returns the items of the
 Test control (not logged): "FAKE.NEXT <resp>" queues a raw RESP reply that the next data command returns
 instead of its own (in the order queued, for any connection); "FAKE.CASE <n>" writes a marker {"case": n}
 to the logs; "FAKE.CLEAR" empties the queue; "FAKE.RESET" flushes all databases and the queue.
-Connection tests: "FAKE.CONNLOG 1|0" logs every accepted connection ({"connect": port, "conn": n}) while
-on; "FAKE.KILL" closes every client connection but the control connections (the ones that sent FAKE.*);
-"FAKE.LISTEN PORT [DELAY_MS]" starts listening on another port (after DELAY_MS, connections are refused
-until then), "FAKE.UNLISTEN PORT" stops listening there and closes its connections.
+Connection tests: "FAKE.CONNLOG 1|0" logs every connection ({"connect": port, "conn": n}, before its first
+command, so that the log does not depend on when the server accepts it) while on; "FAKE.KILL" closes every client connection but the control connections (the ones that sent FAKE.*);
+"FAKE.LISTEN PORT [DELAY_MS]" starts listening on another port with its own databases (after DELAY_MS,
+connections are refused until then), "FAKE.UNLISTEN PORT" stops listening there and closes its connections.
 --log: one JSON line per command (port, db, the first three arguments); --log-full: every argument and
 the connection number.
 --tls: the connections are TLS with the certificate CERT and its key KEY.
@@ -264,8 +264,7 @@ class Handler(socketserver.StreamRequestHandler):
         c = Conn(port)
         with lock:
             open_conns[c.id] = (self.request, c)
-            if connlog[0]:
-                log({'connect': port}, {'connect': port, 'conn': c.id})
+        logged = False
         try:
             while True:
                 cmd = self.read_command()
@@ -276,6 +275,9 @@ class Handler(socketserver.StreamRequestHandler):
                     c.control = True
                     self.wfile.write(self.fake(name, cmd))
                     continue
+                if connlog[0] and not logged:
+                    log({'connect': port}, {'connect': port, 'conn': c.id})
+                logged = True
                 log({'port': port, 'db': c.db_index, 'cmd': [x.decode('latin1') for x in cmd[:3]]},
                     {'conn': c.id, 'cmd': [x.decode('latin1') for x in cmd]})
                 out = self.dispatch(c, name, cmd)
@@ -308,7 +310,7 @@ class Handler(socketserver.StreamRequestHandler):
             elif name == 'FAKE.LISTEN':
                 p, delay = int(cmd[1]), (int(cmd[2]) if len(cmd) > 2 else 0) / 1000
                 def start():
-                    srv = Server(('127.0.0.1', p), self.server.dbs)
+                    srv = Server(('127.0.0.1', p))
                     extra_servers[p] = srv
                     threading.Thread(target=srv.serve_forever, daemon=True).start()
                 if delay:
@@ -352,12 +354,32 @@ class Handler(socketserver.StreamRequestHandler):
             c.asking = True
             return b'+OK\r\n'
         if name == 'SENTINEL' and '--sentinel' in opts:
-            sub = cmd[1].lower().decode()
+            sub = cmd[1].lower().decode() if len(cmd) > 1 else ''
+            master, addr = opts['--sentinel']
+            h, p = addr.rsplit(':', 1)
+            known = len(cmd) > 2 and cmd[2].decode('latin1') == master
+            info = lambda name, ip, port, flags: arr([bulk(x) for x in (b'name', name, b'ip', ip, b'port', port, b'flags', flags, b'num-other-sentinels', b'0')])
             if sub == 'get-master-addr-by-name':
-                master, addr = opts['--sentinel']
-                h, p = addr.rsplit(':', 1)
-                return arr([bulk(h.encode()), bulk(p.encode())]) if cmd[2].decode() == master else b'*-1\r\n'
-            return b'*0\r\n'
+                return arr([bulk(h.encode()), bulk(p.encode())]) if known else b'*-1\r\n'
+            if sub == 'master':
+                return info(master.encode(), h.encode(), p.encode(), b'master') if known else b'-ERR No such master with that name\r\n'
+            if sub == 'masters':
+                return arr([info(master.encode(), h.encode(), p.encode(), b'master')])
+            if sub in ('slaves', 'replicas', 'sentinels'):
+                if not known:
+                    return b'-ERR No such master with that name\r\n'
+                return arr([info(b'127.0.0.1:26380', b'127.0.0.1', b'26380', b'sentinel')]) if sub == 'sentinels' else b'*0\r\n'
+            if sub == 'ckquorum':
+                return b'+OK 1 usable Sentinels. Quorum and failover authorization can be reached\r\n' if known else b'-ERR No such master with that name\r\n'
+            if sub == 'failover':
+                return b'-NOGOODSLAVE No suitable replica to promote\r\n' if known else b'-ERR No such master with that name\r\n'
+            if sub == 'flushconfig':
+                return b'+OK\r\n'
+            if sub == 'myid':
+                return bulk(b'0123456789abcdef0123456789abcdef01234567')
+            if sub == 'reset':
+                return b':%d\r\n' % (1 if fnmatch.fnmatchcase(master, cmd[2].decode('latin1')) else 0)
+            return b"-ERR Unknown sentinel subcommand '%s'\r\n" % cmd[1]
         if '--sentinel' in opts and name not in ('AUTH', 'PING', 'INFO', 'CLIENT', 'HELLO', 'QUIT', 'ROLE'):
             return b"-ERR unknown command '%s'\r\n" % cmd[0]
         if name == 'CLUSTER' and cluster:
