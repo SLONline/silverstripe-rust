@@ -1,0 +1,1050 @@
+# Semantic cases for tools/redis-compare.sh: method calls of \Redis on one connection against
+# tools/fake-servers/redis.py (which keeps the data), compared between phpredis 6.1 and the Rust port.
+# Format: see tools/redis-php.php. Constants: OPT_SERIALIZER 1, OPT_PREFIX 2, OPT_READ_TIMEOUT 3,
+# OPT_SCAN 4, OPT_TCP_KEEPALIVE 6, OPT_COMPRESSION 7, OPT_REPLY_LITERAL 8, OPT_COMPRESSION_LEVEL 9,
+# OPT_NULL_MULTIBULK_AS_NULL 10, OPT_MAX_RETRIES 11, OPT_BACKOFF_ALGORITHM 12, OPT_BACKOFF_BASE 13,
+# OPT_BACKOFF_CAP 14; SERIALIZER_NONE 0, PHP 1, IGBINARY 2, MSGPACK 3, JSON 4; SCAN_NORETRY 0,
+# RETRY 1, PREFIX 2, NOPREFIX 3; MULTI 1, PIPELINE 2.
+
+# ---- connection state ----
+@reconnect
+isConnected
+getHost
+getPort
+getDbNum
+getTimeout
+getReadTimeout
+getPersistentID
+getAuth
+getMode
+getLastError
+ping
+ping ["hello"]
+echo ["hi"]
+select [2]
+getDbNum
+select [0]
+select [-1]
+auth ["secret"]
+auth [["user", "pass"]]
+getLastError
+clearLastError
+getLastError
+swapdb [0, 1]
+swapdb [0, 1]
+
+# ---- options ----
+@reconnect
+getOption [1]
+getOption [2]
+getOption [3]
+getOption [4]
+getOption [6]
+getOption [7]
+getOption [8]
+getOption [9]
+getOption [10]
+getOption [11]
+getOption [12]
+getOption [13]
+getOption [14]
+getOption [99]
+setOption [99, 1]
+setOption [1, 3]
+setOption [1, 7]
+setOption [1, "1"]
+getOption [1]
+setOption [1, 0]
+setOption [7, 1]
+setOption [7, 0]
+setOption [4, 5]
+setOption [4, 1]
+getOption [4]
+setOption [4, 0]
+setOption [6, 1]
+getOption [6]
+setOption [6, 0]
+setOption [12, 7]
+setOption [12, 2]
+getOption [12]
+setOption [13, 50]
+setOption [14, 500]
+getOption [13]
+getOption [14]
+setOption [11, 3]
+getOption [11]
+setOption [9, 5]
+getOption [9]
+setOption [3, 1.5]
+getOption [3]
+getReadTimeout
+setOption [3, 0.3]
+setOption [2, "pre:"]
+getOption [2]
+_prefix ["key"]
+setOption [2, ""]
+getOption [2]
+_prefix ["key"]
+
+# ---- Symfony RedisTrait / RedisAdapter ----
+@reconnect
+flushDB
+set ["sf:a", "value-a"]
+set ["sf:b", "value-b", 60]
+set ["sf:c", "value-c", {"ex": 60}]
+set ["sf:d", "value-d", {"px": 60000}]
+set ["sf:e", "value-e", ["nx", "ex", 30]]
+set ["sf:e", "value-e2", ["nx"]]
+set ["sf:e", "value-e3", ["xx", "get"]]
+set ["sf:f", "v", {"ex": 0}]
+set ["sf:f", "v", 0]
+set ["sf:f", "v", "abc"]
+set ["sf:f", "v", null]
+set ["sf:g", "v", ["KEEPTTL"]]
+setex ["sf:h", 120, "value-h"]
+psetex ["sf:i", 120000, "value-i"]
+setnx ["sf:j", "1"]
+setnx ["sf:j", "2"]
+get ["sf:a"]
+get ["sf:missing"]
+mget [["sf:a", "sf:b", "sf:missing", "sf:c"]]
+mget [[]]
+exists ["sf:a"]
+exists ["sf:a", "sf:b", "sf:missing"]
+exists [["sf:a", "sf:b"]]
+ttl ["sf:b"]
+pttl ["sf:a"]
+ttl ["sf:missing"]
+del ["sf:a"]
+del ["sf:a"]
+del [["sf:b", "sf:c"]]
+unlink ["sf:d", "sf:e"]
+unlink [["sf:f"]]
+delete ["sf:g"]
+dbSize
+keys ["sf:*"]
+scan [null]
+scan [null, "sf:*"]
+scan [null, "sf:*", 100]
+scan [null, null, 10, "string"]
+scan [0]
+info
+info ["Memory"]
+info ["server", "keyspace"]
+expire ["sf:h", 100]
+expire ["sf:h", 100, "NX"]
+expire ["sf:h", 100, "XX"]
+expire ["sf:h", 100, "BAD"]
+pexpire ["sf:h", 100000]
+expireAt ["sf:h", 4102444800]
+pexpireAt ["sf:h", 4102444800000]
+expiretime ["sf:h"]
+pexpiretime ["sf:h"]
+persist ["sf:h"]
+persist ["sf:h"]
+ttl ["sf:h"]
+type ["sf:h"]
+type ["sf:missing"]
+touch ["sf:h", "sf:i"]
+flushDB [false]
+flushDB [true]
+flushAll
+dbSize
+
+# ---- Symfony RedisTagAwareAdapter (Lua scripts, sets, pipelines) ----
+@reconnect
+sAdd ["tag:a", "k1", "k2", "k3"]
+sAdd ["tag:a", "k1"]
+sAddArray ["tag:b", ["k4", "k5"]]
+sMembers ["tag:a"]
+sCard ["tag:a"]
+sIsMember ["tag:a", "k2"]
+sIsMember ["tag:a", "zz"]
+sRem ["tag:a", "k1", "zz"]
+sMembers ["tag:b"]
+eval ["return 1"]
+eval ["return KEYS", ["tag:a", "tag:b", "arg1"], 2]
+evalsha ["0123456789abcdef0123456789abcdef01234567", ["k"], 1]
+script ["load", "return 1"]
+script ["exists", "e0e1f9fabfc9d4800c877a703b823ac0578ff8db", "abc"]
+script ["flush"]
+script ["kill"]
+evalsha ["e0e1f9fabfc9d4800c877a703b823ac0578ff8db"]
+eval_ro ["return 1", ["k"], 1]
+getLastError
+clearLastError
+multi [2]
+set ["p:a", "1"]
+set ["p:b", "2", {"ex": 60}]
+get ["p:a"]
+mget [["p:a", "p:b"]]
+del ["p:a"]
+exists ["p:b"]
+sAdd ["p:s", "x"]
+sMembers ["p:s"]
+incr ["p:n"]
+eval ["return 1"]
+getMode
+exec
+getMode
+pipeline
+exec
+pipeline
+discard
+getMode
+
+# ---- RedisSessionHandler ----
+@reconnect
+setOption [2, "sess_"]
+setEx ["abc", 1440, "data|s:1:\"x\";"]
+get ["abc"]
+set ["lock_abc", "token", ["nx", "ex", 30]]
+set ["lock_abc", "token", ["nx", "ex", 30]]
+expire ["abc", 1440]
+del ["abc"]
+get ["abc"]
+keys ["*"]
+scan [null, "*"]
+setOption [4, 2]
+scan [null, "*"]
+setOption [4, 3]
+setOption [2, ""]
+setOption [4, 0]
+
+# ---- strings ----
+@reconnect
+flushAll
+set ["s", "hello"]
+append ["s", " world"]
+strlen ["s"]
+getRange ["s", 0, 4]
+setRange ["s", 6, "WORLD"]
+get ["s"]
+getset ["s", "new"]
+getDel ["s"]
+getDel ["s"]
+set ["n", "10"]
+incr ["n"]
+incr ["n", 5]
+incrBy ["n", 3]
+decr ["n"]
+decr ["n", 4]
+decrBy ["n", 2]
+incrByFloat ["n", 1.5]
+incrByFloat ["n", 0.1]
+incr ["s2"]
+set ["s3", "abc"]
+incr ["s3"]
+getLastError
+clearLastError
+mset [{"m1": "a", "m2": "b", "3": "c"}]
+mget [["m1", "m2", "3", 3]]
+msetnx [{"m1": "x", "m4": "y"}]
+msetnx [{"m5": "x", "m6": "y"}]
+mset [[]]
+setBit ["bits", 7, true]
+getBit ["bits", 7]
+getBit ["bits", 100]
+bitCount ["bits"]
+bitCount ["bits", 0, 0, true]
+bitpos ["bits", true]
+bitpos ["bits", false, 0, 1]
+set ["b1", "ab"]
+set ["b2", "cd"]
+bitop ["AND", "bdest", "b1", "b2"]
+get ["bdest"]
+getEx ["m1"]
+getEx ["m1", {"EX": 100}]
+getEx ["m1", {"PX": 100000}]
+getEx ["m1", ["PERSIST"]]
+getEx ["m1", {"persist": true}]
+ttl ["m1"]
+lcs ["m1", "m2"]
+set ["l1", "ohmytext"]
+set ["l2", "mynewtext"]
+lcs ["l1", "l2"]
+lcs ["l1", "l2", {"len": true}]
+randomKey
+set ["u", "über\u0000bin"]
+get ["u"]
+strlen ["u"]
+
+# ---- keys ----
+@reconnect
+flushAll
+set ["k1", "v1"]
+rename ["k1", "k2"]
+rename ["k1", "k3"]
+getLastError
+clearLastError
+renameNx ["k2", "k3"]
+set ["k4", "x"]
+renameNx ["k3", "k4"]
+copy ["k3", "k5"]
+copy ["k3", "k5"]
+copy ["k3", "k5", {"replace": true}]
+copy ["k3", "k6", {"db": 1}]
+move ["k5", 1]
+select [1]
+keys ["*"]
+select [0]
+dump ["k3"]
+object ["encoding", "k3"]
+object ["refcount", "k3"]
+object ["idletime", "k3"]
+object ["freq", "k3"]
+type ["k3"]
+sort ["nolist"]
+rPush ["sl", "3", "1", "2"]
+sort ["sl"]
+sort ["sl", {"sort": "desc"}]
+sort ["sl", {"limit": [0, 2]}]
+sort ["sl", {"alpha": true, "sort": "desc", "limit": [1, 2]}]
+sort ["sl", {"store": "sorted"}]
+lRange ["sorted", 0, -1]
+sort_ro ["sl"]
+sortAsc ["sl"]
+sortDesc ["sl"]
+sortAscAlpha ["sl"]
+sortDescAlpha ["sl", null, null, 0, 2]
+
+# ---- hashes ----
+@reconnect
+flushAll
+hSet ["h", "f1", "v1"]
+hSet ["h", "f1", "v2"]
+hSet ["h", "f2", "a", "f3", "b"]
+hSet ["h", {"f4": "c", "f5": "d"}]
+hSetNx ["h", "f1", "x"]
+hSetNx ["h", "f9", "x"]
+hGet ["h", "f1"]
+hGet ["h", "nope"]
+hGetAll ["h"]
+hGetAll ["nohash"]
+hKeys ["h"]
+hVals ["h"]
+hLen ["h"]
+hExists ["h", "f1"]
+hExists ["h", "nope"]
+hDel ["h", "f9", "nope"]
+hMGet ["h", ["f1", "nope", "f2"]]
+hMGet ["h", []]
+hMset ["h2", {"a": 1, "b": 2.5, "10": "ten"}]
+hGetAll ["h2"]
+hIncrBy ["h2", "a", 5]
+hIncrByFloat ["h2", "b", 0.5]
+hStrLen ["h", "f1"]
+hRandField ["h"]
+hRandField ["h", {"count": 0}]
+hscan ["h", null]
+hscan ["h", null, "f*"]
+hscan ["h", null, "f*", 100]
+hscan ["h", 0]
+hSet ["h3", "1", "x"]
+hGetAll ["h3"]
+hMGet ["h3", [1, "1"]]
+
+# ---- lists ----
+@reconnect
+flushAll
+lPush ["l", "a", "b"]
+rPush ["l", "c", "d"]
+lPushx ["l", "z"]
+rPushx ["nolist", "z"]
+lLen ["l"]
+lRange ["l", 0, -1]
+lIndex ["l", 1]
+lIndex ["l", 100]
+lSet ["l", 0, "Z"]
+lSet ["l", 100, "x"]
+getLastError
+clearLastError
+lInsert ["l", "BEFORE", "c", "bc"]
+lInsert ["l", "AFTER", "nope", "x"]
+lRem ["l", "bc", 1]
+lPos ["l", "c"]
+lPos ["l", "nope"]
+lPos ["l", "c", {"rank": 1}]
+lPos ["l", "c", {"count": 0}]
+lPos ["l", "c", {"count": 2, "maxlen": 10}]
+lTrim ["l", 0, 3]
+lPop ["l"]
+rPop ["l"]
+lPop ["l", 2]
+rPop ["nolist"]
+lPop ["nolist", 2]
+rPush ["l2", "1", "2", "3"]
+rpoplpush ["l2", "l3"]
+lMove ["l2", "l3", "LEFT", "RIGHT"]
+lRange ["l3", 0, -1]
+blPop ["l3", 1]
+blPop [["l3", "l2"], 1]
+brPop ["l3", "l2", 1]
+brpoplpush ["l2", "l3", 1]
+blmove ["l3", "l2", "LEFT", "LEFT", 0.5]
+lmpop [["l2", "l3"], "LEFT"]
+lmpop [["l2", "l3"], "RIGHT", 5]
+lmpop [["none"], "LEFT"]
+blmpop [0.1, ["l2", "l3"], "LEFT", 2]
+lRange ["l2", 0, -1]
+lRange ["l3", 0, -1]
+
+# ---- sets ----
+@reconnect
+flushAll
+sAdd ["s1", "a", "b", "c"]
+sAdd ["s2", "b", "c", "d"]
+sInter ["s1", "s2"]
+sUnion ["s1", "s2"]
+sDiff ["s1", "s2"]
+sInterStore ["s3", "s1", "s2"]
+sUnionStore ["s4", "s1", "s2"]
+sDiffStore ["s5", "s1", "s2"]
+sMembers ["s5"]
+sintercard [["s1", "s2"]]
+sintercard [["s1", "s2"], 1]
+sMisMember ["s1", "a", "z"]
+sMove ["s1", "s2", "a"]
+sMove ["s1", "s2", "zz"]
+sPop ["s5"]
+sPop ["s4", 2]
+sRandMember ["s2"]
+sRandMember ["s2", 0]
+sRandMember ["none"]
+sscan ["s2", null]
+sscan ["s2", null, "*"]
+sCard ["none"]
+
+# ---- sorted sets ----
+@reconnect
+flushAll
+zAdd ["z", 1, "a", 2, "b", 3.5, "c"]
+zAdd ["z", ["NX"], 10, "a"]
+zAdd ["z", ["XX", "CH"], 10, "a"]
+zAdd ["z", ["INCR"], 1, "a"]
+zAdd ["z", 1]
+zCard ["z"]
+zScore ["z", "a"]
+zScore ["z", "nope"]
+zMscore ["z", "a", "nope", "b"]
+zIncrBy ["z", 2.5, "b"]
+zRank ["z", "c"]
+zRevRank ["z", "c"]
+zRank ["z", "nope"]
+zCount ["z", "-inf", "+inf"]
+zCount ["z", 1, 3]
+zRange ["z", 0, -1]
+zRange ["z", 0, -1, true]
+zRange ["z", 0, -1, {"withscores": true}]
+zRevRange ["z", 0, -1]
+zRevRange ["z", 0, 1, true]
+zRangeByScore ["z", "-inf", "+inf"]
+zRangeByScore ["z", "0", "5", {"withscores": true}]
+zRangeByScore ["z", "0", "100", {"limit": [1, 1]}]
+zRevRangeByScore ["z", "+inf", "-inf", {"withscores": true, "limit": [0, 2]}]
+zAdd ["zl", 0, "a", 0, "b", 0, "c"]
+zRangeByLex ["zl", "-", "+"]
+zRangeByLex ["zl", "[a", "(c", 0, 1]
+zRevRangeByLex ["zl", "+", "-"]
+zLexCount ["zl", "-", "+"]
+zRemRangeByLex ["zl", "[a", "[a"]
+zRangeStore ["zdst", "z", 0, -1]
+zRange ["zdst", 0, -1, true]
+zRandMember ["z"]
+zRandMember ["z", {"count": 0}]
+zRem ["z", "a", "nope"]
+zPopMin ["z"]
+zPopMax ["z"]
+zPopMin ["zdst", 2]
+zAdd ["z1", 1, "a", 2, "b"]
+zAdd ["z2", 3, "b", 4, "c"]
+zinter [["z1", "z2"]]
+zinter [["z1", "z2"], [1, 2], {"withscores": true}]
+zunion [["z1", "z2"], null, {"aggregate": "max", "withscores": true}]
+zdiff [["z1", "z2"]]
+zdiff [["z1", "z2"], {"withscores": true}]
+zinterstore ["zi", ["z1", "z2"]]
+zunionstore ["zu", ["z1", "z2"], [2, 3], "min"]
+zdiffstore ["zd", ["z1", "z2"]]
+zintercard [["z1", "z2"]]
+zRange ["zu", 0, -1, true]
+zRemRangeByScore ["zu", "0", "5"]
+zRemRangeByRank ["zu", 0, 0]
+zmpop [["z1", "z2"], "MIN"]
+zmpop [["z1", "z2"], "MAX", 5]
+bzmpop [0.1, ["none", "z2"], "MIN"]
+bzPopMin ["z2", 1]
+bzPopMax [["none", "zu"], 1]
+zscan ["zi", null]
+zscan ["zi", null, "*", 10]
+zAdd ["zinf", "-inf", "a", "+inf", "b"]
+zRange ["zinf", 0, -1, true]
+
+# ---- HyperLogLog, geo ----
+@reconnect
+pfAdd ["hll", ["a", "b", "c"]]
+pfAdd ["hll", ["a"]]
+pfCount ["hll"]
+pfAdd ["hll2", ["d"]]
+pfCount [["hll", "hll2"]]
+pfMerge ["hll3", ["hll", "hll2"]]
+pfCount ["hll3"]
+geoadd ["geo", 13.361389, 38.115556, "Palermo", 15.087269, 37.502669, "Catania"]
+geoadd ["geo", 13.361389, 38.115556, "Palermo", ["XX", "CH"]]
+geodist ["geo", "Palermo", "Catania"]
+geodist ["geo", "Palermo", "Catania", "km"]
+geodist ["geo", "Palermo", "nope"]
+geopos ["geo", "Palermo", "nope"]
+geohash ["geo", "Palermo", "Catania"]
+@reply *2\r\n$7\r\nPalermo\r\n$7\r\nCatania\r\n
+georadius ["geo", 15, 37, 200, "km"]
+@reply *2\r\n*3\r\n$7\r\nPalermo\r\n$8\r\n190.4424\r\n*2\r\n$20\r\n13.36138933897018433\r\n$20\r\n38.11555639549629859\r\n*3\r\n$7\r\nCatania\r\n$7\r\n56.4413\r\n*2\r\n$20\r\n15.08726745843887329\r\n$20\r\n37.50266842333162032\r\n
+georadius ["geo", 15, 37, 200, "km", ["WITHDIST", "WITHCOORD", "ASC"]]
+@reply *1\r\n*2\r\n$7\r\nCatania\r\n:3479447370796909\r\n
+georadius_ro ["geo", 15, 37, 200, "km", ["WITHHASH"]]
+@reply *1\r\n*2\r\n$7\r\nCatania\r\n$6\r\n0.0000\r\n
+georadiusbymember ["geo", "Catania", 100, "km", ["WITHDIST"]]
+@reply :2\r\n
+georadius ["geo", 15, 37, 200, "km", {"store": "dst"}]
+@reply *2\r\n$7\r\nPalermo\r\n$7\r\nCatania\r\n
+geosearch ["geo", [15, 37], 200, "km"]
+@reply *1\r\n*2\r\n$7\r\nCatania\r\n$7\r\n56.4413\r\n
+geosearch ["geo", "Palermo", [400, 400], "km", ["WITHDIST"]]
+@reply *1\r\n*3\r\n$7\r\nCatania\r\n$7\r\n56.4413\r\n*2\r\n$20\r\n15.08726745843887329\r\n$20\r\n37.50266842333162032\r\n
+geosearch ["geo", [15, 37], 200, "km", {"0": "WITHDIST", "1": "WITHCOORD", "count": [1, true]}]
+@reply :2\r\n
+geosearchstore ["dst", "geo", [15, 37], 200, "km", {"count": 2}]
+
+# ---- transactions ----
+@reconnect
+flushAll
+multi
+set ["t1", "a"]
+get ["t1"]
+incr ["t1"]
+lPush ["t2", "x"]
+hGetAll ["nohash"]
+zRange ["nozset", 0, -1, true]
+exec
+multi
+set ["t1", "b"]
+discard
+get ["t1"]
+discard
+exec
+watch ["t1"]
+set ["t1", "changed"]
+multi
+get ["t1"]
+exec
+watch ["t1", "t2"]
+unwatch
+multi
+get ["t1"]
+exec
+watch [["t1"]]
+multi
+unwatch
+get ["t1"]
+exec
+multi [1]
+multi [1]
+set ["t3", "1"]
+exec
+multi [5]
+pipeline
+multi
+set ["t4", "1"]
+get ["t4"]
+exec
+get ["t4"]
+exec
+pipeline
+select [3]
+exec
+getDbNum
+select [0]
+multi
+select [4]
+exec
+getDbNum
+select [0]
+pipeline
+set ["pp", "1"]
+eval ["return 1"]
+zRange ["nozset", 0, -1, true]
+hGetAll ["nohash"]
+incrByFloat ["pp", 1.5]
+lPos ["nolist", "x"]
+info ["keyspace"]
+exec
+multi
+get ["t1"]
+@reply *-1\r\n
+exec
+multi
+@reply -ERR fake failure\r\n
+get ["t1"]
+@reply +OK\r\n
+exec
+getMode
+multi
+@reply *1\r\n$1\r\nx\r\n
+exec
+
+# ---- serializers ----
+@reconnect
+flushAll
+setOption [1, 1]
+set ["ser", {"a": 1, "b": [true, null, 1.5, "x"]}]
+get ["ser"]
+set ["ser2", 42]
+get ["ser2"]
+set ["ser3", "plain"]
+get ["ser3"]
+mset [{"sm1": [1, 2], "sm2": false}]
+mget [["sm1", "sm2", "missing"]]
+hSet ["hs", "f", [1, 2]]
+hGet ["hs", "f"]
+hGetAll ["hs"]
+hMGet ["hs", ["f", "nope"]]
+hMset ["hs", {"g": {"x": 1}}]
+hVals ["hs"]
+rPush ["ls", [1], "two", 3]
+lRange ["ls", 0, -1]
+lPop ["ls"]
+lIndex ["ls", 0]
+lPos ["ls", "two"]
+sAdd ["ss", [1], "x"]
+sMembers ["ss"]
+sIsMember ["ss", [1]]
+zAdd ["zs", 1, [1], 2, "x"]
+zRange ["zs", 0, -1]
+zRange ["zs", 0, -1, true]
+zScore ["zs", [1]]
+zPopMin ["zs"]
+_serialize [[1, 2]]
+_serialize ["str"]
+_serialize [1.5]
+_unserialize ["i:5;"]
+_unserialize ["bogus"]
+_pack [{"k": "v"}]
+_unpack ["a:1:{i:0;i:1;}"]
+_unpack ["bogus"]
+eval ["return ARGV", ["k", [1]], 1]
+rawcommand ["SET", "raw", "x"]
+rawcommand ["GET", "raw"]
+rawcommand ["GET", ["raw"]]
+get ["raw"]
+setOption [1, 4]
+getOption [1]
+set ["js", {"a": 1.0, "b": "/é", "c": [1, 2]}]
+get ["js"]
+rawcommand ["GET", "js"]
+set ["js2", 1.5]
+get ["js2"]
+_serialize [{"x": null}]
+_unserialize ["{\"a\":1}"]
+_unserialize ["[1,2]"]
+_unserialize ["bogus"]
+get ["ser3"]
+setOption [1, 2]
+getOption [1]
+set ["ig", {"a": 1, "b": [true, null, 1.5, "x"]}]
+get ["ig"]
+_serialize [[1, 2]]
+_serialize ["s"]
+_unserialize ["bogus"]
+get ["ser"]
+get ["ser3"]
+setOption [1, 0]
+_serialize [[1, 2]]
+_unserialize ["a:0:{}"]
+set ["arr", [1, 2]]
+get ["arr"]
+get ["ig"]
+
+# ---- prefix ----
+@reconnect
+flushAll
+setOption [2, "app:"]
+set ["p1", "v"]
+get ["p1"]
+mget [["p1", "p2"]]
+mset [{"p2": "x", "p3": "y"}]
+keys ["*"]
+del ["p1", "p2"]
+exists ["p3"]
+hSet ["ph", "f", "v"]
+hGetAll ["ph"]
+lPush ["pl", "v"]
+rpoplpush ["pl", "pl2"]
+sAdd ["ps1", "a"]
+sAdd ["ps2", "a"]
+sInter ["ps1", "ps2"]
+sInterStore ["ps3", "ps1", "ps2"]
+zAdd ["pz1", 1, "a"]
+zunionstore ["pz2", ["pz1"]]
+rename ["p3", "p4"]
+eval ["return KEYS", ["k1", "k2", "a1"], 2]
+eval ["return KEYS", ["k1"]]
+scan [null]
+scan [null, "p*"]
+setOption [4, 2]
+scan [null, "p*"]
+scan [null]
+setOption [4, 3]
+scan [null, "p*"]
+setOption [4, 1]
+scan [null, "zzz*"]
+setOption [4, 0]
+blPop [["pl2"], 1]
+watch ["p4"]
+unwatch
+_prefix ["x"]
+setOption [2, ""]
+keys ["*"]
+
+# ---- reply literal and null multibulk ----
+@reconnect
+setOption [8, 1]
+set ["lit", "v"]
+ping
+rawcommand ["PING"]
+eval ["return 1"]
+setOption [8, 0]
+setOption [10, 1]
+@reply *-1\r\n
+lRange ["x", 0, -1]
+@reply *-1\r\n
+hGetAll ["x"]
+@reply *-1\r\n
+rawcommand ["GET", "x"]
+setOption [10, 0]
+
+# ---- scan with real cursors ----
+@reconnect
+flushAll
+mset [{"sc1": "1", "sc2": "2", "sc3": "3"}]
+@reply *2\r\n$2\r\n17\r\n*1\r\n$3\r\nsc1\r\n
+scan [null]
+@reply *2\r\n$1\r\n0\r\n*2\r\n$3\r\nsc2\r\n$3\r\nsc3\r\n
+scan [17]
+@reply *2\r\n$20\r\n18446744073709551615\r\n*0\r\n
+scan [null]
+@reply *2\r\n$1\r\n0\r\n*0\r\n
+scan ["18446744073709551615"]
+setOption [4, 1]
+@reply *2\r\n$2\r\n17\r\n*0\r\n
+@reply *2\r\n$1\r\n0\r\n*1\r\n$3\r\nsc1\r\n
+scan [null]
+setOption [4, 0]
+@reply *2\r\n$1\r\n5\r\n*4\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\nb\r\n$1\r\n2\r\n
+hscan ["h", null]
+@reply *2\r\n$1\r\n0\r\n*4\r\n$1\r\na\r\n$3\r\n1.5\r\n$1\r\nb\r\n$1\r\n2\r\n
+zscan ["z", 5]
+@reply *2\r\n$1\r\n0\r\n*2\r\n$1\r\na\r\n$1\r\nb\r\n
+sscan ["s", "5"]
+
+# ---- streams (replies in Redis 7 shapes) ----
+@reconnect
+xadd ["st", "*", {"f": "v", "n": 1}]
+xadd ["st", "1-1", {"f": "v"}, 10, true]
+xadd ["st", "*", {"f": "v"}, 0, false, true]
+@reply *2\r\n*2\r\n$3\r\n1-0\r\n*4\r\n$1\r\nf\r\n$1\r\nv\r\n$1\r\nn\r\n$1\r\n1\r\n*2\r\n$3\r\n2-0\r\n*2\r\n$1\r\nf\r\n$2\r\nv2\r\n
+xrange ["st", "-", "+"]
+@reply *0\r\n
+xrange ["st", "-", "+", 10]
+@reply *1\r\n*2\r\n$3\r\n2-0\r\n*2\r\n$1\r\nf\r\n$2\r\nv2\r\n
+xrevrange ["st", "+", "-", 1]
+@reply *1\r\n*2\r\n$2\r\nst\r\n*1\r\n*2\r\n$3\r\n1-0\r\n*2\r\n$1\r\nf\r\n$1\r\nv\r\n
+xread [{"st": "0-0"}]
+@reply *-1\r\n
+xread [{"st": "$", "other": "0"}, 5, 100]
+@reply *1\r\n*2\r\n$2\r\nst\r\n*1\r\n*2\r\n$3\r\n1-0\r\n*2\r\n$1\r\nf\r\n$1\r\nv\r\n
+xreadgroup ["g", "c", {"st": ">"}, 1, 0]
+@reply :2\r\n
+xlen ["st"]
+@reply :1\r\n
+xack ["st", "g", ["1-0"]]
+@reply :1\r\n
+xdel ["st", ["1-0", "2-0"]]
+@reply +OK\r\n
+xgroup ["CREATE", "st", "g", "$", true]
+@reply :1\r\n
+xgroup ["DESTROY", "st", "g"]
+@reply :0\r\n
+xgroup ["SETID", "st", "g", "0", false, 5]
+@reply :1\r\n
+xgroup ["CREATECONSUMER", "st", "g", "c"]
+@reply :0\r\n
+xgroup ["DELCONSUMER", "st", "g", "c"]
+@reply :1\r\n
+xtrim ["st", "100"]
+@reply :1\r\n
+xtrim ["st", "1-0", true, true, 10]
+@reply *4\r\n:1\r\n$3\r\n1-0\r\n$3\r\n1-0\r\n*1\r\n*2\r\n$1\r\nc\r\n$1\r\n1\r\n
+xpending ["st", "g"]
+@reply *1\r\n*4\r\n$3\r\n1-0\r\n$1\r\nc\r\n:100\r\n:1\r\n
+xpending ["st", "g", "-", "+", 10, "c"]
+@reply *1\r\n*2\r\n$3\r\n1-0\r\n*2\r\n$1\r\nf\r\n$1\r\nv\r\n
+xclaim ["st", "g", "c", 10, ["1-0"], {"IDLE": 5, "RETRYCOUNT": 2}]
+@reply *2\r\n$3\r\n1-0\r\n$3\r\n2-0\r\n
+xclaim ["st", "g", "c", 10, ["1-0", "2-0"], ["JUSTID", "FORCE"]]
+@reply *3\r\n$3\r\n0-0\r\n*1\r\n*2\r\n$3\r\n1-0\r\n*2\r\n$1\r\nf\r\n$1\r\nv\r\n*1\r\n$3\r\n3-0\r\n
+xautoclaim ["st", "g", "c", 10, "0-0"]
+@reply *2\r\n$3\r\n0-0\r\n*0\r\n
+xautoclaim ["st", "g", "c", 10, "0-0", 5]
+@reply *14\r\n$6\r\nlength\r\n:2\r\n$15\r\nradix-tree-keys\r\n:1\r\n$16\r\nradix-tree-nodes\r\n:2\r\n$17\r\nlast-generated-id\r\n$3\r\n2-0\r\n$6\r\ngroups\r\n:1\r\n$11\r\nfirst-entry\r\n*2\r\n$3\r\n1-0\r\n*2\r\n$1\r\nf\r\n$1\r\nv\r\n$10\r\nlast-entry\r\n$-1\r\n
+xinfo ["STREAM", "st"]
+@reply *1\r\n*8\r\n$4\r\nname\r\n$1\r\ng\r\n$9\r\nconsumers\r\n:1\r\n$7\r\npending\r\n:0\r\n$17\r\nlast-delivered-id\r\n$3\r\n0-0\r\n
+xinfo ["GROUPS", "st"]
+@reply *1\r\n*6\r\n$4\r\nname\r\n$1\r\nc\r\n$7\r\npending\r\n:0\r\n$4\r\nidle\r\n:5\r\n
+xinfo ["CONSUMERS", "st", "g"]
+@reply +OK\r\n
+xinfo ["HELP"]
+
+# ---- server ----
+@reconnect
+flushAll
+time
+lastSave
+save
+bgSave
+bgrewriteaof
+role
+config ["GET", "maxmemory"]
+config ["GET", ["maxmemory", "timeout"]]
+config ["SET", "timeout", "10"]
+config ["SET", {"timeout": "0"}]
+config ["RESETSTAT"]
+config ["BOGUS"]
+slowlog ["get", 10]
+slowlog ["len"]
+slowlog ["reset"]
+client ["list"]
+client ["info"]
+client ["id"]
+client ["getname"]
+client ["setname", "me"]
+client ["getname"]
+client ["kill", "127.0.0.1:1"]
+client ["no-evict", "on"]
+command ["count"]
+command ["info", "get"]
+command ["getkeys", "get", "a"]
+wait [0, 10]
+publish ["chan", "msg"]
+pubsub ["channels"]
+pubsub ["channels", "c*"]
+pubsub ["numsub", ["chan", "other"]]
+pubsub ["numpat"]
+acl ["whoami"]
+acl ["cat"]
+acl ["users"]
+acl ["list"]
+acl ["genpass"]
+acl ["setuser", "bob", "on", ">pw"]
+acl ["deluser", "bob"]
+@reply *6\r\n$5\r\nflags\r\n*1\r\n$2\r\non\r\n$9\r\npasswords\r\n*0\r\n$8\r\ncommands\r\n$5\r\n+@all\r\n
+acl ["getuser", "default"]
+@reply *1\r\n*4\r\n$5\r\ncount\r\n:1\r\n$6\r\nreason\r\n$4\r\nauth\r\n
+acl ["log"]
+acl ["log", "reset"]
+debug ["k"]
+failover
+failover [{"host": "h", "port": 1}, true, 10]
+failover [{"host": "h"}]
+slaveof
+replicaof ["h", 1]
+replicaof
+waitaof [1, 0, 10]
+@reply *2\r\n$5\r\nfunc1\r\n*0\r\n
+function ["list"]
+function ["flush"]
+@reply $5\r\nmylib\r\n
+function ["load", "#!lua name=mylib\nredis.register_function('f', function() return 1 end)"]
+@reply :1\r\n
+fcall ["f", ["k"], ["a"]]
+@reply :1\r\n
+fcall_ro ["f", [], []]
+reset
+getDbNum
+migrate ["h", 1, "k", 2, 10]
+migrate ["h", 1, ["a", "b"], 2, 10, true, true, ["u", "p"]]
+restore ["rk", 0, "payload"]
+restore ["rk", 100, "payload", ["REPLACE", "ABSTTL"]]
+restore ["rk", 100, "payload", {"IDLETIME": 5, "0": "REPLACE"}]
+
+# ---- errors and argument checks ----
+@reconnect
+get
+get ["a", "b"]
+get [["a"]]
+set ["a"]
+expire ["a", "x"]
+hSet ["h"]
+hSet ["h", "f"]
+bogusMethod
+zAdd ["z", "x", "a"]
+lPush ["l"]
+@reply -WRONGTYPE Operation against a key holding the wrong kind of value\r\n
+get ["k"]
+getLastError
+@reply -NOSCRIPT No matching script\r\n
+evalsha ["abc"]
+@reply -LOADING Redis is loading the dataset in memory\r\n
+get ["k"]
+getLastError
+@reply -ERR AUTH failed\r\n
+get ["k"]
+@reply -BUSYGROUP Consumer Group name already exists\r\n
+xgroup ["CREATE", "st", "g", "$"]
+clearLastError
+
+# ---- connection life cycle ----
+@reconnect
+getTransferredBytes
+clearTransferredBytes
+getTransferredBytes
+ping
+close
+isConnected
+ping
+isConnected
+@new
+getHost
+getPort
+isConnected
+get ["k"]
+getLastError
+close
+
+# ---- connect, pconnect, __construct, compression ----
+@new
+connect ["127.0.0.1", $PORT]
+isConnected
+getTimeout
+getReadTimeout
+getPersistentID
+set ["c1", "v"]
+open ["127.0.0.1", $PORT, 1.5, null, 0, 2.5]
+getTimeout
+getReadTimeout
+get ["c1"]
+pconnect ["127.0.0.1", $PORT]
+getPersistentID
+pconnect ["127.0.0.1", $PORT, 0, "pid1"]
+getPersistentID
+popen ["127.0.0.1", $PORT, 0, "pid2", 0, 1]
+getPersistentID
+getReadTimeout
+connect ["127.0.0.1", $PORT, -1]
+connect ["127.0.0.1", $PORT, 0, null, 0, -1]
+connect ["127.0.0.1", 8169]
+getLastError
+isConnected
+connect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": "secret"}]
+connect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": ["user", "secret"]}]
+getAuth
+getLastError
+@new
+__construct [{"host": "127.0.0.1", "port": $PORT, "readTimeout": 1, "database": 3}]
+getDbNum
+getReadTimeout
+isConnected
+set ["c2", "x"]
+select [0]
+@new
+__construct [{"host": "127.0.0.1", "port": $PORT, "auth": "pw"}]
+@new
+__construct [{"host": "127.0.0.1", "port": $PORT, "backoff": {"algorithm": 1, "base": 5, "cap": 50}}]
+getOption [12]
+getOption [13]
+getOption [14]
+@new
+__construct
+isConnected
+@reconnect
+_compress ["abc"]
+_uncompress ["abc"]
+setOption [9, 3]
+_compress ["abc"]
+
+# ---- lazy AUTH and SELECT, failed connect ----
+@new
+connect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": "secret"}]
+get ["a"]
+getLastError
+getAuth
+ping
+isConnected
+getDbNum
+getHost
+connect ["127.0.0.1", 8169]
+getHost
+isConnected
+get ["a"]
+getLastError
+connect ["127.0.0.1", $PORT]
+getLastError
+select [3]
+set ["db3", "x"]
+close
+get ["db3"]
+getDbNum
+connect ["127.0.0.1", $PORT]
+getDbNum
+get ["db3"]
+
+# ---- serializer edge cases ----
+@reconnect
+flushAll
+set ["raw1", "plain"]
+set ["raw2", "i:5;"]
+set ["raw3", "{\"a\":1}"]
+set ["raw4", "123"]
+setOption [1, 1]
+get ["raw1"]
+get ["raw2"]
+mget [["raw1", "raw2", "raw4"]]
+hSet ["rh", "f", "plain"]
+hGetAll ["rh"]
+setOption [1, 2]
+get ["raw1"]
+get ["raw2"]
+setOption [1, 4]
+get ["raw1"]
+get ["raw3"]
+get ["raw4"]
+set ["jf", 1.0]
+set ["jnull", null]
+set ["jbool", true]
+get ["jf"]
+get ["jnull"]
+get ["jbool"]
+mget [["jf", "jnull", "jbool"]]
+multi
+set ["mj", [1, "a"]]
+get ["mj"]
+exec
+pipeline
+set ["pj", {"x": [1]}]
+get ["pj"]
+hSet ["ph", "a", [2]]
+hGetAll ["ph"]
+exec
+setOption [1, 1]
+setOption [2, "z:"]
+hscan ["ph", null]
+zAdd ["zz", 1, [1]]
+zscan ["zz", null]
+sAdd ["sz", "a", [2]]
+sscan ["sz", null]
+sMembers ["sz"]
+lPush ["lz", [3]]
+blPop ["lz", 1]
+setOption [2, ""]
+setOption [1, 0]
+get ["z:lz"]
+keys ["*"]

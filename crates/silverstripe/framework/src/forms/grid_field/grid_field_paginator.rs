@@ -128,8 +128,11 @@ impl GridFieldComponent for GridFieldPaginator {
         true
     }
 
-    fn manipulate(&self, gf: &GridField, list: Vec<Rc<dyn GridRecord>>, _r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
-        let total = list.len() as i64;
+    fn manipulate(&self, gf: &GridField, list: Vec<Rc<dyn GridRecord>>, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
+        let total = match &gf.paged_source {
+            Some(source) => source.count(),
+            None => list.len() as i64,
+        };
         self.total_items.set(total);
         let mut current = Self::current_page(gf);
         let mut start = self.items_per_page * (current - 1);
@@ -137,6 +140,12 @@ impl GridFieldComponent for GridFieldPaginator {
             current = 1;
             start = 0;
             gf.with_state(|s| s.child("GridFieldPaginator").set("currentPage", Json::Int(current)));
+        }
+        if let Some(source) = &gf.paged_source {
+            // `$dataList->limit($itemsPerPage, $startRow)`: the page in SQL, with the header's sort
+            let (col, dir) = super::grid_field_sortable_header::state(gf);
+            let sort = (!col.is_empty()).then_some((col, dir));
+            return source.page(sort, self.items_per_page, start.max(0), r);
         }
         list.into_iter().skip(start.max(0) as usize).take(self.items_per_page as usize).collect()
     }

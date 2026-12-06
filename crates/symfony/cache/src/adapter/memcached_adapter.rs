@@ -324,7 +324,7 @@ pub fn create_connection(servers: &[ServerSpec], options: &[(String, OptionValue
         }
     }
 
-    // set client's servers (no persistent connection is shared: the client is pristine)
+    // set client's servers, taking care of persistent connections
     list.sort_by_key(|(i, _)| *i);
     let servers: Vec<(String, u16, u32)> = list
         .into_iter()
@@ -333,7 +333,17 @@ pub fn create_connection(servers: &[ServerSpec], options: &[(String, OptionValue
             ServerSpec::Dsn(d) => (d, 0, 0),
         })
         .collect();
-    client.add_servers(&servers);
+    if !client.is_pristine() {
+        // a persistent client keeps its servers unless they changed (weights aside)
+        let old: Vec<(String, u16)> = client.get_server_list().into_iter().map(|(h, p, _)| (h, p)).collect();
+        let new: Vec<(String, u16)> = servers.iter().map(|(h, p, _)| (h.clone(), *p)).collect();
+        if old != new {
+            client.reset_server_list();
+            client.add_servers(&servers);
+        }
+    } else {
+        client.add_servers(&servers);
+    }
 
     if username.is_some() || password.is_some() {
         client.set_sasl_auth_data(&username.unwrap_or_default(), &password.unwrap_or_default());

@@ -240,6 +240,51 @@ fn opt_value(v: &Json) -> OptValue {
     }
 }
 
+/// the requests the fake servers logged since the last call (MEMC_LOG), sorted by server as the PHP
+/// script sorts them; None without a log
+fn wire() -> Option<Json> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static OFFSET: AtomicU64 = AtomicU64::new(0);
+    let path = std::env::var("MEMC_LOG").ok()?;
+    std::thread::sleep(std::time::Duration::from_millis(5));
+    let data = std::fs::read(&path).unwrap_or_default();
+    let start = (OFFSET.load(Ordering::SeqCst) as usize).min(data.len());
+    OFFSET.store(data.len() as u64, Ordering::SeqCst);
+    let mut lines: Vec<Json> = String::from_utf8_lossy(&data[start..])
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|l| {
+            let j: Json = serde_json::from_str(l).unwrap();
+            json!([j["port"], j["op"], j["key"], j["args"]])
+        })
+        .collect();
+    lines.sort_by_key(|l| l[0].as_u64());
+    Some(Json::Array(lines))
+}
+
+/// the CAS tokens of "cas" requests differ between the runs (the fake server counts on)
+fn without_cas_tokens(mut wire: Json) -> Json {
+    for l in wire.as_array_mut().into_iter().flatten() {
+        if l[1] == "tcas" {
+            let args = l[3].as_str().unwrap_or_default();
+            let mut parts: Vec<&str> = args.split(' ').collect();
+            if parts.len() > 5 || (parts.len() == 5 && parts[4] != "noreply") {
+                parts[4] = "CAS";
+            }
+            l[3] = json!(parts.join(" "));
+        }
+    }
+    wire
+}
+
+/// the ports of the fixture's fake servers
+fn ports(fixture: &Json) -> Vec<u16> {
+    match fixture["ports"].as_array() {
+        Some(p) => p.iter().map(|p| p.as_u64().unwrap() as u16).collect(),
+        None => vec![21211, 21212],
+    }
+}
+
 fn dump(port: u16) -> Json {
     use std::io::{BufRead, BufReader, Write};
     let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
@@ -280,16 +325,18 @@ fn same_ops_as_php() {
         .map(|(k, v)| (k.clone(), stored(&v["v"], Some(v))))
         .collect();
     let value = |name: &str| &values.iter().find(|(k, _)| k == name).unwrap().1;
+    let ports = ports(&fixture);
     let (mut ok, mut diffs) = (0, 0);
     for config in fixture["configs"].as_array().unwrap() {
         let name = config["name"].as_str().unwrap();
         let mut m = Memcached::new(None);
-        m.add_server("127.0.0.1", 21211, 0);
-        m.add_server("127.0.0.1", 21212, 0);
+        m.add_server("127.0.0.1", ports[0], 0);
+        m.add_server("127.0.0.1", ports[1], 0);
         for o in config["options"].as_array().unwrap() {
             m.set_option(o[0].as_i64().unwrap(), opt_value(&o[1]));
         }
         m.flush(0);
+        wire();
         let mut last_cas = 0;
         let mut bykey_cas = 0;
         for expected in config["ops"].as_array().unwrap() {
@@ -420,10 +467,21 @@ fn same_ops_as_php() {
                 let s = |v: &Json| v.to_string().chars().take(200).collect::<String>();
                 eprintln!("{name} {op}: php {} {} / rust {} {}", s(&exp_ret), expected["code"], s(&got_ret), m.get_result_code());
             }
+            // the requests sent (where the fixture has them)
+            let got_wire = wire();
+            if let (Some(e), Some(g)) = (expected.get("wire").filter(|w| !w.is_null()), got_wire) {
+                let (e, g) = (without_cas_tokens(e.clone()), without_cas_tokens(g));
+                if e == g {
+                    ok += 1;
+                } else {
+                    diffs += 1;
+                    eprintln!("{name} {op} wire: php {} / rust {}", e.to_string().chars().take(300).collect::<String>(), g.to_string().chars().take(300).collect::<String>());
+                }
+            }
         }
         // what was stored: server, flags, payload, whether it expires
         let mut got = serde_json::Map::new();
-        for port in [21211u16, 21212] {
+        for port in ports.iter().copied() {
             for (k, it) in dump(port).as_object().unwrap() {
                 got.insert(k.clone(), json!([port, it[0], it[1], it[2].as_f64().unwrap() > 0.0]));
             }
@@ -441,6 +499,236 @@ fn same_ops_as_php() {
             diffs += 1;
             eprintln!("{name} stored {k}: only rust");
         }
+        wire();
+    }
+    eprintln!("ok {ok}, diffs {diffs}");
+    assert_eq!(diffs, 0);
+}
+
+// ---- the methods of tools/fake-servers/memcached-more.php ----
+
+use php_memcached::FetchItem;
+
+/// a typed literal of the fixture ({"s": hex}, {"i": n}, {"d": "1.5"}, {"b": bool})
+fn literal(v: &Json) -> Stored {
+    if let Some(d) = v.get("d") {
+        return Stored::Double(d.as_str().unwrap().parse().unwrap());
+    }
+    stored(v, None)
+}
+
+fn enc_item(it: &FetchItem) -> Json {
+    // PHP adds "cas" and "flags" only with a CAS token
+    if it.cas != 0 {
+        json!([it.key, enc_value(&it.value), true, it.flags])
+    } else {
+        json!([it.key, enc_value(&it.value), false, null])
+    }
+}
+
+fn enc_fetched(items: &[FetchItem]) -> Json {
+    let mut out: Vec<Json> = items.iter().map(enc_item).collect();
+    out.sort_by(|a, b| a[0].as_str().cmp(&b[0].as_str()));
+    Json::Array(out)
+}
+
+/// pairs() of the PHP script: [key, value] sorted by key
+fn sorted_pairs(mut pairs: Vec<(String, Json)>) -> Json {
+    pairs.sort_by(|a, b| a.0.cmp(&b.0));
+    json!({"a": pairs.into_iter().map(|(k, v)| json!([k, v])).collect::<Vec<_>>()})
+}
+
+fn raw(port: u16, data: &[u8]) -> String {
+    use std::io::{BufRead, BufReader, Write};
+    let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+    s.write_all(data).unwrap();
+    let mut line = String::new();
+    BufReader::new(s).read_line(&mut line).unwrap();
+    line.trim().to_string()
+}
+
+/// the pointer in libmemcached's messages differs between the runs
+fn mask_pointer(msg: &str) -> String {
+    match msg.strip_prefix("(0x") {
+        Some(rest) => match rest.find(')') {
+            Some(i) if rest[..i].bytes().all(|c| c.is_ascii_hexdigit()) => format!("(PTR){}", &rest[i + 1..]),
+            _ => msg.to_string(),
+        },
+        None => msg.to_string(),
+    }
+}
+
+#[test]
+#[ignore]
+fn same_more_ops_as_php() {
+    let path = std::env::var("MEMC_MORE").expect("MEMC_MORE");
+    let fixture: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let p = ports(&fixture);
+    let dead = fixture["dead"].as_u64().unwrap() as u16;
+    let port = |name: &str| match name {
+        "p1" => p[0],
+        "p2" => p[1],
+        "old" => p[2],
+        "dead" => dead,
+        other => panic!("port {other}"),
+    };
+    let strings = |v: &Json| -> Vec<String> { v.as_array().unwrap().iter().map(|k| k.as_str().unwrap().to_string()).collect() };
+    let ints = |v: &Json| -> Vec<i64> { v.as_array().unwrap().iter().map(|k| k.as_i64().unwrap()).collect() };
+    let (mut ok, mut diffs) = (0, 0);
+    wire();
+    for scenario in fixture["scenarios"].as_array().unwrap() {
+        let name = scenario["name"].as_str().unwrap();
+        let mut m = Memcached::new(None);
+        for expected in scenario["ops"].as_array().unwrap() {
+            let op = &expected["op"];
+            let a = |i: usize| op[i].as_str().unwrap_or("");
+            let b = |v: bool| json!({"b": v});
+            let got = match a(0) {
+                "new" => {
+                    m = Memcached::new(op[1].as_str());
+                    Json::Null
+                }
+                "addserver" => b(m.add_server("127.0.0.1", port(a(1)), 0)),
+                "opt" => b(m.set_option(op[1].as_i64().unwrap(), opt_value(&op[2]))),
+                "getopt" => match m.get_option(op[1].as_i64().unwrap()) {
+                    OptValue::Int(i) => json!({"i": i}),
+                    OptValue::Bool(v) => b(v),
+                    OptValue::Str(s) => enc_str(&s),
+                },
+                "flush" => b(m.flush(0)),
+                "set" => {
+                    let v = literal(&op[2]);
+                    b(m.set_value(a(1), v.zval(), 0))
+                }
+                "get" => m.get(a(1)).map(|v| enc_value(&v)).unwrap_or(b(false)),
+                "getext" => m.get_extended(a(1)).map(|e| enc_ext(&e)).unwrap_or(b(false)),
+                "getmulti" => match m.get_multi(&strings(&op[1])) {
+                    Some(items) => sorted_pairs(items.into_iter().map(|(k, v)| (k, enc_value(&v))).collect()),
+                    None => b(false),
+                },
+                "getdelayed" => b(m.get_delayed(&strings(&op[1]), op[2].as_bool().unwrap())),
+                "getdelayedbykey" => b(m.get_delayed_by_key(a(1), &strings(&op[2]), op[3].as_bool().unwrap())),
+                "getdelayedcb" | "getdelayedbykeycb" => {
+                    let mut cb = vec![];
+                    let r = if a(0) == "getdelayedcb" {
+                        m.get_delayed_with(None, &strings(&op[1]), op[2].as_bool().unwrap(), |_, it| cb.push(it))
+                    } else {
+                        m.get_delayed_with(Some(a(1)), &strings(&op[2]), op[3].as_bool().unwrap(), |_, it| cb.push(it))
+                    };
+                    json!({"cb": enc_fetched(&cb), "ret": b(r)})
+                }
+                "fetch" => m.fetch().map(|it| json!({"item": enc_item(&it)})).unwrap_or(b(false)),
+                "fetchloop" => {
+                    let mut got = vec![];
+                    while let Some(it) = m.fetch() {
+                        got.push(it);
+                    }
+                    json!({"items": enc_fetched(&got), "last": b(false)})
+                }
+                "fetchall" => m.fetch_all().map(|items| json!({"items": enc_fetched(&items)})).unwrap_or(b(false)),
+                "getallkeys" => match m.get_all_keys() {
+                    Some(mut keys) => {
+                        keys.sort();
+                        json!({ "keys": keys })
+                    }
+                    None => b(false),
+                },
+                "append" => enc_opt_bool(m.append(a(1), a(2).as_bytes())),
+                "incr" | "decr" => {
+                    let r = if a(0) == "incr" { m.increment(a(1), op[2].as_i64().unwrap(), op[3].as_i64(), 0) } else { m.decrement(a(1), op[2].as_i64().unwrap(), None, 0) };
+                    r.map(|v| json!({"i": v})).unwrap_or(b(false))
+                }
+                "touch" => b(m.touch(a(1), op[2].as_i64().unwrap())),
+                "delete" => b(m.delete_time(a(1), op[2].as_i64().unwrap())),
+                "deletemulti" => sorted_pairs(
+                    m.delete_multi(&strings(&op[1]))
+                        .into_iter()
+                        .map(|(k, r)| {
+                            (
+                                k,
+                                match r {
+                                    DeleteResult::True => json!({"b": true}),
+                                    DeleteResult::Code(c) => json!({"i": c}),
+                                },
+                            )
+                        })
+                        .collect(),
+                ),
+                "setmulti" => {
+                    let lits: Vec<(String, Stored)> = op[1].as_array().unwrap().iter().map(|p| (p[0].as_str().unwrap().to_string(), literal(&p[1]))).collect();
+                    let items: Vec<(String, Zval)> = lits.iter().map(|(k, v)| (k.clone(), v.zval())).collect();
+                    b(m.set_multi_values(&items, 0))
+                }
+                "cas" => {
+                    let v = literal(&op[3]);
+                    b(m.cas(op[1].as_u64().unwrap(), a(2), v.zval(), 0))
+                }
+                "stats" => match m.get_stats(op[1].as_str()) {
+                    Some(s) => json!({"servers": s.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>()}),
+                    None => b(false),
+                },
+                "version" => match m.get_version() {
+                    Some(v) => sorted_pairs(v.into_iter().map(|(k, v)| (k, enc_str(&v))).collect()),
+                    None => b(false),
+                },
+                "serverbykey" => match m.get_server_by_key(a(1)) {
+                    Some((host, port, weight)) => sorted_pairs(vec![("host".into(), enc_str(&host)), ("port".into(), json!({"i": port})), ("weight".into(), json!({"i": weight}))]),
+                    None => b(false),
+                },
+                "setencodingkey" => b(m.set_encoding_key(a(1).as_bytes())),
+                "setbucket" => {
+                    let forward = if op[2].is_null() { None } else { Some(ints(&op[2])) };
+                    b(m.set_bucket(&ints(&op[1]), forward.as_deref(), op[3].as_i64().unwrap()))
+                }
+                "setsasl" => b(m.set_sasl_auth_data(a(1), a(2))),
+                "ispersistent" => b(m.is_persistent()),
+                "ispristine" => b(m.is_pristine()),
+                "serverlist" => json!({"a": m.get_server_list().into_iter().map(|(h, p, _)| json!([h, p, null])).collect::<Vec<_>>()}),
+                "lastdisconnected" => match m.get_last_disconnected_server() {
+                    Some((host, port)) => sorted_pairs(vec![("host".into(), enc_str(&host)), ("port".into(), json!({"i": port}))]),
+                    None => b(false),
+                },
+                "flushbuffers" => b(m.flush_buffers()),
+                "quit" => b(m.quit()),
+                "resetserverlist" => b(m.reset_server_list()),
+                "raw" => enc_str(&raw(port(a(1)), &hex(a(2)))),
+                "stored" => {
+                    let keys = strings(&op[1]);
+                    let mut out = vec![];
+                    for port in [p[0], p[1]] {
+                        let d = dump(port);
+                        for k in &keys {
+                            if let Some(it) = d.get(k) {
+                                out.push(json!([k, port, it[0], it[1]]));
+                            }
+                        }
+                    }
+                    json!({ "a": out })
+                }
+                other => panic!("op {other}"),
+            };
+            let got_wire = without_cas_tokens(wire().unwrap_or(Json::Null));
+            let checks = [
+                ("ret", expected["ret"].clone(), got),
+                ("code", expected["code"].clone(), json!(m.get_result_code())),
+                ("msg", expected["msg"].clone(), json!(m.get_result_message())),
+                ("lastcode", expected["lastcode"].clone(), json!(m.get_last_error_code())),
+                ("lastmsg", expected["lastmsg"].clone(), json!(mask_pointer(&m.get_last_error_message()))),
+                ("errno", expected["errno"].clone(), json!(m.get_last_error_errno())),
+                ("wire", without_cas_tokens(expected["wire"].clone()), got_wire),
+            ];
+            for (what, e, g) in checks {
+                if e == g || (what == "wire" && e.is_null()) {
+                    ok += 1;
+                } else {
+                    diffs += 1;
+                    let s = |v: &Json| v.to_string().chars().take(300).collect::<String>();
+                    eprintln!("{name} {} {what}: php {} / rust {}", s(op), s(&e), s(&g));
+                }
+            }
+        }
+        drop(m);
+        wire();
     }
     eprintln!("ok {ok}, diffs {diffs}");
     assert_eq!(diffs, 0);

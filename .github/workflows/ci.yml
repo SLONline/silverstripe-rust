@@ -19,6 +19,19 @@ jobs:
   test:
     name: Build and test
     runs-on: ubuntu-latest
+    services:
+      # some tests connect to MySQL as root/root, like the reference environment
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -proot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

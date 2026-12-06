@@ -368,6 +368,10 @@ mod tests {
     const H: &str = "SilverStripe\\ORM\\Hierarchy\\Hierarchy";
 
     #[test]
+    // The expected extension order comes from PHP on macOS: YAML fragments without Before/After keep the order
+    // in which the file system lists the config files (Symfony Finder, unsorted), which is sorted on APFS but
+    // not on other file systems, so PHP and Rust both give another order there.
+    #[cfg_attr(not(target_os = "macos"), ignore)]
     fn statics_like_php() {
         let _lock = Config::test_lock();
         let base = [
@@ -490,6 +494,10 @@ mod tests {
     }
 
     #[test]
+    // The expected extension order comes from PHP on macOS: YAML fragments without Before/After keep the order
+    // in which the file system lists the config files (Symfony Finder, unsorted), which is sorted on APFS but
+    // not on other file systems, so PHP and Rust both give another order there.
+    #[cfg_attr(not(target_os = "macos"), ignore)]
     fn extend_calls_extensions_and_callbacks() {
         let _lock = Config::test_lock();
         Injector::nest();

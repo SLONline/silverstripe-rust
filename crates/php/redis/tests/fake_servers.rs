@@ -103,3 +103,23 @@ fn tls() {
     r.connect_with("tls://127.0.0.1", 21274, 1.0, 0.0, None, Some(&opts(&[("verify_peer", "")]))).unwrap();
     assert_eq!(r.call(vec![b"PING".to_vec()]).unwrap(), Reply::Status("PONG".into()));
 }
+
+#[test]
+fn subscribe_with_callback() {
+    use php_redis::zval::Zval;
+    let _s = server(&["8165"]);
+    let msgs = "*3\r\n$9\r\nsubscribe\r\n$2\r\nch\r\n:1\r\n*3\r\n$7\r\nmessage\r\n$2\r\nch\r\n$5\r\nhello\r\n*3\r\n$7\r\nmessage\r\n$2\r\nch\r\n$3\r\nbye\r\n";
+    admin(8165, &["FAKE.NEXT", msgs]);
+    let mut r = Redis::new();
+    r.connect("127.0.0.1", 8165, 1.0, 1.0, None).unwrap();
+    let mut got = vec![];
+    let out = r
+        .subscribe_with("subscribe", &[b"ch".to_vec()], |_, args| {
+            let done = args[1] == Zval::str("bye");
+            got.push(args);
+            !done
+        })
+        .unwrap();
+    assert_eq!(out, Zval::Bool(true));
+    assert_eq!(got, vec![vec![Zval::str("ch"), Zval::str("hello")], vec![Zval::str("ch"), Zval::str("bye")]]);
+}
