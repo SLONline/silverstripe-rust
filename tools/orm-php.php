@@ -63,9 +63,43 @@ function args_of(string $s): array {
     return $out;
 }
 
+// ORM_TEST_CLASSES=1: the fixture classes of ss-php/app/orm-test (TestOnly, in a _manifest_exclude directory,
+// so the reference site never sees them) joined to the class manifest and the config of this run only
+function register_orm_test_classes(): void
+{
+    $dir = BASE_PATH . '/app/orm-test';
+    $manifest = \SilverStripe\Core\Manifest\ClassLoader::inst()->getManifest();
+    $classes = [];
+    foreach (glob("$dir/*.php") as $file) {
+        require_once $file;
+        $manifest->handleFile(basename($file), $file, true);
+        $classes[] = 'App\\OrmTest\\' . basename($file, '.php');
+    }
+    // the descendants of each ancestor (ClassManifest::coalesceDescendants() runs only on a full regenerate)
+    (function () use ($classes) {
+        foreach ($classes as $class) {
+            foreach (array_values(class_parents($class)) as $ancestor) {
+                $this->descendants[strtolower($ancestor)][strtolower($class)] = $class;
+            }
+        }
+    })->call($manifest);
+    // the private statics as config (merged per name: a whole-class set would hide the inherited config)
+    foreach ($classes as $class) {
+        foreach ((new ReflectionClass($class))->getProperties(ReflectionProperty::IS_STATIC) as $prop) {
+            if ($prop->isPrivate() && $prop->getDeclaringClass()->getName() === $class) {
+                $v = $prop->getValue();
+                is_array($v) ? \SilverStripe\Core\Config\Config::modify()->merge($class, $prop->getName(), $v) : \SilverStripe\Core\Config\Config::modify()->set($class, $prop->getName(), $v);
+            }
+        }
+    }
+    ClassInfo::flush();
+    DataObject::getSchema()->reset();
+}
+
 $script = stream_get_contents(STDIN);
 $app = new HTTPApplication(new CoreKernel(BASE_PATH));
 $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
+    if (getenv('ORM_TEST_CLASSES')) { register_orm_test_classes(); }
     $objs = [];
     foreach (preg_split('/\R/', trim($script)) as $line) {
         $line = trim($line);
@@ -227,6 +261,10 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                 // whereAny:pred|pred; terminal ids, first, last, count, column:F, columnUnique:F, canFilterBy:F, find:F:V
                 // `dbQuery SQL`: DB::prepared_query(); a DatabaseException prints its class, message, SQL and
                 // the DuplicateEntryException key/value
+                // `requireTable Class`: DataObject::requireTable() of the class (fixture tables, ORM_TEST_CLASSES)
+                case 'requireTable':
+                    \SilverStripe\ORM\DB::get_schema()->schemaUpdate(fn () => DataObject::singleton($rest)->requireTable());
+                    echo "$cmd $rest\n"; break;
                 case 'dbQuery':
                     try { \SilverStripe\ORM\DB::prepared_query($rest, []); echo "$cmd $rest -> ok\n"; }
                     catch (\SilverStripe\ORM\Connect\DatabaseException $e) {

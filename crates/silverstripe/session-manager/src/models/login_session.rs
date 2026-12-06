@@ -29,6 +29,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 /// The instance the ORM registry holds for the class config (default_sort, indexes)

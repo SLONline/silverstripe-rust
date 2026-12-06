@@ -16,6 +16,7 @@ mod orm_cli;
 mod connect_cli;
 mod schema_cli;
 mod page;
+mod orm_test;
 
 use cms::controller::AppConfig;
 use framework::orm::DbConfig;
@@ -106,6 +107,7 @@ fn main() {
     // module registration (Injector / Extension config of the installed modules)
     errorpage::register();
     page::register_orm();
+    orm_test::register_orm();
     // CMS controllers in manifest order (ClassInfo::subclassesFor(AdminController::class))
     admin::register();
     reports::register();

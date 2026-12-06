@@ -30,6 +30,10 @@ impl ManyManyList {
     /// `$record->$name()` of a many_many / belongs_many_many relation (None: no such relation)
     pub fn for_relation(record: &DataObject, name: &str) -> Option<ManyManyList> {
         let c: ManyManyComponent = DataObjectSchema::many_many_component(record.class(), name)?;
+        // the inverse of a `through` many_many is a ManyManyThroughList
+        if c.relation_class != "SilverStripe\\ORM\\ManyManyList" {
+            return None;
+        }
         let extra_fields = DataObjectSchema::many_many_extra_fields_for_component(record.class(), name).unwrap_or_default();
         Some(ManyManyList::new(&c.child_class, &c.join, &c.child_field, &c.parent_field, extra_fields).for_foreign_id(record.id()))
     }

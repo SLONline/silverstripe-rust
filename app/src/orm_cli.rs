@@ -652,7 +652,14 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                             }
                             "reverse" => l.reverse(),
                             "limit" => l.limit_offset(a[1].parse().ok(), a.get(2).and_then(|o| o.parse().ok()).unwrap_or(0)),
-                            "filter" => args_of(a[1]).into_iter().fold(l, |l, (k, v)| l.filter(&k, v)),
+                            "filter" => {
+                                let mut l = l;
+                                for (k, v) in args_of(a[1]) {
+                                    // a relation path or a SearchFilter modifier: DataList::filter() through addFilter()
+                                    l = if k.contains('.') || k.contains(':') { l.filter_by(&[(k.as_str(), v)]).map_err(|e| exception(&e))? } else { l.filter(&k, v) };
+                                }
+                                l
+                            }
                             "exclude" => args_of(a[1]).into_iter().fold(l, |l, (k, v)| l.exclude(&k, v)),
                             "whereAny" => {
                                 let preds: Vec<(&str, Vec<PhpValue>)> = a[1].split('|').map(|x| (x, vec![])).collect();

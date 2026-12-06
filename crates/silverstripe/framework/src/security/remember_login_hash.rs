@@ -25,6 +25,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 /// RememberLoginHash.token_expiry_days / device_expiry_days

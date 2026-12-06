@@ -72,6 +72,8 @@ pub struct ClassSpec {
     pub many_many: &'static [(&'static str, &'static str)],
     /// name => "Class" (the inverse of a many_many of that class)
     pub belongs_many_many: &'static [(&'static str, &'static str)],
+    /// many_many through a join class declared on the class: name => (through class, from has_one, to has_one)
+    pub many_many_through: &'static [ThroughSpec],
 }
 
 /// DataObjectSchema::manyManyComponent() of a relation
@@ -417,10 +419,22 @@ impl DataObjectSchema {
         if Self::spec(class).is_none() && class != DATA_OBJECT {
             return Ok(None);
         }
+        // a through relation declared on the class or an ancestor (its own `many_many` config)
+        for c in Self::ancestry(class).iter() {
+            if let Some(t) = Self::spec(c).and_then(|s| s.many_many_through.iter().find(|t| t.name == component)) {
+                return Self::parse_through_component(c, t).map(Some);
+            }
+        }
         let Some(t) = DATA_OBJECT_MANY_MANY_THROUGH.read().unwrap().iter().find(|t| t.name == component).cloned() else {
             return Ok(None);
         };
-        let parent_class = DATA_OBJECT;
+        Self::parse_through_component(DATA_OBJECT, &t).map(Some)
+    }
+
+    /// parseManyManyComponent() of a `through` spec declared on `parent_class` (checkManyManyFieldClass()
+    /// errors as Err)
+    fn parse_through_component(parent_class: &str, t: &ThroughSpec) -> Result<ManyManyComponent, String> {
+        let component = t.name;
         let field_class = |key: &str, relation: &str| -> Result<String, String> {
             let Some(relation_class) = Self::has_one_component(t.through, relation) else {
                 return Err(format!(
@@ -438,14 +452,14 @@ impl DataObjectSchema {
         };
         let parent = field_class("from", t.from)?;
         let child = field_class("to", t.to)?;
-        Ok(Some(ManyManyComponent {
+        Ok(ManyManyComponent {
             relation_class: "SilverStripe\\ORM\\ManyManyThroughList",
             parent_field: format!("{}{}", t.from, if parent == DATA_OBJECT { "" } else { "ID" }),
             parent_class: parent,
             child_class: child,
             child_field: format!("{}ID", t.to),
             join: t.through.to_string(),
-        }))
+        })
     }
 
     /// DataObjectSchema::manyManyComponent() with the `through` relations: a join table many_many, else
@@ -475,8 +489,8 @@ impl DataObjectSchema {
                 });
             }
             let Some((child, relation)) = Self::parse_belongs_many_many_component(c, name) else { continue };
-            // Build inverse relationship from other many_many, and swap parent/child
-            let other = Self::many_many_component(&child, &relation)?;
+            // Build inverse relationship from other many_many (a through one too), and swap parent/child
+            let other = Self::many_many_component_any(&child, &relation).ok().flatten()?;
             return Some(ManyManyComponent {
                 relation_class: other.relation_class,
                 parent_class: other.child_class,
