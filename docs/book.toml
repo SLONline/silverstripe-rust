@@ -1,0 +1,14 @@
+[book]
+title = "Silverstripe Rust"
+description = "Documentation of the Rust port of Silverstripe CMS 6"
+authors = ["SLONline, s.r.o."]
+language = "en"
+src = "."
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/SLONline/silverstripe-rust"
+edit-url-template = "https://github.com/SLONline/silverstripe-rust/edit/master/docs/{path}"

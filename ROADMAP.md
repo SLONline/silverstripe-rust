@@ -170,5 +170,5 @@ Where the code still differs from these rules (fixed when the package is revisit
 
 ## 10. Performance and operations
 
-- [x] Benchmark against PHP (req/s, latency, memory): [docs/benchmark.md](docs/benchmark.md)
+- [x] Benchmark against PHP (req/s, latency, memory): [docs/02_Developer_Guides/08_Performance/02_Benchmark.md](docs/02_Developer_Guides/08_Performance/02_Benchmark.md)
 - [ ] Deployment guide
