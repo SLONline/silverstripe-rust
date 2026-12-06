@@ -5,12 +5,18 @@ Items are shared between the ports only when --shared is given; every request is
 {"port", "op", "key", "args"} to --log (args: the rest of a text command line, the extras of a binary
 request in hex). A request "stats dump" (text) prints the items as JSON; "stats cachedump <slab> <limit>"
 lists the keys of a slab class as memcached 1.6 does (the class from the item size, 64 classes).
-Items carry CAS tokens; incr/decr, touch, cas/gets and stats answer as memcached 1.6 does."""
+Items carry CAS tokens; incr/decr, touch, cas/gets and stats answer as memcached 1.6 does.
+With --log-connect every new connection is logged too (op "connect"). A text request
+"fake_delay <ms>" (not logged, answered "OK") makes the server of that port wait so long before it
+answers (0: no more; a binary batch of requests waits once, after its first request is logged, a text
+command after it is logged), so that the order in which several servers answer is known. Quiet
+requests and "noreply" are answered only on errors, as memcached does."""
 import json, os, select, socketserver, struct, sys, threading, time
 
 args = sys.argv[1:]
 log_path = None
 shared = '--shared' in args
+log_connect = '--log-connect' in args
 if '--log' in args:
     i = args.index('--log'); log_path = args[i + 1]; del args[i:i + 2]
 ports = [int(a) for a in args if a.isdigit()]
@@ -18,6 +24,8 @@ stores = {}
 lock = threading.Lock()
 cas_counter = [0]
 started = time.time()
+# fake_delay: the delay of the replies by port, in seconds
+delays = {}
 # the version the server reports (MEMC_FAKE_VERSION)
 version = os.environ.get('MEMC_FAKE_VERSION', '1.6.21').encode()
 
@@ -109,23 +117,46 @@ class Handler(socketserver.BaseRequestHandler):
             b += c
         return b
 
+    def send(self, port, data):
+        # a client that closed with replies unread resets the connection: the requests already
+        # received are still processed (without replies), so that what is stored doesn't depend on
+        # when the reset arrives
+        if getattr(self, 'reset', False):
+            return
+        try:
+            self.request.sendall(data)
+        except ConnectionError:
+            self.reset = True
+
+    def delay(self, port):
+        """fake_delay: the wait before the server answers"""
+        if delays.get(port):
+            time.sleep(delays[port])
+
     def handle(self):
         port = self.server.server_address[1]
+        if log_connect:
+            log(port, 'connect')
         try:
             first = self.recv(1)
             if first == b'\x80':
                 # the replies are corked until no request is waiting, as memcached does
                 self.pending = b''
+                batch = True
                 while True:
-                    self.binary(port, first)
+                    self.binary(port, first, batch)
+                    batch = False
                     if not select.select([self.request], [], [], 0)[0]:
-                        self.request.sendall(self.pending)
+                        self.send(port, self.pending)
                         self.pending = b''
+                        batch = True
                     first = self.recv(1)
             else:
                 buf = first
                 while True:
                     while b'\r\n' not in buf:
+                        if getattr(self, 'reset', False):
+                            return
                         c = self.request.recv(65536)
                         if not c:
                             return
@@ -139,7 +170,7 @@ class Handler(socketserver.BaseRequestHandler):
         body = extras + key + value
         self.pending += struct.pack('>BBHBBHIIQ', 0x81, op, len(key), len(extras), 0, status, len(body), opaque, cas) + body
 
-    def binary(self, port, magic):
+    def binary(self, port, magic, batch=False):
         h = magic + self.recv(23)
         _, op, klen, elen, _, _, blen, opaque, cas = struct.unpack('>BBHBBHIIQ', h)
         body = self.recv(blen)
@@ -147,6 +178,8 @@ class Handler(socketserver.BaseRequestHandler):
         s = store(port)
         # a SASL request is logged with its data
         log(port, 'b%02x' % op, key, (extras + value if op in (0x21, 0x22) else extras).hex().encode())
+        if batch:
+            self.delay(port)
         if op in (0x00, 0x09, 0x0c, 0x0d):  # get, getq, getk, getkq
             with lock:
                 item = s.get(key)
@@ -189,10 +222,12 @@ class Handler(socketserver.BaseRequestHandler):
                     status, new = 5, 0
             if op in (0x0e, 0x0f) or status:
                 self.reply(op, status, value=b'Not stored.' if status else b'', opaque=opaque, cas=new)
-        elif op in (0x05, 0x06):  # increment, decrement
+        elif op in (0x05, 0x06, 0x15, 0x16):  # increment, decrement, incrementq, decrementq
             amount, initial, exp = struct.unpack('>QQI', extras)
-            st, n = delta(s, key, op == 0x05, amount, None if exp == 0xffffffff else (initial, exp))
-            if st == 'ok':
+            st, n = delta(s, key, op in (0x05, 0x15), amount, None if exp == 0xffffffff else (initial, exp))
+            if st == 'ok' and op in (0x15, 0x16):
+                pass
+            elif st == 'ok':
                 self.reply(op, 0, value=struct.pack('>Q', n), opaque=opaque, cas=s[key][3])
             elif st == 'missing':
                 self.reply(op, 1, value=b'Not found', opaque=opaque)
@@ -248,7 +283,12 @@ class Handler(socketserver.BaseRequestHandler):
     def text(self, port, line, buf):
         parts = line.split(b' ')
         cmd, s = parts[0], store(port)
+        if cmd == b'fake_delay':
+            delays[port] = int(parts[1]) / 1000
+            self.request.sendall(b'OK\r\n')
+            return buf
         log(port, 't' + cmd.decode(), parts[1] if len(parts) > 1 else b'', b' '.join(parts[1:]))
+        self.delay(port)
         out = b''
         if cmd in (b'get', b'gets'):
             for k in parts[1:]:
@@ -260,7 +300,10 @@ class Handler(socketserver.BaseRequestHandler):
         elif cmd in (b'set', b'cas'):
             k, flags, exp, n = parts[1], int(parts[2]), int(parts[3]), int(parts[4])
             while len(buf) < n + 2:
-                buf += self.request.recv(65536)
+                c = self.request.recv(65536)
+                if not c:
+                    raise EOFError
+                buf += c
             with lock:
                 item = s.get(k)
                 if cmd == b'cas' and (len(parts) < 6 or not parts[5].isdigit()):
@@ -278,7 +321,10 @@ class Handler(socketserver.BaseRequestHandler):
         elif cmd in (b'add', b'replace', b'append', b'prepend'):
             k, flags, exp, n = parts[1], int(parts[2]), int(parts[3]), int(parts[4])
             while len(buf) < n + 2:
-                buf += self.request.recv(65536)
+                c = self.request.recv(65536)
+                if not c:
+                    raise EOFError
+                buf += c
             with lock:
                 item = s.get(k)
                 if (cmd == b'add') == alive(item):
@@ -301,12 +347,14 @@ class Handler(socketserver.BaseRequestHandler):
             else:
                 st, n = delta(s, parts[1], cmd == b'incr', int(parts[2]))
                 out = {'ok': b'%d\r\n' % (n or 0), 'missing': b'NOT_FOUND\r\n', 'badval': b'CLIENT_ERROR cannot increment or decrement non-numeric value\r\n'}[st]
+                if parts[-1] == b'noreply':
+                    out = b''
         elif cmd == b'touch':
             with lock:
                 item = s.get(parts[1])
                 if alive(item):
                     s[parts[1]] = (item[0], item[1], exptime(int(parts[2])), item[3])
-            out = b'TOUCHED\r\n' if alive(item) else b'NOT_FOUND\r\n'
+            out = b'' if parts[-1] == b'noreply' else (b'TOUCHED\r\n' if alive(item) else b'NOT_FOUND\r\n')
         elif cmd == b'delete':
             with lock:
                 found = s.pop(parts[1], None)
@@ -342,7 +390,7 @@ class Handler(socketserver.BaseRequestHandler):
         else:
             out = b'ERROR\r\n'
         if out:
-            self.request.sendall(out)
+            self.send(port, out)
         return buf
 
 

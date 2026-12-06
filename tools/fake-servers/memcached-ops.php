@@ -13,6 +13,9 @@ function wire() {
     static $offset = 0;
     if (!$logPath) return null;
     usleep(5000);
+    // until the servers stopped logging (a loaded machine logs late)
+    clearstatcache();
+    for ($size = -1, $i = 0; $i < 50 && $size !== filesize($logPath); $i++) { $size = filesize($logPath); usleep(10000); clearstatcache(); }
     clearstatcache();
     $data = (string) file_get_contents($logPath, false, null, $offset);
     $offset += strlen($data);
