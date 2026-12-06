@@ -71,6 +71,10 @@ pub struct DataList {
     offset: usize,
     /// DataQuery::addSelectFromTable(): (table, fields)
     select_from_table: Vec<(String, Vec<String>)>,
+    /// DataQuery::selectField(): (expression, alias)
+    select_fields: Vec<(String, Option<String>)>,
+    /// DataQuery::$allowCollidingFieldStatements
+    allow_colliding_field_statements: bool,
     /// `$eagerLoadRelationChains`: the longest chains to load
     eager_load_relation_chains: Vec<String>,
     /// `$eagerLoadAllRelations`: every chain and its part chains, with the callback that filters it
@@ -96,7 +100,7 @@ impl std::fmt::Debug for EagerLoadCallback {
 impl DataList {
     /// DataList::create($class) / Class::get()
     pub fn create(class: &str) -> DataList {
-        let mut l = DataList { class: class.to_string(), filters: vec![], sort: vec![], limit: None, stage: None, query_params: vec![], joins: vec![], group_by: vec![], having: vec![], by_query: vec![], unions: vec![], manipulators: vec![], sort_is_default: false, distinct: true, offset: 0, select_from_table: vec![], eager_load_relation_chains: vec![], eager_load_all_relations: vec![], raw_order_by: None, with: vec![], queried_columns: None };
+        let mut l = DataList { class: class.to_string(), filters: vec![], sort: vec![], limit: None, stage: None, query_params: vec![], joins: vec![], group_by: vec![], having: vec![], by_query: vec![], unions: vec![], manipulators: vec![], sort_is_default: false, distinct: true, offset: 0, select_from_table: vec![], select_fields: vec![], allow_colliding_field_statements: false, eager_load_relation_chains: vec![], eager_load_all_relations: vec![], raw_order_by: None, with: vec![], queried_columns: None };
         l.sort = Self::default_sort_of(class);
         l.sort_is_default = true;
         l
@@ -491,7 +495,30 @@ impl DataList {
     /// class columns are still added when the query is finalised)
     pub fn select_from_table(mut self, table: &str, fields: &[String]) -> DataList {
         self.select_from_table = vec![(table.to_string(), fields.to_vec())];
+        self.select_fields.clear();
         self
+    }
+
+    /// DataQuery::selectField($fieldExpression, $alias)
+    pub fn select_field(mut self, field_expression: &str, alias: Option<&str>) -> DataList {
+        self.select_fields.push((field_expression.to_string(), alias.map(str::to_string)));
+        self
+    }
+
+    /// DataQuery::setAllowCollidingFieldStatements($value)
+    pub fn set_allow_colliding_field_statements(mut self, value: bool) -> DataList {
+        self.allow_colliding_field_statements = value;
+        self
+    }
+
+    /// DataQuery::getAllowCollidingFieldStatements()
+    pub fn get_allow_colliding_field_statements(&self) -> bool {
+        self.allow_colliding_field_statements
+    }
+
+    /// DataQuery::getCacheKey(): the cache key of the finalised query
+    pub fn get_cache_key(&self, ds: &DataStore) -> Result<String, OrmError> {
+        Ok(self.data_query(None, ds.get_stage())?.get_cache_key(None, &[]))
     }
 
     /// DataQuery::firstRow(): the first row of the finalised query, executed
@@ -582,6 +609,7 @@ impl DataList {
             || !self.unions.is_empty()
             || self.filters.iter().any(|f| matches!(f, Filter::Raw { .. }))
             || !self.select_from_table.is_empty()
+            || !self.select_fields.is_empty()
             || self.raw_order_by.is_some()
             || !self.with.is_empty()
     }
@@ -931,31 +959,70 @@ impl DataList {
         if let Some(s) = select {
             cols.push((s.to_string(), "_".into()));
         } else {
+            // selectFromTable()/addSelectFromTable() and selectField(): selected when the list was built,
+            // before the class columns
+            let mut built = SQLSelect::new(vec![], &base, &base);
+            for (table, fields) in &self.select_from_table {
+                for f in fields {
+                    built.select_field(&format!("\"{table}\".\"{f}\""), Some(f));
+                }
+            }
+            for (field, alias) in &self.select_fields {
+                built.select_field(field, alias.as_deref());
+            }
+            cols = built.get_select().into_iter().map(|(a, e)| (e.clone(), a.clone())).collect();
+            // selectColumnsFromTable(): a column already selected under the name collides
+            let mut colliding: Vec<(String, Vec<String>)> = vec![];
             for (c, columns) in &table_classes {
                 let t = DataObjectSchema::table_name(c);
                 for (f, _) in DataObjectSchema::database_fields_uninherited(c) {
-                    if f == "ID" || cols.iter().any(|(_, a)| *a == f) || columns.as_ref().is_some_and(|l| !l.contains(&f)) {
+                    if f == "ID" || columns.as_ref().is_some_and(|l| !l.contains(&f)) {
                         continue;
                     }
-                    cols.push((format!("\"{t}\".\"{f}\""), f));
+                    let quoted = format!("\"{t}\".\"{f}\"");
+                    if let Some((expression, _)) = cols.iter().find(|(_, a)| *a == f) {
+                        match colliding.iter_mut().find(|(n, _)| *n == f) {
+                            Some((_, l)) => l.push(quoted),
+                            None => colliding.push((f.clone(), vec![expression.clone(), quoted])),
+                        }
+                    } else {
+                        cols.push((quoted, f));
+                    }
                 }
             }
-            cols.push((format!("\"{base}\".\"ID\""), "ID".into()));
-            cols.push((
+            // Resolve colliding fields
+            for (field, collisions) in colliding {
+                let mut case_clauses: Vec<String> = vec![];
+                let mut last_clauses: Vec<String> = vec![];
+                for collision in &collisions {
+                    if let Some(m) = COLLISION_TABLE.captures(collision) {
+                        if let Some(collision_class) = DataObjectSchema::table_class(&m[1]) {
+                            let class_column = DataObjectSchema::sql_column_for_field(&collision_class, "ClassName", "").map_err(OrmError::invalid_argument)?;
+                            let classes: Vec<String> = DataObjectSchema::subclasses_for(&collision_class).iter().map(|c| sql_str(c)).collect();
+                            // the ClassName column is on the base table, which is always in the FROM
+                            case_clauses.push(format!("WHEN {class_column} IN ({}) THEN {collision}", classes.join(", ")));
+                        }
+                    } else if self.allow_colliding_field_statements {
+                        last_clauses.push(format!("WHEN {collision} IS NOT NULL THEN {collision}"));
+                    }
+                }
+                case_clauses.extend(last_clauses);
+                if !case_clauses.is_empty() {
+                    let expression = format!("CASE {} ELSE NULL END", case_clauses.join(" "));
+                    if let Some(slot) = cols.iter_mut().find(|(_, a)| *a == field) {
+                        slot.0 = expression;
+                    }
+                }
+            }
+            let mut select_field = |expression: String, alias: &str| match cols.iter_mut().find(|(_, a)| a == alias) {
+                Some(slot) => slot.0 = expression,
+                None => cols.push((expression, alias.to_string())),
+            };
+            select_field(format!("\"{base}\".\"ID\""), "ID");
+            select_field(
                 format!("CASE WHEN \"{base}\".\"ClassName\" IS NOT NULL THEN \"{base}\".\"ClassName\" ELSE {} END", sql_str(&base_class)),
-                "RecordClassName".into(),
-            ));
-        }
-        // addSelectFromTable(): selected when the list was built, before the class columns
-        if select.is_none() {
-            let mut extra: Vec<(String, String)> = vec![];
-            for (table, fields) in &self.select_from_table {
-                for f in fields {
-                    extra.push((format!("\"{table}\".\"{f}\""), f.clone()));
-                }
-            }
-            cols.retain(|(_, a)| !extra.iter().any(|(_, e)| e == a));
-            cols.splice(0..0, extra);
+                "RecordClassName",
+            );
         }
         let mut q = SQLSelect::new(cols, &base, &base);
         q.set_distinct(true);
@@ -1598,6 +1665,8 @@ impl DataList {
         Ok(rows.first().and_then(|r| r.first()).map(|(_, v)| v.to_int()).unwrap_or(0))
     }
 }
+
+static COLLISION_TABLE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| regex::Regex::new(r#"^"([^"]+)"\."#).unwrap());
 
 fn sql_str(s: &str) -> String {
     format!("'{}'", s.replace('\\', "\\\\").replace('\'', "''"))

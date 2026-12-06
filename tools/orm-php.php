@@ -225,6 +225,9 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                             case 'where': $l = $l->where(str_replace('~', ' ', $a[1] . (isset($a[2]) ? ':' . $a[2] : ''))); break;
                             // `removeFilterOn:EXPR` (~ a space), `selectFromTable:Table|F1,F2`: DataQuery methods
                             case 'removeFilterOn': $x = str_replace('~', ' ', $a[1] . (isset($a[2]) ? ':' . $a[2] : '')); $l = $l->alterDataQuery(fn ($q) => $q->removeFilterOn($x)); break;
+                            // `selectField:EXPR|alias` (~ a space), `allowColliding`: setAllowCollidingFieldStatements(true)
+                            case 'selectField': $w = explode('|', $a[1] . (isset($a[2]) ? ':' . $a[2] : '')); $l = $l->alterDataQuery(fn ($q) => $q->selectField(str_replace('~', ' ', $w[0]), ($w[1] ?? '') === '' ? null : $w[1])); break;
+                            case 'allowColliding': $l = $l->alterDataQuery(fn ($q) => $q->setAllowCollidingFieldStatements(true)); break;
                             case 'selectFromTable': $w = explode('|', $a[1]); $l = $l->alterDataQuery(fn ($q) => $q->selectFromTable($w[0], explode(',', $w[1]))); break;
                             case 'eagerLoad': $l = $l->eagerLoad(...explode('|', $a[1])); break;
                             // `sortStr:Title~DESC,Parent.Title`: sort() with one string (~ a space, null = null)
@@ -241,6 +244,8 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                     $v = match ($t[0]) {
                         'ids' => implode(',', $l->column('ID')),
                         // `firstRow` / `lastRow`: DataQuery::firstRow()/lastRow() executed, the raw row
+                        // `sql`: the finalised SQL, whitespace collapsed
+                        'sql' => implode(' ', preg_split('/\s+/', trim($l->dataQuery()->getFinalisedQuery()->sql($pp)))),
                         'firstRow' => ($r = $l->dataQuery()->firstRow()->execute()->record()) ? json_encode($r) : 'NULL',
                         'lastRow' => ($r = $l->dataQuery()->lastRow()->execute()->record()) ? json_encode($r) : 'NULL',
                         'first' => $out($l->first()),

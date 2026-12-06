@@ -594,3 +594,14 @@ dlList Page sort:ID selectFromTable:SiteTree|ID,Title firstRow
 dlList Page sort:ID selectFromTable:SiteTree|ID,Title lastRow
 dlList Page sort:ID filter:ID=9999 selectFromTable:SiteTree|ID firstRow
 dlList SilverStripe\Security\Group sort:ID selectFromTable:Group|Title firstRow
+----
+stage Stage
+dlList SilverStripe\Security\Group sort:ID sql
+dlList SilverStripe\Security\Group sort:ID selectFromTable:Group|Title sql
+dlList SilverStripe\Security\Group sort:ID selectFromTable:Group|Title firstRow
+dlList SilverStripe\Security\Group sort:ID selectField:'x'|Title allowColliding sql
+dlList SilverStripe\Security\Group sort:ID selectField:'x'|Title allowColliding firstRow
+dlList SilverStripe\Security\Group sort:ID selectField:"Group"."Code" sql
+dlList SilverStripe\Security\Group sort:ID selectField:"Group"."Code" firstRow
+dlList SilverStripe\Security\Group sort:ID selectField:1+1|Two firstRow
+dlList Page filter:ParentID=0 sort:ID sql

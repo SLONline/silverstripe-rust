@@ -641,6 +641,11 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                                 l.sort_string(s.as_deref()).map_err(|e| exception(&e))?
                             }
                             "removeFilterOn" => l.remove_filter_on(&format!("{}{}", a[1], a.get(2).map(|x| format!(":{x}")).unwrap_or_default()).replace('~', " ")).map_err(|e| exception(&e))?,
+                            "selectField" => {
+                                let (e, al) = a[1].split_once('|').map(|(e, al)| (e, Some(al))).unwrap_or((a[1], None));
+                                l.select_field(&e.replace('~', " "), al.filter(|x| !x.is_empty()))
+                            }
+                            "allowColliding" => l.set_allow_colliding_field_statements(true),
                             "selectFromTable" => {
                                 let (t, f) = a[1].split_once('|').unwrap_or((a[1], ""));
                                 l.select_from_table(t, &f.split(',').map(str::to_string).collect::<Vec<_>>())
@@ -680,6 +685,11 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                         x => serde_json::Value::from(x.to_php_string()),
                     }).collect()).to_string();
                     let res = match t[0] {
+                        // `sql`: the finalised SQL, whitespace collapsed
+                        "sql" => {
+                            let (sql, _) = l.data_query(None, ds.get_stage())?.sql();
+                            sql.split_whitespace().collect::<Vec<_>>().join(" ")
+                        }
                         "firstRow" | "lastRow" => {
                             let row = if t[0] == "firstRow" { l.first_row(ds)? } else { l.last_row(ds)? };
                             match row {
