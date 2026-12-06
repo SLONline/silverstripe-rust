@@ -94,6 +94,12 @@ impl DataList {
         DataQuery::reset(class);
     }
 
+    /// DataList::resetAndDestroyCache(): every cached query dropped (PHP also calls destroy() on the
+    /// cached records to free them; dropping the cache frees them here)
+    pub fn reset_and_destroy_cache() {
+        Self::reset("");
+    }
+
     alter!(
         /// DataQuery::initialiseQuery(): the `default_sort` config of the class when the list has no sort
         with_default_sort()
@@ -681,8 +687,8 @@ impl DataList {
             set_row(&mut row, "RecordClassName", cn);
         }
         let record_class = get(&row, "RecordClassName").map(|v| v.to_php_string()).unwrap_or_default();
-        // class_exists(): every class name the database holds is one of the application's
-        let class = if record_class.is_empty() { self.data_query.class.clone() } else { record_class };
+        // instantiate the RecordClassName class only if it exists, otherwise the list's data class
+        let class = if crate::core::class_info::ClassInfo::exists(&record_class) { record_class } else { self.data_query.class.clone() };
         // DataObject::CREATE_HYDRATED with the list's query parameters ($sourceQueryParams)
         let mut o = DataObject::hydrated(&class, row);
         o.set_source_query_params(self.get_query_params_in(self.data_query.stage.unwrap_or(Stage::Draft)));

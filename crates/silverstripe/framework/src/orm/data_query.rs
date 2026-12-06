@@ -590,6 +590,11 @@ impl DataQuery {
         Ok(rows.into_iter().next().and_then(|r| r.into_iter().next()).is_some_and(|(_, v)| v.to_int() == 1))
     }
 
+    /// DataQuery::getDataQueryManipulators()
+    pub fn get_data_query_manipulators(&self) -> &[std::rc::Rc<dyn crate::orm::data_query_manipulator::DataQueryManipulator>] {
+        &self.manipulators
+    }
+
     /// DataQuery::pushQueryManipulator($manipulator)
     pub fn push_query_manipulator(&mut self, manipulator: std::rc::Rc<dyn crate::orm::data_query_manipulator::DataQueryManipulator>) -> &mut Self {
         self.manipulators.push(manipulator);

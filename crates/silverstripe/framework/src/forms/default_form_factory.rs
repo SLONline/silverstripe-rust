@@ -39,6 +39,9 @@ static UPDATE_CMS_FIELDS: RwLock<Vec<(&'static str, UpdateFieldsFn)>> = RwLock::
 static UPDATE_CMS_ACTIONS: RwLock<Vec<(&'static str, UpdateFieldsFn)>> = RwLock::new(Vec::new());
 static UPDATE_VALIDATOR: RwLock<Vec<(&'static str, UpdateValidatorFn)>> = RwLock::new(Vec::new());
 static UPDATE_FORM: RwLock<Vec<UpdateFormFn>> = RwLock::new(Vec::new());
+static BEFORE_UPDATE_CMS_FIELDS: RwLock<Vec<(&'static str, UpdateFieldsFn)>> = RwLock::new(Vec::new());
+static AFTER_UPDATE_CMS_FIELDS: RwLock<Vec<(&'static str, UpdateFieldsFn)>> = RwLock::new(Vec::new());
+static UPDATE_FRONT_END_FIELDS: RwLock<Vec<(&'static str, UpdateFieldsFn)>> = RwLock::new(Vec::new());
 
 /// `{class}::getCMSFields()` overriding DataObject's
 pub fn register_cms_fields(class: &'static str, f: CmsFieldsFn) {
@@ -58,6 +61,23 @@ pub fn register_update_cms_actions(class: &'static str, f: UpdateFieldsFn) {
 /// an extension's updateCMSCompositeValidator() on `class` and its subclasses
 pub fn register_update_cms_composite_validator(class: &'static str, f: UpdateValidatorFn) {
     UPDATE_VALIDATOR.write().unwrap().push((class, f));
+}
+
+/// DataObject::beforeUpdateCMSFields($callback) of `class`'s own getCMSFields(): runs before the
+/// extensions' updateCMSFields() for `class` and its subclasses
+pub fn register_before_update_cms_fields(class: &'static str, f: UpdateFieldsFn) {
+    BEFORE_UPDATE_CMS_FIELDS.write().unwrap().push((class, f));
+}
+
+/// DataObject::afterUpdateCMSFields($callback) of `class`'s own getCMSFields(): runs after the
+/// extensions' updateCMSFields() for `class` and its subclasses
+pub fn register_after_update_cms_fields(class: &'static str, f: UpdateFieldsFn) {
+    AFTER_UPDATE_CMS_FIELDS.write().unwrap().push((class, f));
+}
+
+/// an extension's updateFrontEndFields() on `class` and its subclasses
+pub fn register_update_front_end_fields(class: &'static str, f: UpdateFieldsFn) {
+    UPDATE_FRONT_END_FIELDS.write().unwrap().push((class, f));
 }
 
 /// a DefaultFormFactory extension's updateForm()
@@ -118,12 +138,45 @@ pub fn get_cms_fields(obj: &DataObject, ctx: &ScaffoldContext) -> FieldList {
 /// `$this->extend('updateCMSFields', $fields)`: the registered extensions' updateCMSFields() (a class's own
 /// getCMSFields() calls it itself)
 pub fn extend_update_cms_fields(obj: &DataObject, fields: &FieldList, ctx: &ScaffoldContext) {
+    // Extensible::extend(): the before callbacks, the extensions, then the after callbacks. A class's
+    // getCMSFields() registers its callbacks before calling parent::getCMSFields(), and extend() runs
+    // them in reverse order of registration: the base class's first.
+    let ancestry = DataObjectSchema::ancestry(obj.class());
+    let callbacks = |l: &RwLock<Vec<(&'static str, UpdateFieldsFn)>>| {
+        let l = l.read().unwrap();
+        ancestry.iter().flat_map(|a| l.iter().filter(|(c, _)| c == a).rev().map(|(_, f)| *f).collect::<Vec<_>>()).collect::<Vec<_>>()
+    };
+    for f in callbacks(&BEFORE_UPDATE_CMS_FIELDS) {
+        f(obj, fields, ctx);
+    }
     let hooks = UPDATE_CMS_FIELDS.read().unwrap().clone();
     for (c, f) in hooks {
         if applies(obj.class(), c) {
             f(obj, fields, ctx);
         }
     }
+    for f in callbacks(&AFTER_UPDATE_CMS_FIELDS) {
+        f(obj, fields, ctx);
+    }
+}
+
+/// DataObject::scaffoldFormFields($params): `params` holds the FormScaffolder settings (PHP's defaults
+/// are FormScaffolder::default(): not tabbed, no relations); updateFormScaffolder() hooks apply
+pub fn scaffold_form_fields(obj: &DataObject, params: FormScaffolder, ctx: &ScaffoldContext) -> FieldList {
+    params.for_object(obj).get_field_list(obj, ctx)
+}
+
+/// DataObject::getFrontEndFields($params): scaffoldFormFields($params), then the extensions'
+/// updateFrontEndFields()
+pub fn get_front_end_fields(obj: &DataObject, params: Option<FormScaffolder>, ctx: &ScaffoldContext) -> FieldList {
+    let fields = scaffold_form_fields(obj, params.unwrap_or_default(), ctx);
+    let hooks = UPDATE_FRONT_END_FIELDS.read().unwrap().clone();
+    for (c, f) in hooks {
+        if applies(obj.class(), c) {
+            f(obj, &fields, ctx);
+        }
+    }
+    fields
 }
 
 /// DataObject::getCMSActions(): an empty FieldList and updateCMSActions()
