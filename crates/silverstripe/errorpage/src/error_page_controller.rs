@@ -1,4 +1,4 @@
-//! SilverStripe\ErrorPage\ErrorPageController (errorpage/src/ErrorPageController.php)
+//! `SilverStripe\ErrorPage\ErrorPageController` (errorpage/src/ErrorPageController.php)
 
 use cms::model::SiteTree;
 

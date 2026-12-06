@@ -58,6 +58,7 @@ pub fn groups_by_permission(store: &DataStore, codes: &[&str]) -> Vec<(i64, Stri
 
 /// `Member::get()` (Member.default_sort: Surname, FirstName) with Member::getTitle() as the label
 pub struct MemberSource {
+    /// The CMS controller the source is used in.
     pub controller: Rc<LeftAndMain>,
 }
 

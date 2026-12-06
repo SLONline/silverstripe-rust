@@ -1,3 +1,5 @@
+//! `SilverStripe\RecipePlugin\RecipeInstaller` – the project and public files of recipes.
+//!
 //! silverstripe/recipe-plugin: RecipeInstaller::installProjectFiles() for every installed recipe
 //! (`extra.project-files` into the project, `extra.public-files` into public/) and, after
 //! create-project, the root composer.json's `project-files-installed` / `public-files-installed`.

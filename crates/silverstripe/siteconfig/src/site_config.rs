@@ -1,4 +1,4 @@
-//! SilverStripe\SiteConfig\SiteConfig (siteconfig/code/SiteConfig.php): the ORM class, the record read for templates
+//! `SilverStripe\SiteConfig\SiteConfig` (siteconfig/code/SiteConfig.php): the ORM class, the record read for templates
 //! (`$SiteConfig`), the permission checks of the site root, getCMSFields() of the Settings section,
 //! requireDefaultRecords() / make_site_config() and providePermissions().
 //!
@@ -35,6 +35,7 @@ use sea_query::{Alias, Order, Query};
 
 use crate::access_sources::{all_groups, group_breadcrumbs, groups_by_permission, MemberSource};
 
+/// The PHP class name of SiteConfig.
 pub const CLASS: &str = "SilverStripe\\SiteConfig\\SiteConfig";
 const SITE_TREE: &str = "SilverStripe\\CMS\\Model\\SiteTree";
 
@@ -43,6 +44,7 @@ pub fn required_permission() -> Vec<String> {
     framework::core::config::config::Config::for_class("SilverStripe\\SiteConfig\\SiteConfig").get_strings("required_permission")
 }
 
+/// SiteConfig DataObject config (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -82,6 +84,7 @@ impl DataObjectHooks for SiteConfigHooks {
         Ok(())
     }
 }
+/// The SiteConfig ORM hooks (`DataObjectHooks`).
 pub static HOOKS: SiteConfigHooks = SiteConfigHooks;
 
 /// SiteConfig.many_many relation names (in the order of the access fields)
@@ -109,14 +112,23 @@ pub fn set_by_id_list(store: &DataStore, id: i64, relation: &str, ids: &[i64]) {
 /// A SiteConfig record as read for the site (`SiteConfig::current_site_config()`)
 #[derive(Debug, Clone)]
 pub struct SiteConfig {
+    /// `ID`.
     pub id: i64,
+    /// `ClassName`.
     pub class_name: Option<String>,
+    /// `LastEdited`.
     pub last_edited: Option<String>,
+    /// `Created`.
     pub created: Option<String>,
+    /// `Title`: the site name.
     pub title: Option<String>,
+    /// `Tagline`: the site tagline or slogan.
     pub tagline: Option<String>,
+    /// `CanViewType`: who can view pages (`Anyone`, `LoggedInUsers`, `OnlyTheseUsers`, `OnlyTheseMembers`).
     pub can_view_type: Option<String>,
+    /// `CanEditType`: who can edit pages.
     pub can_edit_type: Option<String>,
+    /// `CanCreateTopLevelType`: who can create pages at the root of the site tree.
     pub can_create_top_level_type: Option<String>,
 }
 
@@ -303,6 +315,7 @@ impl SiteConfig {
     }
 }
 
+/// SiteConfig lookups of the request's data store.
 pub trait SiteConfigStore {
     /// SiteConfig::current_site_config() of the request (cached; without a record: the unsaved defaults)
     fn site_config(&self) -> Rc<SiteConfig>;
@@ -364,7 +377,9 @@ impl ViewData for SiteConfigData {
 
 /// The SiteConfig record of the Settings section
 pub struct SiteConfigRecord {
+    /// The SiteConfig record.
     pub obj: DataObject,
+    /// The Settings controller the record is edited in.
     pub controller: Rc<LeftAndMain>,
 }
 

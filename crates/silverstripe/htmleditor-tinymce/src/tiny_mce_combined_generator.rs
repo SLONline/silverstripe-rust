@@ -17,6 +17,7 @@ use crate::tiny_mce_script_generator::TinyMCEScriptGenerator;
 /// `private static $filename_base`
 pub const FILENAME_BASE: &str = "_tinymce/tinymce-{name}-{hash}.js";
 
+/// `TinyMCECombinedGenerator`: writes the combined TinyMCE script of a config to the generated assets.
 pub struct TinyMCECombinedGenerator {
     /// Injector dependency AssetHandler (%$SilverStripe\Assets\Storage\GeneratedAssetHandler)
     asset_handler: GeneratedAssets,

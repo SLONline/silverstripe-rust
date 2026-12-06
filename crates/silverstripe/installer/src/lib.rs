@@ -32,31 +32,39 @@ pub const LOCK: &str = include_str!("../resources/composer.lock");
 /// What `ss-rust new` should make
 #[derive(Debug, Clone)]
 pub struct Options {
+    /// The project folder to create.
     pub dir: PathBuf,
     /// install `packages-dev` too (composer create-project's default; ss-rust does not need them)
     pub dev: bool,
+    /// The `.env` settings; `None` writes no `.env`.
     pub env: Option<env::EnvOptions>,
     /// a composer.lock other than [`LOCK`]
     pub lock: Option<PathBuf>,
+    /// Print no progress messages.
     pub quiet: bool,
 }
 
 /// One package of composer.lock and where it goes
 #[derive(Debug, Clone)]
 pub struct Package {
+    /// The package entry of composer.lock.
     pub json: Map<String, Value>,
     /// relative to the project (`vendor/silverstripe/framework`, `themes/startup-theme`)
     pub install_path: String,
+    /// Whether the package comes from `packages-dev`.
     pub dev: bool,
 }
 
 impl Package {
+    /// The package name (`vendor/name`).
     pub fn name(&self) -> &str {
         self.json.get("name").and_then(Value::as_str).unwrap_or_default()
     }
+    /// The package type (`library` when not set).
     pub fn kind(&self) -> &str {
         self.json.get("type").and_then(Value::as_str).unwrap_or("library")
     }
+    /// The package's `extra` object, if any.
     pub fn extra(&self) -> Option<&Map<String, Value>> {
         self.json.get("extra").and_then(Value::as_object)
     }
@@ -176,6 +184,7 @@ pub fn run_cli(args: &[String]) -> i32 {
     }
 }
 
+/// The help text of `ss-rust new`.
 pub fn usage() -> String {
     format!(
         "Usage: ss-rust new <directory> [options]

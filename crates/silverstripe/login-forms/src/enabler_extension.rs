@@ -1,4 +1,4 @@
-//! EnablerExtension (Extension<Security>): replaces the SSViewer theme list with `login_themes` for the
+//! `SilverStripe\LoginForms\EnablerExtension` – an Extension of Security: replaces the SSViewer theme list with `login_themes` for the
 //! Security actions related to logging in and credential management, so they always show the CMS-like
 //! interface; `excluded_actions` keep the site themes. Adds ContentLocale and darkModeIsEnabled to the
 //! Security template scope.
@@ -7,6 +7,7 @@ use framework::forms::date_field::convert_rfc1766;
 use framework::security::login::{self, SecurityExtension, ALLOWED_ACTIONS};
 use framework::view::value::Value;
 
+/// The PHP class name of the extension.
 pub const CLASS: &str = "SilverStripe\\LoginForms\\EnablerExtension";
 
 /// EnablerExtension.login_themes (_config/theme.yml)
@@ -18,8 +19,10 @@ pub const EXCLUDED_ACTIONS: &[&str] = &["index", "ping"];
 /// EnablerExtension.enable_dark_mode (merged into Security config)
 pub const ENABLE_DARK_MODE: bool = true;
 
+/// The `EnablerExtension` applied to the Security controller.
 pub struct EnablerExtension;
 
+/// The extension instance registered with Security.
 pub static INSTANCE: EnablerExtension = EnablerExtension;
 
 impl EnablerExtension {

@@ -1,4 +1,4 @@
-//! silverstripe/siteconfig
+//! silverstripe/siteconfig – the site-wide settings (SiteConfig), the Settings section of the CMS and the page permission defaults.
 
 pub mod access_sources;
 pub mod site_config;

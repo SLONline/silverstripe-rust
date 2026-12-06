@@ -1,4 +1,4 @@
-//! SilverStripe\SiteConfig\SiteConfigLeftAndMain (siteconfig/code/SiteConfigLeftAndMain.php) – the Settings section:
+//! `SilverStripe\SiteConfig\SiteConfigLeftAndMain` (siteconfig/code/SiteConfigLeftAndMain.php) – the Settings section:
 //! SingleRecordAdmin over SiteConfig, its EditForm (SingleRecordAdmin::getEditForm()) and LeftAndMain::save() with
 //! the many_many relations of the access fields (setByIDList()).
 //!
@@ -16,8 +16,10 @@ use framework::view::Engine;
 
 use crate::site_config::{SiteConfig, SiteConfigData, SiteConfigRecord, SiteConfigStore};
 
+/// The PHP class name of SiteConfigLeftAndMain.
 pub const SITE_CONFIG_LEFT_AND_MAIN: &str = "SilverStripe\\SiteConfig\\SiteConfigLeftAndMain";
 
+/// The admin class of the Settings section (`admin/settings`).
 pub static CLASS: AdminClass = AdminClass {
     class: SITE_CONFIG_LEFT_AND_MAIN,
     parent: SINGLE_RECORD_ADMIN,
