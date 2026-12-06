@@ -1,4 +1,4 @@
-//! UserSecurityReport (reports/code/SecurityReport/Reports/UserSecurityReport.php)
+//! `SilverStripe\Reports\SecurityReport\Reports\UserSecurityReport` (reports/code/SecurityReport/Reports/UserSecurityReport.php)
 
 use std::rc::Rc;
 
@@ -16,9 +16,11 @@ use framework::view::value::Value;
 use crate::report::{count, ReportClass, ReportColumn};
 use crate::security_report::extensions::member_report_extension::MemberReportExtension;
 
+/// The PHP class name of UserSecurityReport.
 pub const CLASS_NAME: &str = "SilverStripe\\Reports\\SecurityReport\\Reports\\UserSecurityReport";
 const MEMBER: &str = "SilverStripe\\Security\\Member";
 
+/// The report class definition.
 pub static CLASS: ReportClass = ReportClass {
     class: CLASS_NAME,
     title,

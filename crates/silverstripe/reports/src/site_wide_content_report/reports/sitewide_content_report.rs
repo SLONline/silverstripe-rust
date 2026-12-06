@@ -1,4 +1,4 @@
-//! SitewideContentReport (reports/code/SiteWideContentReport/Reports/SitewideContentReport.php)
+//! `SilverStripe\Reports\SiteWideContentReport\Reports\SitewideContentReport` (reports/code/SiteWideContentReport/Reports/SitewideContentReport.php)
 //! – the draft pages and the files, each in a GridFieldBasicContentReport. The pages come from
 //! the CMS (registered with [`set_page_source`]), as SiteTree lives in silverstripe/cms.
 
@@ -26,9 +26,11 @@ use framework::view::value::{raw2xml, Value};
 
 use crate::report::{count, status_flag_markup, ReportClass};
 
+/// The PHP class name of SitewideContentReport.
 pub const CLASS_NAME: &str = "SilverStripe\\Reports\\SiteWideContentReport\\Reports\\SitewideContentReport";
 const FOLDER: &str = "SilverStripe\\Assets\\Folder";
 
+/// The report class definition.
 pub static CLASS: ReportClass = ReportClass {
     class: CLASS_NAME,
     title,
@@ -42,9 +44,13 @@ pub static CLASS: ReportClass = ReportClass {
 
 /// A record of the report: its fields, Versioned status flags
 pub struct ContentRecord {
+    /// The record ID.
     pub id: i64,
+    /// The record class.
     pub class_name: String,
+    /// The fields of the record (the report columns).
     pub fields: Vec<(String, Value)>,
+    /// The status flags (CSS class, text, title) shown as badges.
     pub flags: Vec<(&'static str, String, String)>,
 }
 

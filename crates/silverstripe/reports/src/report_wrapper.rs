@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ReportWrapper – the base of report wrappers: by default a wrapper behaves like the
+//! `SilverStripe\Reports\ReportWrapper` – the base of report wrappers: by default a wrapper behaves like the
 //! report it wraps (abstract: excluded from Report::get_reports()). beforeQuery()/afterQuery() are the
 //! hooks around the base report's query.
 
@@ -11,8 +11,10 @@ use framework::view::render::Renderer;
 
 use crate::report::{ReportClass, ReportColumn};
 
+/// The PHP class name of ReportWrapper.
 pub const CLASS: &str = "SilverStripe\\Reports\\ReportWrapper";
 
+/// `ReportWrapper`: a report that behaves as its base report.
 pub struct ReportWrapper {
     /// `$baseReport`
     pub base_report: &'static ReportClass,
@@ -21,6 +23,7 @@ pub struct ReportWrapper {
 }
 
 impl ReportWrapper {
+    /// A wrapper of `base_report` whose class is `wrapper_class`.
     pub fn new(base_report: &'static ReportClass, wrapper_class: &'static str) -> ReportWrapper {
         ReportWrapper { base_report, wrapper_class }
     }

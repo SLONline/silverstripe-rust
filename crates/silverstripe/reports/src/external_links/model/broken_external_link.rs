@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ExternalLinks\Model\BrokenExternalLink – a broken link found on a page
+//! `SilverStripe\Reports\ExternalLinks\Model\BrokenExternalLink` – a broken link found on a page
 
 use framework::control::status_description;
 use framework::orm::data_object::{DataObject, OrmError};
@@ -9,8 +9,10 @@ use framework::view::Engine;
 
 use super::broken_external_page_track::BrokenExternalPageTrack;
 
+/// The PHP class name of BrokenExternalLink.
 pub const CLASS: &str = "SilverStripe\\Reports\\ExternalLinks\\Model\\BrokenExternalLink";
 
+/// The DataObject config of the class (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -26,6 +28,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     belongs_many_many: &[],
 };
 
+/// `BrokenExternalLink`: a broken link found on a page.
 pub struct BrokenExternalLink;
 
 /// `summary_fields` config
