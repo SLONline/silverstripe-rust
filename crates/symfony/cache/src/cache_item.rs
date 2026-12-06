@@ -19,7 +19,9 @@ const INT32_MAX: i64 = 2147483647;
 /// getMetadata(): what an item was saved with (`['expiry' => …, 'ctime' => …, 'tags' => […]]`)
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Metadata {
+    /// The expiry time (a Unix timestamp), if the item expires.
     pub expiry: Option<i64>,
+    /// The time it took to compute the value, in milliseconds.
     pub ctime: Option<i64>,
     /// `$tag => $tag`
     pub tags: Option<Vec<String>>,
@@ -57,9 +59,13 @@ impl Metadata {
 /// CacheItem
 #[derive(Clone, Debug, PartialEq)]
 pub struct CacheItem<V> {
+    /// The key of the item.
     pub key: String,
+    /// The value (`None` for a miss or `null`).
     pub value: Option<V>,
+    /// Whether the item was found in the pool.
     pub is_hit: bool,
+    /// The expiry time as a Unix timestamp with microseconds (`None`: never expires).
     pub expiry: Option<f64>,
     /// `$metadata`
     pub metadata: Metadata,
@@ -68,6 +74,7 @@ pub struct CacheItem<V> {
 }
 
 impl<V: Clone> CacheItem<V> {
+    /// `getKey()`.
     pub fn get_key(&self) -> &str {
         &self.key
     }
@@ -77,6 +84,7 @@ impl<V: Clone> CacheItem<V> {
         self.value.clone()
     }
 
+    /// `isHit()`.
     pub fn is_hit(&self) -> bool {
         self.is_hit
     }

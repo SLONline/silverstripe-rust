@@ -4,13 +4,16 @@
 use crate::adapter::abstract_adapter::{AbstractAdapter, Backend};
 use crate::cache_item::CacheItem;
 
+/// `Psr16Cache`: a PSR-16 cache over a PSR-6 pool.
 pub struct Psr16Cache<B: Backend> {
+    /// The PSR-6 pool.
     pub pool: AbstractAdapter<B>,
     /// whether the cache item prototype was made (by the first get())
     has_prototype: bool,
 }
 
 impl<B: Backend> Psr16Cache<B> {
+    /// `new Psr16Cache($pool)`.
     pub fn new(pool: AbstractAdapter<B>) -> Psr16Cache<B> {
         Psr16Cache { pool, has_prototype: false }
     }

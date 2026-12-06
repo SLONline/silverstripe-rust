@@ -11,7 +11,9 @@ use crate::marshaller::default_marshaller::CacheValue;
 /// what doSave() returns: a bool, or the ids that failed
 #[derive(Clone, Debug, PartialEq)]
 pub enum SaveResult {
+    /// `true` / `false` for the whole batch.
     Bool(bool),
+    /// The ids that could not be saved.
     Failed(Vec<String>),
 }
 
@@ -24,6 +26,7 @@ impl SaveResult {
 
 /// the abstract methods of AbstractAdapterTrait
 pub trait Backend {
+    /// The PHP value type the backend stores.
     type Value: CacheValue;
     /// doFetch($ids): the values found
     fn do_fetch(&mut self, ids: &[String]) -> Result<Vec<(String, Self::Value)>, String>;
@@ -45,7 +48,9 @@ pub fn xxh128(data: &[u8]) -> [u8; 16] {
     twox_hash::XxHash3_128::oneshot(data).to_be_bytes()
 }
 
+/// `AbstractAdapter`: a PSR-6 pool over a storage backend.
 pub struct AbstractAdapter<B: Backend> {
+    /// The storage of the concrete adapter.
     pub backend: B,
     root_namespace: String,
     namespace: String,

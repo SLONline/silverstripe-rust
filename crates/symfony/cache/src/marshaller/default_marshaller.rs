@@ -8,7 +8,9 @@ pub trait CacheValue: Clone {
     fn serialize(&self) -> Option<Vec<u8>>;
     /// unserialize($value) (None: false)
     fn unserialize(bytes: &[u8]) -> Option<Self>;
+    /// The PHP `null`.
     fn null() -> Self;
+    /// The PHP `false`.
     fn php_false() -> Self;
     /// a PHP string
     fn from_php_string(s: &str) -> Self;
@@ -23,14 +25,17 @@ pub trait CacheValue: Clone {
 /// igbinary_serialize(null) (the igbinary extension is loaded in the reference install)
 const IGBINARY_NULL: &[u8] = b"\x00\x00\x00\x02\x00";
 
+/// `DefaultMarshaller`: serializes values for the storage and unserializes them back.
 #[derive(Clone, Debug, Default)]
 pub struct DefaultMarshaller {
     /// `$useIgbinarySerialize`
     pub use_igbinary_serialize: bool,
+    /// `$throwOnSerializationFailure`: a value that cannot be serialized is an error instead of a failed id.
     pub throw_on_serialization_failure: bool,
 }
 
 impl DefaultMarshaller {
+    /// A marshaller with `serialize()` that does not throw on failure.
     pub fn new() -> DefaultMarshaller {
         DefaultMarshaller::default()
     }
