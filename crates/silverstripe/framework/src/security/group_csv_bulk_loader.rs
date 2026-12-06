@@ -67,11 +67,12 @@ impl BulkLoader for GroupCsvBulkLoader {
         let record: Vec<(String, PhpValue)> = record.iter().filter(|(k, _)| k != "ID").cloned().collect();
         let obj_id = self.csv.process_record_base(ds, t, &record, results, preview)?;
         let get = |name: &str| record.iter().find(|(k, _)| k == name).map(|(_, v)| v.clone()).unwrap_or(PhpValue::Null);
-        let Some(mut g) = DataObject::get_by_id(ds, &self.csv.bulk.object_class, obj_id)? else { return Ok(obj_id) };
+        let Some(mut g) = DataList::create(&self.csv.bulk.object_class).set_use_cache(true).by_id(ds, obj_id)? else { return Ok(obj_id) };
         // set group hierarchies
         let parent_code = get("ParentCode");
         if parent_code.truthy() {
-            let parent_group_ids: Vec<i64> = DataList::create(group::CLASS).filter("Code", parent_code).to_vec(ds)?.iter().map(|p| p.id()).collect();
+            let parent_group_ids: Vec<i64> =
+                DataList::create(group::CLASS).set_use_cache(true).filter("Code", parent_code).without_sort().column(ds, "ID")?.iter().map(PhpValue::to_int).collect();
             if let Some(parent_id) = parent_group_ids.first() {
                 g.set(ds, "ParentID", PhpValue::Int(*parent_id));
                 g.write(ds)?;
@@ -82,6 +83,7 @@ impl BulkLoader for GroupCsvBulkLoader {
         if codes.truthy() {
             for code in codes.to_php_string().split(',') {
                 let found = DataList::create(permission::CLASS)
+                    .set_use_cache(true)
                     .filter("Code", PhpValue::Str(code.into()))
                     .filter("GroupID", PhpValue::Int(g.id()))
                     .first(ds)?;

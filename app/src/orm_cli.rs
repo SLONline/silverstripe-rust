@@ -700,7 +700,7 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                     let res = match t[0] {
                         // `sql`: the finalised SQL, whitespace collapsed
                         "sql" => {
-                            let (sql, _) = l.data_query(None, ds.get_stage())?.sql();
+                            let (sql, _) = l.get_finalised_query(None, ds.get_stage())?.sql();
                             sql.split_whitespace().collect::<Vec<_>>().join(" ")
                         }
                         "firstRow" | "lastRow" => {

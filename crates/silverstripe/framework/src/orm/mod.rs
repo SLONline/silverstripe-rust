@@ -4,6 +4,7 @@
 pub mod cms_previewable;
 pub mod connect;
 pub mod data_list;
+pub mod data_query;
 pub mod data_object;
 pub mod data_object_schema;
 pub mod data_object_interface;

@@ -472,7 +472,7 @@ impl DataObjectHooks for Member {
         // If a member with the same "unique identifier" already exists with a different ID, don't allow merging.
         let identifier = obj.get_field(&unique_identifier_field());
         if identifier.truthy() {
-            let mut list = DataList::create(CLASS).filter(&unique_identifier_field(), identifier.clone());
+            let mut list = DataList::create(CLASS).set_use_cache(true).filter(&unique_identifier_field(), identifier.clone());
             if obj.id() != 0 {
                 list = list.exclude("ID", PhpValue::Int(obj.id()));
             }

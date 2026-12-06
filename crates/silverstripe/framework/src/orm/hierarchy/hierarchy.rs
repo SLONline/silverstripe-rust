@@ -184,7 +184,7 @@ impl Hierarchy {
         if let Some(ids) = id_list.filter(|ids| !ids.is_empty()) {
             list = list.where_(&format!("\"ParentID\" IN ({})", vec!["?"; ids.len()].join(", ")), ids.iter().map(|i| PhpValue::Int(*i)).collect());
         }
-        let mut query = list.data_query(None, ds.get_stage())?;
+        let mut query = list.get_finalised_query(None, ds.get_stage())?;
         query.set_order_by_pairs(vec![]);
         query.set_select_aliased(vec![(None, "\"ParentID\"".into()), (Some("NumChildren".into()), format!("COUNT(DISTINCT \"{base_table}\".\"ID\")"))]);
         query.set_group_by(vec!["\"ParentID\"".into()]);

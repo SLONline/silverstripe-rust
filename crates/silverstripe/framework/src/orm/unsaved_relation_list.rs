@@ -108,7 +108,7 @@ impl UnsavedRelationList {
 
     fn item_object(&self, ds: &DataStore, i: usize) -> Result<Option<DataObject>, OrmError> {
         let mut item = match &self.items[i] {
-            UnsavedItem::Id(id) => DataList::create(&self.data_class).by_id(ds, *id)?,
+            UnsavedItem::Id(id) => DataList::create(&self.data_class).set_use_cache(true).by_id(ds, *id)?,
             UnsavedItem::Object(o) => Some(o.as_ref().clone()),
         };
         if let (Some(o), Some(Some(extra))) = (item.as_mut(), self.extra_fields.get(i)) {

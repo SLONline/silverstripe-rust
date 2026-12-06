@@ -5,6 +5,7 @@
 use std::cell::RefCell;
 
 use crate::orm::data_list::DataList;
+use crate::orm::data_query::DataQuery;
 use crate::orm::data_object::OrmError;
 use crate::orm::data_object_schema::{DataObjectSchema, DATA_OBJECT};
 use crate::orm::data_query_manipulator::DataQueryManipulator;
@@ -66,7 +67,7 @@ impl ManyManyThroughQueryManipulator {
     }
 
     /// getParentRelationship($query): the join records of the owner(s) in `Foreign.ID`
-    pub fn get_parent_relationship(&self, list: &DataList) -> Result<DataList, OrmError> {
+    pub fn get_parent_relationship(&self, list: &DataQuery) -> Result<DataList, OrmError> {
         let foreign_id = list.get_query_param("Foreign.ID").map(parse_foreign_id);
         let mut join_list = if self.foreign_class == DATA_OBJECT {
             let mut l = PolymorphicHasManyList::new(&self.join_class, &self.foreign_key, &self.parent_class, None)?;
@@ -98,9 +99,9 @@ fn parse_foreign_id(v: &str) -> ForeignId {
 }
 
 impl DataQueryManipulator for ManyManyThroughQueryManipulator {
-    fn before_get_finalised_query(&self, list: &DataList, stage: Stage, query: &mut SQLSelect) -> Result<(), OrmError> {
+    fn before_get_finalised_query(&self, list: &DataQuery, stage: Stage, query: &mut SQLSelect) -> Result<(), OrmError> {
         // Get metadata and SQL from join table
-        let join_query = self.get_parent_relationship(list)?.data_query(None, stage)?;
+        let join_query = self.get_parent_relationship(list)?.get_finalised_query(None, stage)?;
         let (join_table_sql, join_table_parameters) = join_query.sql();
         let join_table_alias = self.get_join_alias();
         // Get fields to join on
@@ -122,7 +123,7 @@ impl DataQueryManipulator for ManyManyThroughQueryManipulator {
         Ok(())
     }
 
-    fn after_get_finalised_query(&self, _list: &DataList, query: &mut SQLSelect) {
+    fn after_get_finalised_query(&self, _list: &DataQuery, query: &mut SQLSelect) {
         // Inject final replacement after manipulation has been performed on the base dataquery
         if let Some(sql) = self.join_table_sql.borrow_mut().take() {
             query.cond.expression.replace_text(SUBQUERY, &sql);

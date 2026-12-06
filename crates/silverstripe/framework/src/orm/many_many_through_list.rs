@@ -199,7 +199,7 @@ impl ManyManyThroughList {
 
     /// the join records of the owner(s) (`getParentRelationship()`) for the related ID
     fn join_records(&self, ds: &DataStore, item_id: i64) -> Result<Vec<DataObject>, OrmError> {
-        let has_many_list = self.manipulator.get_parent_relationship(&self.data_list())?;
+        let has_many_list = self.manipulator.get_parent_relationship(self.data_list().data_query())?;
         has_many_list.filter(&self.manipulator.local_key, PhpValue::Int(item_id)).without_sort().to_vec(ds)
     }
 

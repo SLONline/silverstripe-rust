@@ -244,7 +244,7 @@ impl ManyManyList {
     pub fn remove_all(&self, ds: &DataStore) -> Result<(), OrmError> {
         let join = &self.join_table;
         let id_column = DataObjectSchema::sql_column_for_field(&self.data_class, "ID", "").map_err(OrmError::invalid_argument)?;
-        let mut select = DataList::create(&self.data_class).data_query(Some(&id_column), ds.get_stage())?;
+        let mut select = DataList::create(&self.data_class).get_finalised_query(Some(&id_column), ds.get_stage())?;
         select.set_select(&[]);
         select.select_field(&id_column, Some("ID"));
         select.set_order_by_pairs(vec![]);

@@ -493,7 +493,7 @@ pub fn search_engine(ds: &DataStore, classes_to_search: &[String], keywords: &st
         let is_page = class == PAGE_CLASS;
         let (m, filter) = if is_page { (&page_match, &page_filter) } else { (&file_match, &file_filter) };
         let list = DataList::create(class).where_(&format!("{not_match}{m}{filter}"), vec![]);
-        let mut query = list.data_query(None, ds.get_stage())?;
+        let mut query = list.get_finalised_query(None, ds.get_stage())?;
         let table = DataObjectSchema::table_name(class);
         // There's no need to do all that joining
         query.set_from(&format!("\"{table}\""));
