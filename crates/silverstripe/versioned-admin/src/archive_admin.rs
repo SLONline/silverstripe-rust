@@ -1,4 +1,4 @@
-//! ArchiveAdmin (versioned-admin/src/ArchiveAdmin.php) – archived records of versioned models,
+//! `SilverStripe\VersionedAdmin\ArchiveAdmin` (versioned-admin/src/ArchiveAdmin.php) – archived records of versioned models,
 //! with SiteTreeArchiveExtension (versioned-admin/src/Extensions/SiteTreeArchiveExtension.php)
 //! providing the Pages list and FileArchiveExtension (extensions/file_archive_extension.rs) the Files list
 //! (only with keep_archived_assets).
@@ -29,12 +29,14 @@ use versioned::grid_field_restore_action::{GridFieldRestoreAction, RESTORE_TO_RO
 
 use crate::extensions::file_archive_extension;
 
+/// The PHP class name of ArchiveAdmin.
 pub const ARCHIVE_ADMIN: &str = "SilverStripe\\VersionedAdmin\\ArchiveAdmin";
 const SITE_TREE: &str = "SilverStripe\\CMS\\Model\\SiteTree";
 const FILE: &str = "SilverStripe\\Assets\\File";
 const FOLDER: &str = "SilverStripe\\Assets\\Folder";
 const IMAGE: &str = "SilverStripe\\Assets\\Image";
 
+/// The admin class of the Archive section (`admin/archive`).
 pub static CLASS: AdminClass = AdminClass {
     class: ARCHIVE_ADMIN,
     parent: MODEL_ADMIN,

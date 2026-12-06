@@ -1,4 +1,4 @@
-//! HistoryViewerController (versioned-admin/src/Controllers/HistoryViewerController.php)
+//! `SilverStripe\VersionedAdmin\Controllers\HistoryViewerController` (versioned-admin/src/Controllers/HistoryViewerController.php)
 
 use std::rc::Rc;
 use std::sync::RwLock;
@@ -16,11 +16,13 @@ use framework::php_serialize::PhpValue;
 use framework::view::Engine;
 use versioned::versioned as v;
 
+/// The PHP class name of HistoryViewerController.
 pub const HISTORY_VIEWER_CONTROLLER: &str = "SilverStripe\\VersionedAdmin\\Controllers\\HistoryViewerController";
 
 /// HistoryViewerController::$formNames
 const FORM_NAMES: &[&str] = &["versionForm", "compareForm"];
 
+/// The admin class of the history viewer form schema endpoint (`admin/historyviewer`).
 pub static CLASS: AdminClass = AdminClass {
     class: HISTORY_VIEWER_CONTROLLER,
     parent: FORM_SCHEMA_CONTROLLER,
@@ -50,7 +52,9 @@ fn default_page_size() -> usize {
 /// The methods of a versioned record class the history API calls (`canView()`, `canEdit()`,
 /// `AbsoluteLink()`); the module of the class registers them (PHP: methods of the record)
 pub trait HistoryRecord: Sync {
+    /// `$record->canView()` for the current member.
     fn can_view(&self, st: &AdminRequest, record: &DataObject) -> bool;
+    /// `$record->canEdit()` for the current member.
     fn can_edit(&self, st: &AdminRequest, record: &DataObject) -> bool;
     /// `AbsoluteLink()` of a version record (None when the class has no such method)
     fn absolute_link(&self, st: &AdminRequest, record: &DataObject) -> Option<String>;
@@ -90,6 +94,7 @@ pub fn register_record(class: &'static str, methods: &'static dyn HistoryRecord)
     RECORDS.write().unwrap().push((class, methods));
 }
 
+/// The registered record methods of a class or of its nearest registered ancestor.
 pub fn record_methods(class: &str) -> Option<&'static dyn HistoryRecord> {
     let ancestry = DataObjectSchema::ancestry(class);
     let r = RECORDS.read().unwrap();
