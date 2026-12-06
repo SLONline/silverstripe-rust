@@ -9,6 +9,7 @@ use crate::view::value::{Value, ViewData};
 /// DBCurrency extends DBDecimal (Decimal(9,2) with a currency symbol)
 #[derive(Clone, Debug)]
 pub struct DBCurrency {
+    /// the underlying Decimal(9,2)
     pub decimal: DBDecimal,
 }
 
@@ -16,6 +17,7 @@ impl DBCurrency {
     /// DBCurrency.currency_symbol
     pub const CURRENCY_SYMBOL: &'static str = "$";
 
+    /// A DBCurrency (Decimal(9,2)) of `value`.
     pub fn new(value: Option<f64>) -> Self {
         DBCurrency { decimal: DBDecimal::new(value, 9, 2) }
     }
@@ -30,6 +32,7 @@ impl DBCurrency {
         DBCurrency::new(value)
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

@@ -7,6 +7,7 @@ use super::form_field::{self, FieldRc, FormFieldTrait};
 use super::password_field::{self, PasswordField};
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\SudoModePasswordField`.
 pub const SUDO_MODE_PASSWORD_FIELD: &str = "SilverStripe\\Forms\\SudoModePasswordField";
 const ANCESTRY: &[&str] = &[SUDO_MODE_PASSWORD_FIELD, password_field::PASSWORD_FIELD, super::text_field::TEXT_FIELD, form_field::FORM_FIELD];
 
@@ -19,11 +20,17 @@ pub fn uniqid() -> String {
     format!("{:8x}{:05x}", now.as_secs(), now.subsec_micros())
 }
 
+/// `SudoModePasswordField`: the password field of the sudo mode React component on a form that is read-only until
+/// sudo mode is activated.
 #[derive(Clone)]
 pub struct SudoModePasswordField {
+    /// The parent class part (`PasswordField`); PHP inheritance is modelled by embedding.
     pub password_field: PasswordField,
+    /// `$initiallyCollapsed`: the React component starts collapsed.
     pub initially_collapsed: bool,
+    /// `$forGridField`: the field belongs to a GridField.
     pub for_grid_field: bool,
+    /// `$sectionTitle`: the title of the sudo mode section.
     pub section_title: String,
 }
 

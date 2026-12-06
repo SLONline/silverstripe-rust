@@ -1,4 +1,4 @@
-//! The CMS reports (cms/code/Reports)
+//! `SilverStripe\CMS\Reports` – the CMS reports (cms/code/Reports)
 
 pub mod broken_files_report;
 pub mod broken_links_report;

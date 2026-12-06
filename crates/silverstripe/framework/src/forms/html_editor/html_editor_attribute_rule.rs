@@ -4,11 +4,15 @@
 use super::html_editor_rule_set::HTMLEditorRuleSet;
 use crate::php_serialize::PhpValue;
 
+/// `HTMLEditorAttributeRule::VALUE_DEFAULT`: the value is set when the attribute is missing.
 pub const VALUE_DEFAULT: &str = "default";
+/// `HTMLEditorAttributeRule::VALUE_FORCED`: the value always replaces the attribute's value.
 pub const VALUE_FORCED: &str = "forced";
+/// `HTMLEditorAttributeRule::VALUE_VALID`: the value(s) are the allowed values.
 pub const VALUE_VALID: &str = "valid";
 
 #[derive(Clone, Debug, PartialEq)]
+/// `HTMLEditorAttributeRule`: which values an attribute may have, its default or forced value and whether it is required.
 pub struct HTMLEditorAttributeRule {
     name: String,
     name_is_pattern: bool,
@@ -21,8 +25,11 @@ pub struct HTMLEditorAttributeRule {
 /// `$value` of the constructor: `null|array|string`
 #[derive(Clone, Debug)]
 pub enum RuleValue {
+    /// `null`: no value.
     None,
+    /// A single string value.
     One(String),
+    /// An array of values.
     List(Vec<String>),
 }
 
@@ -107,18 +114,22 @@ impl HTMLEditorAttributeRule {
         Ok(rule)
     }
 
+    /// `getName()`: the attribute name, or the regex when the name is a pattern.
     pub fn get_name(&self) -> &str {
         &self.name
     }
 
+    /// `getNameIsPattern()`.
     pub fn get_name_is_pattern(&self) -> bool {
         self.name_is_pattern
     }
 
+    /// `getDefaultValue()`.
     pub fn get_default_value(&self) -> Option<&str> {
         self.default_value.as_deref()
     }
 
+    /// `getForcedValue()`.
     pub fn get_forced_value(&self) -> Option<&str> {
         self.forced_value.as_deref()
     }
@@ -128,15 +139,18 @@ impl HTMLEditorAttributeRule {
         self.forced_value.is_some() || self.default_value.is_some()
     }
 
+    /// `getValidValues()`: empty means any value is allowed.
     pub fn get_valid_values(&self) -> &[String] {
         &self.valid_values
     }
 
+    /// `setIsRequired()`.
     pub fn set_is_required(&mut self, is_required: bool) -> &mut Self {
         self.is_required = is_required;
         self
     }
 
+    /// `getIsRequired()`.
     pub fn get_is_required(&self) -> bool {
         self.is_required
     }

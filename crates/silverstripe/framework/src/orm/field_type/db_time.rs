@@ -16,8 +16,10 @@ pub const DB_TIME: &str = "SilverStripe\\ORM\\FieldType\\DBTime";
 /// DBTime::ISO_TIME
 pub const ISO_TIME: &str = "HH:mm:ss";
 
+/// `SilverStripe\ORM\FieldType\DBTime`: a time of day.
 #[derive(Clone, Debug)]
 pub struct DBTime {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
 }
 

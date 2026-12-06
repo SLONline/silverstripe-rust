@@ -6,6 +6,7 @@ use crate::result::reason::expecting_atext;
 use crate::result::EmailResult;
 use crate::warning::{cfws_near_at, Warnings};
 
+/// `LocalComment`: the strategy of a comment in the local part.
 #[derive(Default)]
 pub struct LocalComment {
     warnings: Warnings,

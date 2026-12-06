@@ -14,6 +14,7 @@ use framework::php_serialize::PhpValue;
 
 use super::asset_form_factory::Context;
 
+/// The PHP class name of FileSearchFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\FileSearchFormFactory";
 const ASSET_ADMIN: &str = "SilverStripe\\AssetAdmin\\Controller\\AssetAdmin";
 

@@ -4,7 +4,9 @@ use html5::dom::{Dom, NodeId};
 use html5::{self, libxml};
 use crate::view::value::raw2xml;
 
+/// `HTMLValue` / `HTML5Value`: an HTML fragment parsed into a document (wrapped in html/head/body).
 pub struct HtmlValue {
+    /// the parsed document
     pub dom: Dom,
 }
 
@@ -56,6 +58,7 @@ impl HtmlValue {
         HtmlValue { dom: html5::parse(&doc) }
     }
 
+    /// The `<body>` element (holds the fragment).
     pub fn body(&self) -> Option<NodeId> {
         self.dom.find_element("body")
     }

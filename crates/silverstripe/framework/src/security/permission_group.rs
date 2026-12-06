@@ -2,12 +2,14 @@
 //! PermissionProvider::providePermissions()).
 
 #[derive(Clone, Debug, Default, PartialEq)]
+/// `Permission_Group`: a named group of permission codes.
 pub struct PermissionGroup {
     name: String,
     permissions: Vec<String>,
 }
 
 impl PermissionGroup {
+    /// `Permission_Group::__construct($name, $permissions)`
     pub fn new(name: &str, permissions: Vec<String>) -> Self {
         PermissionGroup { name: name.to_string(), permissions }
     }

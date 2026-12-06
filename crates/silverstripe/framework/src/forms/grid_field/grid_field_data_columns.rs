@@ -11,6 +11,7 @@ use crate::view::value::{raw2xml, Value};
 
 use super::grid_field::{GridField, GridFieldComponent, GridRecord};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldDataColumns`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldDataColumns";
 
 /// setFieldFormatting() callback: (value, record) → HTML
@@ -18,14 +19,19 @@ pub type Formatter = Rc<dyn Fn(&str, &Rc<dyn GridRecord>, &Renderer) -> String>;
 /// a display field `callback`: (record, column) → value
 pub type ColumnCallback = Rc<dyn Fn(&Rc<dyn GridRecord>, &str, &Renderer) -> Value>;
 
+/// `GridFieldDataColumns`: a column per display field.
 pub struct GridFieldDataColumns {
     /// setDisplayFields(): column → title (empty: summaryFields())
     pub display_fields: Vec<(String, String)>,
+    /// Display field callbacks (`'callback'` in setDisplayFields()): column → callback.
     pub callbacks: Vec<(String, ColumnCallback)>,
+    /// `setFieldFormatting()`: column → formatter.
     pub field_formatting: Vec<(String, Formatter)>,
     /// setFieldCasting(): column → `Class->method` or a DBField class (`HTMLFragment`)
     pub field_casting: Vec<(String, String)>,
+    /// `setDisplayStatusFlags()`: append the record's status flags to a column.
     pub display_status_flags: bool,
+    /// `setColumnsForStatusFlag()`: the columns that may show the status flags (the first display field in this list gets them).
     pub columns_for_status_flag: Vec<String>,
     status_flag_column: RefCell<Option<String>>,
     /// setDoEscapeFields()

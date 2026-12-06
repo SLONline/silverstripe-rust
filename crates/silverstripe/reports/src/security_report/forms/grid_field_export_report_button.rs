@@ -1,4 +1,4 @@
-//! GridFieldExportReportButton (reports/code/SecurityReport/Forms/GridFieldExportReportButton.php)
+//! `SilverStripe\Reports\SecurityReport\Forms\GridFieldExportReportButton` (reports/code/SecurityReport/Forms/GridFieldExportReportButton.php)
 //! – the export of the security report: every value quoted, no BOM, the unpaginated list.
 
 use std::any::Any;
@@ -8,13 +8,17 @@ use framework::forms::grid_field::grid_field::{GridField, GridFieldComponent, Ur
 use framework::forms::grid_field::grid_field_export_button::GridFieldExportButton;
 use framework::view::render::Renderer;
 
+/// The PHP class name of GridFieldExportReportButton.
 pub const CLASS: &str = "SilverStripe\\Reports\\SecurityReport\\Forms\\GridFieldExportReportButton";
 
+/// `GridFieldExportReportButton`: GridFieldExportButton of a report.
 pub struct GridFieldExportReportButton {
+    /// The GridFieldExportButton this component extends.
     pub parent: GridFieldExportButton,
 }
 
 impl GridFieldExportReportButton {
+    /// `new GridFieldExportReportButton($targetFragment)`.
     pub fn new(target_fragment: &str) -> GridFieldExportReportButton {
         GridFieldExportReportButton { parent: GridFieldExportButton::new(target_fragment) }
     }

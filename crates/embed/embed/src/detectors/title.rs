@@ -3,6 +3,7 @@
 use crate::extractor::Extractor;
 use crate::http::HttpError;
 
+/// Detects the title (`Title::detect()`).
 pub fn detect(extractor: &Extractor) -> Result<Option<String>, HttpError> {
     if let Some(r) = extractor.oembed_str("title")?.filter(|r| !r.trim().is_empty()) {
         return Ok(Some(r));

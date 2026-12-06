@@ -9,13 +9,16 @@ use crate::warning::{comment as warning_comment, quoted_part, Warnings};
 use super::comment_strategy::CommentStrategy;
 use super::part_parser::PartParser;
 
+/// `Comment` parser.
 pub struct Comment<'a> {
+    /// The PartParser this parser extends.
     pub part: PartParser<'a>,
     opened_parenthesis: i32,
     comment_strategy: Box<dyn CommentStrategy>,
 }
 
 impl<'a> Comment<'a> {
+    /// `new Comment($lexer, $commentStrategy)`.
     pub fn new(lexer: &'a mut EmailLexer, comment_strategy: Box<dyn CommentStrategy>) -> Comment<'a> {
         Comment { part: PartParser::new(lexer), opened_parenthesis: 0, comment_strategy }
     }

@@ -34,6 +34,7 @@ use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 use crate::view::Engine;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldDetailForm_ItemRequest`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldDetailForm_ItemRequest";
 
 /// An `onAfterSave` extension hook of the ItemRequest (RecursivePublishableHandler: publishRecursive())
@@ -60,6 +61,7 @@ pub fn on_after_save(ds: &DataStore, record: &mut DataObject, i18n: &crate::view
 
 /// The record of an item request (the DataObject methods the ItemRequest calls)
 pub trait DetailRecord {
+    /// The record's `ID` (0 for a new record).
     fn id(&self) -> i64;
     /// `$record->ClassName`
     fn class_name(&self) -> &'static str;
@@ -84,9 +86,13 @@ pub trait DetailRecord {
     fn deleted_title(&self) -> Option<String> {
         self.title()
     }
+    /// `$record->canView($member)`.
     fn can_view(&self, member: Option<&Member>) -> bool;
+    /// `$record->canEdit($member)`.
     fn can_edit(&self, member: Option<&Member>) -> bool;
+    /// `$record->canDelete($member)`.
     fn can_delete(&self, member: Option<&Member>) -> bool;
+    /// `$record->canCreate($member)`.
     fn can_create(&self, member: Option<&Member>) -> bool;
     /// getCMSFields() with the record's values loaded (Form::loadDataFrom())
     fn cms_fields(&self, e: &Engine, ds: &DataStore, current: Option<&Member>) -> FieldList;
@@ -117,6 +123,7 @@ pub struct ItemRequestContext {
     pub security_token: Option<SecurityToken>,
     /// SudoModeServiceInterface::check()
     pub sudo_mode_active: bool,
+    /// `Security::getCurrentUser()`.
     pub current_member: Option<Rc<Member>>,
     /// `updateFormActions` extension hooks
     pub update_form_actions: Vec<fn(&FieldList)>,
@@ -133,6 +140,7 @@ pub const ITEM_EDIT_FORM_SESSION_DATA: &str = "FormInfo.Form_ItemEditForm.data";
 
 /// What an action of the ItemEditForm (doSave(), doDelete()) leaves to the toplevel controller
 pub struct ActionResult {
+    /// The response for the toplevel controller.
     pub response: ItemResponse,
     /// the X-Status header of the controller response
     pub x_status: Option<String>,
@@ -164,20 +172,35 @@ pub enum ItemResponse {
     /// not ajax: `$controller->customise(['Content' => $return])`
     Content(String),
     /// an ajax edit(): the PjaxResponseNegotiator answer for these fragments
-    Negotiate { form: String, breadcrumbs: String },
+    Negotiate {
+        /// the rendered form (`CurrentForm`/`Content` fragment)
+        form: String,
+        /// the rendered breadcrumbs (`Breadcrumbs` fragment)
+        breadcrumbs: String,
+    },
     /// httpError()
     Error(u16, String),
     /// `$controller->redirect($url)`; `pjax_content`: the request's X-Pjax header was set to `Content`
-    Redirect { url: String, pjax_content: bool },
+    Redirect {
+        /// the redirect target
+        url: String,
+        /// the request's X-Pjax header was `Content`
+        pjax_content: bool,
+    },
 }
 
+/// `GridFieldDetailForm_ItemRequest`: the edit/view form of one record of a GridField.
 pub struct GridFieldDetailFormItemRequest {
+    /// The GridField the record belongs to.
     pub grid_field: Rc<GridField>,
+    /// The record being viewed or edited.
     pub record: Rc<dyn DetailRecord>,
+    /// What the item request takes from its controllers.
     pub ctx: ItemRequestContext,
 }
 
 impl GridFieldDetailFormItemRequest {
+    /// `GridFieldDetailForm_ItemRequest::__construct()` (the PHP component, popup controller and name come through `grid_field` and `ctx`).
     pub fn new(grid_field: Rc<GridField>, record: Rc<dyn DetailRecord>, ctx: ItemRequestContext) -> GridFieldDetailFormItemRequest {
         GridFieldDetailFormItemRequest { grid_field, record, ctx }
     }
@@ -800,7 +823,9 @@ impl GridFieldDetailFormItemRequest {
 
 /// The ItemRequest as template scope (`$Controller` of the ItemEditForm)
 pub struct ItemRequestView {
+    /// The item request.
     pub req: Rc<GridFieldDetailFormItemRequest>,
+    /// The breadcrumbs (`Breadcrumbs()`), as template values.
     pub breadcrumbs: Vec<Value>,
 }
 

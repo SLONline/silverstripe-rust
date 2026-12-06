@@ -2,7 +2,7 @@
 //! columns (`composite_db` config: field => spec, a column `<Name><Field>` each). The fields live in a
 //! local record or in the DataObject the field is bound to. An abstract class: its properties are
 //! [`DBCompositeBase`], its methods the defaults of [`DBCompositeTrait`] and, for the DBField methods
-//! it overrides, the free functions here that DBMoney & co. forward to ([`db_composite_forward!`]).
+//! it overrides, the free functions here that DBMoney & co. forward to (`db_composite_forward!`).
 
 use super::db_field::{create_object, DBFieldTrait, DBIndexable, Record};
 use crate::core::config::config::Config;
@@ -18,7 +18,9 @@ pub const DB_COMPOSITE: &str = "SilverStripe\\ORM\\FieldType\\DBComposite";
 /// back with [`DBCompositeTrait::bound_record_mut`])
 #[derive(Clone, Debug)]
 pub enum CompositeRecord {
+    /// The local values (field => value) of an unbound composite.
     Local(Vec<(String, PhpValue)>),
+    /// The DataObject the composite is bound to.
     Bound(Box<DataObject>),
 }
 
@@ -27,6 +29,7 @@ pub enum CompositeRecord {
 pub struct DBCompositeBase {
     /// protected bool $isChanged
     pub is_changed: bool,
+    /// protected array|ModelData $record
     pub record: CompositeRecord,
 }
 
@@ -38,7 +41,9 @@ impl Default for DBCompositeBase {
 
 /// DBComposite's own methods
 pub trait DBCompositeTrait: DBFieldTrait {
+    /// The DBComposite properties of the implementor.
     fn composite(&self) -> &DBCompositeBase;
+    /// The DBComposite properties of the implementor, mutable.
     fn composite_mut(&mut self) -> &mut DBCompositeBase;
 
     /// compositeDatabaseFields(): the `composite_db` config (field => spec)

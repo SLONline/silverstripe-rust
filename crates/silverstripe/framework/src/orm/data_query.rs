@@ -298,6 +298,7 @@ impl DataQuery {
         self
     }
 
+    /// Limits the query to `n` rows, keeping the offset
     pub fn limit(&mut self, n: usize) -> &mut Self {
         self.limit = Some(n);
         self
@@ -611,10 +612,12 @@ impl DataQuery {
         })
     }
 
+    /// disjunctiveGroup($clause): a group of predicates joined by OR, added as one condition
     pub fn disjunctive_group(&mut self, clause: &str, build: impl FnOnce(DataQuerySubGroup) -> Result<DataQuerySubGroup, String>) -> Result<&mut Self, String> {
         self.sub_group_with("OR", clause, build)
     }
 
+    /// conjunctiveGroup($clause): a group of predicates joined by AND, added as one condition
     pub fn conjunctive_group(&mut self, clause: &str, build: impl FnOnce(DataQuerySubGroup) -> Result<DataQuerySubGroup, String>) -> Result<&mut Self, String> {
         self.sub_group_with("AND", clause, build)
     }
@@ -1288,6 +1291,7 @@ impl DataQuery {
         (&self.having, &self.group_by)
     }
 
+    /// count(): the number of records (the ORDER BY is dropped)
     pub fn count(&self, ds: &DataStore) -> Result<i64, OrmError> {
         // DataQuery::count() drops the ORDER BY
         if !self.sort.is_empty() {
@@ -1328,6 +1332,7 @@ pub struct DataQuerySubGroup {
 }
 
 impl DataQuerySubGroup {
+    /// A new group joined by `connective` (AND / OR) for `clause` (WHERE / HAVING)
     pub fn new(connective: &str, clause: &str) -> Result<Self, String> {
         let clause = clause.to_uppercase();
         if clause != "WHERE" && clause != "HAVING" {

@@ -1,6 +1,6 @@
 //! `SilverStripe\ORM\FieldType\DBDecimal` – a `decimal(wholeSize,decimalSize)` number (9,2 by default):
 //! ints and numeric strings cast to floats on set, whole numbers written as ints. DBCurrency and
-//! DBPercentage embed it and take its methods through [`DBDecimalTrait`] and [`db_decimal_forward!`].
+//! DBPercentage embed it and take its methods through [`DBDecimalTrait`] and `db_decimal_forward!`.
 
 use super::db_field::{float_param, DBFieldBase, DBFieldTrait, DB_FIELD};
 use crate::forms::form_field::{rc, FieldRc};
@@ -12,8 +12,10 @@ use crate::view::field_type::{number_format, php_round};
 /// DBDecimal::class
 pub const DB_DECIMAL: &str = "SilverStripe\\ORM\\FieldType\\DBDecimal";
 
+/// `SilverStripe\ORM\FieldType\DBDecimal`: a fixed point number.
 #[derive(Clone, Debug)]
 pub struct DBDecimal {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
     /// protected int $wholeSize
     pub whole_size: i64,
@@ -41,6 +43,7 @@ impl DBDecimal {
 
 /// DBDecimal's own methods
 pub trait DBDecimalTrait: DBFieldTrait {
+    /// The embedded DBDecimal properties.
     fn decimal(&self) -> &DBDecimal;
 
     /// Nice(): number_format() with the decimal size

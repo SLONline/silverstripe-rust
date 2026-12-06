@@ -2,11 +2,14 @@
 //! controller turns it into Security::permissionFailure().
 
 #[derive(Clone, Debug, Default, PartialEq)]
+/// `PermissionFailureException` with its message.
 pub struct PermissionFailureException {
+    /// The exception message.
     pub message: String,
 }
 
 impl PermissionFailureException {
+    /// Creates the exception with a message.
     pub fn new(message: &str) -> Self {
         PermissionFailureException { message: message.to_string() }
     }

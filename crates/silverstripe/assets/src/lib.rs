@@ -94,8 +94,11 @@ pub fn register_tasks() {
     framework::dev::task_runner::TaskRunner::register(|| Box::new(dev::tasks::intervention_backend_cache_flush_task::InterventionBackendCacheFlushTask));
 }
 
+/// The PHP class name of Image.
 pub const IMAGE_CLASS: &str = "SilverStripe\\Assets\\Image";
+/// The PHP class name of Folder.
 pub const FOLDER_CLASS: &str = "SilverStripe\\Assets\\Folder";
+/// The PHP class name of File.
 pub const FILE_CLASS: &str = "SilverStripe\\Assets\\File";
 /// File::EDIT_ALL
 pub const EDIT_ALL: &str = "FILE_EDIT_ALL";
@@ -103,17 +106,29 @@ pub const EDIT_ALL: &str = "FILE_EDIT_ALL";
 /// A File (or Image, Folder) record
 #[derive(Clone, Debug, Default)]
 pub struct File {
+    /// `ID`
     pub id: i64,
+    /// `ClassName`
     pub class_name: String,
+    /// `Name`
     pub name: Option<String>,
+    /// `Title`
     pub title: Option<String>,
+    /// `FileFilename`
     pub filename: Option<String>,
+    /// `FileHash`
     pub hash: Option<String>,
+    /// `ParentID`
     pub parent_id: i64,
+    /// `CanViewType`
     pub can_view_type: Option<String>,
+    /// `Version`
     pub version: i64,
+    /// `CanEditType`
     pub can_edit_type: Option<String>,
+    /// `LastEdited`
     pub last_edited: Option<String>,
+    /// `Created`
     pub created: Option<String>,
 }
 
@@ -223,6 +238,7 @@ impl File {
         Some((self.filename.as_deref().filter(|f| !f.is_empty())?, self.hash.as_deref().unwrap_or("")))
     }
 
+    /// Whether the record is an Image.
     pub fn is_image(&self) -> bool {
         self.class_name == IMAGE_CLASS
     }
@@ -358,6 +374,7 @@ fn version_on(store: &DataStore, stage: Stage, id: i64) -> i64 {
 }
 
 impl File {
+    /// Whether the record is a Folder.
     pub fn is_folder(&self) -> bool {
         self.class_name == FOLDER_CLASS
     }

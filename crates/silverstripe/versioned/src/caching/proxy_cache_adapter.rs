@@ -7,15 +7,20 @@ use super::CacheInterface;
 
 /// getKeyID(): the key in the pool
 pub trait KeyId {
+    /// `getKeyID($key)`.
     fn get_key_id(&self, key: &str) -> String;
 }
 
+/// `ProxyCacheAdapter`: a cache over a pool with the keys mapped by `key_id`.
 pub struct ProxyCacheAdapter<K: KeyId> {
+    /// The wrapped pool.
     pub pool: Box<dyn CacheInterface>,
+    /// The key mapping.
     pub key_id: K,
 }
 
 impl<K: KeyId> ProxyCacheAdapter<K> {
+    /// `new ProxyCacheAdapter($pool)` with the key mapping of the subclass.
     pub fn new(pool: Box<dyn CacheInterface>, key_id: K) -> Self {
         ProxyCacheAdapter { pool, key_id }
     }

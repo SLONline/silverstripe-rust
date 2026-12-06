@@ -11,11 +11,14 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\PopoverField`.
 pub const POPOVER_FIELD: &str = "SilverStripe\\Forms\\PopoverField";
 const ANCESTRY: &[&str] = &[POPOVER_FIELD, FIELD_GROUP, COMPOSITE_FIELD, form_field::FORM_FIELD];
 
+/// `PopoverField`: a FieldGroup shown as a popover menu (React PopoverField).
 #[derive(Clone)]
 pub struct PopoverField {
+    /// The parent class part (`FieldGroup`); PHP inheritance is modelled by embedding.
     pub field_group: FieldGroup,
     /// `$popoverTitle` (cast HTMLText)
     pub popover_title: Option<String>,

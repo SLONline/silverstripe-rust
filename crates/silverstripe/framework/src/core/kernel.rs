@@ -7,6 +7,7 @@ pub const DEV: &str = "dev";
 /// Kernel::LIVE
 pub const LIVE: &str = "live";
 
+/// `SilverStripe\Core\Kernel`: boots the application and knows its environment type.
 pub trait Kernel {
     /// boot($flush = false)
     fn boot(&mut self, flush: bool) -> Result<(), String>;

@@ -13,7 +13,9 @@ pub const DEFAULT_NAME: &str = "Form";
 /// `$context`: the `Record` and other named values
 #[derive(Default)]
 pub struct FormFactoryContext<'a> {
+    /// `$context['Record']`.
     pub record: Option<&'a DataObject>,
+    /// The other context values by name.
     pub values: Vec<(String, PhpValue)>,
 }
 
@@ -26,11 +28,13 @@ impl FormFactoryContext<'_> {
         }
     }
 
+    /// `$context[$key]` of the non-record values.
     pub fn get(&self, key: &str) -> Option<&PhpValue> {
         self.values.iter().find(|(k, _)| k == key).map(|(_, v)| v)
     }
 }
 
+/// `SilverStripe\Forms\FormFactory`: builds a form from a context.
 pub trait FormFactory {
     /// getForm($controller, $name, $context); `controller_link` is the controller's Link()
     fn get_form(&self, controller_link: Option<&str>, name: &str, context: &FormFactoryContext) -> Result<Rc<Form>, OrmError>;

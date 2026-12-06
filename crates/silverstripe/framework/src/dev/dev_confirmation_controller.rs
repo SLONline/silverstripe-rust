@@ -16,8 +16,10 @@ use crate::security::confirmation::storage::Storage;
 use crate::security::security_token;
 use crate::view::value::Value;
 
+/// The PHP class name
 pub const DEV_CONFIRMATION_CONTROLLER_CLASS: &str = "SilverStripe\\Dev\\DevConfirmationController";
 
+/// `DevConfirmationController`: the `dev/confirm` controller
 pub struct DevConfirmationController;
 
 impl DevConfirmationController {

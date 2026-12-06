@@ -1,13 +1,21 @@
 #![allow(dead_code)] // the full element flag table is kept 1:1 with masterminds/html5
-//! Port of Masterminds\HTML5\Elements (generated tables).
+//! `Masterminds\HTML5\Elements` – the element tables (generated).
 
+/// `Elements::KNOWN_ELEMENT`.
 pub const KNOWN_ELEMENT: u32 = 1;
+/// `Elements::TEXT_RAW`.
 pub const TEXT_RAW: u32 = 2;
+/// `Elements::TEXT_RCDATA`.
 pub const TEXT_RCDATA: u32 = 4;
+/// `Elements::VOID_TAG`.
 pub const VOID_TAG: u32 = 8;
+/// `Elements::AUTOCLOSE_P`.
 pub const AUTOCLOSE_P: u32 = 16;
+/// `Elements::TEXT_PLAINTEXT`.
 pub const TEXT_PLAINTEXT: u32 = 32;
+/// `Elements::BLOCK_TAG`.
 pub const BLOCK_TAG: u32 = 64;
+/// `Elements::BLOCK_ONLY_INLINE`.
 pub const BLOCK_ONLY_INLINE: u32 = 128;
 
 static HTML5: &[(&str, u32)] = &[
@@ -367,6 +375,7 @@ static SVG_ELEM: &[(&str, &str)] = &[
     ("textpath", "textPath"),
 ];
 
+/// The parents an optional end tag closes (Elements::$optionalEndElementsParentsToClose).
 pub static OPTIONAL_END_PARENTS_TO_CLOSE: &[(&str, &[&str])] = &[
     ("tr", &["td", "tr"]),
     ("td", &["td", "th"]),
@@ -409,21 +418,25 @@ pub fn is_html5_element(name: &str) -> bool {
     find(HTML5, &name.to_ascii_lowercase()).is_some()
 }
 
+/// Elements::normalizeSvgElement().
 pub fn normalize_svg_element(name: &str) -> String {
     let n = name.to_ascii_lowercase();
     find(SVG_ELEM, &n).map(str::to_string).unwrap_or(n)
 }
 
+/// Elements::normalizeSvgAttribute().
 pub fn normalize_svg_attribute(name: &str) -> String {
     let n = name.to_ascii_lowercase();
     find(SVG_ATTR, &n).map(str::to_string).unwrap_or(n)
 }
 
+/// Elements::normalizeMathMlAttribute().
 pub fn normalize_mathml_attribute(name: &str) -> String {
     let n = name.to_ascii_lowercase();
     if n == "definitionurl" { "definitionURL".into() } else { n }
 }
 
+/// The parents to close for an optional end tag (Elements::$optionalEndElementsParentsToClose).
 pub fn optional_end_parents_to_close(name: &str) -> Option<&'static [&'static str]> {
     find(OPTIONAL_END_PARENTS_TO_CLOSE, name)
 }

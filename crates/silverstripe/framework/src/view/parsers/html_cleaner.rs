@@ -7,9 +7,11 @@
 
 use crate::php_serialize::PhpValue;
 
+/// `HTMLCleaner` (abstract PHP class): cleans HTML with a library.
 pub trait HTMLCleaner {
     /// $config (defaultConfig merged with the constructor's)
     fn config(&self) -> &[(String, PhpValue)];
+    /// setConfig()
     fn set_config(&mut self, config: Vec<(String, PhpValue)>);
     /// cleanHTML($content); Err is the Error PHP throws where the library is missing
     fn clean_html(&self, content: &str) -> Result<String, String>;
@@ -35,10 +37,12 @@ pub fn inst() -> Option<Box<dyn HTMLCleaner>> {
 
 /// TidyHTMLCleaner (needs the tidy extension)
 pub struct TidyHTMLCleaner {
+    /// the tidy options (defaults merged with the constructor's)
     pub config: Vec<(String, PhpValue)>,
 }
 
 impl TidyHTMLCleaner {
+    /// `new TidyHTMLCleaner($config)`: the tidy defaults (clean, XHTML output, body only, UTF-8) merged with `config`.
     pub fn new(config: Option<Vec<(String, PhpValue)>>) -> Self {
         let default = [
             ("clean", PhpValue::Bool(true)),
@@ -68,10 +72,12 @@ impl HTMLCleaner for TidyHTMLCleaner {
 
 /// PurifierHTMLCleaner (needs ezyang/htmlpurifier)
 pub struct PurifierHTMLCleaner {
+    /// the HTMLPurifier options
     pub config: Vec<(String, PhpValue)>,
 }
 
 impl PurifierHTMLCleaner {
+    /// `new PurifierHTMLCleaner($config)`
     pub fn new(config: Option<Vec<(String, PhpValue)>>) -> Self {
         PurifierHTMLCleaner { config: merge_config(&[], config) }
     }

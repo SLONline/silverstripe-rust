@@ -10,12 +10,16 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\FieldGroup`.
 pub const FIELD_GROUP: &str = "SilverStripe\\Forms\\FieldGroup";
 const ANCESTRY: &[&str] = &[FIELD_GROUP, COMPOSITE_FIELD, form_field::FORM_FIELD];
 
+/// `FieldGroup`: a CompositeField whose fields are shown side by side with one title.
 #[derive(Clone)]
 pub struct FieldGroup {
+    /// The parent class part (`CompositeField`); PHP inheritance is modelled by embedding.
     pub composite_field: CompositeField,
+    /// `$zebra`: the zebra-striping class set by `setZebra()` (`odd` or `even`).
     pub zebra: Option<String>,
 }
 

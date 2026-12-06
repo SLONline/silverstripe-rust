@@ -7,11 +7,14 @@ use crate::control::http_response::HTTPResponse;
 use crate::control::http_response_exception::HTTPResponseException;
 use crate::control::request_handler::{ActionError, HandlerResult, MethodInfo, RequestHandler, RequestHandlerState};
 
+/// PHP class name of `RequestHandlerMiddlewareAdapter`.
 pub const CLASS: &str = "SilverStripe\\Control\\Middleware\\RequestHandlerMiddlewareAdapter";
 
+/// `SilverStripe\Control\Middleware\RequestHandlerMiddlewareAdapter`.
 pub struct RequestHandlerMiddlewareAdapter {
     state: RequestHandlerState,
     request_handler: Option<Box<dyn RequestHandler>>,
+    /// The middlewares run around the handler.
     pub middleware: HTTPMiddlewareAware,
 }
 

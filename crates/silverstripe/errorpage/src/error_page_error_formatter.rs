@@ -1,10 +1,11 @@
-//! SilverStripe\ErrorPage\ErrorPageErrorFormatter (errorpage/src/ErrorPageErrorFormatter.php): ErrorPage-gnostic
+//! `SilverStripe\ErrorPage\ErrorPageErrorFormatter` (errorpage/src/ErrorPageErrorFormatter.php): ErrorPage-gnostic
 //! error output (Monolog `FormatterInterface.friendly`), used for error responses without a body.
 
 use std::path::Path;
 
 use crate::error_page::ErrorPage;
 
+/// `ErrorPageErrorFormatter`: the friendly error formatter that renders the ErrorPage of a status code.
 pub struct ErrorPageErrorFormatter;
 
 impl ErrorPageErrorFormatter {

@@ -5,9 +5,11 @@ use super::test_state::TestState;
 use crate::dev::sapphire_test::{SapphireTest, TestClass};
 use crate::orm::DataStore;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\State\\SapphireTestState";
 
 #[derive(Default)]
+/// `SapphireTestState`: the named test states, in order
 pub struct SapphireTestState {
     states: Vec<(String, Box<dyn TestState>)>,
 }

@@ -12,8 +12,10 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `ArrayList`: a list of template values held in memory.
 #[derive(Clone, Default)]
 pub struct ArrayList {
+    /// The items, in list order.
     pub items: Vec<Value>,
 }
 
@@ -21,6 +23,7 @@ pub struct ArrayList {
 pub type ListError = String;
 
 impl ArrayList {
+    /// `new ArrayList($items)`.
     pub fn new(items: Vec<Value>) -> ArrayList {
         ArrayList { items }
     }
@@ -30,10 +33,12 @@ impl ArrayList {
         Value::Obj(Rc::new(self))
     }
 
+    /// `count()`.
     pub fn count(&self) -> usize {
         self.items.len()
     }
 
+    /// `exists()`: whether the list has items.
     pub fn exists(&self) -> bool {
         !self.items.is_empty()
     }
@@ -43,10 +48,12 @@ impl ArrayList {
         self.items.first().cloned().unwrap_or(Value::Null)
     }
 
+    /// `last()`: null when empty.
     pub fn last(&self) -> Value {
         self.items.last().cloned().unwrap_or(Value::Null)
     }
 
+    /// `push($item)`: appends an item.
     pub fn push(&mut self, item: Value) {
         self.items.push(item);
     }
@@ -64,6 +71,7 @@ impl ArrayList {
         Ok(ArrayList { items })
     }
 
+    /// `reverse()`: a new list with the items in reverse order.
     pub fn reverse(&self) -> ArrayList {
         ArrayList { items: self.items.iter().rev().cloned().collect() }
     }

@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use crate::store::{write_atomic, AssetStore, Visibility};
 
+/// `SilverStripe\Assets\Flysystem\GeneratedAssets`
 pub struct GeneratedAssets {
     /// the public store of the filesystem (`public/assets`)
     root: PathBuf,

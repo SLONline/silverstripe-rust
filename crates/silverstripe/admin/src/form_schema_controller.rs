@@ -1,4 +1,4 @@
-//! FormSchemaController (admin/code/FormSchemaController.php) – serves the React form schema.
+//! `SilverStripe\Admin\FormSchemaController` (admin/code/FormSchemaController.php) – serves the React form schema.
 
 use framework::forms::html_editor::html_editor_config;
 use framework::json::Json;
@@ -10,8 +10,10 @@ use framework::view::Engine;
 
 use crate::admin_controller::{AdminClass, AdminRequest, ADMIN_CONTROLLER};
 
+/// The PHP class name of FormSchemaController.
 pub const FORM_SCHEMA_CONTROLLER: &str = "SilverStripe\\Admin\\FormSchemaController";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: FORM_SCHEMA_CONTROLLER,
     parent: ADMIN_CONTROLLER,

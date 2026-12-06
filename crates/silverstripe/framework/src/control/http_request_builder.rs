@@ -12,10 +12,15 @@ use crate::php_serialize::PhpValue;
 pub struct Variables {
     /// `$_SERVER` (in order)
     pub server: Vec<(String, String)>,
+    /// `$_GET`.
     pub get: PhpValue,
+    /// `$_POST`.
     pub post: PhpValue,
+    /// `$_FILES`.
     pub files: PhpValue,
+    /// `$_COOKIE`.
     pub cookie: PhpValue,
+    /// `$_REQUEST`.
     pub request: PhpValue,
 }
 
@@ -23,6 +28,7 @@ fn server<'a>(server: &'a [(String, String)], key: &str) -> Option<&'a str> {
     server.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
 }
 
+/// `SilverStripe\Control\HTTPRequestBuilder` (static API).
 pub struct HTTPRequestBuilder;
 
 impl HTTPRequestBuilder {

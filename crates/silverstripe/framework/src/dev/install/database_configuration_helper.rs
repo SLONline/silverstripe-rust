@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\Install\\DatabaseConfigurationHelper";
 
 /// `$databaseConfig`
@@ -12,12 +13,17 @@ pub type DatabaseConfig = BTreeMap<String, String>;
 /// `['success' => …, 'applies' => …]`
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct CheckResult {
+    /// `success`
     pub success: bool,
+    /// `error`: the reason of a failure
     pub error: Option<String>,
+    /// `alreadyExists`: the database exists already
     pub already_exists: Option<bool>,
+    /// `applies`: the check applies to this server
     pub applies: Option<bool>,
 }
 
+/// `DatabaseConfigurationHelper` (interface): the checks of a database adapter
 pub trait DatabaseConfigurationHelper {
     /// requireDatabaseFunctions(): is the PHP extension of the database available
     fn require_database_functions(&self, config: &DatabaseConfig) -> bool;

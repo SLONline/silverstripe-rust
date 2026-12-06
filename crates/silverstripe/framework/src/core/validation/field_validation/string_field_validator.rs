@@ -7,13 +7,18 @@ use crate::view::i18n::Translator;
 
 const CLASS: &str = "SilverStripe\\Core\\Validation\\FieldValidation\\StringFieldValidator";
 
+/// `StringFieldValidator`: a string, optionally within min/max length (in characters).
 pub struct StringFieldValidator {
+    /// The shared validator state (name, value, allowNull).
     pub base: FieldValidatorBase,
+    /// The minimum length, if any.
     pub min_length: Option<i64>,
+    /// The maximum length, if any.
     pub max_length: Option<i64>,
 }
 
 impl StringFieldValidator {
+    /// `__construct($name, $value, $minLength, $maxLength)`
     pub fn new(name: &str, value: PhpValue, min_length: Option<i64>, max_length: Option<i64>) -> Self {
         StringFieldValidator { base: FieldValidatorBase::new(name, value), min_length, max_length }
     }

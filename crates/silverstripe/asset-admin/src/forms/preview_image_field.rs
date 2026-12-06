@@ -6,17 +6,20 @@
 use framework::forms::form_field::{self, FieldRc, FormField, FormFieldTrait};
 use framework::php_serialize::PhpValue;
 
+/// The PHP class name of PreviewImageField.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\PreviewImageField";
 const ANCESTRY: &[&str] = &[CLASS, form_field::FORM_FIELD];
 
 /// The values of getRecord() that getSchemaStateDefaults() reads
 #[derive(Clone)]
 pub struct PreviewRecord {
+    /// `$record->ID`.
     pub id: i64,
     /// `(int) $record->Parent()->ID`
     pub parent_id: i64,
     /// `$record->Link()`
     pub url: PhpValue,
+    /// `$record->Version`.
     pub version: i64,
     /// `$record->exists()`
     pub exists: bool,
@@ -24,13 +27,18 @@ pub struct PreviewRecord {
     pub preview: PhpValue,
     /// 'folder' or appCategory()
     pub category: PhpValue,
+    /// `$record->FileFilename`.
     pub file_filename: PhpValue,
+    /// `$record->FileHash`.
     pub file_hash: PhpValue,
+    /// `$record->FileVariant`.
     pub file_variant: PhpValue,
 }
 
+/// `PreviewImageField`: the preview and the replace-file upload of the file form.
 #[derive(Clone)]
 pub struct PreviewImageField {
+    /// The FormField this field extends.
     pub form_field: FormField,
     /// setRecordID() with the record it finds
     pub record: Option<PreviewRecord>,
@@ -39,6 +47,7 @@ pub struct PreviewImageField {
 }
 
 impl PreviewImageField {
+    /// `PreviewImageField::create($name)` uploading to `upload_file_url`.
     pub fn new(name: &str, upload_file_url: &str) -> PreviewImageField {
         let mut form_field = FormField::new(name, None);
         form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_CUSTOM.into());

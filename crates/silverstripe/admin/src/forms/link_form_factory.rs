@@ -14,12 +14,15 @@ use framework::view::Engine;
 
 use crate::left_and_main::LeftAndMain;
 
+/// The PHP class name of LinkFormFactory.
 pub const CLASS: &str = "SilverStripe\\Admin\\Forms\\LinkFormFactory";
 
 /// The context of getForm(): `RequireLinkText` and `ItemID`
 #[derive(Clone, Debug, Default)]
 pub struct LinkContext {
+    /// `$context['RequireLinkText']`
     pub require_link_text: bool,
+    /// `$context['ItemID']`
     pub item_id: Option<String>,
 }
 
@@ -34,6 +37,7 @@ impl LinkContext {
     }
 }
 
+/// `SilverStripe\Admin\Forms\LinkFormFactory`: builds the forms of the editor link dialogs.
 pub trait LinkFormFactory: Sync {
     /// getFormFields()
     fn get_form_fields(&self, controller: &Rc<LeftAndMain>, engine: &Engine, name: &str, context: &LinkContext) -> FieldList;

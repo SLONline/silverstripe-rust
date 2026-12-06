@@ -6,6 +6,7 @@ use crate::result::InvalidEmail;
 use crate::validation::EmailValidation;
 use crate::warning::Warning;
 
+/// `EmailValidator`.
 #[derive(Default)]
 pub struct EmailValidator {
     lexer: EmailLexer,
@@ -14,6 +15,7 @@ pub struct EmailValidator {
 }
 
 impl EmailValidator {
+    /// `new EmailValidator()`.
     pub fn new() -> EmailValidator {
         EmailValidator::default()
     }

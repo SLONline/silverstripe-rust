@@ -4,6 +4,7 @@ use crate::extractor::Extractor;
 use crate::http::uri::Uri;
 use crate::http::HttpError;
 
+/// Detects the canonical URL (`Url::detect()`).
 pub fn detect(extractor: &Extractor) -> Result<Uri, HttpError> {
     if let Some(r) = extractor.oembed_url("url")? {
         return Ok(r);

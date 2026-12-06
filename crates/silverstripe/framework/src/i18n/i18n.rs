@@ -8,6 +8,7 @@ use ::config::value::ConfigValue;
 use super::messages::message_provider::MessageProvider;
 use super::messages::symfony::symfony_message_provider::SymfonyMessageProvider;
 
+/// PHP class name `SilverStripe\i18n\i18n`, the config key of this class.
 pub const CLASS: &str = "SilverStripe\\i18n\\i18n";
 
 thread_local! {
@@ -28,6 +29,7 @@ fn string_list(name: &str, default: &[&str]) -> Vec<String> {
     }
 }
 
+/// `SilverStripe\i18n\i18n`: static helpers for the current locale and translation (`_t()`).
 pub struct I18n;
 
 impl I18n {

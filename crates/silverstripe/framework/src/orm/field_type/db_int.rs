@@ -1,6 +1,6 @@
 //! `SilverStripe\ORM\FieldType\DBInt` – a 32 bit integer (`int(11)` column): string ints cast on set, 0 as
 //! the null value. DBBigInt, DBForeignKey and DBPrimaryKey embed it and take its methods through
-//! [`DBIntTrait`] and [`db_int_forward!`].
+//! [`DBIntTrait`] and `db_int_forward!`.
 
 use super::db_field::{filter_validate_int, float_param, DBFieldBase, DBFieldTrait, DB_FIELD};
 use crate::forms::form_field::{rc, FieldRc};
@@ -11,8 +11,10 @@ use crate::php_serialize::PhpValue;
 /// DBInt::class
 pub const DB_INT: &str = "SilverStripe\\ORM\\FieldType\\DBInt";
 
+/// `SilverStripe\ORM\FieldType\DBInt`: a 32 bit integer.
 #[derive(Clone, Debug)]
 pub struct DBInt {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
 }
 

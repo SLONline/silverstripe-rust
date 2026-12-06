@@ -2,8 +2,10 @@
 
 use super::form_field::FieldRc;
 
+/// `FormTransformation::class`.
 pub const FORM_TRANSFORMATION: &str = "SilverStripe\\Forms\\FormTransformation";
 
+/// `SilverStripe\Forms\FormTransformation`: a transformation applied to fields by `FormField::transform()`.
 pub trait FormTransformation {
     /// `ClassInfo::ancestry($this)` reversed (the transformation's class first)
     fn class_ancestry(&self) -> &'static [&'static str] {

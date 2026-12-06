@@ -6,8 +6,10 @@ use super::sql_write_expression::SQLWriteExpression;
 use crate::orm::connect::db_query_builder::SQLQueryRef;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\ORM\Queries\SQLInsert`: an INSERT query with one or more rows.
 #[derive(Clone, Debug, Default)]
 pub struct SQLInsert {
+    /// The text replacements (the SQLExpression base).
     pub expression: SQLExpression,
     rows: Vec<SQLAssignmentRow>,
     into: Option<String>,

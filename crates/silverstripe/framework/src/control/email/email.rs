@@ -7,13 +7,21 @@ use super::transport_factory::TransportFactory;
 use crate::control::session::random_hex;
 
 #[derive(Clone, Debug, Default)]
+/// `SilverStripe\Control\Email\Email`: an email message.
 pub struct Email {
+    /// The From address.
     pub from: String,
+    /// The To address.
     pub to: String,
+    /// Cc addresses.
     pub cc: Vec<String>,
+    /// Bcc addresses.
     pub bcc: Vec<String>,
+    /// The subject.
     pub subject: String,
+    /// The HTML body.
     pub html: String,
+    /// The plain-text body.
     pub text: String,
     /// headers MailerSubscriber adds (X-Original-To, …)
     pub extra_headers: Vec<(String, String)>,

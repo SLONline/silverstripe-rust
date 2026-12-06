@@ -2,6 +2,7 @@
 
 use crate::control::session::Session;
 
+/// `SudoModeServiceInterface`: checks and activates sudo mode for a session.
 pub trait SudoModeServiceInterface {
     /// check(): whether sudo mode is active for the session
     fn check(&self, session: &Session) -> bool;

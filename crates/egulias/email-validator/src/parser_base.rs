@@ -13,6 +13,7 @@ pub trait ParserParts {
     fn parse_left_from_at(&mut self) -> EmailResult;
     /// preLeftParsing()
     fn pre_left_parsing(&mut self) -> EmailResult;
+    /// The lexer the parser reads.
     fn lexer(&mut self) -> &mut EmailLexer;
 }
 

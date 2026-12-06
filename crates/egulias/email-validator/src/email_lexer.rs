@@ -5,53 +5,101 @@
 use lexer::{AbstractLexer, LexerType, Token};
 
 //ASCII values
+/// `EmailLexer::S_EMPTY`.
 pub const S_EMPTY: i32 = -1;
+/// `EmailLexer::C_NUL`.
 pub const C_NUL: i32 = 0;
+/// `EmailLexer::S_HTAB`.
 pub const S_HTAB: i32 = 9;
+/// `EmailLexer::S_LF`.
 pub const S_LF: i32 = 10;
+/// `EmailLexer::S_CR`.
 pub const S_CR: i32 = 13;
+/// `EmailLexer::S_SP`.
 pub const S_SP: i32 = 32;
+/// `EmailLexer::EXCLAMATION`.
 pub const EXCLAMATION: i32 = 33;
+/// `EmailLexer::S_DQUOTE`.
 pub const S_DQUOTE: i32 = 34;
+/// `EmailLexer::NUMBER_SIGN`.
 pub const NUMBER_SIGN: i32 = 35;
+/// `EmailLexer::DOLLAR`.
 pub const DOLLAR: i32 = 36;
+/// `EmailLexer::PERCENTAGE`.
 pub const PERCENTAGE: i32 = 37;
+/// `EmailLexer::AMPERSAND`.
 pub const AMPERSAND: i32 = 38;
+/// `EmailLexer::S_SQUOTE`.
 pub const S_SQUOTE: i32 = 39;
+/// `EmailLexer::S_OPENPARENTHESIS`.
 pub const S_OPENPARENTHESIS: i32 = 40;
+/// `EmailLexer::S_CLOSEPARENTHESIS`.
 pub const S_CLOSEPARENTHESIS: i32 = 41;
+/// `EmailLexer::ASTERISK`.
 pub const ASTERISK: i32 = 42;
+/// `EmailLexer::S_PLUS`.
 pub const S_PLUS: i32 = 43;
+/// `EmailLexer::S_COMMA`.
 pub const S_COMMA: i32 = 44;
+/// `EmailLexer::S_HYPHEN`.
 pub const S_HYPHEN: i32 = 45;
+/// `EmailLexer::S_DOT`.
 pub const S_DOT: i32 = 46;
+/// `EmailLexer::S_SLASH`.
 pub const S_SLASH: i32 = 47;
+/// `EmailLexer::S_COLON`.
 pub const S_COLON: i32 = 58;
+/// `EmailLexer::S_SEMICOLON`.
 pub const S_SEMICOLON: i32 = 59;
+/// `EmailLexer::S_LOWERTHAN`.
 pub const S_LOWERTHAN: i32 = 60;
+/// `EmailLexer::S_EQUAL`.
 pub const S_EQUAL: i32 = 61;
+/// `EmailLexer::S_GREATERTHAN`.
 pub const S_GREATERTHAN: i32 = 62;
+/// `EmailLexer::QUESTIONMARK`.
 pub const QUESTIONMARK: i32 = 63;
+/// `EmailLexer::S_AT`.
 pub const S_AT: i32 = 64;
+/// `EmailLexer::S_OPENBRACKET`.
 pub const S_OPENBRACKET: i32 = 91;
+/// `EmailLexer::S_BACKSLASH`.
 pub const S_BACKSLASH: i32 = 92;
+/// `EmailLexer::S_CLOSEBRACKET`.
 pub const S_CLOSEBRACKET: i32 = 93;
+/// `EmailLexer::CARET`.
 pub const CARET: i32 = 94;
+/// `EmailLexer::S_UNDERSCORE`.
 pub const S_UNDERSCORE: i32 = 95;
+/// `EmailLexer::S_BACKTICK`.
 pub const S_BACKTICK: i32 = 96;
+/// `EmailLexer::S_OPENCURLYBRACES`.
 pub const S_OPENCURLYBRACES: i32 = 123;
+/// `EmailLexer::S_PIPE`.
 pub const S_PIPE: i32 = 124;
+/// `EmailLexer::S_CLOSECURLYBRACES`.
 pub const S_CLOSECURLYBRACES: i32 = 125;
+/// `EmailLexer::S_TILDE`.
 pub const S_TILDE: i32 = 126;
+/// `EmailLexer::C_DEL`.
 pub const C_DEL: i32 = 127;
+/// `EmailLexer::INVERT_QUESTIONMARK`.
 pub const INVERT_QUESTIONMARK: i32 = 168;
+/// `EmailLexer::INVERT_EXCLAMATION`.
 pub const INVERT_EXCLAMATION: i32 = 173;
+/// `EmailLexer::GENERIC`.
 pub const GENERIC: i32 = 300;
+/// `EmailLexer::S_IPV6TAG`.
 pub const S_IPV6TAG: i32 = 301;
+/// `EmailLexer::INVALID`.
 pub const INVALID: i32 = 302;
+/// `EmailLexer::CRLF`.
 pub const CRLF: i32 = 1310;
+/// `EmailLexer::S_DOUBLECOLON`.
 pub const S_DOUBLECOLON: i32 = 5858;
+/// `EmailLexer::ASCII_INVALID_FROM`.
 pub const ASCII_INVALID_FROM: i32 = 127;
+/// `EmailLexer::ASCII_INVALID_TO`.
 pub const ASCII_INVALID_TO: i32 = 199;
 
 /// protected $charValue
@@ -102,10 +150,13 @@ const CHAR_VALUE: &[(&str, i32)] = &[
     ("¡", INVERT_EXCLAMATION),
 ];
 
+/// The values isInvalidChar() accepts (anything but Symbol and Other characters).
 pub const INVALID_CHARS_REGEX: &str = r"(?i)[^\p{S}\p{C}\p{Cc}]+";
 
+/// Control characters (`\p{Cc}`), for the UTF-8 check of a value.
 pub const VALID_UTF8_REGEX: &str = r"\p{Cc}+";
 
+/// `getCatchablePatterns()`.
 pub const CATCHABLE_PATTERNS: [&str; 7] = [
     "[a-zA-Z]+[46]?", //ASCII and domain literal
     r"[^\x00-\x7F]",  //UTF-8
@@ -116,8 +167,10 @@ pub const CATCHABLE_PATTERNS: [&str; 7] = [
     ".",
 ];
 
+/// `getNonCatchablePatterns()`.
 pub const NON_CATCHABLE_PATTERNS: [&str; 1] = [r"[\xA0-\xff]+"];
 
+/// `getModifiers()`.
 pub const MODIFIERS: &str = "iu";
 
 /// The typing half of the lexer (getType() and the flag it sets)
@@ -165,11 +218,13 @@ fn null_token() -> Token {
     Token::new("", S_EMPTY, 0)
 }
 
+/// `EmailLexer`: the doctrine lexer typed for emails, with the current and the previous token.
 #[derive(Clone, Debug)]
 pub struct EmailLexer {
     base: AbstractLexer,
     typer: Typer,
     previous: Token,
+    /// The current token (`$current`).
     pub current: Token,
     accumulator: String,
     has_to_record: bool,
@@ -182,6 +237,7 @@ impl Default for EmailLexer {
 }
 
 impl EmailLexer {
+    /// A lexer without input.
     pub fn new() -> EmailLexer {
         let mut base = AbstractLexer::default();
         base.lookahead = None;

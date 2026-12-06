@@ -10,6 +10,7 @@ use crate::php_serialize::PhpValue;
 
 /// `$other->$fieldName` of an item of the list
 pub trait FieldAccess {
+    /// `$item->$name`: the value of a field of the item
     fn field_value(&self, name: &str) -> PhpValue;
 }
 

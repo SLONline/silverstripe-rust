@@ -17,15 +17,19 @@ use crate::security::member::unique_identifier_field;
 use crate::security::Member;
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Security\Member_Validator`.
 pub const MEMBER_VALIDATOR: &str = "SilverStripe\\Security\\Member_Validator";
 const ANCESTRY: &[&str] = &[MEMBER_VALIDATOR, REQUIRED_FIELDS_VALIDATOR, VALIDATOR];
 
+/// `Member_Validator`: the required fields and unique e-mail check of the member form.
 pub struct MemberValidator {
+    /// The parent RequiredFieldsValidator.
     pub required: RequiredFieldsValidator,
     /// `$this->forMember->ID` (setForMember() of Member::getValidator())
     pub for_member_id: i64,
     /// the record of the GridFieldDetailForm_ItemRequest controller of the form
     pub item_request_record_id: Option<i64>,
+    /// `Security::getCurrentUser()`
     pub current_user: Option<Rc<Member>>,
     /// Member::get(): (ID, Email)
     members: Vec<(i64, String)>,

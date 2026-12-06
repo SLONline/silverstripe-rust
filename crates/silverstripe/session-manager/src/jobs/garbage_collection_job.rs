@@ -10,6 +10,7 @@ use crate::services::garbage_collection_service::GarbageCollectionService;
 /// GarbageCollectionJob.seconds_between_jobs
 pub const SECONDS_BETWEEN_JOBS: i64 = 86400;
 
+/// `GarbageCollectionJob`.
 pub struct GarbageCollectionJob;
 
 impl GarbageCollectionJob {

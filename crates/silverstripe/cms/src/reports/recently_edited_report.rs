@@ -1,4 +1,4 @@
-//! RecentlyEditedReport (cms/code/Reports/RecentlyEditedReport.php)
+//! `SilverStripe\CMS\Reports\RecentlyEditedReport` (cms/code/Reports/RecentlyEditedReport.php)
 
 use std::rc::Rc;
 
@@ -9,8 +9,10 @@ use framework::view::render::Renderer;
 use ::reports::report::{count, no_description, ReportClass};
 
 
+/// The PHP class name of RecentlyEditedReport.
 pub const CLASS_NAME: &str = "SilverStripe\\CMS\\Reports\\RecentlyEditedReport";
 
+/// The report class definition.
 pub static CLASS: ReportClass = ReportClass { class: CLASS_NAME, title, description: no_description, count: get_count, columns: super::title_link_columns, source_records, sortable: super::SITE_TREE_SORTABLE, group: Some(group), sort: 200, ..ReportClass::BASE };
 
 fn title(r: &Renderer) -> String {

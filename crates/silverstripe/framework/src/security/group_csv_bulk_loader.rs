@@ -11,6 +11,7 @@ use crate::php_serialize::PhpValue;
 use crate::security::{group, permission};
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Security\GroupCsvBulkLoader`.
 pub const CLASS: &str = "SilverStripe\\Security\\GroupCsvBulkLoader";
 
 /// Group::fieldLabels(false): the labels Group sets itself
@@ -35,11 +36,14 @@ const RELATIONS: &[(&str, &str)] = &[
 ];
 
 #[derive(Clone)]
+/// `GroupCsvBulkLoader`: a CsvBulkLoader for groups.
 pub struct GroupCsvBulkLoader {
+    /// The underlying CSV bulk loader.
     pub csv: CsvBulkLoader,
 }
 
 impl GroupCsvBulkLoader {
+    /// `GroupCsvBulkLoader::__construct($objectClass = null)`: defaults to Group.
     pub fn new(object_class: Option<&str>) -> GroupCsvBulkLoader {
         let mut csv = CsvBulkLoader::new(object_class.unwrap_or(group::CLASS));
         csv.duplicate_checks = vec![("ID".into(), DuplicateCheck::Field("ID".into())), ("Code".into(), DuplicateCheck::Field("Code".into()))];

@@ -83,6 +83,7 @@ thread_local! {
 /// The Director service: its middlewares (`Director.Middlewares` of the Injector)
 #[derive(Default)]
 pub struct Director {
+    /// The Director's middlewares.
     pub middleware: super::middleware::http_middleware_aware::HTTPMiddlewareAware,
 }
 
@@ -95,9 +96,21 @@ static CONTROLLERS: std::sync::RwLock<Vec<(String, ControllerFactory)>> = std::s
 #[derive(Clone, Debug, PartialEq)]
 pub enum RouteMatch {
     /// `'pattern' => '->url'` (or `['Redirect' => …]`)
-    Redirect { pattern: String, url: String },
+    Redirect {
+        /// the rule's URL pattern
+        pattern: String,
+        /// the redirect target
+        url: String,
+    },
     /// a controller with the arguments (controllerOptions merged with the URL params)
-    Controller { pattern: String, class: String, arguments: Vec<(String, String)> },
+    Controller {
+        /// the rule's URL pattern
+        pattern: String,
+        /// the controller class
+        class: String,
+        /// the arguments passed to the controller
+        arguments: Vec<(String, String)>,
+    },
 }
 
 impl Director {
@@ -575,7 +588,9 @@ impl Director {
 /// The session Director::test() / mockRequest() give the request: `$_SESSION` as an array, or a
 /// Session whose changes are written back after the request
 pub enum MockSession<'a> {
+    /// `$_SESSION` as an array.
     Array(PhpValue),
+    /// A Session whose changes are written back after the request.
     Session(&'a mut super::session::Session),
 }
 

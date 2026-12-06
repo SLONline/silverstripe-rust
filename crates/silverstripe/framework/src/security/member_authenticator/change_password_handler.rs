@@ -30,6 +30,7 @@ use crate::security::security::form_ctx;
 use crate::security::validation::password_validator::PasswordValidator;
 use crate::security::member_authenticator::{login_handler::LoginHandler, logout_handler::LogoutHandler, lost_password_handler::LostPasswordHandler};
 
+/// `ChangePasswordHandler`: handles the change-password action.
 pub struct ChangePasswordHandler;
 
 impl ChangePasswordHandler {

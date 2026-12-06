@@ -6,10 +6,14 @@ use chrono::{DateTime, NaiveDateTime};
 use crate::php_ops::strtotime;
 use crate::php_serialize::PhpValue;
 
+/// The date type parse_date() normalises a value as.
 #[derive(Clone, Copy, PartialEq)]
 pub enum DateKind {
+    /// DBDate (y-MM-dd)
     Date,
+    /// DBDatetime (y-MM-dd HH:mm:ss)
     Datetime,
+    /// DBTime (HH:mm:ss)
     Time,
 }
 
@@ -126,13 +130,18 @@ pub const ISO_LOCALE: &str = "en_US";
 /// (`Security::getCurrentUser()` is the caller's: None is no member)
 #[derive(Clone, Debug)]
 pub struct MemberFormats {
+    /// Member::getDateFormat()
     pub date_format: String,
+    /// Member::getTimeFormat()
     pub time_format: String,
+    /// Member::getLocale()
     pub locale: String,
 }
 
+/// `SilverStripe\ORM\FieldType\DBDate`: a date (`date` column) stored as y-MM-dd.
 #[derive(Clone, Debug)]
 pub struct DBDate {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
 }
 

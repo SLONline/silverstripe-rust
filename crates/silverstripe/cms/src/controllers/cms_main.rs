@@ -1,4 +1,4 @@
-//! CMSMain (cms/code/Controllers/CMSMain.php) – the Pages section.
+//! `SilverStripe\CMS\Controllers\CMSMain` (cms/code/Controllers/CMSMain.php) – the Pages section.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -28,6 +28,7 @@ use admin::batch_actions_form::batch_actions_form;
 use framework::control::Response;
 use framework::forms::FormRef;
 
+/// The PHP class name of CMSMain.
 pub const CMS_MAIN: &str = "SilverStripe\\CMS\\Controllers\\CMSMain";
 
 /// CMSMain::CMS_RECORD_ICONS_ID
@@ -40,6 +41,7 @@ pub const ALLOWED_ACTIONS: &[&str] = &[
     "savetreenode", "getsubtree", "updatetreenodes", "batchactions", "treeview", "listview", "ListViewForm", "childfilter",
 ];
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: CMS_MAIN,
     parent: LEFT_AND_MAIN,
@@ -61,6 +63,7 @@ pub static CLASS: AdminClass = AdminClass {
     ..AdminClass::BASE
 };
 
+/// The PHP class name of SiteTree.
 pub const SITE_TREE: &str = "SilverStripe\\CMS\\Model\\SiteTree";
 
 /// DataObject::i18n_singular_name() / i18n_plural_name() of the SiteTree classes
@@ -74,6 +77,7 @@ pub fn i18n_singular_name(engine: &Engine, class: &str) -> String {
     engine.translate(&format!("{class}.SINGULARNAME"), default)
 }
 
+/// The plural name of a class (`<class>.PLURALNAME` translation, or its default).
 pub fn i18n_plural_name(engine: &Engine, class: &str) -> String {
     let default = match class {
         "SilverStripe\\ErrorPage\\ErrorPage" => "Error Pages",
@@ -1444,6 +1448,7 @@ use crate::controllers::cms_main::{self, i18n_singular_name, CMS_MAIN};
 
 /// Hierarchy.node_threshold_total / node_threshold_leaf (cms/_config/config.yml)
 pub const NODE_THRESHOLD_TOTAL: usize = 50;
+/// Hierarchy.node_threshold_leaf
 pub const NODE_THRESHOLD_LEAF: usize = 250;
 
 /// ClassInfo::getValidSubClasses(SiteTree) after SiteTree::updateAllowedSubClasses() (the base
@@ -1464,21 +1469,35 @@ pub fn icon_class(class: &str) -> &'static str {
 /// A draft SiteTree record as the CMS tree needs it
 #[derive(Debug)]
 pub struct TreePage {
+    /// `ID`
     pub id: i64,
+    /// `ParentID`
     pub parent_id: i64,
+    /// `ClassName`
     pub class_name: String,
+    /// `Title`
     pub title: Option<String>,
+    /// `MenuTitle`
     pub menu_title: Option<String>,
+    /// `URLSegment`
     pub url_segment: Option<String>,
+    /// `ShowInMenus`
     pub show_in_menus: bool,
+    /// `HasBrokenLink`
     pub has_broken_link: bool,
+    /// `HasBrokenFile`
     pub has_broken_file: bool,
+    /// `Version` of the draft row
     pub version: i64,
     /// Version of the SiteTree_Live row (None: not published)
     pub live_version: Option<i64>,
+    /// `CanViewType`
     pub can_view_type: Option<String>,
+    /// `CanEditType`
     pub can_edit_type: Option<String>,
+    /// `CopyContentFromID` (VirtualPage)
     pub copy_content_from_id: i64,
+    /// `Sort`
     pub sort: i64,
     /// the stage the record was read from (CMSMain::getRecord()'s fallbacks)
     pub record_stage: RecordStage,
@@ -1487,6 +1506,7 @@ pub struct TreePage {
 /// The stage CMSMain::getRecord() read a record from
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RecordStage {
+    /// the draft stage
     Draft,
     /// deleted from draft, still published
     Live,

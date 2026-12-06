@@ -10,8 +10,10 @@ use crate::view::value::Value;
 
 use super::grid_field::{render_with, GridField, GridFieldComponent};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldToolbarHeader`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldToolbarHeader";
 
+/// `GridFieldToolbarHeader`: the title row.
 pub struct GridFieldToolbarHeader;
 
 impl GridFieldComponent for GridFieldToolbarHeader {

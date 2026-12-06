@@ -29,14 +29,18 @@ const NO_CSS_SELECTOR: &str = "To filter with a CSS selector, install the CssSel
 
 /// evaluate(): the values of the expression for every node, or a Crawler when the first is a node list
 pub enum Evaluated {
+    /// The values of the expression, one for each node.
     Values(Vec<Value>),
+    /// The nodes the expression selected.
     Crawler(Crawler),
 }
 
 /// extract(): the value of the only attribute, or the values of all of them, for every node
 #[derive(Clone, Debug, PartialEq)]
 pub enum Extracted {
+    /// The value of the only attribute asked for.
     One(String),
+    /// The values of the attributes asked for, in order.
     Many(Vec<String>),
 }
 
@@ -47,6 +51,7 @@ enum SiblingDir {
     Previous,
 }
 
+/// `Symfony\Component\DomCrawler\Crawler`: a list of nodes of a document, with the methods that filter and read them.
 #[derive(Clone)]
 pub struct Crawler {
     default_namespace_prefix: String,

@@ -7,11 +7,16 @@ use crate::poly_execution::poly_output::{terminal_width, PolyOutput};
 
 /// Symfony Command::SUCCESS / FAILURE / INVALID
 pub const SUCCESS: i32 = 0;
+/// `Command::FAILURE`
 pub const FAILURE: i32 = 1;
+/// `Command::INVALID`
 pub const INVALID: i32 = 2;
 
+/// `SilverStripe\Dev\Command\DevCommand`: a command of DevelopmentAdmin
 pub trait DevCommand: PolyCommand {
+    /// `getHeading()`: the heading printed before the command runs
     fn get_heading(&self, ds: &DataStore) -> String;
+    /// `execute($input, $output)`: runs the command; the exit code (`SUCCESS`, `FAILURE`, `INVALID`)
     fn execute(&self, ds: &DataStore, input: &Input, output: &mut PolyOutput) -> i32;
 
     /// DevCommand::run(): the heading (or title) underlined, then execute()

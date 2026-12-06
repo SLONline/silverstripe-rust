@@ -15,6 +15,7 @@ pub const TYPE_FULLTEXT: &str = "fulltext";
 /// DBIndexable::TYPE_DEFAULT
 pub const TYPE_DEFAULT: &str = "index";
 
+/// `SilverStripe\ORM\FieldType\DBIndexable`: a field that can be indexed.
 pub trait DBIndexable {
     /// setIndexType($type): a boolean or one of the TYPE_* constants (InvalidArgumentException otherwise);
     /// DBField returns `$this` through its `string|bool` return type, i.e. `(string)$this`

@@ -9,17 +9,24 @@ use framework::php_serialize::PhpValue;
 use framework::view::render::Renderer;
 use framework::view::value::Value;
 
+/// The PHP class name of SiteTreeURLSegmentField.
 pub const CLASS: &str = "SilverStripe\\CMS\\Forms\\SiteTreeURLSegmentField";
 const ANCESTRY: &[&str] = &[CLASS, TEXT_FIELD, form_field::FORM_FIELD];
 pub use super::site_tree_url_segment_field_readonly::CLASS as CLASS_READONLY;
 use super::site_tree_url_segment_field_readonly::{SiteTreeURLSegmentFieldReadonly, ANCESTRY as ANCESTRY_READONLY};
 
+/// `SilverStripe\CMS\Forms\SiteTreeURLSegmentField`: the URL segment field of a page.
 #[derive(Clone)]
 pub struct SiteTreeURLSegmentField {
+    /// The TextField base.
     pub text_field: TextField,
+    /// `$helpText`
     pub help_text: Option<String>,
+    /// `$urlPrefix`
     pub url_prefix: Option<String>,
+    /// `$urlSuffix`
     pub url_suffix: Option<String>,
+    /// `$defaultUrl`
     pub default_url: Option<String>,
     /// a SiteTreeURLSegmentField_Readonly
     pub readonly_class: bool,
@@ -61,14 +68,17 @@ impl SiteTreeURLSegmentField {
         SiteTreeURLSegmentField { text_field: TextField::parent(name, title, None), help_text: None, url_prefix: None, url_suffix: None, default_url: None, readonly_class: false }
     }
 
+    /// setHelpText()
     pub fn set_help_text(&mut self, s: &str) {
         self.help_text = Some(s.to_string());
     }
 
+    /// getHelpText()
     pub fn get_help_text(&self) -> Option<String> {
         self.help_text.clone()
     }
 
+    /// setURLPrefix()
     pub fn set_url_prefix(&mut self, url: &str) {
         self.url_prefix = Some(url.to_string());
     }
@@ -78,18 +88,22 @@ impl SiteTreeURLSegmentField {
         format!("{}/", self.url_prefix.as_deref().unwrap_or("").trim_end_matches('/'))
     }
 
+    /// getURLSuffix()
     pub fn get_url_suffix(&self) -> Option<String> {
         self.url_suffix.clone()
     }
 
+    /// setURLSuffix()
     pub fn set_url_suffix(&mut self, suffix: &str) {
         self.url_suffix = Some(suffix.to_string());
     }
 
+    /// getDefaultURL()
     pub fn get_default_url(&self) -> Option<String> {
         self.default_url.clone()
     }
 
+    /// setDefaultURL()
     pub fn set_default_url(&mut self, url: &str) {
         self.default_url = Some(url.to_string());
     }

@@ -3,6 +3,7 @@
 use super::date_field_validator::DateFieldValidator;
 use crate::php_serialize::PhpValue;
 
+/// `DatetimeFieldValidator`: constructs a `DateFieldValidator` for `Y-m-d H:i:s`.
 pub struct DatetimeFieldValidator;
 
 impl DatetimeFieldValidator {

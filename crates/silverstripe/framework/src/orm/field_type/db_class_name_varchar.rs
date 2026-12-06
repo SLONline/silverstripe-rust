@@ -10,9 +10,12 @@ use crate::php_serialize::PhpValue;
 /// DBClassNameVarchar::class
 pub const DB_CLASS_NAME_VARCHAR: &str = "SilverStripe\\ORM\\FieldType\\DBClassNameVarchar";
 
+/// `SilverStripe\ORM\FieldType\DBClassNameVarchar`: a class name stored as a varchar.
 #[derive(Clone, Debug)]
 pub struct DBClassNameVarchar {
+    /// The DBVarchar properties (the PHP parent class).
     pub varchar: DBVarchar,
+    /// The DBClassNameTrait properties.
     pub class_name: ClassNameProps,
 }
 

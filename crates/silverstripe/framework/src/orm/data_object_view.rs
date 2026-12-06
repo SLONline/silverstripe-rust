@@ -31,12 +31,14 @@ pub struct DataObjectView(pub DataObject);
 pub struct DataListView(pub DataList);
 
 impl DataObjectView {
+    /// Wrap a record as a template `Value`.
     pub fn value(obj: DataObject) -> Value {
         Value::Obj(Rc::new(DataObjectView(obj)))
     }
 }
 
 impl DataListView {
+    /// Wrap a list as a template `Value`.
     pub fn value(list: DataList) -> Value {
         Value::Obj(Rc::new(DataListView(list)))
     }

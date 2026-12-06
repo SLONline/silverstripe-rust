@@ -17,6 +17,7 @@ use crate::view::parsers::html_value::HtmlValue;
 /// `private static string $link_rel_value`
 pub const LINK_REL_VALUE: Option<&str> = Some("noopener noreferrer");
 
+/// `HTMLEditorSanitiser`: cleans HTML by the element rules of an HTMLEditorConfig.
 pub struct HTMLEditorSanitiser {
     rule_set: HTMLEditorRuleSet,
 }

@@ -8,13 +8,17 @@ use crate::view::render::Renderer;
 use super::grid_field::{render_with, GridField, GridFieldComponent};
 use super::grid_field_paginator::GridFieldPaginator;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldPageCount`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldPageCount";
 
+/// `GridFieldPageCount`: the "View 1–N of M" text (needs a GridFieldPaginator).
 pub struct GridFieldPageCount {
+    /// `$targetFragment`: the GridField fragment the component renders into (e.g. `before`, `buttons-before-left`).
     pub target_fragment: String,
 }
 
 impl GridFieldPageCount {
+    /// `GridFieldPageCount::__construct($targetFragment)`.
     pub fn new(target_fragment: &str) -> GridFieldPageCount {
         GridFieldPageCount { target_fragment: target_fragment.to_string() }
     }

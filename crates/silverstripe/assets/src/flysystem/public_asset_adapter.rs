@@ -6,6 +6,7 @@ use std::path::Path;
 
 use crate::store::{write_atomic, Visibility};
 
+/// `SilverStripe\Assets\Flysystem\PublicAssetAdapter`
 pub struct PublicAssetAdapter;
 
 impl PublicAssetAdapter {

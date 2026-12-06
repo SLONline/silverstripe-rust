@@ -9,7 +9,9 @@ use super::permission_aware_confirmation_middleware::PermissionAwareConfirmation
 use super::request_url;
 use crate::control::request::HttpRequest;
 
+/// `SilverStripe\Control\Middleware\DevelopmentAdminConfirmationMiddleware`.
 pub struct DevelopmentAdminConfirmationMiddleware {
+    /// The parent PermissionAwareConfirmationMiddleware.
     pub permission_aware_confirmation_middleware: PermissionAwareConfirmationMiddleware,
 }
 
@@ -46,6 +48,7 @@ impl DevelopmentAdminConfirmationMiddleware {
         registered_routes.contains(&url)
     }
 
+    /// `process()`: confirmation of the request when the member may access the URL (`registered_routes` are DevelopmentAdmin's links).
     pub fn process(&self, ctx: &mut ConfirmationRequest, registered_routes: &[String]) -> Outcome {
         self.permission_aware_confirmation_middleware.process(ctx, &|req| Self::has_access(req, registered_routes), &ConfirmationMiddleware::confirmed_effect)
     }

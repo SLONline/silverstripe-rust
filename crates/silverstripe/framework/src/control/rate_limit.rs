@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 pub type SharedCache = Arc<dyn CacheInterface + Send + Sync>;
 
 #[derive(Default)]
+/// The in-memory `CacheInterface.RateLimiter` cache: entries with an expiry timestamp.
 pub struct RateLimiter {
     /// key -> (value, expiry timestamp; 0 never expires)
     items: Mutex<HashMap<String, (PhpValue, i64)>>,

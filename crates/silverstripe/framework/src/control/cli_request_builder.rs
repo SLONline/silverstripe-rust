@@ -2,6 +2,7 @@
 
 use super::request::HttpRequest;
 
+/// `SilverStripe\Control\CLIRequestBuilder`: builds the HTTPRequest of a CLI (sake) invocation.
 pub struct CLIRequestBuilder;
 
 impl CLIRequestBuilder {

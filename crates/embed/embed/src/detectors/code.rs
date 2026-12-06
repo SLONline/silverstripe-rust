@@ -14,6 +14,7 @@ use crate::json::Json;
 
 const HLS_TYPES: [&str; 2] = ["application/x-mpegurl", "application/vnd.apple.mpegurl"];
 
+/// Detects the embed code (`Code::detect()`).
 pub fn detect(extractor: &Extractor) -> Result<Option<EmbedCode>, HttpError> {
     let code = detect_base(extractor)?;
     if extractor.adapter != Adapter::Youtube {

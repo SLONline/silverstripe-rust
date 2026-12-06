@@ -9,6 +9,7 @@ use crate::orm::DataStore;
 use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::{PolyOutput, LIST_UNORDERED};
 
+/// `DbDefaults`: the `db:defaults` / `dev/build/defaults` command
 pub struct DbDefaults;
 
 impl PolyCommand for DbDefaults {

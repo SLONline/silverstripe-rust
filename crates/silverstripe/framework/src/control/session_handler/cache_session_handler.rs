@@ -8,10 +8,12 @@ use super::SessionHandlerInterface;
 use crate::core::cache::CacheInterface;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name of `CacheSessionHandler`.
 pub const CLASS: &str = "SilverStripe\\Control\\SessionHandler\\CacheSessionHandler";
 
 static SESSION_HANDLER_CACHE: OnceLock<Arc<crate::control::rate_limit::RateLimiter>> = OnceLock::new();
 
+/// `SilverStripe\Control\SessionHandler\CacheSessionHandler`: sessions stored in a cache.
 pub struct CacheSessionHandler {
     cache: crate::control::rate_limit::SharedCache,
 }

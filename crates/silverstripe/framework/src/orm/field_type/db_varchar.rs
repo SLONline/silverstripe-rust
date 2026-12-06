@@ -1,6 +1,6 @@
 //! `SilverStripe\ORM\FieldType\DBVarchar` – a variable-length string of up to `size` characters
 //! (255 by default), a `varchar` column. Its subclasses (DBEmail, DBUrl, …) embed it and take its
-//! methods through [`DBVarcharTrait`] and [`db_varchar_forward!`].
+//! methods through [`DBVarcharTrait`] and `db_varchar_forward!`.
 
 use super::db_field::{DBFieldBase, DBFieldTrait};
 use super::db_string::{self, DBStringTrait};
@@ -14,8 +14,10 @@ use crate::view::Engine;
 /// DBVarchar::class
 pub const DB_VARCHAR: &str = "SilverStripe\\ORM\\FieldType\\DBVarchar";
 
+/// `SilverStripe\ORM\FieldType\DBVarchar`: a string of up to `size` characters.
 #[derive(Clone, Debug)]
 pub struct DBVarchar {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
     /// protected int $size
     pub size: i64,
@@ -37,6 +39,7 @@ impl DBVarchar {
 
 /// DBVarchar's own methods
 pub trait DBVarcharTrait: DBStringTrait {
+    /// The embedded DBVarchar properties.
     fn varchar(&self) -> &DBVarchar;
 
     /// getSize()

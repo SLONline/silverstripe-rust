@@ -10,6 +10,7 @@ use crate::core::environment::Environment;
 use crate::manifest::module_manifest::ModuleManifest;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\Core\Config\ConfigLoader`: the stack of config collections; the last one is active.
 #[derive(Default)]
 pub struct ConfigLoader {
     manifests: RwLock<Vec<Arc<dyn ConfigCollectionInterface>>>,

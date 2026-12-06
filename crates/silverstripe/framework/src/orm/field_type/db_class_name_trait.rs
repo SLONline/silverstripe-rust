@@ -19,7 +19,9 @@ pub struct ClassNameProps {
 
 /// DBClassNameTrait's methods
 pub trait DBClassNameTrait: DBFieldTrait {
+    /// The DBClassNameTrait properties of the implementor.
     fn class_name_props(&self) -> &ClassNameProps;
+    /// The DBClassNameTrait properties of the implementor, mutable.
     fn class_name_props_mut(&mut self) -> &mut ClassNameProps;
 
     /// getBaseClass(): the explicit base class, else the record's or the table's base data class,

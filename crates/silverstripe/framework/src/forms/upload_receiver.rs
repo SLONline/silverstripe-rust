@@ -11,6 +11,7 @@ use crate::orm::data_object::{DataObject, OrmError};
 use crate::orm::DataStore;
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Forms\UploadReceiver`.
 pub const UPLOAD_RECEIVER: &str = "SilverStripe\\Forms\\UploadReceiver";
 
 /// Upload / Upload_Validator of the assets module
@@ -30,10 +31,13 @@ pub fn register(handler: &'static dyn UploadHandler) {
     *HANDLER.write().unwrap() = Some(handler);
 }
 
+/// The registered `UploadHandler` (None until the assets module registers one).
 pub fn handler() -> Option<&'static dyn UploadHandler> {
     *HANDLER.read().unwrap()
 }
 
+/// `UploadReceiver`: the Upload of a file field: its validator settings (allowed extensions, maximum size) and the
+/// folder uploads go to.
 #[derive(Clone, Debug, Default)]
 pub struct UploadReceiver {
     /// `$this->getValidator()->getAllowedExtensions()` (File.allowed_extensions without '')

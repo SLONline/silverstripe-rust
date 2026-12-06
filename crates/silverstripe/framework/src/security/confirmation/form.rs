@@ -14,10 +14,13 @@ use crate::forms::label_field::LabelField;
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Security\Confirmation\Form`.
 pub const CONFIRMATION_FORM: &str = "SilverStripe\\Security\\Confirmation\\Form";
 const CLASSES: &[&str] = &[CONFIRMATION_FORM, FORM];
 
+/// `Confirmation\Form`: the form listing the confirmation items of a storage.
 pub struct Form {
+    /// The underlying framework form.
     pub form: Rc<BaseForm>,
 }
 

@@ -22,6 +22,7 @@ pub fn batch_remove_limit() -> Option<usize> {
     crate::core::config::config::Config::for_class("SilverStripe\\SessionManager\\Services\\GarbageCollectionService").get_int("batch_remove_limit").map(|v| v as usize)
 }
 
+/// `SilverStripe\SessionManager\Services\GarbageCollectionService`: removes expired login sessions and login hashes.
 pub struct GarbageCollectionService;
 
 impl GarbageCollectionService {

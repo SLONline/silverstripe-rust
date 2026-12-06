@@ -1,4 +1,4 @@
-//! silverstripe/admin Forms
+//! `SilverStripe\Admin\Forms`
 
 pub mod grid_field_detail_form_unsaved_changes_indicator_extension;
 pub mod unsaved_changes_indicator;

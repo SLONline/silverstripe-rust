@@ -12,15 +12,21 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\TabSet`.
 pub const TAB_SET: &str = "SilverStripe\\Forms\\TabSet";
 const ANCESTRY: &[&str] = &[TAB_SET, COMPOSITE_FIELD, form_field::FORM_FIELD];
+/// PHP class name `SilverStripe\Forms\PrintableTransformation_TabSet`.
 pub const PRINTABLE_TRANSFORMATION_TAB_SET: &str = "SilverStripe\\Forms\\PrintableTransformation_TabSet";
 const PRINTABLE_ANCESTRY: &[&str] = &[PRINTABLE_TRANSFORMATION_TAB_SET, TAB_SET, COMPOSITE_FIELD, form_field::FORM_FIELD];
 
+/// `TabSet`: a set of Tabs (or nested TabSets).
 #[derive(Clone)]
 pub struct TabSet {
+    /// The parent class part (`CompositeField`); PHP inheritance is modelled by embedding.
     pub composite_field: CompositeField,
+    /// `$tabSet`: the parent TabSet of a nested TabSet (weak).
     pub tab_set: Option<FieldWeak>,
+    /// `$id`: the TabSet's HTML ID.
     pub id: String,
     /// a `PrintableTransformation_TabSet` (FieldHolder(): each tab under a heading)
     pub printable: bool,

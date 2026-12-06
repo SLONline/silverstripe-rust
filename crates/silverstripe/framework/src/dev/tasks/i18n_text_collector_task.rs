@@ -11,6 +11,7 @@ use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::PolyOutput;
 
 #[allow(non_camel_case_types)]
+/// `i18nTextCollectorTask`: the build task that collects the translatable strings
 pub struct i18nTextCollectorTask;
 
 impl i18nTextCollectorTask {

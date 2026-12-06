@@ -10,7 +10,9 @@ use super::injector_not_found_exception::InjectorNotFoundException;
 
 /// What a registered constructor builds from
 pub struct Instantiation<'a> {
+    /// The class to create.
     pub class: &'a str,
+    /// The constructor arguments.
     pub params: &'a [InjectorValue],
     /// the spec's `properties` (setX() or `->X =`), converted
     pub properties: &'a [(String, InjectorValue)],
@@ -18,6 +20,7 @@ pub struct Instantiation<'a> {
     pub calls: &'a [(String, Vec<InjectorValue>)],
 }
 
+/// A registered constructor of a class.
 pub type Constructor = fn(&Instantiation) -> Result<Service, String>;
 
 fn registry() -> &'static RwLock<HashMap<String, Constructor>> {
@@ -25,6 +28,7 @@ fn registry() -> &'static RwLock<HashMap<String, Constructor>> {
     R.get_or_init(|| RwLock::new(HashMap::new()))
 }
 
+/// `SilverStripe\Core\Injector\InjectionCreator`: the default factory, creating classes through their registered constructors.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct InjectionCreator;
 

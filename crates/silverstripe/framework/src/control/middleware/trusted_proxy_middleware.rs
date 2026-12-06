@@ -8,6 +8,7 @@ use crate::control::request::HttpRequest;
 
 static TRUSTED_PROXY_IPS: OnceLock<Option<String>> = OnceLock::new();
 
+/// `SilverStripe\Control\Middleware\TrustedProxyMiddleware` (the trusted proxy IPs are process-wide).
 pub struct TrustedProxyMiddleware;
 
 const PROXY_HOST_HEADERS: &[&str] = &["X-Forwarded-Host"];
@@ -20,6 +21,7 @@ impl TrustedProxyMiddleware {
         let _ = TRUSTED_PROXY_IPS.set(ips);
     }
 
+    /// `getTrustedProxyIPs()`: the value set by `set_trusted_proxy_ips()`.
     pub fn get_trusted_proxy_ips() -> Option<&'static str> {
         TRUSTED_PROXY_IPS.get().and_then(|o| o.as_deref())
     }
@@ -56,6 +58,7 @@ impl TrustedProxyMiddleware {
         scheme
     }
 
+    /// `isTrustedProxy()`: the request's remote IP is one of the trusted proxy IPs (`*` trusts all, empty or `none` none).
     pub fn is_trusted_proxy(req: &HttpRequest) -> bool {
         let trusted = match Self::get_trusted_proxy_ips() {
             None | Some("") | Some("none") => return false,

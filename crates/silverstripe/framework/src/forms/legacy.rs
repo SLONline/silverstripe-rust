@@ -14,13 +14,21 @@ use crate::view::render::Renderer;
 use crate::view::value::{raw2xml, Value, ViewData};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// The field types of the legacy form model.
 pub enum FieldKind {
+    /// TextField.
     Text,
+    /// EmailField.
     Email,
+    /// PasswordField.
     Password,
+    /// HiddenField.
     Hidden,
+    /// CheckboxField.
     Checkbox,
+    /// FormAction.
     Action,
+    /// LiteralField (renders `content`).
     Literal,
     /// ConfirmedPasswordField: renders its `children` (PasswordFields + strength LiteralField)
     ConfirmedPassword,
@@ -28,10 +36,15 @@ pub enum FieldKind {
 
 /// A FormField (or FormAction / LiteralField)
 pub struct FormField {
+    /// The field type.
     pub kind: FieldKind,
+    /// The field name.
     pub name: String,
+    /// The title (label).
     pub title: Option<String>,
+    /// The value.
     pub value: Option<String>,
+    /// The `FormName()` of the form the field belongs to (for its HTML id).
     pub form_name: String,
     /// attributes added with setAttribute() (after the default ones)
     pub extra_attributes: Vec<(String, String)>,
@@ -46,6 +59,7 @@ pub struct FormField {
 }
 
 impl FormField {
+    /// A field of the given type.
     pub fn new(kind: FieldKind, name: &str, title: Option<&str>, value: Option<&str>, form_name: &str) -> FormField {
         FormField {
             kind,
@@ -61,6 +75,7 @@ impl FormField {
         }
     }
 
+    /// A LiteralField with the given HTML content.
     pub fn literal(name: &str, content: &str) -> FormField {
         let mut f = FormField::new(FieldKind::Literal, name, None, None, "");
         f.content = content.into();
@@ -77,6 +92,7 @@ impl FormField {
         self
     }
 
+    /// Adds an attribute (`setAttribute()`), builder style.
     pub fn attr(mut self, k: &str, v: &str) -> Self {
         self.extra_attributes.push((k.into(), v.into()));
         self
@@ -281,14 +297,21 @@ impl ViewData for FieldRef {
     }
 }
 
+/// A Form of the legacy form model.
 pub struct Form {
     /// class ancestry of the form (template candidates)
     pub classes: Vec<&'static str>,
+    /// The form name.
     pub name: String,
+    /// The form action URL.
     pub action: String,
+    /// The fields.
     pub fields: Vec<Rc<FormField>>,
+    /// The actions (buttons).
     pub actions: Vec<Rc<FormField>>,
+    /// The form message.
     pub message: Option<String>,
+    /// The message type (`good`, `bad` …).
     pub message_type: String,
     /// the message is ValidationResult::CAST_HTML (not escaped)
     pub message_cast_html: bool,
@@ -340,6 +363,7 @@ pub fn restore_fields(fields: &mut [FormField], data: Option<&PhpValue>, result:
 }
 
 impl Form {
+    /// A form with the given class ancestry, name, action URL, fields and actions.
     pub fn new(classes: &[&'static str], name: &str, action: &str, fields: Vec<FormField>, actions: Vec<FormField>) -> Form {
         Form {
             classes: classes.to_vec(),
@@ -379,6 +403,7 @@ impl Form {
         }
     }
 
+    /// `Form::FormName()`: here simply the form name.
     pub fn form_name(&self) -> String {
         self.name.clone()
     }
@@ -403,6 +428,7 @@ impl Form {
     }
 }
 
+/// Template access to a legacy [`Form`].
 pub struct FormRef(pub Rc<Form>);
 
 impl ViewData for FormRef {
@@ -465,14 +491,18 @@ fn alert_type(message_type: &str) -> &str {
 
 /// The LabelField of the legacy CMS form model (rendered on its own, outside a Form)
 pub struct LegacyLabelField {
+    /// The field name.
     pub name: String,
+    /// The title (label text).
     pub title: Option<String>,
     /// FormField::getForm()->FormName()
     pub form_name: String,
+    /// `FormField::addExtraClass()` classes.
     pub extra_classes: Vec<String>,
 }
 
 impl LegacyLabelField {
+    /// A label field for the given name, title and form name.
     pub fn new(name: &str, title: Option<&str>, form_name: &str) -> LegacyLabelField {
         LegacyLabelField { name: name.into(), title: title.map(str::to_string), form_name: form_name.into(), extra_classes: vec![] }
     }

@@ -2,6 +2,7 @@
 
 use super::password_encryptor::PasswordEncryptor;
 
+/// `PasswordEncryptor_PHPHash`: plain `hash($algorithm, ...)` password hashing.
 pub struct PasswordEncryptorPHPHash {
     algorithm: String,
 }
@@ -20,6 +21,7 @@ impl PasswordEncryptorPHPHash {
         Ok(PasswordEncryptorPHPHash { algorithm: algorithm.to_string() })
     }
 
+    /// `getAlgorithm()`
     pub fn get_algorithm(&self) -> &str {
         &self.algorithm
     }

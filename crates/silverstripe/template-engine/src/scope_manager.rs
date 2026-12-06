@@ -1,4 +1,4 @@
-//! SilverStripe\TemplateEngine\ScopeManager – the scope stack (items, overlays, `$Up`/`$Top`, iterator variables,
+//! `SilverStripe\TemplateEngine\ScopeManager` – the scope stack (items, overlays, `$Up`/`$Top`, iterator variables,
 //! underlay and globals) of one template render.
 //!
 //! PHP's compiled template drives the ScopeManager through locally() / scopeToIntermediateValue() / pushScope() /
@@ -18,6 +18,7 @@ use crate::ss_template_parser::{Arg, CmpOp, Expr, Lookup};
 
 /// One scope of the item stack: the item and, inside a loop, its iterator position
 pub struct Frame {
+    /// The item of the scope.
     pub item: Value,
     /// (index, total) when inside a loop
     pub iter: Option<(usize, usize)>,
@@ -25,8 +26,11 @@ pub struct Frame {
 
 /// ScopeManager: scope stack of one template render
 pub struct ScopeManager<'r, 'a> {
+    /// The render context (globals, underlay, Requirements).
     pub r: &'r Renderer<'a>,
+    /// The scope stack; the last frame is the current scope.
     pub frames: RefCell<Vec<Frame>>,
+    /// The overlays (`$overlay` of the render and of includes), looked up before the item of the template's own scope.
     pub overlay: RefCell<Vec<Rc<HashMap<String, Value>>>>,
     /// the engine rendering (its partial cache store)
     pub(crate) engine: &'r crate::SSTemplateEngine,
@@ -43,6 +47,7 @@ impl<'r, 'a> ScopeManager<'r, 'a> {
         self.current_item()
     }
 
+    /// The item of the current scope (`Value::Null` with no scope).
     pub fn current_item(&self) -> Value {
         self.frames.borrow().last().map(|f| f.item.clone()).unwrap_or(Value::Null)
     }
@@ -122,6 +127,7 @@ impl<'r, 'a> ScopeManager<'r, 'a> {
         }
     }
 
+    /// Evaluates a lookup from the current scope, step by step, to its value.
     pub fn eval_lookup(&self, lk: &Lookup) -> Value {
         let nframes = self.frames.borrow().len();
         let mut frame_idx = nframes.saturating_sub(1);
@@ -232,10 +238,15 @@ impl<'r, 'a> ScopeManager<'r, 'a> {
 /// A PHP value of the compiled template (a literal or a getOutputValue() string)
 #[derive(Debug, Clone, PartialEq)]
 pub enum PV {
+    /// `null`.
     Null,
+    /// A bool.
     Bool(bool),
+    /// An int.
     Int(i64),
+    /// A float.
     Float(f64),
+    /// A string.
     Str(String),
 }
 

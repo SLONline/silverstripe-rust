@@ -1,11 +1,13 @@
-//! CMSPageEditController (cms/code/Controllers/CMSPageEditController.php)
+//! `SilverStripe\CMS\Controllers\CMSPageEditController` (cms/code/Controllers/CMSPageEditController.php)
 
 use admin::admin_controller::{AdminClass, RequiredPermissionCodes};
 
 use crate::controllers::cms_main::CMS_MAIN;
 
+/// The PHP class name of CMSPageEditController.
 pub const CMS_PAGE_EDIT_CONTROLLER: &str = "SilverStripe\\CMS\\Controllers\\CMSPageEditController";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: CMS_PAGE_EDIT_CONTROLLER,
     parent: CMS_MAIN,

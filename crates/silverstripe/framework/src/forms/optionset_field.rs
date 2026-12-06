@@ -9,15 +9,19 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\OptionsetField`.
 pub const OPTIONSET_FIELD: &str = "SilverStripe\\Forms\\OptionsetField";
 const ANCESTRY: &[&str] = &[OPTIONSET_FIELD, SINGLE_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `OptionsetField`: a list of radio buttons.
 #[derive(Clone)]
 pub struct OptionsetField {
+    /// The parent class part (`SingleSelectField`); PHP inheritance is modelled by embedding.
     pub single_select_field: SingleSelectField,
 }
 
 impl OptionsetField {
+    /// `OptionsetField::__construct($name, $title = null, $source = [], $value = null)`.
     pub fn new(name: &str, title: Option<PhpValue>, source: PhpValue, value: PhpValue) -> OptionsetField {
         let mut single_select_field = SingleSelectField::parent(name, title, source);
         single_select_field.select_field.form_field.schema_component = Some("OptionsetField".into());

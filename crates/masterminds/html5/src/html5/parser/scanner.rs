@@ -1,11 +1,15 @@
-//! Masterminds\HTML5\Parser\Scanner: the byte scanner the Tokenizer reads from.
+//! `Masterminds\HTML5\Parser\Scanner`: the byte scanner the Tokenizer reads from.
 
 use super::utf8_utils;
 
+/// `Scanner::CHARS_HEX`.
 pub const CHARS_HEX: &[u8] = b"abcdefABCDEF01234567890";
+/// `Scanner::CHARS_ALNUM`.
 pub const CHARS_ALNUM: &[u8] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890";
+/// `Scanner::CHARS_ALPHA`.
 pub const CHARS_ALPHA: &[u8] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+/// `Masterminds\HTML5\Parser\Scanner`.
 pub struct Scanner {
     data: Vec<u8>,
     char: usize,
@@ -35,6 +39,7 @@ impl Scanner {
         if case_sensitive { portion == sequence } else { portion.eq_ignore_ascii_case(sequence) }
     }
 
+    /// Scanner::position().
     pub fn position(&self) -> usize {
         self.char
     }
@@ -50,32 +55,39 @@ impl Scanner {
         self.current()
     }
 
+    /// Scanner::current(): the current byte, `None` at EOF.
     pub fn current(&self) -> Option<u8> {
         if self.char < self.eof { Some(self.data[self.char]) } else { None }
     }
 
+    /// Scanner::consume().
     pub fn consume(&mut self, count: usize) {
         self.char += count;
     }
 
+    /// Scanner::unconsume().
     pub fn unconsume(&mut self, how_many: usize) {
         if self.char >= how_many {
             self.char -= how_many;
         }
     }
 
+    /// Scanner::getHex().
     pub fn get_hex(&mut self) -> Option<Vec<u8>> {
         self.do_chars_while(CHARS_HEX)
     }
 
+    /// Scanner::getAsciiAlpha().
     pub fn get_ascii_alpha(&mut self) -> Option<Vec<u8>> {
         self.do_chars_while(CHARS_ALPHA)
     }
 
+    /// Scanner::getAsciiAlphaNum().
     pub fn get_ascii_alpha_num(&mut self) -> Option<Vec<u8>> {
         self.do_chars_while(CHARS_ALNUM)
     }
 
+    /// Scanner::getNumeric().
     pub fn get_numeric(&mut self) -> Option<Vec<u8>> {
         self.do_chars_while(b"0123456789")
     }
@@ -118,10 +130,12 @@ impl Scanner {
         }
     }
 
+    /// Scanner::charsUntil().
     pub fn chars_until(&mut self, mask: &[u8]) -> Option<Vec<u8>> {
         self.do_chars_until(mask)
     }
 
+    /// Scanner::charsWhile().
     pub fn chars_while(&mut self, mask: &[u8]) -> Option<Vec<u8>> {
         self.do_chars_while(mask)
     }

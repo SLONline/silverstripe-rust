@@ -14,15 +14,19 @@ use super::grid_field_data_columns::GridFieldDataColumns;
 use super::grid_field_print_button::data_columns;
 use super::grid_field_form_action::GridFieldFormAction;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldExportButton`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldExportButton";
 
+/// `GridFieldExportButton`: the CSV export button.
 pub struct GridFieldExportButton {
+    /// `$targetFragment`: the GridField fragment the component renders into (e.g. `before`, `buttons-before-left`).
     pub target_fragment: String,
     /// setExportColumns()
     pub export_columns: Vec<(String, String)>,
 }
 
 impl GridFieldExportButton {
+    /// `GridFieldExportButton::__construct($targetFragment)`.
     pub fn new(target_fragment: &str) -> GridFieldExportButton {
         GridFieldExportButton { target_fragment: target_fragment.to_string(), export_columns: vec![] }
     }

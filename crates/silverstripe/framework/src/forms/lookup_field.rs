@@ -9,11 +9,14 @@ use crate::view::dbfield::raw2xml;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\LookupField`.
 pub const LOOKUP_FIELD: &str = "SilverStripe\\Forms\\LookupField";
 const ANCESTRY: &[&str] = &[LOOKUP_FIELD, MULTI_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `LookupField`: the read-only version of a MultiSelectField: the titles of the selected values with a hidden input.
 #[derive(Clone)]
 pub struct LookupField {
+    /// The parent class part (`MultiSelectField`); PHP inheritance is modelled by embedding.
     pub multi_select_field: MultiSelectField,
 }
 

@@ -13,17 +13,22 @@ use super::searchable_multi_dropdown_field::SearchableDropdownSource;
 use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 
+/// PHP class name `SilverStripe\Forms\SearchableLookupField`.
 pub const SEARCHABLE_LOOKUP_FIELD: &str = "SilverStripe\\Forms\\SearchableLookupField";
 const ANCESTRY: &[&str] = &[SEARCHABLE_LOOKUP_FIELD, LOOKUP_FIELD, MULTI_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `SearchableLookupField`: the read-only version of a SearchableDropdownField / SearchableMultiDropdownField: a
+/// LookupField whose source is only the selected records of the source list.
 #[derive(Clone)]
 pub struct SearchableLookupField {
+    /// The parent class part (`LookupField`); PHP inheritance is modelled by embedding.
     pub lookup_field: LookupField,
     /// `$sourceList` (null when the source is not a DataList)
     source_list: Option<Rc<dyn SearchableDropdownSource>>,
 }
 
 impl SearchableLookupField {
+    /// A SearchableLookupField without source list (set it with `set_source()`).
     pub fn new(name: &str, title: Option<PhpValue>) -> SearchableLookupField {
         SearchableLookupField { lookup_field: LookupField::new(name, title, PhpValue::arr(), PhpValue::Null), source_list: None }
     }

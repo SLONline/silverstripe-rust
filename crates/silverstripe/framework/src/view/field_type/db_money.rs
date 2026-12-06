@@ -10,6 +10,7 @@ use crate::view::locale_data::REGION_CURRENCY;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `DBMoney` as a template value: amount, currency and the locale used for formatting.
 #[derive(Clone, Debug, Default)]
 pub struct DBMoney {
     amount: Option<f64>,
@@ -18,6 +19,7 @@ pub struct DBMoney {
 }
 
 impl DBMoney {
+    /// A DBMoney of `amount` in `currency`.
     pub fn new(amount: Option<f64>, currency: Option<&str>) -> Self {
         DBMoney { amount, currency: currency.map(str::to_string), locale: None }
     }
@@ -27,18 +29,22 @@ impl DBMoney {
         DBMoney::new(amount.filter(|a| is_numeric(a)).map(to_float), currency)
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }
 
+    /// `DBMoney::getAmount()`
     pub fn get_amount(&self) -> Option<f64> {
         self.amount
     }
 
+    /// `DBMoney::getCurrency()`
     pub fn get_currency(&self) -> Option<&str> {
         self.currency.as_deref()
     }
 
+    /// `DBMoney::setLocale()`: the locale used for formatting.
     pub fn set_locale(&mut self, locale: &str) -> &mut Self {
         self.locale = Some(locale.to_string());
         self

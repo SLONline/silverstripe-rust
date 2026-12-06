@@ -7,13 +7,18 @@ use crate::view::i18n::Translator;
 
 const CLASS: &str = "SilverStripe\\Core\\Validation\\FieldValidation\\NumericFieldValidator";
 
+/// `NumericFieldValidator`: a numeric value, optionally within min/max.
 pub struct NumericFieldValidator {
+    /// The shared validator state (name, value, allowNull).
     pub base: FieldValidatorBase,
+    /// The minimum value, if any.
     pub min_value: Option<i64>,
+    /// The maximum value, if any.
     pub max_value: Option<i64>,
 }
 
 impl NumericFieldValidator {
+    /// `__construct($name, $value, $minValue, $maxValue)`
     pub fn new(name: &str, value: PhpValue, min_value: Option<i64>, max_value: Option<i64>) -> Self {
         NumericFieldValidator { base: FieldValidatorBase::new(name, value), min_value, max_value }
     }

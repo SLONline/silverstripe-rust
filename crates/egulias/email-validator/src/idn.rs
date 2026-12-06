@@ -8,15 +8,25 @@ use icu_normalizer::uts46::Uts46MapperBorrowed;
 use icu_properties::props::GeneralCategory;
 use icu_properties::CodePointMapData;
 
+/// PHP intl `IDNA_ERROR_EMPTY_LABEL`.
 pub const IDNA_ERROR_EMPTY_LABEL: u32 = 1;
+/// PHP intl `IDNA_ERROR_LABEL_TOO_LONG`.
 pub const IDNA_ERROR_LABEL_TOO_LONG: u32 = 2;
+/// PHP intl `IDNA_ERROR_DOMAIN_NAME_TOO_LONG`.
 pub const IDNA_ERROR_DOMAIN_NAME_TOO_LONG: u32 = 4;
+/// PHP intl `IDNA_ERROR_LEADING_HYPHEN`.
 pub const IDNA_ERROR_LEADING_HYPHEN: u32 = 8;
+/// PHP intl `IDNA_ERROR_TRAILING_HYPHEN`.
 pub const IDNA_ERROR_TRAILING_HYPHEN: u32 = 0x10;
+/// PHP intl `IDNA_ERROR_HYPHEN_3_4`.
 pub const IDNA_ERROR_HYPHEN_3_4: u32 = 0x20;
+/// PHP intl `IDNA_ERROR_LEADING_COMBINING_MARK`.
 pub const IDNA_ERROR_LEADING_COMBINING_MARK: u32 = 0x40;
+/// PHP intl `IDNA_ERROR_DISALLOWED`.
 pub const IDNA_ERROR_DISALLOWED: u32 = 0x80;
+/// PHP intl `IDNA_ERROR_PUNYCODE`.
 pub const IDNA_ERROR_PUNYCODE: u32 = 0x100;
+/// PHP intl `IDNA_ERROR_INVALID_ACE_LABEL`.
 pub const IDNA_ERROR_INVALID_ACE_LABEL: u32 = 0x400;
 
 /// idn_to_ascii(): the ASCII domain, None for PHP's false

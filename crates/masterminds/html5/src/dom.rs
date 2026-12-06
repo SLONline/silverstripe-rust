@@ -1,36 +1,67 @@
 //! Minimal arena DOM with the parts of PHP's DOMDocument that the HTML5 tree builder,
 //! HTMLValue and ShortcodeParser use.
 
+/// The index of a node in [`Dom::nodes`].
 pub type NodeId = usize;
 
+/// The kind and the data of a node.
 #[derive(Clone, Debug)]
 pub enum NodeData {
+    /// The document (always node [`DOCUMENT`]).
     Document,
     /// DOMDocumentType (DOMImplementation::createDocumentType('html'))
-    DocumentType { name: String },
+    DocumentType {
+        /// The doctype name (`html`).
+        name: String,
+    },
     /// DOMDocumentFragment
     DocumentFragment,
-    /// `name` is the qualified tag name; `ns` the namespaceURI; `ns_defs` the namespace
-    /// declarations libxml keeps on the node (prefix None = default namespace).
-    Element { name: String, attrs: Vec<(String, String)>, ns: Option<String>, ns_defs: Vec<(Option<String>, String)> },
+    /// DOMElement
+    Element {
+        /// The qualified tag name.
+        name: String,
+        /// The attributes (qualified name, value), in document order.
+        attrs: Vec<(String, String)>,
+        /// The namespaceURI.
+        ns: Option<String>,
+        /// The namespace declarations libxml keeps on the node (prefix, URI; prefix `None` is the default
+        /// namespace).
+        ns_defs: Vec<(Option<String>, String)>,
+    },
+    /// A text node.
     Text(String),
+    /// A comment.
     Comment(String),
+    /// A CDATA section.
     Cdata(String),
-    Pi { target: String, data: String },
+    /// A processing instruction.
+    Pi {
+        /// The target (the name after `<?`).
+        target: String,
+        /// The data.
+        data: String,
+    },
 }
 
+/// A node of the arena.
 #[derive(Clone, Debug)]
 pub struct Node {
+    /// The kind and the data of the node.
     pub data: NodeData,
+    /// The parent node (`None` for the document and for detached nodes).
     pub parent: Option<NodeId>,
+    /// The child nodes in order.
     pub children: Vec<NodeId>,
 }
 
+/// A document: an arena of nodes, the document node being [`DOCUMENT`].
 #[derive(Clone, Debug)]
 pub struct Dom {
+    /// The nodes by [`NodeId`].
     pub nodes: Vec<Node>,
 }
 
+/// The id of the document node.
 pub const DOCUMENT: NodeId = 0;
 
 impl Default for Dom {
@@ -40,15 +71,18 @@ impl Default for Dom {
 }
 
 impl Dom {
+    /// An empty document.
     pub fn new() -> Self {
         Dom { nodes: vec![Node { data: NodeData::Document, parent: None, children: vec![] }] }
     }
 
+    /// Adds a detached node and returns its id.
     pub fn create(&mut self, data: NodeData) -> NodeId {
         self.nodes.push(Node { data, parent: None, children: vec![] });
         self.nodes.len() - 1
     }
 
+    /// Adds a detached element without a namespace.
     pub fn create_element(&mut self, name: &str, attrs: Vec<(String, String)>) -> NodeId {
         self.create(NodeData::Element { name: name.to_string(), attrs, ns: None, ns_defs: vec![] })
     }
@@ -98,6 +132,7 @@ impl Dom {
         out
     }
 
+    /// The tag name of an element (`None` for other nodes).
     pub fn tag_name(&self, id: NodeId) -> Option<&str> {
         match &self.nodes[id].data {
             NodeData::Element { name, .. } => Some(name),
@@ -105,14 +140,17 @@ impl Dom {
         }
     }
 
+    /// Whether the node is an element.
     pub fn is_element(&self, id: NodeId) -> bool {
         matches!(self.nodes[id].data, NodeData::Element { .. })
     }
 
+    /// The parent of the node.
     pub fn parent(&self, id: NodeId) -> Option<NodeId> {
         self.nodes[id].parent
     }
 
+    /// DOMElement::getAttribute(): the value of the attribute, if the element has it.
     pub fn attr(&self, id: NodeId, name: &str) -> Option<&str> {
         match &self.nodes[id].data {
             NodeData::Element { attrs, .. } => attrs.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str()),
@@ -130,6 +168,7 @@ impl Dom {
         }
     }
 
+    /// Detaches the node from its parent (DOMNode::removeChild() on its parent).
     pub fn detach(&mut self, id: NodeId) {
         if let Some(p) = self.nodes[id].parent.take() {
             self.nodes[p].children.retain(|&c| c != id);
@@ -154,6 +193,7 @@ impl Dom {
         }
     }
 
+    /// DOMNode::$nextSibling.
     pub fn next_sibling(&self, id: NodeId) -> Option<NodeId> {
         let p = self.nodes[id].parent?;
         let ch = &self.nodes[p].children;

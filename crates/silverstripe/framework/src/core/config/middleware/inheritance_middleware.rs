@@ -10,12 +10,15 @@ use ::config::value::PhpArray;
 use crate::core::config::config::Config;
 use crate::manifest::class_manifest::ClassManifest;
 
+/// `InheritanceMiddleware`: merges the parent class's config under the class's own.
 #[derive(Clone, Debug, Default)]
 pub struct InheritanceMiddleware {
+    /// The disable flag and the shared middleware state.
     pub common: MiddlewareCommon,
 }
 
 impl InheritanceMiddleware {
+    /// `__construct($disableFlag)`
     pub fn new(disable_flag: i64) -> InheritanceMiddleware {
         InheritanceMiddleware { common: MiddlewareCommon::new(disable_flag) }
     }

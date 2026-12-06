@@ -6,6 +6,7 @@ use crate::orm::DataStore;
 use crate::security::request_authentication_handler::RequestAuthenticationHandler;
 use crate::security::Member;
 
+/// `AuthenticationHandler`: authenticates a request and logs members in / out.
 pub trait AuthenticationHandler: Sync {
     /// authenticateRequest(): the member of the request, if this handler knows it
     fn authenticate_request(&self, _store: &DataStore, _req: &HttpRequest, _auth: &mut RequestAuthenticationHandler) -> Option<Member> {

@@ -1,4 +1,4 @@
-//! VersionedStateExtension (versioned/src/VersionedStateExtension.php)
+//! `SilverStripe\Versioned\VersionedStateExtension` (versioned/src/VersionedStateExtension.php)
 
 use framework::control::{build_query, join_links, parse_query};
 use framework::orm::versioned_archive::ArchiveMode;

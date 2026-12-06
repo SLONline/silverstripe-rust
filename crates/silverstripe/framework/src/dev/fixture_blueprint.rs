@@ -19,14 +19,17 @@ use crate::php_serialize::{Key, PhpValue};
 pub struct Fixtures(pub Vec<(String, Vec<(String, i64)>)>);
 
 impl Fixtures {
+    /// `$fixtures[$class][$identifier]`: the ID of a fixture
     pub fn get(&self, class: &str, identifier: &str) -> Option<i64> {
         self.0.iter().find(|(c, _)| c == class).and_then(|(_, ids)| ids.iter().find(|(i, _)| i == identifier)).map(|(_, id)| *id)
     }
 
+    /// identifier => ID of the fixtures of a class
     pub fn ids(&self, class: &str) -> Option<&Vec<(String, i64)>> {
         self.0.iter().find(|(c, _)| c == class).map(|(_, ids)| ids)
     }
 
+    /// Records the ID of a fixture (replacing an earlier one of the same identifier)
     pub fn set(&mut self, class: &str, identifier: &str, id: i64) {
         let pos = match self.0.iter().position(|(c, _)| c == class) {
             Some(p) => p,
@@ -42,6 +45,7 @@ impl Fixtures {
         }
     }
 
+    /// No fixture recorded
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -50,14 +54,19 @@ impl Fixtures {
 /// A default: a value, or a callback `($obj, $data, $fixtures)`
 #[derive(Clone)]
 pub enum FixtureDefault {
+    /// a fixed value
     Value(PhpValue),
+    /// a callback `($obj, $data, $fixtures)` returning the value
     Callback(Rc<dyn Fn(&DataObject, &PhpValue, &Fixtures) -> PhpValue>),
 }
 
+/// A beforeCreate callback: `($identifier, $data, $fixtures)`
 pub type BeforeCreate = Rc<dyn Fn(&str, &mut PhpValue, &mut Fixtures)>;
+/// An afterCreate callback: `($obj, $identifier, $data, $fixtures)`
 pub type AfterCreate = Rc<dyn Fn(&DataObject, &str, &mut PhpValue, &mut Fixtures)>;
 
 #[derive(Clone)]
+/// `FixtureBlueprint`: the name, class, defaults and callbacks of a blueprint
 pub struct FixtureBlueprint {
     defaults: Vec<(String, FixtureDefault)>,
     name: String,
@@ -98,6 +107,7 @@ impl FixtureBlueprint {
         Ok(FixtureBlueprint { defaults, name: name.to_string(), class: class.to_string(), before_create: Vec::new(), after_create: Vec::new() })
     }
 
+    /// getName()
     pub fn get_name(&self) -> &str {
         &self.name
     }
@@ -138,6 +148,7 @@ impl FixtureBlueprint {
         self
     }
 
+    /// removeCallback('afterCreate', ...): by identity of the Rc
     pub fn remove_after_create(&mut self, callback: &AfterCreate) -> &mut Self {
         if let Some(p) = self.after_create.iter().position(|c| Rc::ptr_eq(c, callback)) {
             self.after_create.remove(p);

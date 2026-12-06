@@ -11,6 +11,7 @@ use crate::core::convert::{raw2htmlatt, raw2js};
 pub const REDIRECT_CODES: [u16; 7] = [301, 302, 303, 304, 305, 307, 308];
 
 #[derive(Clone, Debug, PartialEq)]
+/// `SilverStripe\Control\HTTPResponse`: status, headers and body.
 pub struct HTTPResponse {
     protocol_version: String,
     status_code: u16,

@@ -7,13 +7,16 @@ use crate::forms::validation::ValidationResult;
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// `CompositeFieldValidator`: validates each child field of a CompositeField.
 pub struct CompositeFieldValidator {
+    /// The shared validator state (name, value, allowNull).
     pub base: FieldValidatorBase,
     /// the value: the children (`$this->getChildren()->toArray()`)
     pub children: Vec<FieldRc>,
 }
 
 impl CompositeFieldValidator {
+    /// `__construct($name, $value)`: the children are the value.
     pub fn new(name: &str, children: Vec<FieldRc>) -> Self {
         // the value is an array, never null
         CompositeFieldValidator { base: FieldValidatorBase::new(name, PhpValue::arr()), children }

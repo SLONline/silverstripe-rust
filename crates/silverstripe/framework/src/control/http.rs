@@ -171,6 +171,7 @@ fn match_all_tag_attribute(content: &str, tag: &str, attr: &str, quoted: bool) -
     out
 }
 
+/// `SilverStripe\Control\HTTP` (static helpers).
 pub struct HTTP;
 
 impl HTTP {

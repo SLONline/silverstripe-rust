@@ -2,15 +2,24 @@
 
 use std::path::Path;
 
+/// The settings written to `.env`.
 #[derive(Debug, Clone)]
 pub struct EnvOptions {
+    /// `SS_DATABASE_SERVER`.
     pub db_host: String,
+    /// `SS_DATABASE_PORT`.
     pub db_port: u16,
+    /// `SS_DATABASE_USERNAME`.
     pub db_user: String,
+    /// `SS_DATABASE_PASSWORD`.
     pub db_password: String,
+    /// `SS_DATABASE_NAME` (empty when `None`).
     pub db_name: Option<String>,
+    /// `SS_DEFAULT_ADMIN_USERNAME`.
     pub admin_username: String,
+    /// `SS_DEFAULT_ADMIN_PASSWORD` (empty when `None`).
     pub admin_password: Option<String>,
+    /// `SS_ENVIRONMENT_TYPE` (`dev`, `test` or `live`).
     pub env_type: String,
 }
 
@@ -59,6 +68,7 @@ fn quote(v: &str) -> String {
     format!("\"{}\"", v.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
+/// The contents of `.env` for the options.
 pub fn render(o: &EnvOptions) -> String {
     format!(
         "# For a complete list of core environment variables see
@@ -90,6 +100,7 @@ SS_DEFAULT_ADMIN_PASSWORD={}
     )
 }
 
+/// Writes `.env` into the project folder.
 pub fn write_env(base: &Path, o: &EnvOptions) -> Result<(), String> {
     let path = base.join(".env");
     std::fs::write(&path, render(o)).map_err(|e| format!("{}: {e}", path.display()))?;

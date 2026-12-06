@@ -1,4 +1,4 @@
-//! SilverStripe\Assets\Shortcodes\FileLinkTrackingParser – the file links of an HTMLValue:
+//! `SilverStripe\Assets\Shortcodes\FileLinkTrackingParser` – the file links of an HTMLValue:
 //! `<a href="[file_link,id=N]">` (with the element, so the tracker can mark it broken) and
 //! `[image id=N]` shortcodes in the content.
 
@@ -7,11 +7,15 @@ use framework::php_serialize::PhpValue;
 use framework::view::parsers::html_value::HtmlValue;
 use html5::dom::{NodeId, DOCUMENT};
 
+/// A file link found in the content.
 pub struct Link {
     /// file | image
     pub ty: &'static str,
+    /// The ID of the linked File.
     pub target: i64,
+    /// The `<a>` element of the link (none for `[image]` shortcodes).
     pub dom_reference: Option<NodeId>,
+    /// Whether the file does not exist.
     pub broken: bool,
 }
 

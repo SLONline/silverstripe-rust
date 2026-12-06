@@ -3,6 +3,7 @@
 use super::Bypass;
 use crate::control::request::HttpRequest;
 
+/// `ConfirmationMiddleware\AjaxBypass`: bypasses confirmation for ajax requests.
 pub struct AjaxBypass;
 
 impl Bypass for AjaxBypass {

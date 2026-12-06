@@ -7,6 +7,7 @@ use crate::manifest::class_manifest::ClassManifest;
 /// CacheInterface.ClassInfo `tableList_*`: the lower-cased table names of the database
 static TABLE_LIST: std::sync::Mutex<Option<Vec<String>>> = std::sync::Mutex::new(None);
 
+/// `SilverStripe\Core\ClassInfo`: static class lookups (subclasses, ancestry, implementors, tables).
 pub struct ClassInfo;
 
 impl ClassInfo {

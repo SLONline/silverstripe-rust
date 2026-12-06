@@ -21,8 +21,11 @@ pub fn versioned_link(st: &DataStore, link: String) -> String {
 
 /// Request-wide state shared by all view objects of one request.
 pub struct ReqState {
+    /// The data store of the request.
     pub store: DataStore,
+    /// The current page.
     pub current: Rc<SiteTree>,
+    /// The `<meta name="generator">` content.
     pub generator: String,
 }
 
@@ -54,8 +57,11 @@ pub(crate) fn arg_int(args: &[Value], i: usize, r: &Renderer, d: i64) -> i64 {
 // ArrayData / ModelData::customise()
 // ---------------------------------------------------------------------------------------------
 
+/// A value with fields added (`customise()`).
 pub struct Customised {
+    /// The customised value.
     pub base: Value,
+    /// The added fields (lower-cased names).
     pub fields: HashMap<String, Value>,
 }
 

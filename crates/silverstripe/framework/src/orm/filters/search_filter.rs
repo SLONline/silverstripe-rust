@@ -13,17 +13,28 @@ use crate::php_serialize::PhpValue;
 
 const NS: &str = "SilverStripe\\ORM\\Filters\\";
 
+/// The SearchFilter subclass a `Filter` behaves as.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
+    /// `ExactMatchFilter`: `=` / `IN (…)`
     ExactMatch,
+    /// `PartialMatchFilter`: `LIKE '%value%'`
     PartialMatch,
+    /// `StartsWithFilter`: `LIKE 'value%'`
     StartsWith,
+    /// `EndsWithFilter`: `LIKE '%value'`
     EndsWith,
+    /// `GreaterThanFilter`: `>`
     GreaterThan,
+    /// `GreaterThanOrEqualFilter`: `>=`
     GreaterThanOrEqual,
+    /// `LessThanFilter`: `<`
     LessThan,
+    /// `LessThanOrEqualFilter`: `<=`
     LessThanOrEqual,
+    /// `FulltextFilter`: `MATCH (…) AGAINST (?)`
     Fulltext,
+    /// `WithinRangeFilter`: `>= min AND <= max`
     WithinRange,
 }
 
@@ -95,18 +106,23 @@ impl Kind {
 /// a SearchFilter
 #[derive(Clone, Debug)]
 pub struct Filter {
+    /// the filter class
     pub kind: Kind,
     /// getFullName()
     pub full_name: String,
     /// getName()
     pub name: String,
-    /// the relation path before the field (`Parent.Title` → [Parent])
+    /// the relation path before the field (`Parent.Title` → `["Parent"]`)
     pub relation: Vec<String>,
     /// (FUNCTION, column) of `Relation.Count()` / `Relation.Max(Field)`
     pub aggregate: Option<(String, Option<String>)>,
+    /// getValue(): a scalar or an array of values
     pub value: PhpValue,
+    /// getModifiers() (`not`, `case`, `nocase`)
     pub modifiers: Vec<String>,
+    /// WithinRangeFilter::getMin()
     pub min: PhpValue,
+    /// WithinRangeFilter::getMax()
     pub max: PhpValue,
 }
 
@@ -120,7 +136,9 @@ struct Ctx<'a> {
 /// where the clause of a filter goes: DataQuery::where() or applyAggregate() (having + groupby)
 #[derive(Clone, Debug, PartialEq)]
 pub enum Clause {
+    /// a WHERE predicate and its parameters
     Where(String, Vec<PhpValue>),
+    /// a HAVING predicate and its parameters (with a GROUP BY of the base ID)
     Having(String, Vec<PhpValue>),
 }
 
@@ -552,16 +570,21 @@ pub trait SearchFilter {
     fn class(&self) -> &'static str;
     /// getFullName(): the field the filter applies to
     fn name(&self) -> &str;
+    /// set the full field name (`Relation.Field`); the relation path and aggregate are parsed again
     fn set_name(&mut self, name: &str);
     /// setValue()
     fn set_value(&mut self, value: PhpValue);
+    /// getValue()
     fn get_value(&self) -> PhpValue;
-    /// WithinRangeFilter::setMin() / setMax()
+    /// WithinRangeFilter::setMin(); ignored by other filters
     fn set_min(&mut self, _min: PhpValue) {}
+    /// WithinRangeFilter::setMax(); ignored by other filters
     fn set_max(&mut self, _max: PhpValue) {}
+    /// WithinRangeFilter::getMin(); NULL for other filters
     fn get_min(&self) -> PhpValue {
         PhpValue::Null
     }
+    /// WithinRangeFilter::getMax(); NULL for other filters
     fn get_max(&self) -> PhpValue {
         PhpValue::Null
     }

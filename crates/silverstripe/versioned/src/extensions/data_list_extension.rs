@@ -6,6 +6,7 @@ use framework::orm::DataStore;
 
 use crate::traits::version_number_cache_trait::VersionNumberCache;
 
+/// `DataListExtension` (Extension of DataList).
 pub struct DataListExtension;
 
 impl DataListExtension {

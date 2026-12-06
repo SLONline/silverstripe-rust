@@ -2,6 +2,7 @@
 
 use crate::control::session::random_hex;
 
+/// `RandomGenerator`: secure random tokens.
 pub struct RandomGenerator;
 
 impl RandomGenerator {

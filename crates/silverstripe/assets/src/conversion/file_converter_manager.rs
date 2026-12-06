@@ -15,6 +15,7 @@ pub fn register_converter(converter: &'static dyn FileConverter) {
     CONVERTERS.write().unwrap().push(converter);
 }
 
+/// `SilverStripe\Assets\Conversion\FileConverterManager`
 pub struct FileConverterManager;
 
 impl FileConverterManager {

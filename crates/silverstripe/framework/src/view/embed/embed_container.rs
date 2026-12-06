@@ -15,13 +15,17 @@ use crate::view::simple_resource_url_generator::SimpleResourceURLGenerator;
 
 use super::embeddable::Embeddable;
 
+/// The PHP class name `SilverStripe\View\Embed\EmbedContainer`.
 pub const CLASS: &str = "SilverStripe\\View\\Embed\\EmbedContainer";
 
 /// `Embed\EmbedCode`: the HTML code of the media and its size
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EmbedCode {
+    /// the HTML code of the media
     pub html: String,
+    /// width of the media, if known
     pub width: Option<i64>,
+    /// height of the media, if known
     pub height: Option<i64>,
 }
 
@@ -41,12 +45,15 @@ pub struct Extractor {
 /// `Embed\Http\NetworkException` / `RequestException` of reading a URL (code, message)
 #[derive(Clone, Debug, PartialEq)]
 pub struct EmbedError {
+    /// the exception code
     pub code: i64,
+    /// the exception message
     pub message: String,
 }
 
 /// The `Embed\Embed` service: `get($url)`
 pub trait EmbedService: Send + Sync {
+    /// `Embed::get($url)`: the extractor of the URL.
     fn get(&self, url: &str) -> Result<Extractor, EmbedError>;
 }
 
@@ -73,6 +80,7 @@ impl EmbedService for LibraryEmbedService {
     }
 }
 
+/// `EmbedContainer`: the Embeddable of a URL; the extractor is read lazily from the embed service.
 pub struct EmbedContainer {
     url: String,
     options: Vec<(String, PhpValue)>,
@@ -80,6 +88,7 @@ pub struct EmbedContainer {
 }
 
 impl EmbedContainer {
+    /// `new EmbedContainer($url)`: the extractor is read when first needed.
     pub fn new(url: &str) -> EmbedContainer {
         EmbedContainer { url: url.to_string(), options: vec![], extractor: RefCell::new(None) }
     }

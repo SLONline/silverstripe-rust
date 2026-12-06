@@ -1,6 +1,7 @@
 //! `SilverStripe\Core\Flushable` (interface) – classes that clear their own caches when the kernel
 //! is flushed (`?flush`, dev/build)
 
+/// `SilverStripe\Core\Flushable`: a class whose caches are cleared on flush.
 pub trait Flushable {
     /// flush(): triggered early in the request if the kernel gets flushed
     fn flush();

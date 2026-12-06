@@ -34,6 +34,7 @@ fn is_name_char(c: char) -> bool {
     c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | ':')
 }
 
+/// Parses a well-formed XML document (`None` when it is not one).
 pub fn parse_xml(xml: &str) -> Option<Dom> {
     let mut dom = Dom::new();
     let mut stack: Vec<NodeId> = vec![DOCUMENT];

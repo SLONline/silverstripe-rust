@@ -2,6 +2,7 @@
 
 use super::theme_list::ThemeList;
 
+/// `PublicThemes`: the `$public` theme set (the public folder).
 pub struct PublicThemes;
 
 impl ThemeList for PublicThemes {

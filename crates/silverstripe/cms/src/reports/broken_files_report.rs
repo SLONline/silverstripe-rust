@@ -1,4 +1,4 @@
-//! BrokenFilesReport (cms/code/Reports/BrokenFilesReport.php)
+//! `SilverStripe\CMS\Reports\BrokenFilesReport` (cms/code/Reports/BrokenFilesReport.php)
 
 use std::rc::Rc;
 
@@ -10,8 +10,10 @@ use ::reports::report::{count, no_description, ReportClass};
 
 use super::{REDIRECTOR_PAGE, VIRTUAL_PAGE};
 
+/// The PHP class name of BrokenFilesReport.
 pub const CLASS_NAME: &str = "SilverStripe\\CMS\\Reports\\BrokenFilesReport";
 
+/// The report class definition.
 pub static CLASS: ReportClass = ReportClass { class: CLASS_NAME, title, description: no_description, count: get_count, columns: super::title_link_columns, source_records, sortable: super::SITE_TREE_SORTABLE, group: Some(group), ..ReportClass::BASE };
 
 fn title(r: &Renderer) -> String {

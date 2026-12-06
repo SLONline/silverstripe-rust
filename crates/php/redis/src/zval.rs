@@ -9,7 +9,9 @@ pub use php_igbinary::php_double;
 /// an array key
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Key {
+    /// An integer key.
     Int(i64),
+    /// A string key.
     Str(Vec<u8>),
 }
 
@@ -22,6 +24,7 @@ impl Key {
         }
     }
 
+    /// The key as a string (`(string)$key`).
     pub fn to_bytes(&self) -> Vec<u8> {
         match self {
             Key::Int(i) => i.to_string().into_bytes(),
@@ -50,6 +53,7 @@ pub struct PhpArray {
 }
 
 impl PhpArray {
+    /// An empty array.
     pub fn new() -> PhpArray {
         PhpArray::default()
     }
@@ -81,30 +85,37 @@ impl PhpArray {
         self.set(Key::from_bytes(k), v);
     }
 
+    /// `$a[$key]` (`None` when the key is not set).
     pub fn get(&self, k: &Key) -> Option<&Zval> {
         self.index.get(k).map(|&i| &self.entries[i].1)
     }
 
+    /// `$a[$key]` with a string key converted the way PHP does (`"12"` is the int key `12`).
     pub fn get_str(&self, k: &str) -> Option<&Zval> {
         self.get(&Key::from_bytes(k.as_bytes()))
     }
 
+    /// `count($a)`.
     pub fn len(&self) -> usize {
         self.entries.len()
     }
 
+    /// Whether the array has no entries.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
 
+    /// The entries in order.
     pub fn iter(&self) -> impl Iterator<Item = (&Key, &Zval)> {
         self.entries.iter().map(|(k, v)| (k, v))
     }
 
+    /// The values in order.
     pub fn values(&self) -> impl Iterator<Item = &Zval> {
         self.entries.iter().map(|(_, v)| v)
     }
 
+    /// The values in order, consuming the array.
     pub fn into_values(self) -> impl Iterator<Item = Zval> {
         self.entries.into_iter().map(|(_, v)| v)
     }
@@ -127,11 +138,17 @@ impl PhpArray {
 /// a PHP value
 #[derive(Clone, Debug, PartialEq)]
 pub enum Zval {
+    /// `null`.
     Null,
+    /// A bool.
     Bool(bool),
+    /// An int.
     Long(i64),
+    /// A float.
     Double(f64),
+    /// A binary string.
     Str(Vec<u8>),
+    /// An array.
     Arr(PhpArray),
     /// an object: the `\Redis` itself (multi / pipeline mode), or another class by name
     Object(String),
@@ -174,14 +191,17 @@ impl From<PhpArray> for Zval {
 }
 
 impl Zval {
+    /// A string value from bytes or text.
     pub fn str(s: impl AsRef<[u8]>) -> Zval {
         Zval::Str(s.as_ref().to_vec())
     }
 
+    /// Whether the value is `null`.
     pub fn is_null(&self) -> bool {
         matches!(self, Zval::Null)
     }
 
+    /// The array, if the value is one.
     pub fn as_array(&self) -> Option<&PhpArray> {
         match self {
             Zval::Arr(a) => Some(a),
@@ -202,6 +222,7 @@ impl Zval {
         }
     }
 
+    /// The string cast of the value as UTF-8 (invalid bytes replaced).
     pub fn to_string_lossy(&self) -> String {
         String::from_utf8_lossy(&self.to_bytes()).into_owned()
     }
@@ -327,7 +348,9 @@ pub fn double_to_long(f: f64) -> i64 {
 /// a number of a numeric string
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Number {
+    /// An integer.
     Long(i64),
+    /// A float.
     Double(f64),
 }
 
@@ -440,7 +463,7 @@ pub fn fmt_g17(f: f64) -> String {
     fmt_g(f, 17)
 }
 
-/// printf("%.<precision>g", f)
+/// `printf("%.<precision>g", f)`
 pub fn fmt_g(f: f64, precision: usize) -> String {
     if f.is_nan() {
         return if f.is_sign_negative() { "-nan".into() } else { "nan".into() };

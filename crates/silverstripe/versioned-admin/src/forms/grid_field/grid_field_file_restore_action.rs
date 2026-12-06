@@ -1,4 +1,4 @@
-//! SilverStripe\VersionedAdmin\Forms\GridField\GridFieldFileRestoreAction – GridFieldRestoreAction of the
+//! `SilverStripe\VersionedAdmin\Forms\GridField\GridFieldFileRestoreAction` – GridFieldRestoreAction of the
 //! archived Files list: the "Restore to draft" action only for a file whose content still exists in the
 //! asset store (getRestoreAction()).
 
@@ -8,11 +8,13 @@ use framework::forms::grid_field::grid_field::GridRecord;
 use framework::view::value::Value;
 use versioned::grid_field_restore_action::GridFieldRestoreAction;
 
+/// The PHP class name of the component.
 pub const CLASS: &str = "SilverStripe\\VersionedAdmin\\Forms\\GridField\\GridFieldFileRestoreAction";
 
 /// The record field holding `$record instanceof File && $record->exists()`
 pub const FILE_EXISTS_FIELD: &str = "FileExists";
 
+/// `GridFieldFileRestoreAction`.
 pub struct GridFieldFileRestoreAction;
 
 impl GridFieldFileRestoreAction {

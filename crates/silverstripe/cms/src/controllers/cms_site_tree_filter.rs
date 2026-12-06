@@ -12,9 +12,12 @@ use super::{
     cms_site_tree_filter_status_removed_from_draft_pages::CMSSiteTreeFilterStatusRemovedFromDraftPages,
 };
 
+/// The PHP class name of CMSSiteTreeFilter.
 pub const CLASS: &str = "SilverStripe\\CMS\\Controllers\\CMSSiteTreeFilter";
 
+/// `SilverStripe\CMS\Controllers\CMSSiteTreeFilter`: a filter of the page tree.
 pub trait CMSSiteTreeFilter {
+    /// The PHP class name of the filter.
     fn class(&self) -> &'static str;
     /// title()
     fn title(&self, t: &Translator) -> String;

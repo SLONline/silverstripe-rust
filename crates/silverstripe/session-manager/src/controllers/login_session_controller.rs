@@ -24,11 +24,17 @@ pub const URL_SEGMENT: &str = "loginsession";
 /// allowed_actions
 pub const ALLOWED_ACTIONS: &[&str] = &["remove"];
 
+/// `LoginSessionController` for one request.
 pub struct LoginSessionController<'a> {
+    /// The request's data store.
     pub store: &'a DataStore,
+    /// The request.
     pub req: &'a HttpRequest,
+    /// The authentication state of the request (the current member).
     pub auth: &'a mut Auth,
+    /// The template engine.
     pub engine: &'a Engine,
+    /// The environment type (`dev`, `test` or `live`).
     pub env_type: &'a str,
 }
 

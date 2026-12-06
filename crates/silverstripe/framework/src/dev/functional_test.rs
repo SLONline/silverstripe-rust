@@ -21,9 +21,12 @@ use crate::security::security_token::SecurityToken;
 use crate::security::Member;
 use ::config::value::ConfigValue;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\FunctionalTest";
 
+/// `FunctionalTest`: a SapphireTest (reached through `Deref`) with a browser session
 pub struct FunctionalTest {
+    /// the SapphireTest (the PHP parent class)
     pub test: SapphireTest,
     /// $disable_themes
     pub disable_themes: bool,
@@ -49,6 +52,7 @@ impl DerefMut for FunctionalTest {
 }
 
 impl FunctionalTest {
+    /// A functional test around `test`; redirections are followed
     pub fn new(test: SapphireTest) -> FunctionalTest {
         FunctionalTest { test, disable_themes: false, main_session: None, css_parser: None, auto_follow_redirection: true }
     }

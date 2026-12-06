@@ -10,13 +10,17 @@ use crate::view::value::Value;
 
 use super::grid_field::{render_with, GridField, GridFieldComponent};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldButtonRow`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldButtonRow";
 
+/// `GridFieldButtonRow`: a row for left/right button fragments.
 pub struct GridFieldButtonRow {
+    /// `$targetFragment`: the GridField fragment the component renders into (e.g. `before`, `buttons-before-left`).
     pub target_fragment: String,
 }
 
 impl GridFieldButtonRow {
+    /// `GridFieldButtonRow::__construct($targetFragment)`.
     pub fn new(target_fragment: &str) -> GridFieldButtonRow {
         GridFieldButtonRow { target_fragment: target_fragment.to_string() }
     }

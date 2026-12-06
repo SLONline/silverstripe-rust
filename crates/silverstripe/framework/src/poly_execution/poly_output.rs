@@ -4,30 +4,45 @@ use super::html_output_formatter::HtmlOutputFormatter;
 use crate::cli::output_formatter::OutputFormatter;
 use crate::orm::db::echo;
 
+/// `PolyOutput::FORMAT_HTML`
 pub const FORMAT_HTML: &str = "Html";
+/// `PolyOutput::FORMAT_ANSI`
 pub const FORMAT_ANSI: &str = "Ansi";
+/// `PolyOutput::LIST_UNORDERED`
 pub const LIST_UNORDERED: &str = "ul";
+/// `PolyOutput::LIST_ORDERED`
 pub const LIST_ORDERED: &str = "ol";
 
+/// The output format of a `PolyOutput`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
+    /// HTML output (for HTTP requests).
     Html,
+    /// ANSI terminal output (for the CLI).
     Ansi,
 }
 
 /// OutputInterface::OUTPUT_NORMAL / OUTPUT_RAW / OUTPUT_PLAIN (bits of the `$options` of write())
 pub const OUTPUT_NORMAL: i32 = 1;
+/// `OutputInterface::OUTPUT_RAW`: write without formatting.
 pub const OUTPUT_RAW: i32 = 2;
+/// `OutputInterface::OUTPUT_PLAIN`: format, then strip tags.
 pub const OUTPUT_PLAIN: i32 = 4;
 
 /// OutputInterface::VERBOSITY_*
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Verbosity {
+    /// `VERBOSITY_SILENT`
     Silent = 8,
+    /// `VERBOSITY_QUIET`
     Quiet = 16,
+    /// `VERBOSITY_NORMAL`
     Normal = 32,
+    /// `VERBOSITY_VERBOSE`
     Verbose = 64,
+    /// `VERBOSITY_VERY_VERBOSE`
     VeryVerbose = 128,
+    /// `VERBOSITY_DEBUG`
     Debug = 256,
 }
 
@@ -52,6 +67,7 @@ struct ListInfo {
 /// setWrappedOutput(): another output that gets the final text (raw)
 pub type WrappedOutput = Box<dyn Fn(&str)>;
 
+/// `SilverStripe\PolyExecution\PolyOutput`: output that renders as HTML or ANSI.
 pub struct PolyOutput {
     format: Format,
     verbosity: Verbosity,
@@ -61,6 +77,7 @@ pub struct PolyOutput {
 }
 
 impl PolyOutput {
+    /// An output of the given format with no wrapped output.
     pub fn new(format: Format, verbosity: Verbosity, decorated: bool) -> Self {
         PolyOutput { format, verbosity, decorated, list_type_stack: vec![], wrapped_output: None }
     }
@@ -72,6 +89,7 @@ impl PolyOutput {
         o
     }
 
+    /// `getOutputFormat()`
     pub fn get_output_format(&self) -> Format {
         self.format
     }
@@ -91,34 +109,42 @@ impl PolyOutput {
         self.wrapped_output = Some(wrapped_output);
     }
 
+    /// `getVerbosity()`
     pub fn get_verbosity(&self) -> Verbosity {
         self.verbosity
     }
 
+    /// `setVerbosity()`
     pub fn set_verbosity(&mut self, verbosity: Verbosity) {
         self.verbosity = verbosity;
     }
 
+    /// `setDecorated()`
     pub fn set_decorated(&mut self, decorated: bool) {
         self.decorated = decorated;
     }
 
+    /// `isVerbose()`: verbosity is at least `Verbose`.
     pub fn is_verbose(&self) -> bool {
         self.verbosity >= Verbosity::Verbose
     }
 
+    /// `isVeryVerbose()`: verbosity is at least `VeryVerbose`.
     pub fn is_very_verbose(&self) -> bool {
         self.verbosity >= Verbosity::VeryVerbose
     }
 
+    /// `isDebug()`: verbosity is `Debug`.
     pub fn is_debug(&self) -> bool {
         self.verbosity >= Verbosity::Debug
     }
 
+    /// `isQuiet()`: verbosity is `Quiet` or `Silent`.
     pub fn is_quiet(&self) -> bool {
         self.verbosity == Verbosity::Quiet || self.verbosity == Verbosity::Silent
     }
 
+    /// `isDecorated()`
     pub fn is_decorated(&self) -> bool {
         self.decorated
     }
@@ -148,6 +174,7 @@ impl PolyOutput {
         }
     }
 
+    /// `write($messages, $newline)`: formatted output (`OUTPUT_NORMAL`).
     pub fn write(&self, messages: &[&str], newline: bool) {
         self.write_opt(messages, newline, false);
     }
@@ -157,22 +184,26 @@ impl PolyOutput {
         self.write_opt(messages, newline, true);
     }
 
+    /// `writeln($messages)`
     pub fn writeln(&self, messages: &[&str]) {
         self.write(messages, true);
     }
 
+    /// `writeForHtml()`: writes the messages raw, only when the format is HTML.
     pub fn write_for_html(&self, messages: &[&str], newline: bool) {
         if self.format == Format::Html {
             self.write_opt(messages, newline, true);
         }
     }
 
+    /// `writeForAnsi()`: writes the messages formatted, only when the format is ANSI.
     pub fn write_for_ansi(&self, messages: &[&str], newline: bool) {
         if self.format == Format::Ansi {
             self.write(messages, newline);
         }
     }
 
+    /// `startList($listType)`: opens a list (`LIST_UNORDERED` or `LIST_ORDERED`).
     pub fn start_list(&mut self, list_type: &'static str) {
         self.start_list_options(list_type, OUTPUT_NORMAL);
     }
@@ -185,6 +216,7 @@ impl PolyOutput {
         }
     }
 
+    /// `stopList()`: closes the innermost list; panics when no list is open.
     pub fn stop_list(&mut self) {
         let info = self.list_type_stack.pop().expect("No list to close.");
         if self.format == Format::Html {
@@ -192,6 +224,7 @@ impl PolyOutput {
         }
     }
 
+    /// `writeListItem($items)`: writes items of the current list with the list's options.
     pub fn write_list_item(&mut self, items: &[&str]) {
         self.write_list_item_options(items, None);
     }

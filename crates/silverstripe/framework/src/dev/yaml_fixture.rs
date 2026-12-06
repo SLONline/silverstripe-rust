@@ -14,6 +14,7 @@ use crate::orm::data_object::OrmError;
 use crate::orm::DataStore;
 use crate::php_serialize::{Key, PhpValue};
 
+/// `SilverStripe\Dev\YamlFixture`: a fixture file or string
 pub struct YamlFixture {
     fixture_file: Option<PathBuf>,
     fixture_string: Option<String>,

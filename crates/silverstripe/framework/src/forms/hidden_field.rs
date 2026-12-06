@@ -4,15 +4,19 @@ use super::form_field::{self, FormField, FormFieldTrait, Props, FieldRc};
 use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 
+/// PHP class name `SilverStripe\Forms\HiddenField`.
 pub const HIDDEN_FIELD: &str = "SilverStripe\\Forms\\HiddenField";
 const ANCESTRY: &[&str] = &[HIDDEN_FIELD, form_field::FORM_FIELD];
 
+/// `HiddenField`: `<input type="hidden">`, rendered without a holder.
 #[derive(Clone)]
 pub struct HiddenField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
 }
 
 impl HiddenField {
+    /// `HiddenField::__construct($name, $title = null, $value = null)`.
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue) -> HiddenField {
         let mut form_field = FormField::new(name, title);
         form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_HIDDEN.into());

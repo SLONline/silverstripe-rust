@@ -1,6 +1,7 @@
 //! `SilverStripe\Core\Manifest\PrioritySorter` – sorts named items by a priority list, where
 //! `...rest` stands for the items the list doesn't name and variables (`$project`) are resolved.
 
+/// `PrioritySorter`: orders named items by a priority list.
 pub struct PrioritySorter<T> {
     rest_key: Option<String>,
     variables: Vec<(String, String)>,

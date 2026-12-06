@@ -10,29 +10,38 @@ use html5::dom::{NodeData, NodeId, DOCUMENT};
 /// Ordered attribute map (PHP array semantics: overwrite keeps position)
 pub type Attrs = Vec<(String, String)>;
 
+/// The value of attribute `name`, if set.
 pub fn attr<'a>(attrs: &'a Attrs, name: &str) -> Option<&'a str> {
     attrs.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
 }
 
 /// The registered shortcode callbacks.
 pub trait ShortcodeHandlers {
+    /// Whether a callback is registered for shortcode `name`.
     fn registered(&self, name: &str) -> bool;
     /// Returns the replacement (None = PHP null)
     fn call(&self, parser: &ShortcodeParser, name: &str, attrs: &Attrs, content: &str) -> Option<String>;
 }
 
+/// `ShortcodeParser`: replaces shortcodes in content with their callbacks' output (unknown shortcodes are left as they are).
 pub struct ShortcodeParser<'a> {
+    /// the registered shortcode callbacks
     pub handlers: &'a dyn ShortcodeHandlers,
 }
 
+/// A shortcode tag found in the content (an open tag, or an open/close pair after clustering).
 #[derive(Clone, Debug)]
 pub struct Tag {
+    /// the whole matched tag text
     pub text: String,
     s: i64,
     e: i64,
+    /// the shortcode name of the open tag
     pub open: String,
     close: String,
+    /// the tag's attributes
     pub attrs: Attrs,
+    /// the content between the open and close tag
     pub content: String,
     escaped: bool,
 }

@@ -6,6 +6,7 @@ use html5::dom::{Dom, NodeData, NodeId, DOCUMENT};
 
 use crate::query_result::QueryResult;
 
+/// `Embed\Document`: the parsed HTML of a response.
 pub struct Document {
     dom: Dom,
 }
@@ -18,11 +19,12 @@ impl Document {
         Document { dom }
     }
 
+    /// The parsed DOM.
     pub fn dom(&self) -> &Dom {
         &self.dom
     }
 
-    /// select('.//<tag>', $attributes): the elements, each attribute compared lowercase
+    /// `select('.//<tag>', $attributes)`: the elements, each attribute compared lowercase
     /// (`php:functionString("strtolower", @name)="value"`)
     pub fn select(&self, tag: &str, attributes: &[(&str, &str)]) -> QueryResult<'_> {
         let nodes = self

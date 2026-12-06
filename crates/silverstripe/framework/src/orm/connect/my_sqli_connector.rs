@@ -39,6 +39,7 @@ struct StatementError {
     errno: i64,
 }
 
+/// `SilverStripe\ORM\Connect\MySQLiConnector`: the MySQL connector (the `mysql` crate in place of mysqli).
 #[derive(Default)]
 pub struct MySQLiConnector {
     /// protected $dbConn (mysqli)
@@ -118,6 +119,7 @@ fn statement_value(v: mysql::Value, column_type: mysql::consts::ColumnType) -> P
 }
 
 impl MySQLiConnector {
+    /// A connector without a connection (connect() opens it).
     pub fn new() -> MySQLiConnector {
         MySQLiConnector::default()
     }

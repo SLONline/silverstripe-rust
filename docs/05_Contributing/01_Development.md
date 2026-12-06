@@ -4,8 +4,8 @@
 
 The repository is a Cargo workspace in which each crate mirrors one Composer package:
 `vendor/<vendor>/<package>` → `crates/<vendor>/<package>`, and each PHP class becomes a struct or trait in a
-Rust file of the same name. The rules are in [ROADMAP.md](../ROADMAP.md), the list of classes and their state
-in [docs/roadmap](roadmap/README.md).
+Rust file of the same name. The rules are in [ROADMAP.md](../../ROADMAP.md), the list of classes and their state
+in [docs/roadmap](../roadmap/README.md).
 
 The core is synchronous (the `mysql` crate); axum/tokio are used only at the edge, and every request runs in
 `spawn_blocking`. Modules keep their own per-request cache through `DataStore::cache::<T>()` (for example

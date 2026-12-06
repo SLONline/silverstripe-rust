@@ -8,8 +8,10 @@ use framework::security::{Auth, AuthenticatedMiddleware};
 use crate::models::login_session::{LoginSession, last_accessed_threshold};
 use crate::security::log_in_authentication_handler::LogInAuthenticationHandler;
 
+/// `LoginSessionMiddleware`: the authenticated middleware that checks the request's LoginSession.
 pub struct LoginSessionMiddleware;
 
+/// The middleware instance.
 pub static INSTANCE: LoginSessionMiddleware = LoginSessionMiddleware;
 
 fn timestamp(datetime: &str) -> i64 {

@@ -6,6 +6,7 @@ use regex::Regex;
 
 use crate::user_agent::UserAgent;
 
+/// `donatj\UserAgent\UserAgentParser`: parses a User-Agent string into a [`UserAgent`].
 pub struct UserAgentParser;
 
 impl UserAgentParser {

@@ -1,5 +1,6 @@
 //! `SilverStripe\Control\Cookie_Backend` – the interface of a cookie store (CookieJar).
 
+/// `SilverStripe\Control\Cookie_Backend`: a cookie store.
 pub trait CookieBackend {
     /// set($name, $value, $expiry = 90, $path = null, $domain = null, $secure = false, $httpOnly = true, $sameSite = '')
     /// `value` None is PHP's false (clear the cookie); `expiry` is in days, 0 for the browser session

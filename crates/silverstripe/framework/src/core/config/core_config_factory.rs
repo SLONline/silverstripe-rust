@@ -25,6 +25,7 @@ use crate::manifest::module_manifest::ModuleManifest;
 use crate::manifest::static_config_reader::{StaticConfigReader, Value};
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\Core\Config\CoreConfigFactory`: builds the core config collection from the static class config and the YAML of the modules.
 pub struct CoreConfigFactory {
     /// BASE_PATH
     pub base_path: String,
@@ -88,6 +89,7 @@ fn reflect(reader: &StaticConfigReader, class: &str) -> Option<ReflectionClass> 
 }
 
 impl CoreConfigFactory {
+    /// `__construct()`: a factory for the given base path and environment type (dev/test/live).
     pub fn new(base_path: &str, environment: &str) -> CoreConfigFactory {
         CoreConfigFactory { base_path: base_path.trim_end_matches('/').to_string(), environment: environment.to_string() }
     }

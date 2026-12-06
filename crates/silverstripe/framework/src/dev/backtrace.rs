@@ -27,19 +27,26 @@ impl TraceArg {
 /// a frame of a backtrace
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Frame {
+    /// `file`: the file of the call
     pub file: Option<String>,
+    /// `line`: the line of the call
     pub line: Option<i64>,
+    /// `class`: the class of a method call
     pub class: Option<String>,
     /// `->` or `::`
     pub type_: Option<String>,
+    /// `function`: the called function or method
     pub function: String,
+    /// `args`: the arguments of the call, when the trace has them
     pub args: Option<Vec<TraceArg>>,
 }
 
 /// an entry of Backtrace.ignore_function_args: a function, or a method of a class (`*`: any class)
 #[derive(Clone, Debug, PartialEq)]
 pub enum IgnoredArgs {
+    /// a function, by name
     Function(String),
+    /// a method: class (`*`: any class) and method name
     Method(String, String),
 }
 

@@ -8,8 +8,10 @@ use crate::control::request::HttpRequest;
 use crate::security::confirmation::item::Item;
 use crate::view::i18n::Translator;
 
+/// PHP class name of `Url` (translation keys).
 pub const URL: &str = "SilverStripe\\Control\\Middleware\\ConfirmationMiddleware\\Url";
 
+/// `ConfirmationMiddleware\Url`: matches one URL, optionally limited to HTTP methods and GET parameters.
 pub struct Url {
     path: String,
     /// HttpMethodBypass methods (upper case)
@@ -19,6 +21,7 @@ pub struct Url {
 }
 
 impl Url {
+    /// `__construct($path, $httpMethods, $params)`: the path is normalised and the methods upper-cased.
     pub fn new(path: &str, http_methods: &[&str], params: Option<Vec<(String, Option<String>)>>) -> Self {
         Url { path: normalise_path(path), http_methods: http_methods.iter().map(|m| m.to_uppercase()).collect(), params }
     }

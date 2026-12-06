@@ -202,7 +202,7 @@ impl Redis {
     }
 
     /// subscribe() / psubscribe() / ssubscribe() with a Rust callback: `kind` is the command
-    /// (SUBSCRIBE, PSUBSCRIBE or SSUBSCRIBE); the callback gets ($redis, [pattern,] channel, message)
+    /// (SUBSCRIBE, PSUBSCRIBE or SSUBSCRIBE); the callback gets `($redis, [pattern,] channel, message)`
     /// as its arguments ([pattern, channel, message] for PSUBSCRIBE, [channel, message] otherwise) and
     /// ends the loop by returning false; the loop also ends when the server confirms that no
     /// subscription is left. Not compared with phpredis (its callback is a PHP callable).

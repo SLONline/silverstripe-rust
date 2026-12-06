@@ -1,4 +1,4 @@
-//! SilverStripe\Assets\Storage\DefaultAssetNameGenerator – candidate names for a file whose name is
+//! `SilverStripe\Assets\Storage\DefaultAssetNameGenerator` – candidate names for a file whose name is
 //! taken: the original, then `name-v2.ext`, `name-v3.ext` … (100 tries, then an md5 of the time).
 
 use md5::{Digest, Md5};
@@ -7,6 +7,7 @@ use md5::{Digest, Md5};
 pub const VERSION_PREFIX: &str = "-v";
 const MAX: i64 = 100;
 
+/// `SilverStripe\Assets\Storage\DefaultAssetNameGenerator`
 pub struct DefaultAssetNameGenerator {
     filename: String,
     directory: String,
@@ -18,6 +19,7 @@ pub struct DefaultAssetNameGenerator {
 }
 
 impl DefaultAssetNameGenerator {
+    /// A generator for the file name.
     pub fn new(filename: &str) -> Self {
         // Normalise filename slashes to `/`
         let mut f = String::new();

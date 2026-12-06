@@ -139,41 +139,73 @@ pub fn constant(name: &str) -> Option<i64> {
     CONSTANTS.iter().find(|(n, _)| *n == name).map(|(_, v)| *v)
 }
 
+/// `\Memcached::OPT_COMPRESSION`.
 pub const OPT_COMPRESSION: i64 = -1001;
+/// `\Memcached::OPT_PREFIX_KEY`.
 pub const OPT_PREFIX_KEY: i64 = -1002;
+/// `\Memcached::OPT_SERIALIZER`.
 pub const OPT_SERIALIZER: i64 = -1003;
+/// `\Memcached::OPT_COMPRESSION_TYPE`.
 pub const OPT_COMPRESSION_TYPE: i64 = -1004;
+/// `\Memcached::OPT_STORE_RETRY_COUNT`.
 pub const OPT_STORE_RETRY_COUNT: i64 = -1005;
+/// `\Memcached::OPT_USER_FLAGS`.
 pub const OPT_USER_FLAGS: i64 = -1006;
+/// `\Memcached::OPT_COMPRESSION_LEVEL`.
 pub const OPT_COMPRESSION_LEVEL: i64 = -1007;
+/// `\Memcached::OPT_ITEM_SIZE_LIMIT`.
 pub const OPT_ITEM_SIZE_LIMIT: i64 = -1008;
+/// `\Memcached::OPT_NO_BLOCK`.
 pub const OPT_NO_BLOCK: i64 = 0;
+/// `\Memcached::OPT_TCP_NODELAY`.
 pub const OPT_TCP_NODELAY: i64 = 1;
+/// `\Memcached::OPT_HASH`.
 pub const OPT_HASH: i64 = 2;
+/// `\Memcached::OPT_POLL_TIMEOUT`.
 pub const OPT_POLL_TIMEOUT: i64 = 8;
+/// `\Memcached::OPT_DISTRIBUTION`.
 pub const OPT_DISTRIBUTION: i64 = 9;
+/// `\Memcached::OPT_SUPPORT_CAS`.
 pub const OPT_SUPPORT_CAS: i64 = 7;
 /// Memcached::OPT_VERIFY_KEY (MEMCACHED_BEHAVIOR_VERIFY_KEY)
 pub const OPT_VERIFY_KEY: i64 = 13;
+/// `\Memcached::OPT_SORT_HOSTS`.
 pub const OPT_SORT_HOSTS: i64 = 12;
+/// `\Memcached::OPT_CONNECT_TIMEOUT`.
 pub const OPT_CONNECT_TIMEOUT: i64 = 14;
+/// `\Memcached::OPT_RETRY_TIMEOUT`.
 pub const OPT_RETRY_TIMEOUT: i64 = 15;
+/// `\Memcached::OPT_LIBKETAMA_COMPATIBLE`.
 pub const OPT_LIBKETAMA_COMPATIBLE: i64 = 16;
+/// `\Memcached::OPT_LIBKETAMA_HASH`.
 pub const OPT_LIBKETAMA_HASH: i64 = 17;
+/// `\Memcached::OPT_BINARY_PROTOCOL`.
 pub const OPT_BINARY_PROTOCOL: i64 = 18;
+/// `\Memcached::OPT_SEND_TIMEOUT`.
 pub const OPT_SEND_TIMEOUT: i64 = 19;
+/// `\Memcached::OPT_RECV_TIMEOUT`.
 pub const OPT_RECV_TIMEOUT: i64 = 20;
+/// `\Memcached::OPT_HASH_WITH_PREFIX_KEY`.
 pub const OPT_HASH_WITH_PREFIX_KEY: i64 = 25;
+/// `\Memcached::SERIALIZER_PHP`.
 pub const SERIALIZER_PHP: i64 = 1;
+/// `\Memcached::SERIALIZER_IGBINARY`.
 pub const SERIALIZER_IGBINARY: i64 = 2;
+/// `\Memcached::SERIALIZER_JSON`.
 pub const SERIALIZER_JSON: i64 = 3;
+/// `\Memcached::SERIALIZER_JSON_ARRAY`.
 pub const SERIALIZER_JSON_ARRAY: i64 = 4;
+/// `\Memcached::GET_EXTENDED`.
 pub const GET_EXTENDED: i64 = 2;
 /// MEMC_RES_PAYLOAD_FAILURE
 pub const RES_PAYLOAD_FAILURE: i32 = -1001;
+/// `\Memcached::COMPRESSION_ZLIB`.
 pub const COMPRESSION_ZLIB: i64 = 1;
+/// `\Memcached::COMPRESSION_FASTLZ`.
 pub const COMPRESSION_FASTLZ: i64 = 2;
+/// `\Memcached::RES_SUCCESS`.
 pub const RES_SUCCESS: i32 = 0;
+/// `\Memcached::RES_NOTFOUND`.
 pub const RES_NOTFOUND: i32 = 16;
 
 // memcached_server_distribution_t
@@ -303,8 +335,11 @@ fn memc_val_has_flag(flags: u32, flag: u32) -> bool {
 /// an option value (the PHP value passed to setOption())
 #[derive(Clone, Debug, PartialEq)]
 pub enum OptValue {
+    /// An int (or a value converted with `zval_get_long()`).
     Int(i64),
+    /// A bool.
     Bool(bool),
+    /// A string.
     Str(String),
 }
 
@@ -326,9 +361,13 @@ impl OptValue {
 /// a value as the extension returns it, from the stored flags
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
+    /// A string (MEMC_VAL_IS_STRING).
     Str(Vec<u8>),
+    /// An int (MEMC_VAL_IS_LONG).
     Long(i64),
+    /// A float (MEMC_VAL_IS_DOUBLE).
     Double(f64),
+    /// A bool (MEMC_VAL_IS_BOOL).
     Bool(bool),
     /// a serialized value (MEMC_VAL_IS_SERIALIZED, _IGBINARY, _JSON, _MSGPACK) with its type
     Serialized(u32, Vec<u8>),
@@ -337,10 +376,15 @@ pub enum Value {
 /// a PHP value to store: the scalars the extension stores itself, anything else by the serializer
 #[derive(Clone, Copy)]
 pub enum Zval<'a> {
+    /// A string, stored as it is.
     Str(&'a [u8]),
+    /// An int, stored as its decimal string (never compressed).
     Long(i64),
+    /// A float, stored as its shortest string (`%g`-like, never compressed).
     Double(f64),
+    /// A bool, stored as `1` or an empty string.
     Bool(bool),
+    /// Any other value, stored by the serializer.
     Other(&'a dyn PhpSerialize),
 }
 
@@ -357,15 +401,20 @@ pub trait PhpSerialize {
 /// a value of getStats(): a long, a double or a string, as s_stat_execute_cb() types it
 #[derive(Clone, Debug, PartialEq)]
 pub enum StatValue {
+    /// An integer statistic.
     Long(i64),
+    /// A float statistic.
     Double(f64),
+    /// Any other statistic, as its string.
     Str(String),
 }
 
 /// an item of get()/getMulti() with Memcached::GET_EXTENDED
 #[derive(Clone, Debug, PartialEq)]
 pub struct Extended {
+    /// The value.
     pub value: Value,
+    /// The CAS token.
     pub cas: u64,
     /// the user flags (OPT_USER_FLAGS of the writer)
     pub flags: u32,
@@ -374,7 +423,9 @@ pub struct Extended {
 /// a result of deleteMulti(): true, or the result code
 #[derive(Clone, Debug, PartialEq)]
 pub enum DeleteResult {
+    /// The key was deleted.
     True,
+    /// The result code of the failed delete.
     Code(i32),
 }
 
@@ -382,8 +433,11 @@ pub enum DeleteResult {
 /// array only where the CAS token isn't 0
 #[derive(Clone, Debug, PartialEq)]
 pub struct FetchItem {
+    /// The key.
     pub key: String,
+    /// The value.
     pub value: Value,
+    /// The CAS token (0 when there is none).
     pub cas: u64,
     /// the user flags (OPT_USER_FLAGS of the writer)
     pub flags: u32,
@@ -436,10 +490,14 @@ thread_local! {
     static LAST_LINE: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
 }
 
+/// A server of the server list (addServer()).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Server {
+    /// The host name, IP address or Unix socket path.
     pub host: String,
+    /// The port (0 for a Unix socket).
     pub port: u16,
+    /// The weight of the server in the distribution.
     pub weight: u32,
     next_retry: u64,
 }
@@ -499,6 +557,7 @@ pub struct Memcached {
     result_code: i32,
     /// php.ini memcached.compression_threshold / compression_factor
     pub compression_threshold: usize,
+    /// php.ini `memcached.compression_factor`.
     pub compression_factor: f64,
     persistent_id: Option<String>,
     pristine: bool,
@@ -624,8 +683,8 @@ impl Memcached {
         self.last_error.as_ref().map_or(MEMCACHED_SUCCESS, |e| e.rc)
     }
 
-    /// getLastErrorMessage(): memcached_last_error_message() ("(<memcached_st address>) <message>
-    /// -> <source>:<line>" as libmemcached formats it)
+    /// getLastErrorMessage(): memcached_last_error_message() (`(<memcached_st address>) <message>
+    /// -> <source>:<line>` as libmemcached formats it)
     pub fn get_last_error_message(&self) -> String {
         match &self.last_error {
             Some(e) if !e.message.is_empty() => e.message.clone(),

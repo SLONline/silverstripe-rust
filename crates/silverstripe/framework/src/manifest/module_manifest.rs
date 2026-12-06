@@ -10,6 +10,7 @@ use super::priority_sorter::PrioritySorter;
 /// ModuleManifest::PROJECT_KEY
 pub const PROJECT_KEY: &str = "$project";
 
+/// `ModuleManifest`: the modules of the project, by name.
 #[derive(Clone, Debug, Default)]
 pub struct ModuleManifest {
     base: String,

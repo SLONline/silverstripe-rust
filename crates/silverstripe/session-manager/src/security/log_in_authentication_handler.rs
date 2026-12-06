@@ -12,8 +12,10 @@ use framework::security::{Auth, AuthenticationHandler, Member};
 use crate::models::login_session::LoginSession;
 
 
+/// `LogInAuthenticationHandler`.
 pub struct LogInAuthenticationHandler;
 
+/// The handler instance.
 pub static INSTANCE: LogInAuthenticationHandler = LogInAuthenticationHandler;
 
 thread_local! {

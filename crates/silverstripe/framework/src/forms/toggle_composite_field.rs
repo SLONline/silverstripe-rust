@@ -10,13 +10,18 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\ToggleCompositeField`.
 pub const TOGGLE_COMPOSITE_FIELD: &str = "SilverStripe\\Forms\\ToggleCompositeField";
 const ANCESTRY: &[&str] = &[TOGGLE_COMPOSITE_FIELD, COMPOSITE_FIELD, form_field::FORM_FIELD];
 
+/// `ToggleCompositeField`: a CompositeField whose children can be shown or hidden by clicking its title.
 #[derive(Clone)]
 pub struct ToggleCompositeField {
+    /// The parent class part (`CompositeField`); PHP inheritance is modelled by embedding.
     pub composite_field: CompositeField,
+    /// `$startClosed`: the children are hidden at first (default true).
     pub start_closed: bool,
+    /// `$headingLevel`: the level of the title heading (default 3).
     pub heading_level: i64,
 }
 
@@ -29,18 +34,22 @@ impl ToggleCompositeField {
         ToggleCompositeField { composite_field, start_closed: true, heading_level: 3 }
     }
 
+    /// `ToggleCompositeField::getStartClosed()`.
     pub fn get_start_closed(&self) -> bool {
         self.start_closed
     }
 
+    /// `ToggleCompositeField::setStartClosed()`.
     pub fn set_start_closed(&mut self, start_closed: bool) {
         self.start_closed = start_closed;
     }
 
+    /// `ToggleCompositeField::getHeadingLevel()`.
     pub fn get_heading_level(&self) -> i64 {
         self.heading_level
     }
 
+    /// `ToggleCompositeField::setHeadingLevel()`.
     pub fn set_heading_level(&mut self, heading_level: i64) {
         self.heading_level = heading_level;
     }

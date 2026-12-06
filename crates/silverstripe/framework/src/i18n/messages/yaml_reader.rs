@@ -8,6 +8,7 @@ use super::reader::Reader;
 use crate::i18n::text_collection::i18n_text_collector::ksort;
 use crate::i18n::text_collection::source_config::yaml_node;
 
+/// `YamlReader`: reads `lang/{locale}.yml` files and flattens them to `class.key` entries.
 pub struct YamlReader;
 
 impl Reader for YamlReader {

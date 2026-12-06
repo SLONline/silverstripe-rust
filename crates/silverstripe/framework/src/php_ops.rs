@@ -12,6 +12,7 @@ impl Key {
         }
     }
 
+    /// The key as a value (int or string), as `array_keys()` returns it.
     pub fn to_value(&self) -> PhpValue {
         match self {
             Key::Int(i) => PhpValue::Int(*i),
@@ -75,18 +76,22 @@ impl PhpValue {
         PhpValue::Array(items.into_iter().map(|(k, v)| (Key::from_str(k), v)).collect())
     }
 
+    /// `is_null()`.
     pub fn is_null(&self) -> bool {
         matches!(self, PhpValue::Null)
     }
 
+    /// `is_array()`.
     pub fn is_array(&self) -> bool {
         matches!(self, PhpValue::Array(_))
     }
 
+    /// `is_string()`.
     pub fn is_string(&self) -> bool {
         matches!(self, PhpValue::Str(_))
     }
 
+    /// The (key, value) entries of an array; empty for a non-array.
     pub fn entries(&self) -> &[(Key, PhpValue)] {
         match self {
             PhpValue::Array(a) => a,
@@ -104,6 +109,7 @@ impl PhpValue {
         self.entries().iter().map(|(_, v)| v.clone()).collect()
     }
 
+    /// `count()` of an array; 0 for a non-array.
     pub fn count(&self) -> usize {
         self.entries().len()
     }
@@ -132,6 +138,7 @@ impl PhpValue {
         }
     }
 
+    /// `array_key_exists()`: whether the array has `key`.
     pub fn has_key(&self, key: &str) -> bool {
         self.get(key).is_some()
     }
@@ -536,13 +543,21 @@ mod parse_str_tests {
 /// The components of parse_url() (None = not present)
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ParsedUrl {
+    /// `PHP_URL_SCHEME`.
     pub scheme: Option<String>,
+    /// `PHP_URL_HOST`.
     pub host: Option<String>,
+    /// `PHP_URL_PORT`.
     pub port: Option<u16>,
+    /// `PHP_URL_USER`.
     pub user: Option<String>,
+    /// `PHP_URL_PASS`.
     pub pass: Option<String>,
+    /// `PHP_URL_PATH`.
     pub path: Option<String>,
+    /// `PHP_URL_QUERY` (without `?`).
     pub query: Option<String>,
+    /// `PHP_URL_FRAGMENT` (without `#`).
     pub fragment: Option<String>,
 }
 

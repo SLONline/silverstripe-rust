@@ -14,6 +14,7 @@ use crate::core::startup::flush_discoverer::FlushDiscoverer;
 use crate::core::startup::request_flush_discoverer::RequestFlushDiscoverer;
 use crate::core::startup::scheduled_flush_discoverer::ScheduledFlushDiscoverer;
 
+/// `SilverStripe\Control\HTTPApplication`: runs a request through the middlewares after booting the kernel.
 pub struct HTTPApplication {
     /// HTTPMiddlewareAware
     pub middleware: HTTPMiddlewareAware,

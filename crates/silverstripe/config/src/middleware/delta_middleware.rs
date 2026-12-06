@@ -9,8 +9,10 @@ use crate::collections::delta_config_collection::{Delta, DeltaConfigCollection, 
 use crate::merge_strategy::priority::Priority;
 use crate::value::{ConfigValue, Key, PhpArray};
 
+/// `DeltaMiddleware`: the middleware of a DeltaConfigCollection.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct DeltaMiddleware {
+    /// The disable flag.
     pub common: MiddlewareCommon,
 }
 

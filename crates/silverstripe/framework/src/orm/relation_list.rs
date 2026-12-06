@@ -73,7 +73,9 @@ impl<A: ?Sized> CallbackList<A> {
 /// `Foreign.ID`: one owner ID or several (forForeignID() with an array)
 #[derive(Clone, Debug, PartialEq)]
 pub enum ForeignId {
+    /// a single owner ID
     One(i64),
+    /// several owner IDs
     Many(Vec<i64>),
 }
 

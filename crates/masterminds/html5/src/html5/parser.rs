@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Parser
+//! `Masterminds\HTML5\Parser`
 
 pub mod character_reference;
 pub mod dom_tree_builder;

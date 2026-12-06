@@ -1,4 +1,4 @@
-//! SilverStripe\MimeValidator\MimeUploadValidator (mimevalidator/src/MimeUploadValidator.php): Upload_Validator with
+//! `SilverStripe\MimeValidator\MimeUploadValidator` (mimevalidator/src/MimeUploadValidator.php): Upload_Validator with
 //! an additional rule that the file's extension matches its contents (the detected MIME type, fuzzily matched).
 //! The project's Injector config (app/_config/mimevalidator.yml) makes it the Upload_Validator of every upload.
 
@@ -10,10 +10,12 @@ use regex::Regex;
 use crate::config::{HTTP_MIME_TYPES, VALIDATOR_MIME_TYPES};
 use crate::mime_upload_validator_exception::MimeUploadValidatorException;
 
+/// The PHP class name of MimeUploadValidator.
 pub const CLASS: &str = "SilverStripe\\MimeValidator\\MimeUploadValidator";
 
 /// MimeUploadValidator extends Upload_Validator
 pub struct MimeUploadValidator<'a> {
+    /// The parent `Upload_Validator` (the rules this validator extends).
     pub upload_validator: &'a mut UploadValidator,
     /// `$filterPattern`: the preg_replace() pattern stripping the prefixes of MIME types for the fuzzy match
     filter_pattern: String,
@@ -42,14 +44,17 @@ fn php_regex(pattern: &str) -> Option<Regex> {
 }
 
 impl<'a> MimeUploadValidator<'a> {
+    /// A validator around `upload_validator` with the default `$filterPattern`.
     pub fn new(upload_validator: &'a mut UploadValidator) -> Self {
         MimeUploadValidator { upload_validator, filter_pattern: "/.*[\\/\\.\\-\\+]/i".into() }
     }
 
+    /// `MimeUploadValidator::setFilterPattern()`.
     pub fn set_filter_pattern(&mut self, pattern: &str) {
         self.filter_pattern = pattern.to_string();
     }
 
+    /// `MimeUploadValidator::getFilterPattern()`.
     pub fn get_filter_pattern(&self) -> &str {
         &self.filter_pattern
     }

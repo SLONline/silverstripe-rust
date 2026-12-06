@@ -3,6 +3,7 @@
 use super::sql_assignment_row::Assignment;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\ORM\Queries\SQLWriteExpression`: the assignments of a write query.
 pub trait SQLWriteExpression {
     /// addAssignments(array $assignments)
     fn add_assignments(&mut self, assignments: Vec<(String, PhpValue)>) -> Result<&mut Self, String>;

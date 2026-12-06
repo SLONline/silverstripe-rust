@@ -7,21 +7,28 @@ use crate::php_serialize::PhpValue;
 /// A part of a multipart/form-data body
 #[derive(Clone, Debug)]
 pub struct MultipartPart {
+    /// The form field name.
     pub name: String,
     /// the file name of a file part (`filename=""` for a file input without a file)
     pub filename: Option<String>,
+    /// The part's Content-Type, if given.
     pub content_type: Option<String>,
+    /// The part's raw content.
     pub data: Vec<u8>,
 }
 
 /// An uploaded file (`$_FILES[$name]`: name, type, size, error; tmp_name is the data here)
 #[derive(Clone, Debug)]
 pub struct UploadedFile {
+    /// The client's file name (base name only).
     pub name: String,
+    /// The part's Content-Type (empty if not given).
     pub content_type: String,
+    /// The size in bytes.
     pub size: usize,
     /// UPLOAD_ERR_* (0: UPLOAD_ERR_OK, 4: UPLOAD_ERR_NO_FILE)
     pub error: i64,
+    /// The file content (PHP's tmp_name file).
     pub data: Vec<u8>,
 }
 
@@ -45,13 +52,19 @@ fn find(hay: &[u8], needle: &[u8], from: usize) -> Option<usize> {
 }
 
 #[derive(Clone, Debug, Default)]
+/// The raw request as the server received it (stands in for `$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE`, `php://input`).
 pub struct HttpRequest {
+    /// The HTTP method as sent.
     pub method: String,
     /// path with leading slash, not decoded
     pub path: String,
+    /// The raw query string (without `?`), if any.
     pub query: Option<String>,
+    /// The Host header value.
     pub host: String,
+    /// The request headers (name, value), in order.
     pub headers: Vec<(String, String)>,
+    /// The raw body.
     pub body: Vec<u8>,
     /// HTTPRequest::getIP()
     pub ip: String,
@@ -65,6 +78,7 @@ impl HttpRequest {
         if self.scheme.is_empty() { "http" } else { &self.scheme }
     }
 
+    /// The value of the first header named `name` (case-insensitive).
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
     }
@@ -85,6 +99,7 @@ impl HttpRequest {
         found
     }
 
+    /// Whether the method is POST (case-insensitive).
     pub fn is_post(&self) -> bool {
         self.method.eq_ignore_ascii_case("POST")
     }
@@ -190,10 +205,12 @@ impl HttpRequest {
         self.multipart_parts().into_iter().filter(|p| p.filename.is_some()).map(|p| (p.name.clone(), UploadedFile::from_part(p))).collect()
     }
 
+    /// `$_GET[$name]` (flat, last value wins).
     pub fn get_var(&self, name: &str) -> Option<String> {
         self.get_vars().into_iter().find(|(k, _)| k == name).map(|(_, v)| v)
     }
 
+    /// `$_POST[$name]` (flat, last value wins).
     pub fn post_var(&self, name: &str) -> Option<String> {
         self.post_vars().into_iter().find(|(k, _)| k == name).map(|(_, v)| v)
     }
@@ -232,6 +249,7 @@ impl HttpRequest {
             || self.header("x-requested-with").is_some_and(|v| v == "XMLHttpRequest")
     }
 
+    /// The User-Agent header (empty if missing).
     pub fn user_agent(&self) -> String {
         self.header("user-agent").unwrap_or("").to_string()
     }

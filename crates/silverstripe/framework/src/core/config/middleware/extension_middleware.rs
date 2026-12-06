@@ -10,12 +10,15 @@ use ::config::value::{ConfigValue, Key, PhpArray};
 use crate::core::class_info::ClassInfo;
 use crate::core::config::config::Config;
 
+/// `ExtensionMiddleware`: adds the config of the class's extensions.
 #[derive(Clone, Debug, Default)]
 pub struct ExtensionMiddleware {
+    /// The disable flag and the shared middleware state.
     pub common: MiddlewareCommon,
 }
 
 impl ExtensionMiddleware {
+    /// `__construct($disableFlag)`
     pub fn new(disable_flag: i64) -> ExtensionMiddleware {
         ExtensionMiddleware { common: MiddlewareCommon::new(disable_flag) }
     }

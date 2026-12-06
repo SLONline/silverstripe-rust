@@ -9,12 +9,14 @@ use crate::orm::DataStore;
 use crate::php_serialize::{Key, PhpValue};
 
 #[derive(Clone, Default)]
+/// `FixtureFactory`: the blueprints by name and the IDs of the created fixtures
 pub struct FixtureFactory {
     fixtures: Fixtures,
     blueprints: Vec<(String, FixtureBlueprint)>,
 }
 
 impl FixtureFactory {
+    /// A factory without blueprints or fixtures
     pub fn new() -> Self {
         Self::default()
     }

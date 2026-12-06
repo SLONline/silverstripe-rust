@@ -1,4 +1,4 @@
-//! SilverStripe\Admin\CMSBatchAction – an action applied to several records of the tree at once.
+//! `SilverStripe\Admin\CMSBatchAction` – an action applied to several records of the tree at once.
 //! The ORM work of an action (batchaction(), applicablePagesHelper()) lives with the record class
 //! (the cms crate's batch actions); this module holds the interface and the JSON response.
 
@@ -10,6 +10,7 @@ use framework::view::Engine;
 
 use crate::left_and_main::LeftAndMain;
 
+/// `SilverStripe\Admin\CMSBatchAction`: an action applied to the records selected in the CMS tree.
 pub trait CMSBatchAction: Sync {
     /// getActionTitle()
     fn get_action_title(&self, engine: &Engine) -> String;
@@ -26,9 +27,13 @@ pub trait CMSBatchAction: Sync {
 /// the `$status` of batchaction(): id-keyed maps in insertion order
 #[derive(Default)]
 pub struct BatchStatus {
+    /// Modified records: ID and the new tree title.
     pub modified: Vec<(i64, String)>,
+    /// IDs of records that failed.
     pub error: Vec<i64>,
+    /// IDs of deleted records.
     pub deleted: Vec<i64>,
+    /// IDs of records that succeeded.
     pub success: Vec<i64>,
 }
 

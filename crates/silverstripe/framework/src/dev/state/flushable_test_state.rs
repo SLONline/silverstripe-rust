@@ -8,9 +8,11 @@ use crate::core::{flushable, resettable};
 use crate::dev::sapphire_test::{SapphireTest, TestClass};
 use crate::orm::DataStore;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\State\\FlushableTestState";
 
 #[derive(Default)]
+/// `FlushableTestState`: remembers whether the flush has run
 pub struct FlushableTestState {
     flushed: bool,
 }

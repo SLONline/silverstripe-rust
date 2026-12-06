@@ -6,6 +6,7 @@ use crate::cli::command::poly_command_cli_wrapper::PolyCommandCliWrapper;
 use crate::dev::task_runner::TaskRunner;
 use crate::poly_execution::poly_command::PolyCommand;
 
+/// `DevTaskLoader`: loads the enabled build tasks as `tasks:<name>` commands.
 pub struct DevTaskLoader;
 
 impl DevTaskLoader {

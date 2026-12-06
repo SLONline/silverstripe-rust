@@ -7,12 +7,16 @@ use super::CacheInterface;
 /// the factory args (`container`, `disable-container`)
 #[derive(Clone, Debug, Default)]
 pub struct ProxyCacheArgs {
+    /// `container`: the class the caches are wrapped in.
     pub container: Option<String>,
+    /// `disable-container`: the cache is not wrapped.
     pub disable_container: bool,
 }
 
+/// The PHP class name of VersionedCacheAdapter.
 pub const VERSIONED_CACHE_ADAPTER: &str = "SilverStripe\\Versioned\\Caching\\VersionedCacheAdapter";
 
+/// `ProxyCacheFactory`.
 pub struct ProxyCacheFactory {
     /// the factory's constructor args (versionedcache.yml: container VersionedCacheAdapter)
     pub args: ProxyCacheArgs,

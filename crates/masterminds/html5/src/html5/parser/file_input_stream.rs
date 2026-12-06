@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Parser\FileInputStream (deprecated since masterminds/html5 2.4)
+//! `Masterminds\HTML5\Parser\FileInputStream` (deprecated since masterminds/html5 2.4)
 
 use super::string_input_stream::StringInputStream;
 

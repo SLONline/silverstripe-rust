@@ -51,13 +51,17 @@ pub trait SilverStripeNavigatorItem {
     fn class(&self) -> &'static str;
     /// the `priority` config
     fn get_priority(&self) -> i64;
+    /// getTitle()
     fn get_title(&self, e: &Engine) -> String;
+    /// getLink()
     fn get_link(&self) -> Option<String> {
         None
     }
+    /// isActive()
     fn is_active(&self) -> bool {
         false
     }
+    /// canView()
     fn can_view(&self) -> bool {
         true
     }

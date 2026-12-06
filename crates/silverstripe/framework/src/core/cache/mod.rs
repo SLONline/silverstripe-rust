@@ -15,10 +15,15 @@ use crate::php_serialize::PhpValue;
 
 /// Psr\SimpleCache\CacheInterface (+ Symfony PruneableInterface / ResettableInterface)
 pub trait CacheInterface {
+    /// `get($key, $default)`: the cached value, or `default` on a miss.
     fn get(&self, key: &str, default: PhpValue) -> PhpValue;
+    /// `has($key)`: whether the key holds an unexpired value.
     fn has(&self, key: &str) -> bool;
+    /// `delete($key)`: removes the item; false on failure.
     fn delete(&self, key: &str) -> bool;
+    /// `set($key, $value, $ttl)`: stores the value (None: the pool's default lifetime).
     fn set(&self, key: &str, value: PhpValue, ttl: Option<i64>) -> bool;
+    /// `setMultiple($values, $ttl)`: sets each item; true when all were saved.
     fn set_multiple(&self, items: &[(String, PhpValue)], ttl: Option<i64>) -> bool {
         items.iter().all(|(k, v)| self.set(k, v.clone(), ttl))
     }
@@ -26,7 +31,9 @@ pub trait CacheInterface {
     fn get_multiple(&self, keys: &[String], default: PhpValue) -> Vec<(String, PhpValue)> {
         keys.iter().map(|k| (k.clone(), self.get(k, default.clone()))).collect()
     }
+    /// `clear()`: removes every item of the pool.
     fn clear(&self) -> bool;
+    /// `deleteMultiple($keys)`: deletes each key; true when all were deleted.
     fn delete_multiple(&self, keys: &[String]) -> bool {
         keys.iter().all(|k| self.delete(k))
     }

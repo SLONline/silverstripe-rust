@@ -1,4 +1,4 @@
-//! SilverStripe\Versioned\ChangeSetItem – one object (and its version change) in a ChangeSet.
+//! `SilverStripe\Versioned\ChangeSetItem` – one object (and its version change) in a ChangeSet.
 
 use framework::orm::data_list::DataList;
 use framework::orm::data_object::{DataObject, DataObjectHooks, OrmError};
@@ -9,20 +9,28 @@ use framework::php_serialize::PhpValue;
 use crate::recursive_publishable;
 use crate::versioned as v;
 
+/// The PHP class name of ChangeSetItem.
 pub const CLASS: &str = "SilverStripe\\Versioned\\ChangeSetItem";
 
+/// `ChangeSetItem::EXPLICITLY`: the object was added to the change set by the user.
 pub const EXPLICITLY: &str = "explicitly";
+/// `ChangeSetItem::IMPLICITLY`: the object was included because an explicit item references it.
 pub const IMPLICITLY: &str = "implicitly";
 
 /// getChangeType() results
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChangeType {
+    /// `ChangeSetItem::CHANGE_DELETED`.
     Deleted,
+    /// `ChangeSetItem::CHANGE_MODIFIED`.
     Modified,
+    /// `ChangeSetItem::CHANGE_CREATED`.
     Created,
+    /// `ChangeSetItem::CHANGE_NONE`.
     None,
 }
 
+/// ChangeSetItem DataObject config (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -38,8 +46,10 @@ pub static SPEC: ClassSpec = ClassSpec {
     many_many_through: &[],
 };
 
+/// `SilverStripe\Versioned\ChangeSetItem`.
 pub struct ChangeSetItem;
 
+/// The ChangeSetItem ORM hooks (`DataObjectHooks`).
 pub static HOOKS: ChangeSetItem = ChangeSetItem;
 
 impl DataObjectHooks for ChangeSetItem {
@@ -377,8 +387,11 @@ pub fn thumbnail_url(ds: &DataStore, item: &DataObject, env: &dyn ChangeSetItemO
 /// One getPreviewLinks() entry: `[stage => ['href' => …, 'type' => …]]`
 #[derive(Clone, Debug, PartialEq)]
 pub struct PreviewLink {
+    /// The stage of the link.
     pub stage: Stage,
+    /// The link.
     pub href: String,
+    /// The MIME type of the preview.
     pub r#type: String,
 }
 

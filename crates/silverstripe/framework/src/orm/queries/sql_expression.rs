@@ -9,7 +9,9 @@ use crate::php_serialize::PhpValue;
 /// The protected `$replacementsOld` / `$replacementsNew` of SQLExpression
 #[derive(Clone, Debug, Default)]
 pub struct SQLExpression {
+    /// `$replacementsOld`: the texts to replace.
     pub replacements_old: Vec<String>,
+    /// `$replacementsNew`: their replacements.
     pub replacements_new: Vec<String>,
 }
 
@@ -41,7 +43,9 @@ impl SQLExpression {
 
 /// The abstract methods and the shared sql()/execute() of SQLExpression
 pub trait SQLExpressionTrait {
+    /// The SQLExpression base (its text replacements).
     fn expression(&self) -> &SQLExpression;
+    /// The SQLExpression base, mutable.
     fn expression_mut(&mut self) -> &mut SQLExpression;
     /// isEmpty()
     fn is_empty(&self) -> bool;

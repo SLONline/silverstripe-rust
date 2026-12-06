@@ -9,6 +9,7 @@ use super::flush_discoverer::FlushDiscoverer;
 /// ClassManifest::isFlushScheduled()
 static FLUSH_SCHEDULED: AtomicBool = AtomicBool::new(false);
 
+/// `ScheduledFlushDiscoverer`: flushes when an earlier request scheduled a flush.
 #[derive(Default)]
 pub struct ScheduledFlushDiscoverer;
 

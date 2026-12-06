@@ -13,11 +13,14 @@ use framework::view::value::Value;
 use crate::controllers::login_session_controller::LoginSessionController;
 use crate::models::login_session::LoginSession;
 
+/// The PHP class name of the field.
 pub const CLASS: &str = "SilverStripe\\SessionManager\\FormFields\\SessionManagerField";
 const ANCESTRY: &[&str] = &[CLASS, FORM_FIELD];
 
+/// `SessionManagerField`: a form field listing a member's login sessions.
 #[derive(Clone)]
 pub struct SessionManagerField {
+    /// The FormField this field extends.
     pub form_field: FormField,
     title_link_text: String,
     title_link_href: String,
@@ -41,19 +44,23 @@ impl SessionManagerField {
         }
     }
 
+    /// `SessionManagerField::getTitleLinkText()`.
     pub fn get_title_link_text(&self) -> &str {
         &self.title_link_text
     }
 
+    /// `SessionManagerField::setTitleLinkText()`.
     pub fn set_title_link_text(&mut self, title_link_text: &str) -> &mut Self {
         self.title_link_text = title_link_text.into();
         self
     }
 
+    /// `SessionManagerField::getTitleLinkHref()`.
     pub fn get_title_link_href(&self) -> &str {
         &self.title_link_href
     }
 
+    /// `SessionManagerField::setTitleLinkHref()`.
     pub fn set_title_link_href(&mut self, title_link_href: &str) -> &mut Self {
         self.title_link_href = title_link_href.into();
         self

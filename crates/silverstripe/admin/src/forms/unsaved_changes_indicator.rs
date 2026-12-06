@@ -6,14 +6,17 @@ use framework::forms::form_field::{self, FieldRc, FormFieldTrait, Props};
 use framework::php_serialize::PhpValue;
 use framework::view::render::Renderer;
 
+/// The PHP class name of UnsavedChangesIndicator.
 pub const CLASS: &str = "SilverStripe\\Admin\\Forms\\UnsavedChangesIndicator";
 const ANCESTRY: &[&str] = &[CLASS, dataless_field::DATALESS_FIELD, form_field::FORM_FIELD];
 
 /// UnsavedChangesIndicator.minutes
 pub const MINUTES: (i64, i64) = (5, 10);
 
+/// `SilverStripe\Admin\Forms\UnsavedChangesIndicator`
 #[derive(Clone)]
 pub struct UnsavedChangesIndicator {
+    /// The DatalessField base.
     pub dataless_field: DatalessField,
 }
 

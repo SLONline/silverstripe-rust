@@ -5,11 +5,14 @@ use crate::core::convert::raw2att;
 use crate::orm::queries::sql_conditional_expression::array_merge;
 use crate::php_serialize::{Key, PhpValue};
 
+/// The PHP trait name `SilverStripe\View\AttributesHTML`.
 pub const CLASS: &str = "SilverStripe\\View\\AttributesHTML";
 
+/// `AttributesHTML` (PHP trait): an object with HTML attributes, its own over the defaults.
 pub trait AttributesHTML {
     /// `$this->attributes`: the attributes set on the object
     fn attributes(&self) -> &PhpValue;
+    /// `$this->attributes` (mutable): the attributes set on the object.
     fn attributes_mut(&mut self) -> &mut PhpValue;
 
     /// getDefaultAttributes()

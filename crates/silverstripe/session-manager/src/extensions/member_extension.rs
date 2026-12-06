@@ -12,6 +12,7 @@ use framework::view::Engine;
 use crate::form_fields::session_manager_field::SessionManagerField;
 use crate::models::login_session::LoginSession;
 
+/// The PHP class name of the extension.
 pub const CLASS: &str = "SilverStripe\\SessionManager\\Extensions\\MemberExtension";
 
 /// Member.session_login_help_url
@@ -20,13 +21,16 @@ pub const SESSION_LOGIN_HELP_URL: &str = "https://userhelp.silverstripe.org/en/6
 /// has_many
 pub const HAS_MANY: &[(&str, &str)] = &[("LoginSessions", crate::models::login_session::CLASS)];
 
+/// `MemberExtension` (Extension of Member): the session manager field in the member's CMS fields.
 pub struct MemberExtension;
 
+/// The extension instance registered with Member.
 pub static INSTANCE: MemberExtension = MemberExtension;
 
 /// The extension's ORM config (`has_many`)
 pub struct MemberOrmExtension;
 
+/// The ORM part of the extension registered with Member.
 pub static ORM_INSTANCE: MemberOrmExtension = MemberOrmExtension;
 
 impl framework::orm::data_object::Extension for MemberOrmExtension {

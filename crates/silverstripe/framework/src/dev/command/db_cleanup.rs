@@ -11,6 +11,7 @@ use crate::php_serialize::PhpValue;
 use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::{PolyOutput, LIST_UNORDERED};
 
+/// `DbCleanup`: the `db:cleanup` / `dev/build/cleanup` command
 pub struct DbCleanup;
 
 impl PolyCommand for DbCleanup {

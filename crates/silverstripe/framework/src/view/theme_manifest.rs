@@ -16,7 +16,9 @@ pub use super::theme_list::ThemeList;
 
 /// SilverStripe\View\ThemeManifest
 pub struct ThemeManifest {
+    /// the project base path (without a trailing slash)
     pub base: String,
+    /// the project folder (`project` of the manifest), if any
     pub project: Option<String>,
     /// the module folders (ModuleLoader::inst()->getManifest()->getModules()), in manifest order
     pub modules: Vec<String>,
@@ -29,6 +31,7 @@ pub struct ThemeManifest {
 pub const TEMPLATES_DIR: &str = "templates";
 
 impl ThemeManifest {
+    /// `new ThemeManifest($base, $project)` over the given module folders (no cache yet).
     pub fn new(base: &str, project: Option<&str>, modules: Vec<String>) -> ThemeManifest {
         ThemeManifest { base: base.trim_end_matches('/').into(), project: project.map(Into::into), modules, cache: None, cache_key: String::new(), themes: None }
     }
@@ -54,7 +57,7 @@ impl ThemeManifest {
         &self.base
     }
 
-    /// getCacheKey(): sha1("manifest-<base>-<project>-<includeTests>")
+    /// getCacheKey(): `sha1("manifest-<base>-<project>-<includeTests>")`
     pub fn get_cache_key(&self, include_tests: bool) -> String {
         let s = format!("manifest-{}-{}-{}", self.base, self.project.as_deref().unwrap_or(""), include_tests as u8);
         Sha1::digest(s.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()

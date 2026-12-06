@@ -25,14 +25,16 @@ use crate::core::extension::{Extension, ExtensionInstance, ExtensionService};
 use crate::core::injector::injector::Injector;
 use crate::php_serialize::PhpValue;
 
-/// A beforeExtending() / afterExtending() callback, called with the extend() arguments
 /// One get_extra_config_sources() entry: an extension class, or the config its get_extra_config() adds
 #[derive(Clone, Debug, PartialEq)]
 pub enum ExtraConfigSource {
+    /// An extension class name.
     Class(String),
+    /// The config an extension's `get_extra_config()` adds.
     Config(PhpArray),
 }
 
+/// A beforeExtending() / afterExtending() callback, called with the extend() arguments
 pub type ExtendCallback = Arc<dyn Fn(&mut [PhpValue]) -> PhpValue + Send + Sync>;
 
 /// The trait's per-instance state. Extension classes are named in config with optional
@@ -52,6 +54,7 @@ pub struct Extensible {
 /// Extensible::$unextendable_classes
 pub const UNEXTENDABLE_CLASSES: &[&str] = &["SilverStripe\\Model\\ModelData", "SilverStripe\\Model\\ArrayData", "SilverStripe\\Model\\List\\ArrayList", "SilverStripe\\Model\\List\\ListDecorator"];
 
+/// The `SilverStripe\Core\Extension` class name.
 pub const EXTENSION_CLASS: &str = "SilverStripe\\Core\\Extension";
 
 /// is_a($class, $parent)
@@ -86,6 +89,7 @@ fn is_unextendable(class: &str) -> bool {
 }
 
 impl Extensible {
+    /// An empty state: no extensions instantiated, no callbacks.
     pub fn new() -> Extensible {
         Extensible::default()
     }

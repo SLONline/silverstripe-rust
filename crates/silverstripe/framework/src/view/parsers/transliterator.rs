@@ -36,6 +36,7 @@ static TABLE: &[(&str, &str)] = &[
     ("Ξ", "X"), ("ω", "w"), ("Ω", "W"), ("ώ", "o"), ("Ώ", "O"), ("ὠ", "o"), ("Ὠ", "O"),
 ];
 
+/// `SilverStripe\View\Parsers\Transliterator`: non-ASCII characters to ASCII with the `useStrTr()` table (the iconv mode is not ported).
 #[derive(Default, Clone, Copy)]
 pub struct Transliterator;
 

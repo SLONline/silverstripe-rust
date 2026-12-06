@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Parser\DOMTreeBuilder: builds a DOM (PHP DOMDocument semantics, including
+//! `Masterminds\HTML5\Parser\DOMTreeBuilder`: builds a DOM (PHP DOMDocument semantics, including
 //! libxml's namespace declarations) from the Tokenizer's events.
 
 use std::collections::HashMap;
@@ -10,40 +10,73 @@ use crate::html5::Options;
 use crate::html5::elements::{self as el, AUTOCLOSE_P, BLOCK_ONLY_INLINE, BLOCK_TAG, VOID_TAG};
 use crate::html5::instruction_processor::InstructionProcessor;
 
+/// `DOMTreeBuilder::NAMESPACE_HTML`.
 pub const NAMESPACE_HTML: &str = "http://www.w3.org/1999/xhtml";
+/// `DOMTreeBuilder::NAMESPACE_MATHML`.
 pub const NAMESPACE_MATHML: &str = "http://www.w3.org/1998/Math/MathML";
+/// `DOMTreeBuilder::NAMESPACE_SVG`.
 pub const NAMESPACE_SVG: &str = "http://www.w3.org/2000/svg";
+/// `DOMTreeBuilder::NAMESPACE_XLINK`.
 pub const NAMESPACE_XLINK: &str = "http://www.w3.org/1999/xlink";
+/// `DOMTreeBuilder::NAMESPACE_XML`.
 pub const NAMESPACE_XML: &str = "http://www.w3.org/XML/1998/namespace";
+/// `DOMTreeBuilder::NAMESPACE_XMLNS`.
 pub const NAMESPACE_XMLNS: &str = "http://www.w3.org/2000/xmlns/";
 
+/// `DOMTreeBuilder::OPT_DISABLE_HTML_NS`.
 pub const OPT_DISABLE_HTML_NS: &str = "disable_html_ns";
+/// `DOMTreeBuilder::OPT_TARGET_DOC`.
 pub const OPT_TARGET_DOC: &str = "target_document";
+/// `DOMTreeBuilder::OPT_IMPLICIT_NS`.
 pub const OPT_IMPLICIT_NS: &str = "implicit_namespaces";
 
+/// `DOMTreeBuilder::IM_INITIAL`.
 pub const IM_INITIAL: u32 = 0;
+/// `DOMTreeBuilder::IM_BEFORE_HTML`.
 pub const IM_BEFORE_HTML: u32 = 1;
+/// `DOMTreeBuilder::IM_BEFORE_HEAD`.
 pub const IM_BEFORE_HEAD: u32 = 2;
+/// `DOMTreeBuilder::IM_IN_HEAD`.
 pub const IM_IN_HEAD: u32 = 3;
+/// `DOMTreeBuilder::IM_IN_HEAD_NOSCRIPT`.
 pub const IM_IN_HEAD_NOSCRIPT: u32 = 4;
+/// `DOMTreeBuilder::IM_AFTER_HEAD`.
 pub const IM_AFTER_HEAD: u32 = 5;
+/// `DOMTreeBuilder::IM_IN_BODY`.
 pub const IM_IN_BODY: u32 = 6;
+/// `DOMTreeBuilder::IM_TEXT`.
 pub const IM_TEXT: u32 = 7;
+/// `DOMTreeBuilder::IM_IN_TABLE`.
 pub const IM_IN_TABLE: u32 = 8;
+/// `DOMTreeBuilder::IM_IN_TABLE_TEXT`.
 pub const IM_IN_TABLE_TEXT: u32 = 9;
+/// `DOMTreeBuilder::IM_IN_CAPTION`.
 pub const IM_IN_CAPTION: u32 = 10;
+/// `DOMTreeBuilder::IM_IN_COLUMN_GROUP`.
 pub const IM_IN_COLUMN_GROUP: u32 = 11;
+/// `DOMTreeBuilder::IM_IN_TABLE_BODY`.
 pub const IM_IN_TABLE_BODY: u32 = 12;
+/// `DOMTreeBuilder::IM_IN_ROW`.
 pub const IM_IN_ROW: u32 = 13;
+/// `DOMTreeBuilder::IM_IN_CELL`.
 pub const IM_IN_CELL: u32 = 14;
+/// `DOMTreeBuilder::IM_IN_SELECT`.
 pub const IM_IN_SELECT: u32 = 15;
+/// `DOMTreeBuilder::IM_IN_SELECT_IN_TABLE`.
 pub const IM_IN_SELECT_IN_TABLE: u32 = 16;
+/// `DOMTreeBuilder::IM_AFTER_BODY`.
 pub const IM_AFTER_BODY: u32 = 17;
+/// `DOMTreeBuilder::IM_IN_FRAMESET`.
 pub const IM_IN_FRAMESET: u32 = 18;
+/// `DOMTreeBuilder::IM_AFTER_FRAMESET`.
 pub const IM_AFTER_FRAMESET: u32 = 19;
+/// `DOMTreeBuilder::IM_AFTER_AFTER_BODY`.
 pub const IM_AFTER_AFTER_BODY: u32 = 20;
+/// `DOMTreeBuilder::IM_AFTER_AFTER_FRAMESET`.
 pub const IM_AFTER_AFTER_FRAMESET: u32 = 21;
+/// `DOMTreeBuilder::IM_IN_SVG`.
 pub const IM_IN_SVG: u32 = 22;
+/// `DOMTreeBuilder::IM_IN_MATHML`.
 pub const IM_IN_MATHML: u32 = 23;
 
 const NS_ROOTS: &[(&str, &str)] = &[("html", NAMESPACE_HTML), ("svg", NAMESPACE_SVG), ("math", NAMESPACE_MATHML)];
@@ -62,6 +95,7 @@ fn ns_union(prefix: &str, uri: &str, map: &NsMap) -> NsMap {
     out
 }
 
+/// `Masterminds\HTML5\Parser\DOMTreeBuilder`.
 pub struct DOMTreeBuilder {
     options: Options,
     ns_stack: Vec<NsMap>,
@@ -124,14 +158,17 @@ impl DOMTreeBuilder {
         (self.doc, frag)
     }
 
+    /// DOMTreeBuilder::setInstructionProcessor().
     pub fn set_instruction_processor(&mut self, proc_: Box<dyn InstructionProcessor>) {
         self.processor = Some(proc_);
     }
 
+    /// DOMTreeBuilder::getErrors().
     pub fn get_errors(&self) -> Vec<String> {
         self.errors.clone()
     }
 
+    /// Whether the document is in quirks mode.
     pub fn quirks(&self) -> bool {
         self.quirks
     }

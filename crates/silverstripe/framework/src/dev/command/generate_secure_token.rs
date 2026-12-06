@@ -6,6 +6,7 @@ use crate::orm::DataStore;
 use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::PolyOutput;
 
+/// `GenerateSecureToken`: the `generatesecuretoken` command (`dev/generatesecuretoken`)
 pub struct GenerateSecureToken;
 
 /// RandomGenerator::randomToken($algorithm) = hash($algorithm, random_bytes(64)); the algorithms

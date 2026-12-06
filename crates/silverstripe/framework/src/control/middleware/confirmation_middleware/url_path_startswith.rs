@@ -7,17 +7,21 @@ use crate::control::request::HttpRequest;
 use crate::security::confirmation::item::Item;
 use crate::view::i18n::Translator;
 
+/// PHP class name of `UrlPathStartswith` (translation keys).
 pub const URL_PATH_STARTSWITH: &str = "SilverStripe\\Control\\Middleware\\ConfirmationMiddleware\\UrlPathStartswith";
 
+/// `ConfirmationMiddleware\UrlPathStartswith`: matches URLs below a path.
 pub struct UrlPathStartswith {
     path: String,
 }
 
 impl UrlPathStartswith {
+    /// `__construct($path)`: the path is normalised.
     pub fn new(path: &str) -> Self {
         UrlPathStartswith { path: normalise_path(path) }
     }
 
+    /// `getPath()`.
     pub fn get_path(&self) -> &str {
         &self.path
     }

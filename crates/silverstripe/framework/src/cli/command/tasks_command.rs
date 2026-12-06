@@ -4,6 +4,7 @@
 use crate::cli::console::ConsoleCommand;
 use crate::cli::sake::list_definition;
 
+/// `TasksCommand`: the `sake tasks` command (list of build tasks).
 pub struct TasksCommand;
 
 impl TasksCommand {

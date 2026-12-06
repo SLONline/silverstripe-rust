@@ -17,20 +17,34 @@ use crate::view::i18n::Translator;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\SearchableDropdownField`.
 pub const SEARCHABLE_DROPDOWN_FIELD: &str = "SilverStripe\\Forms\\SearchableDropdownField";
 const ANCESTRY: &[&str] = &[SEARCHABLE_DROPDOWN_FIELD, DROPDOWN_FIELD, SINGLE_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `SearchableDropdownField`: a DropdownField over a DataList with the React SearchableDropdownField
+/// (SearchableDropdownTrait), for a has_one relation.
 #[derive(Clone)]
 pub struct SearchableDropdownField {
+    /// The parent class part (`DropdownField`); PHP inheritance is modelled by embedding.
     pub dropdown_field: DropdownField,
+    /// SearchableDropdownTrait `$sourceList`: the DataList the options come from.
     pub source_list: Option<Rc<dyn SearchableDropdownSource>>,
+    /// SearchableDropdownTrait `$isClearable` (default true).
     pub is_clearable: bool,
+    /// SearchableDropdownTrait `$isLazyLoaded`: options are fetched by the `search` action (default false).
     pub is_lazy_loaded: bool,
+    /// SearchableDropdownTrait `$isSearchable` (default true).
     pub is_searchable: bool,
+    /// SearchableDropdownTrait `$lazyLoadLimit`: the maximum number of lazy-loaded options (default 100).
     pub lazy_load_limit: i64,
+    /// SearchableDropdownTrait `$placeholder` (empty: see `use_dynamic_placeholder`).
     pub placeholder: String,
+    /// SearchableDropdownTrait `$useDynamicPlaceholder`: derive the placeholder from the searchable/lazy-load
+    /// settings (default true).
     pub use_dynamic_placeholder: bool,
+    /// SearchableDropdownTrait `$labelField`: the field of the records shown as option label (default `Title`).
     pub label_field: String,
+    /// The translated placeholder texts.
     pub texts: PlaceholderTexts,
 }
 

@@ -9,17 +9,21 @@ use crate::control::request::HttpRequest;
 use crate::security::confirmation::item::Item;
 use crate::view::i18n::Translator;
 
+/// PHP class name of `UrlPathStartswithCaseInsensitive` (translation keys).
 pub const CLASS: &str = "SilverStripe\\Control\\Middleware\\ConfirmationMiddleware\\UrlPathStartswithCaseInsensitive";
 
+/// `ConfirmationMiddleware\UrlPathStartswithCaseInsensitive`: matches URLs below a path, ignoring case.
 pub struct UrlPathStartswithCaseInsensitive {
     parent: UrlPathStartswith,
 }
 
 impl UrlPathStartswithCaseInsensitive {
+    /// `__construct($path)`: the path is normalised.
     pub fn new(path: &str) -> Self {
         UrlPathStartswithCaseInsensitive { parent: UrlPathStartswith::new(path) }
     }
 
+    /// `getPath()`.
     pub fn get_path(&self) -> &str {
         self.parent.get_path()
     }

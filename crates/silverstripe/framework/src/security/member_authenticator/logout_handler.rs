@@ -28,6 +28,7 @@ use crate::security::security::*;
 use crate::security::security::form_ctx;
 use crate::security::member_authenticator::{change_password_handler::ChangePasswordHandler, login_handler::LoginHandler, lost_password_handler::LostPasswordHandler};
 
+/// `LogoutHandler`: handles the logout action.
 pub struct LogoutHandler;
 
 impl LogoutHandler {

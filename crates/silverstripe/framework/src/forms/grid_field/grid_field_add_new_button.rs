@@ -11,9 +11,12 @@ use crate::view::value::Value;
 
 use super::grid_field::{render_with, GridField, GridFieldComponent};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldAddNewButton`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldAddNewButton";
 
+/// `GridFieldAddNewButton`: the "Add new" link to `item/new`.
 pub struct GridFieldAddNewButton {
+    /// `$targetFragment`: the GridField fragment the component renders into (e.g. `before`, `buttons-before-left`).
     pub target_fragment: String,
     /// `singleton($modelClass)->canCreate(null, $context)` of the current user
     pub can_create: bool,
@@ -24,6 +27,7 @@ pub struct GridFieldAddNewButton {
 }
 
 impl GridFieldAddNewButton {
+    /// `GridFieldAddNewButton::__construct($targetFragment)`, with the create permission and singular name the PHP class looks up itself.
     pub fn new(target_fragment: &str, can_create: bool, singular_name: &str) -> GridFieldAddNewButton {
         GridFieldAddNewButton { target_fragment: target_fragment.to_string(), can_create, singular_name: singular_name.to_string(), button_name: None }
     }

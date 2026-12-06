@@ -3,12 +3,16 @@
 use super::form_field::{self, FormField, FormFieldTrait};
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\TextField`.
 pub const TEXT_FIELD: &str = "SilverStripe\\Forms\\TextField";
 const ANCESTRY: &[&str] = &[TEXT_FIELD, form_field::FORM_FIELD];
 
+/// `TextField`: a single-line text input.
 #[derive(Clone)]
 pub struct TextField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
+    /// `$maxLength`: the `maxlength` attribute and validation limit (None: none).
     pub max_length: Option<i64>,
     /// `$tip` (TippableFieldInterface)
     pub tip: Option<super::tip::Tip>,

@@ -19,7 +19,9 @@ pub const GENERAL_SEARCH_FIELD_NAME: &str = "q";
 pub trait BasicSearchList: Sized {
     /// the list's class (for its errors)
     const CLASS: &'static str;
+    /// `filter()` with (`field[:filter[:modifier]]`, value) pairs.
     fn filter(self, filters: &[(String, PhpValue)]) -> Result<Self, String>;
+    /// `filterAny()` with (`field[:filter[:modifier]]`, value) pairs.
     fn filter_any(self, filters: &[(String, PhpValue)]) -> Result<Self, String>;
     /// sort($sort) with a `Field [DIR], …` string
     fn sort_by(self, sort: &str) -> Self;
@@ -54,7 +56,9 @@ impl BasicSearchList for DataList {
 
 /// An ArrayList with the renderer its filter() / sort() read the items through
 pub struct ArraySearchList<'a, 'r> {
+    /// The list searched.
     pub list: ArrayList,
+    /// The renderer its items' fields are read through.
     pub r: &'a Renderer<'r>,
 }
 
@@ -77,11 +81,14 @@ impl BasicSearchList for ArraySearchList<'_, '_> {
     }
 }
 
+/// `SilverStripe\ORM\Search\BasicSearchContext`: a `SearchContext` that searches any `BasicSearchList` (a DataList or an ArrayList).
 pub struct BasicSearchContext {
+    /// The wrapped `SearchContext` (the PHP parent class part).
     pub context: SearchContext,
 }
 
 impl BasicSearchContext {
+    /// Wraps a `SearchContext`.
     pub fn new(context: SearchContext) -> Self {
         BasicSearchContext { context }
     }

@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ExternalLinks\Tasks\CurlLinkChecker – the status code of a link by a curl request
+//! `SilverStripe\Reports\ExternalLinks\Tasks\CurlLinkChecker` – the status code of a link by a curl request
 //! (the curl tool runs the request: libcurl as PHP's curl extension, with the same options)
 
 use std::collections::HashMap;
@@ -9,6 +9,7 @@ use regex::Regex;
 
 use super::link_checker::LinkChecker;
 
+/// `CurlLinkChecker`.
 pub struct CurlLinkChecker {
     /// `follow_location` config
     pub follow_location: bool,

@@ -1,4 +1,4 @@
-//! CMSPageSettingsController (cms/code/Controllers/CMSPageSettingsController.php)
+//! `SilverStripe\CMS\Controllers\CMSPageSettingsController` (cms/code/Controllers/CMSPageSettingsController.php)
 
 use std::rc::Rc;
 
@@ -9,8 +9,10 @@ use framework::view::value::Value;
 
 use crate::controllers::cms_main::CMS_MAIN;
 
+/// The PHP class name of CMSPageSettingsController.
 pub const CMS_PAGE_SETTINGS_CONTROLLER: &str = "SilverStripe\\CMS\\Controllers\\CMSPageSettingsController";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: CMS_PAGE_SETTINGS_CONTROLLER,
     parent: CMS_MAIN,

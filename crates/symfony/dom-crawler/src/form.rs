@@ -8,6 +8,7 @@ use super::abstract_uri_element::{check_base, get_uri};
 use super::field::{FieldValue, FormField, Kind, SetValue};
 use super::form_field_registry::{Entry, FormFieldRegistry};
 
+/// `Symfony\Component\DomCrawler\Form`: a form of a page and its fields.
 pub struct Form<'a> {
     dom: &'a Dom,
     /// the form node

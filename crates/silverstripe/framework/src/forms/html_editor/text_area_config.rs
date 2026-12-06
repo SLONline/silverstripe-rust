@@ -8,9 +8,11 @@ use super::html_editor_config::{self, HTMLEditorConfig};
 use super::html_editor_rule_set::HTMLEditorRuleSet;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name (`SilverStripe\Forms\HTMLEditor\TextAreaConfig`).
 pub const TEXT_AREA_CONFIG: &str = "SilverStripe\\Forms\\HTMLEditor\\TextAreaConfig";
 
 #[derive(Clone)]
+/// `TextAreaConfig`: the HTMLEditorConfig of a plain textarea.
 pub struct TextAreaConfig {
     ruleset: RefCell<Option<HTMLEditorRuleSet>>,
     options: RefCell<PhpValue>,

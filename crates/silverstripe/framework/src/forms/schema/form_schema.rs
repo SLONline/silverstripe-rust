@@ -6,12 +6,18 @@ use super::super::form_field::FieldRc;
 use super::super::validation::{ValidationResult, CAST_HTML};
 use crate::php_serialize::PhpValue;
 
+/// `FormSchema::PART_SCHEMA`: the schema part of a multipart schema.
 pub const PART_SCHEMA: &str = "schema";
+/// `FormSchema::PART_STATE`: the state part.
 pub const PART_STATE: &str = "state";
+/// `FormSchema::PART_ERRORS`: the errors part.
 pub const PART_ERRORS: &str = "errors";
+/// `FormSchema::PART_AUTO`: the errors when invalid, else the state.
 pub const PART_AUTO: &str = "auto";
+/// `FormSchema::SCHEMA_HEADER`: the request header naming the schema parts wanted.
 pub const SCHEMA_HEADER: &str = "X-Formschema-Request";
 
+/// `FormSchema`: builds the JSON schema/state of a form.
 pub struct FormSchema;
 
 impl FormSchema {

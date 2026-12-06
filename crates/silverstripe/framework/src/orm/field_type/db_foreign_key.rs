@@ -13,8 +13,10 @@ use crate::view::Engine;
 /// DBForeignKey::class
 pub const DB_FOREIGN_KEY: &str = "SilverStripe\\ORM\\FieldType\\DBForeignKey";
 
+/// `SilverStripe\ORM\FieldType\DBForeignKey`: the ID column of a has_one relation.
 #[derive(Clone, Debug)]
 pub struct DBForeignKey {
+    /// The DBInt properties (the PHP parent class).
     pub int: DBInt,
     /// protected ?DataObject $object
     pub object: Option<DataObject>,

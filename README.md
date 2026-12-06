@@ -65,7 +65,7 @@ ss-rust sake db:build --flush
 ss-rust                       # http://127.0.0.1:8081
 ```
 
-The full walkthrough is in [docs/getting-started.md](docs/getting-started.md).
+The full walkthrough is in [docs/00_Getting_Started/01_Installation.md](docs/00_Getting_Started/01_Installation.md); all documentation starts at [docs/README.md](docs/README.md).
 
 To run an existing PHP Silverstripe 6 project with Rust, point `SS_BASE_PATH` at its folder; the server reads
 the project's `.env`.
@@ -75,7 +75,7 @@ the project's `.env`.
 On the default installer site, measured on a quiet 4-core laptop, the Rust server answered 10 to 13 times
 more page requests per second than PHP 8.5 with opcache (nginx + php-cgi), at both concurrency 1 and 16,
 with a median page time of about 7 ms against about 90 ms. The Rust server used about 88 MB of memory
-against about 256 MB for the PHP pool. The method and all numbers are in [docs/benchmark.md](docs/benchmark.md).
+against about 256 MB for the PHP pool. The method and all numbers are in [docs/02_Developer_Guides/08_Performance/02_Benchmark.md](docs/02_Developer_Guides/08_Performance/02_Benchmark.md).
 
 ## Development
 
@@ -85,7 +85,7 @@ cargo test --workspace
 ```
 
 The comparison scripts in `tools/` need a PHP Silverstripe 6 reference project next to this repository; see
-[docs/development.md](docs/development.md) and [ROADMAP.md](ROADMAP.md).
+[docs/05_Contributing/01_Development.md](docs/05_Contributing/01_Development.md) and [ROADMAP.md](ROADMAP.md).
 
 Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

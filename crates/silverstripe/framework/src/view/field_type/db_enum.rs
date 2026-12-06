@@ -6,16 +6,20 @@ use crate::view::dbfield::{nl2br, raw2xml, string_method, StrKind};
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `DBEnum` as a template value.
 #[derive(Clone, Debug)]
 pub struct DBEnum {
+    /// the selected option (None for null)
     pub value: Option<Rc<str>>,
 }
 
 impl DBEnum {
+    /// A DBEnum of `value`.
     pub fn new(value: Option<&str>) -> Self {
         DBEnum { value: value.map(Rc::from) }
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

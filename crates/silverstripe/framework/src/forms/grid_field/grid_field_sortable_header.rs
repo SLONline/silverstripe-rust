@@ -16,9 +16,11 @@ use super::grid_field::{render_with, GridField, GridFieldComponent, GridRecord};
 use super::grid_field_form_action::GridFieldFormAction;
 use super::grid_state::GridStateData;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldSortableHeader`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldSortableHeader";
 
 #[derive(Default)]
+/// `GridFieldSortableHeader`: the header row with sort buttons.
 pub struct GridFieldSortableHeader {
     /// setFieldSorting(): column → sort field
     pub field_sorting: Vec<(String, String)>,

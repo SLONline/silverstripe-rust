@@ -4,6 +4,7 @@ use html5::dom::{Dom, NodeId};
 
 use super::abstract_uri_element::{self, check_base};
 
+/// `Symfony\Component\DomCrawler\Link`: an `<a>`, `<area>` or `<link>` element and the URI of its page.
 pub struct Link<'a> {
     dom: &'a Dom,
     node: NodeId,

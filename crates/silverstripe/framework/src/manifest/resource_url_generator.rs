@@ -3,6 +3,7 @@
 
 use crate::control::simple_resource_url_generator::Resource;
 
+/// `ResourceURLGenerator`: generates the URL of a resource.
 pub trait ResourceURLGenerator {
     /// urlForResource($resource): the URL of a resource (a path relative to the base path, or a
     /// ModuleResource)

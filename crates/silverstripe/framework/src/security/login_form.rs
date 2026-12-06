@@ -11,14 +11,19 @@ use crate::forms::form::{Form, SecurityToken};
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Security\LoginForm`.
 pub const LOGIN_FORM: &str = "SilverStripe\\Security\\LoginForm";
 
 /// What a Security form reads from the request: Controller::curr()->getRequest(), its session,
 /// Security::getCurrentUser() and i18n
 pub struct FormContext<'a> {
+    /// The current request.
     pub req: &'a HttpRequest,
+    /// The request's session.
     pub session: &'a mut Session,
+    /// `Security::getCurrentUser()`
     pub current_user: Option<Rc<Member>>,
+    /// The translator for `_t()`.
     pub t: &'a Translator,
 }
 

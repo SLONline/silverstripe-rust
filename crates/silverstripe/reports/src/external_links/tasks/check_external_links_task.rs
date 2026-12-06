@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ExternalLinks\Tasks\CheckExternalLinksTask – records the broken external links of
+//! `SilverStripe\Reports\ExternalLinks\Tasks\CheckExternalLinksTask` – records the broken external links of
 //! the pages (BrokenExternalPageTrackStatus / BrokenExternalPageTrack / BrokenExternalLink) and marks them
 //! with the `ss-broken` class in the page content
 
@@ -22,6 +22,7 @@ use framework::orm::DataStore;
 use framework::poly_execution::poly_command::PolyCommand;
 use framework::poly_execution::poly_output::PolyOutput;
 
+/// `CheckExternalLinksTask`: the BuildTask that checks the external links of the published pages.
 pub struct CheckExternalLinksTask;
 
 impl PolyCommand for CheckExternalLinksTask {

@@ -1,4 +1,4 @@
-//! SilverStripe\VersionedAdmin\Forms\DiffTransformation – turns the fields of a form into DiffFields
+//! `SilverStripe\VersionedAdmin\Forms\DiffTransformation` – turns the fields of a form into DiffFields
 
 use framework::forms::composite_field;
 use framework::forms::field_list::FieldList;

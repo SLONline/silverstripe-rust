@@ -10,10 +10,11 @@ use crate::result::InvalidEmail;
 use crate::warning::{no_dnsmx_record, Warnings};
 use crate::warning::Warning;
 
-/// Reserved Top Level DNS Names (https://tools.ietf.org/html/rfc2606#section-2,
-/// https://tools.ietf.org/html/rfc6761#section-6, https://tools.ietf.org/html/rfc6762#appendix-G)
+/// Reserved Top Level DNS Names (<https://tools.ietf.org/html/rfc2606#section-2>,
+/// <https://tools.ietf.org/html/rfc6761#section-6>, <https://tools.ietf.org/html/rfc6762#appendix-G>)
 pub const RESERVED_DNS_TOP_LEVEL_NAMES: [&str; 11] = ["test", "example", "invalid", "localhost", "local", "intranet", "internal", "private", "corp", "home", "lan"];
 
+/// `DNSCheckValidation`.
 pub struct DNSCheckValidation {
     warnings: Warnings,
     error: Option<InvalidEmail>,

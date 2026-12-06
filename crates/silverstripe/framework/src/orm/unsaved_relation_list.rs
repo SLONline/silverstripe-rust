@@ -1,4 +1,4 @@
-//! SilverStripe\ORM\UnsavedRelationList: the has_many / many_many list of a record that has no ID yet.
+//! `SilverStripe\ORM\UnsavedRelationList` (framework/src/ORM/UnsavedRelationList.php): the has_many / many_many list of a record that has no ID yet.
 //! It keeps the added IDs (or unsaved objects) and their extra fields until DataObject::writeRelations()
 //! moves them into the real list (changeToList()).
 
@@ -14,16 +14,21 @@ use crate::php_serialize::PhpValue;
 /// One `$this->items` entry: an ID, or a record without an ID
 #[derive(Clone, Debug)]
 pub enum UnsavedItem {
+    /// the ID of a saved record
     Id(i64),
+    /// a record without an ID
     Object(Box<DataObject>),
 }
 
 /// The real list an UnsavedRelationList is changed to
 pub enum RelationTarget<'a> {
+    /// a has_many list
     HasMany(&'a HasManyList),
+    /// a many_many list
     ManyMany(&'a ManyManyList),
 }
 
+/// `UnsavedRelationList`: the items added to a relation of an unsaved record.
 #[derive(Clone, Debug)]
 pub struct UnsavedRelationList {
     base_class: String,
@@ -201,7 +206,9 @@ impl UnsavedRelationList {
 
 /// The list forForeignID() returns
 pub enum RelationListFor {
+    /// a has_many list
     HasMany(HasManyList),
+    /// a many_many list
     ManyMany(ManyManyList),
 }
 

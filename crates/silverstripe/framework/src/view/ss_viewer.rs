@@ -18,6 +18,7 @@ use crate::view::render::Renderer;
 use crate::view::value::Value;
 use crate::view::Template;
 
+/// The PHP class name `SilverStripe\View\SSViewer`.
 pub const CLASS: &str = "SilverStripe\\View\\SSViewer";
 /// SSViewer::DEFAULT_THEME: the templates of the modules
 pub const DEFAULT_THEME: &str = "$default";
@@ -30,8 +31,11 @@ pub type TemplateCandidate = (String, Option<&'static str>);
 /// `null|bool|string` of rewrite_hash_links: on, off, or 'php' (a PHP echo of the request URI)
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RewriteHashLinks {
+    /// links are not rewritten (false / empty)
     Off,
+    /// `href="#…"` links get the current URL in front (true)
     On,
+    /// `'php'`: the rewritten links use a PHP echo of the request URI
     Php,
 }
 

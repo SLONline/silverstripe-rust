@@ -10,6 +10,7 @@ use crate::forms::text_field::TextField;
 use crate::php_serialize::PhpValue;
 use crate::security::login_form::{FormContext, LOGIN_FORM};
 
+/// PHP class name `SilverStripe\Security\MemberAuthenticator\LostPasswordForm`.
 pub const LOST_PASSWORD_FORM: &str = "SilverStripe\\Security\\MemberAuthenticator\\LostPasswordForm";
 const CLASSES: &[&str] = &[LOST_PASSWORD_FORM, MEMBER_LOGIN_FORM, LOGIN_FORM, FORM];
 /// Member.unique_identifier_field

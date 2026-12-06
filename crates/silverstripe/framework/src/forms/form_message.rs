@@ -4,9 +4,13 @@ use crate::forms::validation::{CAST_HTML, CAST_TEXT, TYPE_ERROR};
 use crate::php_serialize::PhpValue;
 
 #[derive(Clone, Debug, Default)]
+/// The message state of `SilverStripe\Forms\FormMessage` (a PHP trait of Form and FormField).
 pub struct FormMessage {
+    /// `$message`: the message text (or HTML).
     pub message: String,
+    /// `$messageType`: e.g. `error`, `good`, `warning`.
     pub message_type: String,
+    /// `$messageCast`: `text` or `html` (None = not set).
     pub message_cast: Option<String>,
 }
 
@@ -19,10 +23,12 @@ impl FormMessage {
         self.message.clone()
     }
 
+    /// `FormMessage::getMessageType()`.
     pub fn get_message_type(&self) -> &str {
         &self.message_type
     }
 
+    /// `FormMessage::getMessageCast()`.
     pub fn get_message_cast(&self) -> Option<&str> {
         self.message_cast.as_deref()
     }

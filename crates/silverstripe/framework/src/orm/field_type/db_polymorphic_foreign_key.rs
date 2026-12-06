@@ -14,9 +14,12 @@ use crate::php_serialize::{Key, PhpValue};
 /// DBPolymorphicForeignKey::class
 pub const DB_POLYMORPHIC_FOREIGN_KEY: &str = "SilverStripe\\ORM\\FieldType\\DBPolymorphicForeignKey";
 
+/// `SilverStripe\ORM\FieldType\DBPolymorphicForeignKey`: a has_one to any DataObject class (ID and class).
 #[derive(Clone, Debug)]
 pub struct DBPolymorphicForeignKey {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
+    /// The DBComposite properties.
     pub composite: DBCompositeBase,
 }
 

@@ -8,16 +8,20 @@ use crate::forms::form::Form;
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// PHP class name (`SilverStripe\Forms\Validation\RequiredFieldsValidator`).
 pub const REQUIRED_FIELDS_VALIDATOR: &str = "SilverStripe\\Forms\\Validation\\RequiredFieldsValidator";
 const ANCESTRY: &[&str] = &[REQUIRED_FIELDS_VALIDATOR, VALIDATOR];
 
 /// `private static bool $allow_whitespace_only = true`
 pub const ALLOW_WHITESPACE_ONLY: bool = true;
 
+/// `RequiredFieldsValidator`: the named fields must have a value.
 pub struct RequiredFieldsValidator {
+    /// The Validator base state.
     pub validator: ValidatorBase,
     /// `$required` (ArrayLib::valuekey – unique names in order)
     pub required: Vec<String>,
+    /// `$allowWhitespaceOnly`: None uses the `allow_whitespace_only` config.
     pub allow_whitespace_only: Option<bool>,
 }
 
@@ -31,20 +35,24 @@ impl RequiredFieldsValidator {
         v
     }
 
+    /// `getAllowWhitespaceOnly()`: the instance value, else the config.
     pub fn get_allow_whitespace_only(&self) -> bool {
         self.allow_whitespace_only.unwrap_or(ALLOW_WHITESPACE_ONLY)
     }
 
+    /// `setAllowWhitespaceOnly()`.
     pub fn set_allow_whitespace_only(&mut self, allow: Option<bool>) {
         self.allow_whitespace_only = allow;
     }
 
+    /// `addRequiredField()`: skips a name that is already required.
     pub fn add_required_field(&mut self, field: &str) {
         if !self.required.iter().any(|r| r == field) {
             self.required.push(field.into());
         }
     }
 
+    /// `removeRequiredField()`.
     pub fn remove_required_field(&mut self, field: &str) {
         self.required.retain(|r| r != field);
     }
@@ -56,6 +64,7 @@ impl RequiredFieldsValidator {
         }
     }
 
+    /// `getRequired()`: the required field names.
     pub fn get_required(&self) -> Vec<String> {
         self.required.clone()
     }

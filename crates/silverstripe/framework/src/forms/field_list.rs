@@ -13,15 +13,19 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// The shared state of a [`FieldList`].
 pub struct FieldListData {
+    /// The fields, in order.
     pub items: Vec<FieldRc>,
     /// the CompositeField that owns this list
     pub container_field: Option<FieldWeak>,
 }
 
+/// A weak handle to a [`FieldList`] (a field's `container_field_list`).
 pub type FieldListWeak = Weak<RefCell<FieldListData>>;
 
 #[derive(Clone)]
+/// `SilverStripe\Forms\FieldList`: a shared handle to an ordered list of fields (clones share the list).
 pub struct FieldList(pub Rc<RefCell<FieldListData>>);
 
 impl Default for FieldList {
@@ -61,14 +65,17 @@ impl FieldList {
         list
     }
 
+    /// A weak handle to this list.
     pub fn downgrade(&self) -> FieldListWeak {
         Rc::downgrade(&self.0)
     }
 
+    /// The list of a weak handle, if it still exists.
     pub fn upgrade(w: &FieldListWeak) -> Option<FieldList> {
         w.upgrade().map(FieldList)
     }
 
+    /// Whether both handles point to the same list (PHP `===`).
     pub fn ptr_eq(&self, other: &FieldList) -> bool {
         Rc::ptr_eq(&self.0, &other.0)
     }
@@ -78,10 +85,12 @@ impl FieldList {
         self.0.borrow().items.clone()
     }
 
+    /// `FieldList::count()`: the number of top-level fields.
     pub fn count(&self) -> usize {
         self.0.borrow().items.len()
     }
 
+    /// `FieldList::first()`: the first top-level field.
     pub fn first(&self) -> Option<FieldRc> {
         self.0.borrow().items.first().cloned()
     }
@@ -497,10 +506,12 @@ impl FieldList {
         }
     }
 
+    /// `FieldList::getContainerField()`: the CompositeField that owns this list.
     pub fn get_container_field(&self) -> Option<FieldRc> {
         self.0.borrow().container_field.as_ref().and_then(Weak::upgrade)
     }
 
+    /// `FieldList::setContainerField()`.
     pub fn set_container_field(&self, field: Option<FieldWeak>) {
         self.0.borrow_mut().container_field = field;
     }

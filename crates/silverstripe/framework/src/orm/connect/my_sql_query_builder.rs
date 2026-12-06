@@ -5,6 +5,7 @@ use super::db_query_builder::DBQueryBuilder;
 /// MySQLQueryBuilder::MAX_ROWS
 pub const MAX_ROWS: &str = "18446744073709551615";
 
+/// `SilverStripe\ORM\Connect\MySQLQueryBuilder`: DBQueryBuilder with MySQL's LIMIT.
 pub struct MySQLQueryBuilder;
 
 impl MySQLQueryBuilder {

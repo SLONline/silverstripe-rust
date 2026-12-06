@@ -1,4 +1,4 @@
-//! SilverStripe\Assets\Dev\Tasks\InterventionBackendCacheFlushTask – clears the
+//! `SilverStripe\Assets\Dev\Tasks\InterventionBackendCacheFlushTask` – clears the
 //! `InterventionBackend_Manipulations` cache. The Rust image backend (gd.rs / image_manipulation.rs)
 //! keeps no manipulation cache between requests, so there is nothing to clear.
 
@@ -9,6 +9,7 @@ use framework::orm::DataStore;
 use framework::poly_execution::poly_command::PolyCommand;
 use framework::poly_execution::poly_output::PolyOutput;
 
+/// `SilverStripe\Assets\Dev\Tasks\InterventionBackendCacheFlushTask`
 pub struct InterventionBackendCacheFlushTask;
 
 impl PolyCommand for InterventionBackendCacheFlushTask {

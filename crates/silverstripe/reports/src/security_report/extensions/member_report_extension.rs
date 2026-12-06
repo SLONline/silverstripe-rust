@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\SecurityReport\Extensions\MemberReportExtension – the Member getters of the
+//! `SilverStripe\Reports\SecurityReport\Extensions\MemberReportExtension` – the Member getters of the
 //! security report: LastLoggedIn, GroupsDescription, PermissionsDescription (subsites are not installed)
 
 use framework::orm::data_list::DataList;
@@ -7,6 +7,7 @@ use framework::php_serialize::PhpValue;
 use framework::security::Member;
 use framework::view::Engine;
 
+/// The PHP class name of MemberReportExtension.
 pub const CLASS: &str = "SilverStripe\\Reports\\SecurityReport\\Extensions\\MemberReportExtension";
 const EXTENSION: &str = CLASS;
 const LOGIN_ATTEMPT: &str = "SilverStripe\\Security\\LoginAttempt";
@@ -33,6 +34,7 @@ const PERMISSION_NAMES: &[(&str, &str, &str)] = &[
     ("ALL_DEV_ADMIN", "SilverStripe\\Dev\\DevelopmentAdmin.ALL_DEV_ADMIN_DESCRIPTION", "Can view and execute all /dev endpoints"),
 ];
 
+/// `MemberReportExtension` (Extension of Member).
 pub struct MemberReportExtension;
 
 impl MemberReportExtension {

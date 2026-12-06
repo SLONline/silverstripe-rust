@@ -1,17 +1,20 @@
-//! Masterminds\HTML5\Parser\StringInputStream (deprecated since masterminds/html5 2.4)
+//! `Masterminds\HTML5\Parser\StringInputStream` (deprecated since masterminds/html5 2.4)
 
 use super::input_stream::InputStream;
 use super::scanner::replace_linefeeds;
 use super::utf8_utils;
 
+/// `Masterminds\HTML5\Parser\StringInputStream`.
 pub struct StringInputStream {
     data: Vec<u8>,
     char: usize,
     eof: usize,
+    /// StringInputStream::$errors (UTF8Utils::checkForIllegalCodepoints()).
     pub errors: Vec<String>,
 }
 
 impl StringInputStream {
+    /// StringInputStream::__construct($data, $encoding).
     pub fn new(data: &[u8], encoding: &str) -> Self {
         let data = utf8_utils::convert_to_utf8(data, encoding);
         let errors = utf8_utils::check_for_illegal_codepoints(&data);
@@ -25,10 +28,12 @@ impl StringInputStream {
         &self.data
     }
 
+    /// StringInputStream::getCurrentLine().
     pub fn get_current_line(&self) -> usize {
         self.current_line()
     }
 
+    /// StringInputStream::getColumnOffset().
     pub fn get_column_offset(&self) -> usize {
         self.column_offset()
     }
@@ -43,14 +48,17 @@ impl StringInputStream {
         self.char += 1;
     }
 
+    /// Iterator::rewind().
     pub fn rewind(&mut self) {
         self.char = 0;
     }
 
+    /// Iterator::valid().
     pub fn valid(&self) -> bool {
         self.char < self.eof
     }
 
+    /// Iterator::key().
     pub fn key(&self) -> usize {
         self.char
     }

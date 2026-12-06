@@ -3,8 +3,10 @@
 
 use crate::control::join_links;
 
+/// PHP class name `SilverStripe\Security\Confirmation\Handler`.
 pub const HANDLER_CLASS: &str = "SilverStripe\\Security\\Confirmation\\Handler";
 
+/// `Confirmation\Handler`: the request handler that shows and processes the confirmation form.
 pub struct Handler {
     /// the request's URL (HTTPRequest::getURL()), e.g. `dev/confirm/dev-urls`
     pub request_url: String,

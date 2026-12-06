@@ -26,6 +26,7 @@ impl AnsiToHtmlTheme {
         ]
     }
 
+    /// The CSS colour for an ANSI colour name (e.g. `brgreen` => `lightgreen`); empty if unknown.
     pub fn color(name: &str) -> &'static str {
         Self::as_array().iter().find(|(n, _)| *n == name).map(|(_, c)| *c).unwrap_or("")
     }

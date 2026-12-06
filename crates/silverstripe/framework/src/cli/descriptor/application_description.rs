@@ -4,8 +4,10 @@
 use super::descriptor::DescribedApplication;
 use crate::cli::console::{extract_namespace, ConsoleCommand};
 
+/// `ApplicationDescription::GLOBAL_NAMESPACE`: the id of commands without a namespace.
 pub const GLOBAL_NAMESPACE: &str = "_global";
 
+/// `ApplicationDescription`: the commands of an application (or of one namespace), grouped by namespace.
 pub struct ApplicationDescription<'a> {
     /// by namespace (global first), then by name; real names only
     pub commands: Vec<&'a ConsoleCommand>,
@@ -61,6 +63,7 @@ impl<'a> ApplicationDescription<'a> {
         ApplicationDescription { commands, namespaces, aliases }
     }
 
+    /// `getCommand($name)`: a described command by name or alias.
     pub fn get_command(&self, name: &str) -> Option<&'a ConsoleCommand> {
         self.commands
             .iter()

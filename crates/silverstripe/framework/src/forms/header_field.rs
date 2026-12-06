@@ -6,12 +6,16 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\HeaderField`.
 pub const HEADER_FIELD: &str = "SilverStripe\\Forms\\HeaderField";
 const ANCESTRY: &[&str] = &[HEADER_FIELD, DATALESS_FIELD, form_field::FORM_FIELD];
 
+/// `HeaderField`: `<h2>` (or another level) inside a form.
 #[derive(Clone)]
 pub struct HeaderField {
+    /// The parent class part (`DatalessField`); PHP inheritance is modelled by embedding.
     pub dataless_field: DatalessField,
+    /// `$headingLevel`: the level of the `<h1>` … `<h6>` tag (default 2).
     pub heading_level: i64,
 }
 

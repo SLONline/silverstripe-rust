@@ -7,6 +7,7 @@ use crate::result::{spoof_email, InvalidEmail};
 use crate::validation::EmailValidation;
 use crate::warning::Warning;
 
+/// `SpoofCheckValidation`.
 #[derive(Default)]
 pub struct SpoofCheckValidation {
     error: Option<InvalidEmail>,

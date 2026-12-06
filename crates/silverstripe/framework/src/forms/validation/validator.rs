@@ -10,10 +10,14 @@ use crate::forms::form::Form;
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// PHP class name (`SilverStripe\Forms\Validation\Validator`).
 pub const VALIDATOR: &str = "SilverStripe\\Forms\\Validation\\Validator";
 
+/// The state every Validator has (its result and whether it is enabled).
 pub struct ValidatorBase {
+    /// `$result`: the result of the last validation.
     pub result: ValidationResult,
+    /// `$enabled`: false after removeValidation().
     pub enabled: bool,
 }
 
@@ -23,10 +27,15 @@ impl Default for ValidatorBase {
     }
 }
 
+/// `SilverStripe\Forms\Validation\Validator`: a form validator.
 pub trait Validator: Any {
+    /// The base state.
     fn base(&self) -> &ValidatorBase;
+    /// The base state, mutable.
     fn base_mut(&mut self) -> &mut ValidatorBase;
+    /// The validator as `Any`, for downcasting to its concrete type.
     fn as_any(&self) -> &dyn Any;
+    /// The PHP class names of the validator and its parents (for `is_a()`).
     fn class_ancestry(&self) -> &'static [&'static str];
 
     /// Validator::php($data)
@@ -75,22 +84,27 @@ impl dyn Validator {
         self.base().result.get_messages()
     }
 
+    /// `getResult()`.
     pub fn get_result(&self) -> &ValidationResult {
         &self.base().result
     }
 
+    /// `setEnabled()`.
     pub fn set_enabled(&mut self, enabled: bool) {
         self.base_mut().enabled = enabled;
     }
 
+    /// `getEnabled()`.
     pub fn get_enabled(&self) -> bool {
         self.base().enabled
     }
 
+    /// Whether the validator is an instance of this PHP class (`instanceof`).
     pub fn is_a(&self, class: &str) -> bool {
         self.class_ancestry().contains(&class)
     }
 
+    /// Downcast to the concrete validator type.
     pub fn downcast_ref<T: 'static>(&self) -> Option<&T> {
         self.as_any().downcast_ref()
     }

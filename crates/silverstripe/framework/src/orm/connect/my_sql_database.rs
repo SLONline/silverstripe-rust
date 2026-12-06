@@ -80,6 +80,7 @@ impl QueryRunner for DatabaseRunner {
     }
 }
 
+/// `SilverStripe\ORM\Connect\MySQLDatabase`: the MySQL database, with nested transactions (savepoints).
 pub struct MySQLDatabase {
     base: DatabaseBase,
     me: Weak<MySQLDatabase>,
@@ -423,18 +424,27 @@ const FILE_CLASS: &str = "SilverStripe\\Assets\\File";
 /// and the total of all pages
 #[derive(Default)]
 pub struct SearchResults {
+    /// The records of the page.
     pub items: Vec<DataObject>,
+    /// The offset of the page.
     pub page_start: i64,
+    /// The page length.
     pub page_length: i64,
+    /// The number of matches over all pages.
     pub total_items: i64,
 }
 
 /// The optional arguments of searchEngine()
 pub struct SearchOptions<'a> {
+    /// `$sortBy`: the ORDER BY clause (default `Relevance DESC`).
     pub sort_by: &'a str,
+    /// `$extraFilter`: an extra WHERE condition (for the pages, and for the files unless `alternative_file_filter` is given).
     pub extra_filter: &'a str,
+    /// `$booleanSearch`: MATCH … IN BOOLEAN MODE.
     pub boolean_search: bool,
+    /// `$alternativeFileFilter`: the files' condition in place of `extra_filter` (only used when that is set).
     pub alternative_file_filter: &'a str,
+    /// `$invertedMatch`: negate the match condition.
     pub inverted_match: bool,
 }
 

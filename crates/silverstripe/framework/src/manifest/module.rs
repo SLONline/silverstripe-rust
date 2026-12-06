@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+/// `Module`: a module directory with its composer data.
 #[derive(Clone, Debug)]
 pub struct Module {
     path: String,

@@ -1,4 +1,4 @@
-//! SilverStripe\ORM\DataObjectSchema – class specs (the `db`, `has_one`, `has_many`, `defaults`,
+//! `SilverStripe\ORM\DataObjectSchema` (framework/src/ORM/DataObjectSchema.php) – class specs (the `db`, `has_one`, `has_many`, `defaults`,
 //! `table_name`, `extensions` config of each DataObject class) and the lookups DataObject needs.
 //!
 //! Each PHP DataObject class declares a `ClassSpec` (its uninherited config) in its own .rs file and
@@ -11,14 +11,19 @@ use std::sync::{OnceLock, RwLock};
 use crate::orm::data_object::{DataObjectHooks, Extension};
 use crate::php_serialize::PhpValue;
 
+/// The `SilverStripe\ORM\DataObject` class name.
 pub const DATA_OBJECT: &str = "SilverStripe\\ORM\\DataObject";
 
 /// a `many_many` with `through` an extension adds to every DataObject (`['through' => …, 'from' => …, 'to' => …]`)
 #[derive(Clone, Debug)]
 pub struct ThroughSpec {
+    /// the relation name
     pub name: &'static str,
+    /// the join (`through`) class
     pub through: &'static str,
+    /// the join class's has_one to the owner
     pub from: &'static str,
+    /// the join class's has_one to the related record
     pub to: &'static str,
 }
 
@@ -40,12 +45,16 @@ pub fn register_data_object_many_many_through(spec: ThroughSpec) {
 /// a `defaults` value
 #[derive(Clone, Copy, Debug)]
 pub enum Lit {
+    /// an integer
     Int(i64),
+    /// a boolean
     Bool(bool),
+    /// a string
     Str(&'static str),
 }
 
 impl Lit {
+    /// The value as a `PhpValue`.
     pub fn value(self) -> PhpValue {
         match self {
             Lit::Int(i) => PhpValue::Int(i),
@@ -57,16 +66,23 @@ impl Lit {
 
 /// The uninherited config of one DataObject class
 pub struct ClassSpec {
+    /// the fully qualified PHP class name
     pub class: &'static str,
     /// parent class (`DataObject` for base classes)
     pub parent: &'static str,
+    /// `table_name`; None: derived from the class name
     pub table_name: Option<&'static str>,
+    /// `db`: field name => DBField spec
     pub db: &'static [(&'static str, &'static str)],
+    /// `has_one`: name => class
     pub has_one: &'static [(&'static str, &'static str)],
     /// name => "Class" or "Class.HasOneName"
     pub has_many: &'static [(&'static str, &'static str)],
+    /// `defaults`: field name => default value
     pub defaults: &'static [(&'static str, Lit)],
+    /// `extensions`: the Extension class names applied to the class
     pub extensions: &'static [&'static str],
+    /// `cascade_deletes`: relations whose records are deleted with the owner
     pub cascade_deletes: &'static [&'static str],
     /// name => "Class" (the join table `{Table}_{name}`)
     pub many_many: &'static [(&'static str, &'static str)],
@@ -79,8 +95,11 @@ pub struct ClassSpec {
 /// DataObjectSchema::manyManyComponent() of a relation
 #[derive(Clone, Debug, PartialEq)]
 pub struct ManyManyComponent {
+    /// `relationClass`: the list class (`ManyManyList` or `ManyManyThroughList`)
     pub relation_class: &'static str,
+    /// `parentClass`: the class declaring the relation
     pub parent_class: String,
+    /// `childClass`: the related class
     pub child_class: String,
     /// the join table
     pub join: String,
@@ -154,18 +173,28 @@ pub enum IndexConfig {
     /// `'Name' => ['ColA', 'ColB']`
     Columns(&'static [&'static str]),
     /// `'Name' => ['type' => …, 'columns' => […]]`
-    Spec { ty: Option<&'static str>, columns: Option<&'static [&'static str]> },
+    Spec {
+        /// `type` (e.g. `unique`, `fulltext`); None: a plain index
+        ty: Option<&'static str>,
+        /// `columns`; None: the index name is the column
+        columns: Option<&'static [&'static str]>,
+    },
 }
 
-/// DataObjectSchema::SORT_INDEX_MODE_*
+/// `DataObjectSchema::SORT_INDEX_MODE_NONE`: no index derived from `default_sort`.
 pub const SORT_INDEX_MODE_NONE: &str = "none";
+/// `DataObjectSchema::SORT_INDEX_MODE_SINGLE`: one index per sort column.
 pub const SORT_INDEX_MODE_SINGLE: &str = "single";
+/// `DataObjectSchema::SORT_INDEX_MODE_COMPOSITE`: one index over all sort columns.
 pub const SORT_INDEX_MODE_COMPOSITE: &str = "composite";
+/// `DataObjectSchema::SORT_INDEX_MODE_BOTH`: both the single and the composite indexes.
 pub const SORT_INDEX_MODE_BOTH: &str = "both";
 
-/// DataObjectSchema::DB_ONLY, UNINHERITED, INCLUDE_CLASS (fieldSpecs() options)
+/// `DataObjectSchema::DB_ONLY` (fieldSpecs() option): only fields stored in the database (no composite fields).
 pub const DB_ONLY: i64 = 1;
+/// `DataObjectSchema::UNINHERITED`: only the fields of the class itself.
 pub const UNINHERITED: i64 = 2;
+/// `DataObjectSchema::INCLUDE_CLASS`: prefix each spec with its declaring class (`Class.Spec`).
 pub const INCLUDE_CLASS: i64 = 4;
 
 /// array_merge() of string-keyed arrays: existing keys take the new value in place, new keys are appended
@@ -185,13 +214,16 @@ fn is_composite_spec(spec: &str) -> bool {
     matches!(short, "Money" | "DBMoney" | "PolymorphicForeignKey" | "DBPolymorphicForeignKey" | "DBFile")
 }
 
+/// `DataObjectSchema`: static lookups over the registered class specs (the PHP service is a singleton).
 pub struct DataObjectSchema;
 
 impl DataObjectSchema {
+    /// The registered `ClassSpec` of a class (its uninherited config); None when not registered.
     pub fn spec(class: &str) -> Option<&'static ClassSpec> {
         registry().read().unwrap().classes.get(class).map(|r| r.spec)
     }
 
+    /// The `DataObjectHooks` registered with a class; None when not registered.
     pub fn hooks(class: &str) -> Option<&'static dyn DataObjectHooks> {
         registry().read().unwrap().classes.get(class).map(|r| r.hooks)
     }

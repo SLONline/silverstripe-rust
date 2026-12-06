@@ -6,6 +6,8 @@ use crate::orm::data_object::OrmError;
 use crate::orm::queries::sql_select::SQLSelect;
 use crate::orm::Stage;
 
+/// `SilverStripe\ORM\DataQueryManipulator`: hooks called before and after augmentSQL() when a
+/// DataQuery is finalised
 pub trait DataQueryManipulator: std::fmt::Debug {
     /// beforeGetFinalisedQuery($dataQuery, $queriedColumns, $sqlSelect)
     fn before_get_finalised_query(&self, query_state: &DataQuery, stage: Stage, query: &mut SQLSelect) -> Result<(), OrmError>;

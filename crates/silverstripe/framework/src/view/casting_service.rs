@@ -9,6 +9,7 @@ use crate::php_serialize::{Key, PhpValue};
 pub enum Cast {
     /// an object is used as it is
     Object(PhpValue),
+    /// a `DBField` made by casting
     Field(DBField),
     /// `ArrayList::create($data)` of a list
     ArrayList(Vec<PhpValue>),
@@ -20,7 +21,9 @@ pub enum Cast {
 /// of the source or its failovers (first not null)
 #[derive(Clone, Debug, Default)]
 pub struct CastingSource<'a> {
+    /// `castingHelper($fieldName)` of the source
     pub casting_helper: Option<&'a str>,
+    /// the `default_cast` of the source and of its failovers, in order
     pub default_casts: Vec<Option<&'a str>>,
 }
 
@@ -29,6 +32,7 @@ fn is_list(a: &[(Key, PhpValue)]) -> bool {
     a.iter().enumerate().all(|(i, (k, _))| *k == Key::Int(i as i64))
 }
 
+/// `SilverStripe\View\CastingService`: casts raw values to the objects templates use.
 pub struct CastingService;
 
 impl CastingService {

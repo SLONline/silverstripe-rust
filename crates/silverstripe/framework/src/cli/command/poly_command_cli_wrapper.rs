@@ -5,13 +5,16 @@ use crate::orm::DataStore;
 use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::PolyOutput;
 
+/// `PolyCommandCliWrapper`: runs a `PolyCommand` as a console command.
 pub struct PolyCommandCliWrapper {
+    /// The wrapped command.
     pub command: Box<dyn PolyCommand>,
     /// the legacy `dev/…` name
     pub alias: Option<String>,
 }
 
 impl PolyCommandCliWrapper {
+    /// `__construct($command, $alias)`
     pub fn new(command: Box<dyn PolyCommand>, alias: Option<String>) -> Self {
         PolyCommandCliWrapper { command, alias }
     }

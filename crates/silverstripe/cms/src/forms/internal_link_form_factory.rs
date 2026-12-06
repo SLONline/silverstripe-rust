@@ -15,8 +15,10 @@ use framework::view::Engine;
 
 use crate::model::site_tree::CLASS as SITE_TREE;
 
+/// The PHP class name of InternalLinkFormFactory.
 pub const CLASS: &str = "SilverStripe\\CMS\\Forms\\InternalLinkFormFactory";
 
+/// `SilverStripe\CMS\Forms\InternalLinkFormFactory`
 pub struct InternalLinkFormFactory;
 
 /// getFormFields() of InternalLinkFormFactory (AnchorLinkFormFactory calls it as parent::)

@@ -1,6 +1,7 @@
 //! `SilverStripe\CMS\Controllers\LeftAndMainBatchActionsExtension` – adds CMSMain's batch action
 //! parameter fields to LeftAndMain::BatchActionsForm() (after the Action dropdown).
 
+/// `SilverStripe\CMS\Controllers\LeftAndMainBatchActionsExtension`
 pub struct LeftAndMainBatchActionsExtension;
 
 impl LeftAndMainBatchActionsExtension {

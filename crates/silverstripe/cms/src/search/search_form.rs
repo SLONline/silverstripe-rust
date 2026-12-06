@@ -20,10 +20,13 @@ use framework::view::Engine;
 use crate::model::site_tree::CLASS as SITE_TREE_CLASS;
 use crate::model::SiteTreeStore;
 
+/// The PHP class name of SearchForm.
 pub const CLASS: &str = "SilverStripe\\CMS\\Search\\SearchForm";
 const FILE_CLASS: &str = assets::FILE_CLASS;
 
+/// `SilverStripe\CMS\Search\SearchForm`
 pub struct SearchForm {
+    /// The form.
     pub form: Rc<Form>,
     /// $classesToSearch
     classes_to_search: Vec<String>,

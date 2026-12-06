@@ -1,10 +1,11 @@
-//! SilverStripe\CMS\Model\RedirectorPageController
+//! `SilverStripe\CMS\Model\RedirectorPageController`
 
 use framework::orm::DataStore;
 
 use crate::model::{SiteTree, SiteTreeStore};
 
 
+/// The PHP class name of RedirectorPageController.
 pub const CLASS: &str = "SilverStripe\\CMS\\Model\\RedirectorPageController";
 
 /// what index() answers
@@ -17,6 +18,7 @@ pub enum RedirectorAction {
     Render,
 }
 
+/// `SilverStripe\CMS\Model\RedirectorPageController`
 pub struct RedirectorPageController;
 
 impl RedirectorPageController {

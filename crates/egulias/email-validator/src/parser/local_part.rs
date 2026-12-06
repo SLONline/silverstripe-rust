@@ -11,12 +11,15 @@ use super::double_quote::DoubleQuote;
 use super::folding_white_space::FoldingWhiteSpace;
 use super::part_parser::PartParser;
 
+/// `LocalPart::INVALID_TOKENS`: the token types not allowed in the local part.
 pub const INVALID_TOKENS: [i32; 8] = [l::S_COMMA, l::S_CLOSEBRACKET, l::S_OPENBRACKET, l::S_GREATERTHAN, l::S_LOWERTHAN, l::S_COLON, l::S_SEMICOLON, l::INVALID];
 
 /// LocalTooLong::LOCAL_PART_LENGTH
 pub const LOCAL_PART_LENGTH: usize = 64;
 
+/// `LocalPart` parser.
 pub struct LocalPart<'a> {
+    /// The PartParser this parser extends.
     pub part: PartParser<'a>,
     local_part: String,
     /// IDLeftPart (id_left_part.rs): its parseComments() override
@@ -24,6 +27,7 @@ pub struct LocalPart<'a> {
 }
 
 impl<'a> LocalPart<'a> {
+    /// `new LocalPart($lexer)`.
     pub fn new(lexer: &'a mut EmailLexer) -> LocalPart<'a> {
         LocalPart { part: PartParser::new(lexer), local_part: String::new(), id_left: false }
     }

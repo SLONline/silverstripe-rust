@@ -2,6 +2,7 @@
 
 use crate::php_serialize::{Key, PhpValue};
 
+/// `SilverStripe\Core\ArrayLib`: static helpers over PHP arrays (`PhpValue::Array`).
 pub struct ArrayLib;
 
 /// A value used as an array key (string/int/bool/float/null key casting)

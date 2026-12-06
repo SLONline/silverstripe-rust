@@ -16,16 +16,20 @@ use super::grid_field::{render_with, GridField, GridFieldComponent, GridRecord};
 use super::grid_field_form_action::GridFieldFormAction;
 use super::grid_state::GridStateData;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldPaginator`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldPaginator";
 /// GridFieldPaginator.default_items_per_page
 pub const DEFAULT_ITEMS_PER_PAGE: i64 = 15;
 
+/// `GridFieldPaginator`: pages the list and renders the pagination row.
 pub struct GridFieldPaginator {
+    /// `$itemsPerPage`.
     pub items_per_page: i64,
     total_items: Cell<i64>,
 }
 
 impl GridFieldPaginator {
+    /// `GridFieldPaginator::__construct($itemsPerPage = null)`: None or a non-positive value uses `DEFAULT_ITEMS_PER_PAGE`.
     pub fn new(items_per_page: Option<i64>) -> GridFieldPaginator {
         GridFieldPaginator { items_per_page: items_per_page.filter(|n| *n > 0).unwrap_or(DEFAULT_ITEMS_PER_PAGE), total_items: Cell::new(0) }
     }

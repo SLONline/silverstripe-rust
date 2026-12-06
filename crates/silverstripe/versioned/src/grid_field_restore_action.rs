@@ -1,4 +1,4 @@
-//! GridFieldRestoreAction (versioned/src/GridFieldRestoreAction.php) – the "Restore to draft"
+//! `SilverStripe\Versioned\GridFieldRestoreAction` (versioned/src/GridFieldRestoreAction.php) – the "Restore to draft"
 //! button of an archived record (ArchiveAdmin lists).
 
 use std::any::Any;
@@ -11,12 +11,14 @@ use framework::json::Json;
 use framework::php_serialize::{Key, PhpValue};
 use framework::view::render::Renderer;
 
+/// The PHP class name of GridFieldRestoreAction.
 pub const CLASS: &str = "SilverStripe\\Versioned\\GridFieldRestoreAction";
 const RESTORE_ACTION: &str = "SilverStripe\\Versioned\\RestoreAction";
 
 /// The record field telling RestoreAction::shouldRestoreToRoot() (the parent is not in draft)
 pub const RESTORE_TO_ROOT_FIELD: &str = "RestoreToRoot";
 
+/// `GridFieldRestoreAction`.
 pub struct GridFieldRestoreAction {
     /// the class (a subclass such as GridFieldFileRestoreAction)
     pub class: &'static str,

@@ -5,6 +5,7 @@ use crate::control::email::email::Email;
 use crate::control::email::mailer_subscriber::MailerSubscriber;
 use crate::php_regex::php_regex;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\TestMailer";
 
 /// createData(): the data of a sent email
@@ -12,14 +13,19 @@ pub const CLASS: &str = "SilverStripe\\Dev\\TestMailer";
 pub struct SentEmail {
     /// `html` when there is an HTML body, else `plain`
     pub r#type: String,
+    /// `To`: the recipients
     pub to: String,
+    /// `From`: the sender
     pub from: String,
+    /// `Subject`
     pub subject: String,
     /// the HTML body, else the text body
     pub content: String,
     /// the headers of the message (MailerSubscriber's ones)
     pub headers: Vec<(String, String)>,
+    /// `PlainContent`: the text body
     pub plain_content: String,
+    /// `HtmlContent`: the HTML body
     pub html_content: String,
     /// the attachments: contents, filename, mimetype (Email of the port has none)
     pub attached_files: Vec<(Vec<u8>, String, String)>,
@@ -39,6 +45,7 @@ impl SentEmail {
 }
 
 #[derive(Clone, Debug, Default)]
+/// `TestMailer`: the emails sent so far
 pub struct TestMailer {
     emails_sent: Vec<SentEmail>,
 }
@@ -49,6 +56,7 @@ thread_local! {
 }
 
 impl TestMailer {
+    /// A mailer that has sent nothing
     pub fn new() -> TestMailer {
         TestMailer::default()
     }

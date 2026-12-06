@@ -21,13 +21,18 @@ use crate::orm::queries::sql_expression::SQLExpressionTrait;
 use crate::orm::{db_now, DataStore};
 use crate::php_serialize::PhpValue;
 
-/// DataObject::CHANGE_STRICT / CHANGE_VALUE
+/// `DataObject::CHANGE_STRICT`: a field whose type changed but whose value did not (e.g. `1` to `"1"`)
 pub const CHANGE_STRICT: u8 = 1;
+/// `DataObject::CHANGE_VALUE`: a field whose value changed
 pub const CHANGE_VALUE: u8 = 2;
 
+/// PHP class name of `ValidationException`
 pub const VALIDATION_EXCEPTION: &str = "SilverStripe\\Core\\Validation\\ValidationException";
+/// PHP class name of `LogicException`
 pub const LOGIC_EXCEPTION: &str = "LogicException";
+/// PHP class name of `InvalidArgumentException`
 pub const INVALID_ARGUMENT_EXCEPTION: &str = "InvalidArgumentException";
+/// PHP class name of `DatabaseException`
 pub const DATABASE_EXCEPTION: &str = "SilverStripe\\ORM\\Connect\\DatabaseException";
 /// SilverStripe\\ORM\\UnexpectedDataException (ChangeSetItem::calculateChangeType() for data in a state it can't handle)
 pub const UNEXPECTED_DATA_EXCEPTION: &str = "SilverStripe\\ORM\\UnexpectedDataException";
@@ -35,12 +40,16 @@ pub const UNEXPECTED_DATA_EXCEPTION: &str = "SilverStripe\\ORM\\UnexpectedDataEx
 /// An exception thrown by write()/delete() (class name + message, like PHP's)
 #[derive(Debug, Clone)]
 pub struct OrmError {
+    /// PHP class name of the exception
     pub class: &'static str,
+    /// the exception message
     pub message: String,
+    /// the validation result of a `ValidationException`
     pub result: Option<ValidationResult>,
 }
 
 impl OrmError {
+    /// a LogicException
     pub fn logic(message: impl Into<String>) -> Self {
         OrmError { class: LOGIC_EXCEPTION, message: message.into(), result: None }
     }
@@ -50,7 +59,7 @@ impl OrmError {
         OrmError { class: INVALID_ARGUMENT_EXCEPTION, message: message.into(), result: None }
     }
 
-    /// a DatabaseException; a DataStore error ("<DatabaseException class>: <message>") keeps its class
+    /// a DatabaseException; a DataStore error (`"<DatabaseException class>: <message>"`) keeps its class
     pub fn db(message: impl Into<String>) -> Self {
         let message = message.into();
         match crate::orm::connect::database_exception::DatabaseException::parse(&message) {
@@ -89,7 +98,7 @@ impl std::fmt::Display for OrmError {
 
 impl From<String> for OrmError {
     /// an "InvalidArgumentException: …" / "LogicException: …" error is that exception; a DataStore
-    /// error ("<DatabaseException class>: <message>") keeps its class
+    /// error (`"<DatabaseException class>: <message>"`) keeps its class
     fn from(e: String) -> Self {
         if let Some(m) = e.strip_prefix("InvalidArgumentException: ") {
             return OrmError::invalid_argument(m);
@@ -116,6 +125,7 @@ pub trait DataObjectHooks: Sync {
     fn set_property(&self, _ds: &DataStore, _obj: &mut DataObject, _name: &str, _value: &PhpValue) -> bool {
         false
     }
+    /// validate(): adds the class's own validation errors to `result`
     fn validate(&self, _ds: &DataStore, _obj: &DataObject, _result: &mut ValidationResult) {}
     /// validate() is overridden without calling parent::validate(): no DBField validators and a
     /// ValidationResult without model class (the exception message has no record info)
@@ -124,15 +134,19 @@ pub trait DataObjectHooks: Sync {
     }
     /// onAfterSkippedWrite()
     fn on_after_skipped_write(&self, _ds: &DataStore, _obj: &mut DataObject) {}
+    /// onBeforeWrite(); an error aborts the write
     fn on_before_write(&self, _ds: &DataStore, _obj: &mut DataObject) -> Result<(), OrmError> {
         Ok(())
     }
+    /// onAfterWrite()
     fn on_after_write(&self, _ds: &DataStore, _obj: &mut DataObject) -> Result<(), OrmError> {
         Ok(())
     }
+    /// onBeforeDelete(); an error aborts the delete
     fn on_before_delete(&self, _ds: &DataStore, _obj: &mut DataObject) -> Result<(), OrmError> {
         Ok(())
     }
+    /// onAfterDelete()
     fn on_after_delete(&self, _ds: &DataStore, _obj: &mut DataObject) -> Result<(), OrmError> {
         Ok(())
     }
@@ -254,28 +268,37 @@ pub trait Extension: Sync {
     fn stage_table(&self, _table: &str, _stage: crate::orm::Stage) -> Option<String> {
         None
     }
-    /// augmentSQL(): rewrite a DataQuery's SQLSelect for its query params (`Versioned.mode`, …)
     /// augmentDataQueryCreation(): query params a new data query of the class starts with
     fn augment_data_query_creation(&self, _params: &mut Vec<(String, String)>, _stage: crate::orm::Stage) {}
+    /// augmentSQL(): rewrite a DataQuery's SQLSelect for its query params (`Versioned.mode`, …)
     fn augment_sql(&self, _query: &mut crate::orm::queries::sql_select::SQLSelect, _params: &[(String, String)], _class: &str) -> Result<(), OrmError> {
         Ok(())
     }
+    /// onAfterPopulateDefaults()
     fn on_after_populate_defaults(&self, _ds: &DataStore, _obj: &mut DataObject) {}
+    /// updateValidate(): adds the extension's validation errors to `result`
     fn update_validate(&self, _ds: &DataStore, _obj: &DataObject, _result: &mut ValidationResult) {}
+    /// onBeforeWrite(); an error aborts the write
     fn on_before_write(&self, _ds: &DataStore, _obj: &mut DataObject) -> Result<(), OrmError> {
         Ok(())
     }
+    /// augmentWrite(): changes the write manipulation (Versioned writes its _Versions and _Live rows here)
     fn augment_write(&self, _ds: &DataStore, _obj: &mut DataObject, _manipulation: &mut Manipulation) -> Result<(), OrmError> {
         Ok(())
     }
+    /// onAfterWrite()
     fn on_after_write(&self, _ds: &DataStore, _obj: &mut DataObject) -> Result<(), OrmError> {
         Ok(())
     }
+    /// onAfterSkippedWrite()
     fn on_after_skipped_write(&self, _ds: &DataStore, _obj: &mut DataObject) {}
+    /// onBeforeDelete(); an error aborts the delete
     fn on_before_delete(&self, _ds: &DataStore, _obj: &mut DataObject) -> Result<(), OrmError> {
         Ok(())
     }
+    /// updateDeleteTables(): the tables a delete removes the record from
     fn update_delete_tables(&self, _ds: &DataStore, _obj: &DataObject, _tables: &mut Vec<String>) {}
+    /// onAfterDelete()
     fn on_after_delete(&self, _ds: &DataStore, _obj: &mut DataObject) -> Result<(), OrmError> {
         Ok(())
     }
@@ -316,6 +339,7 @@ fn rec_get<'a>(r: &'a Record, k: &str) -> Option<&'a PhpValue> {
     r.iter().find(|(n, _)| n == k).map(|(_, v)| v)
 }
 
+/// `SilverStripe\ORM\DataObject`: one record of a class, its loaded fields and changes
 #[derive(Clone, Debug)]
 pub struct DataObject {
     class: String,
@@ -459,10 +483,12 @@ impl DataObject {
         DataList::create(class).by_id(ds, id)
     }
 
+    /// The record's class (PHP `$this->ClassName` before a class change is written)
     pub fn class(&self) -> &str {
         &self.class
     }
 
+    /// The raw field values (PHP `$record`)
     pub fn record(&self) -> &Record {
         &self.record
     }
@@ -551,6 +577,7 @@ impl DataObject {
         Ok(())
     }
 
+    /// The `ID` field as an integer (0 for an unsaved record)
     pub fn id(&self) -> i64 {
         self.get_field("ID").to_int()
     }
@@ -600,6 +627,7 @@ impl DataObject {
         }
     }
 
+    /// DataObject::setField(): sets a field and records the change; a `<Relation>ID` value of a has_one also resets that component
     pub fn set_field(&mut self, field: &str, value: PhpValue) {
         let mut field = field.to_string();
         // Support component assignment via field setter (by ID)
@@ -1200,11 +1228,17 @@ impl DataObject {
 
 /// The list getComponents() / getManyManyComponents() return
 pub enum Components {
+    /// a has_many relation
     HasMany(HasManyList),
+    /// a has_many relation to a polymorphic has_one
     PolymorphicHasMany(crate::orm::polymorphic_has_many_list::PolymorphicHasManyList),
+    /// a many_many relation with a join table
     ManyMany(ManyManyList),
+    /// a many_many relation through a join class
     ManyManyThrough(crate::orm::many_many_through_list::ManyManyThroughList),
+    /// an eager loaded relation
     EagerLoaded(crate::orm::eager_loaded_list::EagerLoadedList),
+    /// a relation of an unsaved record
     Unsaved(UnsavedRelationList),
 }
 
@@ -1337,10 +1371,13 @@ thread_local! {
 
 /// The result of relObject() / relField()
 pub enum RelValue {
+    /// a has_one / belongs_to component
     Record(DataObject),
+    /// a database field object
     Field(DBField),
     /// the list and its PHP class (HasManyList, ManyManyList, …)
     List(DataList, &'static str),
+    /// a plain value (a getter result)
     Value(PhpValue),
 }
 

@@ -1,6 +1,7 @@
 //! `SilverStripe\ORM\Connect\TransactionManager` – starts, ends and rolls back transactions, with
 //! savepoints. The PHP return values (true, or nothing) are `Some(bool)` / `None`; exceptions are Err.
 
+/// `SilverStripe\ORM\Connect\TransactionManager`: the transaction interface.
 pub trait TransactionManager {
     /// transactionStart($transactionMode, $sessionCharacteristics)
     fn transaction_start(&mut self, transaction_mode: Option<&str>, session_characteristics: Option<&str>) -> Result<Option<bool>, String>;

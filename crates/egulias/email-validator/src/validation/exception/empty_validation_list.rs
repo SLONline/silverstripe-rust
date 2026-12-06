@@ -1,5 +1,6 @@
 //! `Egulias\EmailValidator\Validation\Exception\EmptyValidationList` (an \InvalidArgumentException)
 
+/// `EmptyValidationList`: MultipleValidationWithAnd was given no validations.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EmptyValidationList;
 

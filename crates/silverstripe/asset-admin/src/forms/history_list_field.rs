@@ -8,17 +8,21 @@ use framework::forms::form_field::{self, FormField, FormFieldTrait};
 use framework::orm::DataStore;
 use framework::php_serialize::PhpValue;
 
+/// The PHP class name of HistoryListField.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\HistoryListField";
 const ANCESTRY: &[&str] = &[CLASS, form_field::FORM_FIELD];
 
+/// `HistoryListField`: the React list of a file's versions.
 #[derive(Clone)]
 pub struct HistoryListField {
+    /// The FormField this field extends.
     pub form_field: FormField,
     /// the latest version of getRecord(): `(ID, Version)`
     pub latest: Option<(i64, i64)>,
 }
 
 impl HistoryListField {
+    /// `HistoryListField::create($name)`.
     pub fn new(name: &str) -> HistoryListField {
         let mut form_field = FormField::new(name, None);
         form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_CUSTOM.into());

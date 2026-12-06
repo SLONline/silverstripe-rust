@@ -21,6 +21,7 @@ use crate::view::i18n::Translator;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\ConfirmedPasswordField`.
 pub const CONFIRMED_PASSWORD_FIELD: &str = "SilverStripe\\Forms\\ConfirmedPasswordField";
 const ANCESTRY: &[&str] = &[CONFIRMED_PASSWORD_FIELD, form_field::FORM_FIELD];
 const CLASS: &str = CONFIRMED_PASSWORD_FIELD;
@@ -28,26 +29,47 @@ const CLASS: &str = CONFIRMED_PASSWORD_FIELD;
 /// PasswordStrength::STRENGTH_MEDIUM
 pub const STRENGTH_MEDIUM: i64 = 2;
 
+/// `ConfirmedPasswordField`: two password fields (password + confirmation) with a password strength indicator,
+/// optionally hidden behind a "Change Password" link (showOnClick) and an optional "current password" field.
 #[derive(Clone)]
 pub struct ConfirmedPasswordField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
+    /// `$minLength`: minimum length of the password (0: none).
     pub min_length: i64,
+    /// `$maxLength`: maximum length of the password (0: none).
     pub max_length: i64,
+    /// `$isOnMemberForm`: whether the field is on a member form.
     pub is_on_member_form: bool,
+    /// `$requireStrongPassword`: validate the password strength (see `min_password_strength`).
     pub require_strong_password: bool,
+    /// `$canBeEmpty`: allow an empty password (e.g. when it is set for the first time).
     pub can_be_empty: bool,
+    /// `$minPasswordStrength`: minimum strength score when `require_strong_password` is set (default
+    /// `STRENGTH_MEDIUM`).
     pub min_password_strength: i64,
     /// `$randomPasswordCallback !== null`
     pub has_random_password_callback: bool,
+    /// `$showOnClick`: hide the password fields behind a "Change Password" link.
     pub show_on_click: bool,
+    /// `$requireExistingPassword`: ask for the current password first.
     pub require_existing_password: bool,
+    /// `$confirmValue`: the submitted confirmation value.
     pub confirm_value: PhpValue,
+    /// `$currentPasswordValue`: the submitted "current password" value.
     pub current_password_value: PhpValue,
+    /// `$showOnClickTitle`: the title of the link that shows the password fields.
     pub show_on_click_title: String,
+    /// `$children`: the child fields (`_Password`, `_PasswordStrength`, `_ConfirmPassword`, optionally the visibility
+    /// and current-password fields).
     pub children: FieldList,
+    /// `$passwordField`: the `<name>[_Password]` PasswordField.
     pub password_field: FieldRc,
+    /// `$passwordStrengthField`: the `<name>[_PasswordStrength]` LiteralField holding the strength indicator.
     pub password_strength_field: FieldRc,
+    /// `$confirmPasswordfield`: the `<name>[_ConfirmPassword]` PasswordField.
     pub confirm_password_field: FieldRc,
+    /// `$hiddenField`: the `<name>[_PasswordFieldVisible]` HiddenField used with `show_on_click`.
     pub hidden_field: Option<FieldRc>,
     /// `_t('...RANDOM_IF_EMPTY')` and `_t('...CURRENT_PASSWORD')` resolved at construction
     random_if_empty_text: String,

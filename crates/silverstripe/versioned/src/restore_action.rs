@@ -34,17 +34,22 @@ pub trait RestoreItem {
 /// The ValidationException restore() throws: HTTP code and message
 #[derive(Clone, Debug, PartialEq)]
 pub struct RestoreError {
+    /// The HTTP status code.
     pub code: u16,
+    /// The message.
     pub message: String,
 }
 
 /// The message restore() returns: `['text' => …, 'type' => …]` (the text is HTML)
 #[derive(Clone, Debug, PartialEq)]
 pub struct RestoreMessage {
+    /// The message text (HTML).
     pub text: String,
+    /// The message type (`good`, `notice` or `warning`).
     pub ty: &'static str,
 }
 
+/// `SilverStripe\Versioned\RestoreAction`.
 pub struct RestoreAction;
 
 impl RestoreAction {

@@ -11,11 +11,14 @@ use crate::view::html::HTML;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// PHP class name `SilverStripe\Forms\SelectionGroup`.
 pub const SELECTION_GROUP: &str = "SilverStripe\\Forms\\SelectionGroup";
 const ANCESTRY: &[&str] = &[SELECTION_GROUP, COMPOSITE_FIELD, form_field::FORM_FIELD];
 
+/// `SelectionGroup`: radio buttons, each showing its own fields when selected (SelectionGroup_Item children).
 #[derive(Clone)]
 pub struct SelectionGroup {
+    /// The parent class part (`CompositeField`); PHP inheritance is modelled by embedding.
     pub composite_field: CompositeField,
 }
 

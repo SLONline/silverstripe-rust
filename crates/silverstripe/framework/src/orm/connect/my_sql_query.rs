@@ -15,15 +15,20 @@ pub const INT_TYPES: [u8; 6] = [1, 2, 3, 8, 9, 13];
 /// a field of mysqli_result::fetch_fields(): its name and MYSQLI_TYPE_*
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
+    /// The column name.
     pub name: String,
+    /// The column type (MYSQLI_TYPE_*).
     pub type_: u8,
 }
 
 /// the mysqli_result: the fields, the buffered rows (NULL or the text of the value) and the cursor
 #[derive(Clone, Debug, Default)]
 pub struct ResultHandle {
+    /// The fields of the result set.
     pub fields: Vec<Field>,
+    /// The buffered rows: per column NULL or the text of the value.
     pub rows: Vec<Vec<Option<String>>>,
+    /// The cursor: the index of the next row.
     pub pos: usize,
 }
 
@@ -48,6 +53,7 @@ impl ResultHandle {
     }
 }
 
+/// `SilverStripe\ORM\Connect\MySQLQuery`: the result of a plain mysqli query.
 pub struct MySQLQuery {
     handle: Option<ResultHandle>,
     columns: Vec<Field>,

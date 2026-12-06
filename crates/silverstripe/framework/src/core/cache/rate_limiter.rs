@@ -9,6 +9,7 @@ fn now() -> i64 {
     chrono::Utc::now().timestamp()
 }
 
+/// `SilverStripe\Core\Cache\RateLimiter`: limits the attempts of an identifier within a decay period.
 pub struct RateLimiter {
     cache: Option<crate::control::rate_limit::SharedCache>,
     identifier: String,
@@ -30,33 +31,40 @@ impl RateLimiter {
         self.cache.clone().unwrap()
     }
 
+    /// `setCache($cache)`
     pub fn set_cache(&mut self, cache: crate::control::rate_limit::SharedCache) -> &mut Self {
         self.cache = Some(cache);
         self
     }
 
+    /// `getIdentifier()`
     pub fn get_identifier(&self) -> &str {
         &self.identifier
     }
 
+    /// `setIdentifier($identifier)`
     pub fn set_identifier(&mut self, identifier: &str) -> &mut Self {
         self.identifier = identifier.to_string();
         self
     }
 
+    /// `getMaxAttempts()`
     pub fn get_max_attempts(&self) -> i64 {
         self.max_attempts
     }
 
+    /// `setMaxAttempts($maxAttempts)`
     pub fn set_max_attempts(&mut self, max_attempts: i64) -> &mut Self {
         self.max_attempts = max_attempts;
         self
     }
 
+    /// `getDecay()`: the lockout period in minutes.
     pub fn get_decay(&self) -> i64 {
         self.decay
     }
 
+    /// `setDecay($decay)`: the lockout period in minutes.
     pub fn set_decay(&mut self, decay: i64) -> &mut Self {
         self.decay = decay;
         self

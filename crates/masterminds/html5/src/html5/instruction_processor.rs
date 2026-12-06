@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\InstructionProcessor (interface)
+//! `Masterminds\HTML5\InstructionProcessor` (interface)
 
 use crate::dom::{Dom, NodeId};
 

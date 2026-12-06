@@ -65,20 +65,28 @@ fn can_check_and_repair_table(class: &str, table_name: &str) -> bool {
 /// `$spec['parts']` of an array field spec (DBField::getFieldSpec())
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Parts {
+    /// `datatype`: the column type (e.g. `varchar`, `int`).
     pub datatype: String,
+    /// `precision`: the length / precision, e.g. `255` or `9,2`.
     pub precision: Option<String>,
     /// `isset($values['default'])`: None when the default is null
     pub default: Option<PhpValue>,
+    /// `enums`: the values of an enum / set column.
     pub enums: Vec<String>,
+    /// `name`: the type name of the field (the DBField class's spec name).
     pub name: String,
 }
 
 /// A field spec as DBField::getFieldSpec() returns it: a db specific string or `['type', 'parts']`
 #[derive(Clone, Debug, PartialEq)]
 pub enum FieldSpec {
+    /// A database specific spec string.
     Str(String),
+    /// An array spec: `['type' => …, 'parts' => […]]`.
     Arr {
+        /// `$spec['type']`: the name of the schema manager method that renders the parts.
         ty: String,
+        /// `$spec['parts']`
         parts: Parts,
         /// `$spec['generated']`: (expression, STORED|VIRTUAL)
         generated: Option<(String, String)>,
@@ -88,21 +96,27 @@ pub enum FieldSpec {
 /// An index spec in the standard array format (`['type' => …, 'columns' => […]]`)
 #[derive(Clone, Debug, PartialEq)]
 pub struct IndexSpec {
+    /// `type`: index, unique or fulltext.
     pub ty: String,
+    /// `columns`: the indexed columns, in order.
     pub columns: Vec<String>,
 }
 
 /// One entry of `$indexSchema`: a spec, or `false` (dontRequireIndex)
 #[derive(Clone, Debug, PartialEq)]
 pub enum IndexReq {
+    /// An index to require.
     Spec(IndexSpec),
+    /// `false`: the index is not required (dontRequireIndex).
     False,
 }
 
 /// `$alteredIndexes[$index]`: a new spec or `['drop' => true]`
 #[derive(Clone, Debug, PartialEq)]
 pub enum AlteredIndex {
+    /// The new index spec.
     Spec(IndexSpec),
+    /// `['drop' => true]`: drop the index.
     Drop,
 }
 
@@ -111,9 +125,13 @@ pub enum AlteredIndex {
 pub struct TableChanges {
     /// create | alter
     pub command: String,
+    /// `newFields`: field => spec of fields to create
     pub new_fields: Vec<(String, String)>,
+    /// `newIndexes`: index => spec of indexes to create
     pub new_indexes: Vec<(String, IndexSpec)>,
+    /// `alteredFields`: field => spec of fields to alter
     pub altered_fields: Vec<(String, String)>,
+    /// `alteredIndexes`: index => spec of indexes to alter or drop
     pub altered_indexes: Vec<(String, AlteredIndex)>,
     /// `alteredOptions` / `options`: the MySQLDatabase entry (`ENGINE=…`)
     pub options: Option<String>,
@@ -126,7 +144,9 @@ pub struct TableChanges {
 pub struct SchemaState {
     /// lowercase table => table
     pub table_list: Vec<(String, String)>,
+    /// `$schemaIsUpdating`: a schema update (schemaUpdate()) is running
     pub schema_is_updating: bool,
+    /// `$schemaUpdateTransaction`: table => collected changes; None outside a schema update
     pub transaction: Option<Vec<(String, TableChanges)>>,
     /// protected $supressOutput
     pub supress_output: bool,
@@ -158,12 +178,15 @@ impl SchemaState {
 /// The result rows of a query
 pub type Rows = Vec<Vec<(String, PhpValue)>>;
 
+/// `$row[$name]` of a result row, or null when the column is missing.
 pub fn col<'a>(row: &'a [(String, PhpValue)], name: &str) -> &'a PhpValue {
     static NULL: PhpValue = PhpValue::Null;
     row.iter().find(|(k, _)| k == name).map(|(_, v)| v).unwrap_or(&NULL)
 }
 
+/// `SilverStripe\ORM\Connect\DBSchemaManager`: the PHP abstract methods are the required methods (implemented by `MySQLSchemaManager`).
 pub trait DBSchemaManager {
+    /// The state the schema manager keeps between calls (`SchemaState`).
     fn state(&mut self) -> &mut SchemaState;
 
     /// static::class (the class its config is read from)
@@ -177,7 +200,9 @@ pub trait DBSchemaManager {
     }
 
     // ---- database access
+    /// `$this->database->query($sql)`: the result rows.
     fn query(&mut self, sql: &str) -> Rows;
+    /// `$this->database->preparedQuery($sql, $parameters)`: the number of affected rows.
     fn prepared_query(&mut self, sql: &str, params: &[PhpValue]) -> u64;
     /// Database::quoteString()
     fn quote_string(&self, s: &str) -> String;
@@ -187,11 +212,17 @@ pub trait DBSchemaManager {
     }
 
     // ---- abstract methods
+    /// tableList(): lowercase table name => table name
     fn table_list(&mut self) -> Vec<(String, String)>;
+    /// hasTable($tableName)
     fn has_table(&mut self, table: &str) -> bool;
+    /// fieldList($table): field name => spec
     fn field_list(&mut self, table: &str) -> Vec<(String, String)>;
+    /// indexList($table): index name => spec
     fn index_list(&mut self, table: &str) -> Vec<(String, IndexSpec)>;
+    /// indexKey($table, $index, $spec): the name of an index in the database
     fn index_key(&self, table: &str, index: &str) -> String;
+    /// createTable($table, $fields, $indexes, $options): creates a table with its fields and indexes; `options` is the MySQLDatabase entry (`ENGINE=…`)
     fn create_table(&mut self, table: &str, fields: &[(String, String)], indexes: &[(String, IndexSpec)], options: Option<&str>);
     /// createField($table, $field, $spec)
     fn create_field(&mut self, table: &str, field: &str, spec: &str);
@@ -203,19 +234,26 @@ pub trait DBSchemaManager {
     fn alter_index(&mut self, table: &str, index: &str, spec: &IndexSpec);
     /// dbDataType($type)
     fn db_data_type(&self, ty: &str) -> String;
+    /// alterTable($tableName, …): applies the collected changes of a table
     fn alter_table(&mut self, table: &str, changes: &TableChanges);
+    /// renameTable($oldTableName, $newTableName)
     fn rename_table(&mut self, old: &str, new: &str);
+    /// renameField($tableName, $oldName, $newName)
     fn rename_field(&mut self, table: &str, old: &str, new: &str);
+    /// checkAndRepairTable($tableName)
     fn check_and_repair_table(&mut self, table: &str) -> bool;
+    /// IdColumn($asDbValue, $hasAutoIncPK): the spec of the ID column
     fn id_column(&mut self, as_db_value: bool, has_auto_inc_pk: bool) -> String;
     /// `$this->{$spec['type']}($spec['parts'])`
     fn type_spec(&mut self, ty: &str, parts: &Parts) -> String;
     /// `SHOW TABLE STATUS` Engine of a table
     fn table_engine(&mut self, table: &str) -> String;
+    /// makeGenerated($spec, $origSpec, $expression, $generationType): the column spec turned into a generated column's spec; the default returns the spec unchanged
     fn make_generated(&mut self, spec: &str, orig_parts: &Parts, expression: &str, generation_type: &str) -> String {
         let _ = (orig_parts, expression, generation_type);
         spec.to_string()
     }
+    /// needRebuildColumn($existingSpec, $newSpec): whether a column must be rebuilt (dropped and re-added) to change its spec; the default is false
     fn need_rebuild_column(&self, _existing: &str, _new: &str) -> bool {
         false
     }
@@ -278,25 +316,30 @@ pub trait DBSchemaManager {
         }
     }
 
+    /// transAlterTable(): records a table alteration (its options) to run later
     fn trans_alter_table(&mut self, table: &str, options: Option<String>) {
         self.state().init_table(table).options = options;
     }
 
+    /// transCreateField(): records a field to create later
     fn trans_create_field(&mut self, table: &str, field: &str, schema: &str) {
         let c = self.state().init_table(table);
         set_kv(&mut c.new_fields, field, schema.to_string());
     }
 
+    /// transCreateIndex(): records an index to create later
     fn trans_create_index(&mut self, table: &str, index: &str, spec: IndexSpec) {
         let c = self.state().init_table(table);
         set_kv(&mut c.new_indexes, index, spec);
     }
 
+    /// transAlterField(): records a field to alter later
     fn trans_alter_field(&mut self, table: &str, field: &str, schema: &str) {
         let c = self.state().init_table(table);
         set_kv(&mut c.altered_fields, field, schema.to_string());
     }
 
+    /// transAlterIndex(): records an index to alter (or drop) later
     fn trans_alter_index(&mut self, table: &str, index: &str, spec: AlteredIndex) {
         let c = self.state().init_table(table);
         set_kv(&mut c.altered_indexes, index, spec);

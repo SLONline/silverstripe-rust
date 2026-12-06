@@ -1,4 +1,4 @@
-//! CMSPageHistoryViewerController (versioned-admin/src/Controllers/CMSPageHistoryViewerController.php)
+//! `SilverStripe\VersionedAdmin\Controllers\CMSPageHistoryViewerController` (versioned-admin/src/Controllers/CMSPageHistoryViewerController.php)
 
 use std::rc::Rc;
 
@@ -17,11 +17,13 @@ use framework::view::value::Value;
 use crate::controllers::history_viewer_controller::record_methods;
 use crate::forms::history_viewer_field::{HistoryViewerField, HistoryViewerSource};
 
+/// The PHP class name of CMSPageHistoryViewerController.
 pub const CMS_PAGE_HISTORY_VIEWER_CONTROLLER: &str = "SilverStripe\\VersionedAdmin\\Controllers\\CMSPageHistoryViewerController";
 
 /// CMSMain (silverstripe/cms; versioned-admin depends on admin only, so the parent is named)
 const CMS_MAIN: &str = "SilverStripe\\CMS\\Controllers\\CMSMain";
 
+/// The admin class of the page history section (`admin/pages/history`).
 pub static CLASS: AdminClass = AdminClass {
     class: CMS_PAGE_HISTORY_VIEWER_CONTROLLER,
     parent: CMS_MAIN,

@@ -14,8 +14,10 @@ use crate::view::value::Value;
 
 use super::grid_field::{render_with, ActionMenuItem, GridField, GridFieldComponent, GridRecord};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldEditButton`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldEditButton";
 
+/// `GridFieldEditButton`: the edit link of a row.
 pub struct GridFieldEditButton {
     /// `$extraClass` keys
     pub extra_class: Vec<String>,

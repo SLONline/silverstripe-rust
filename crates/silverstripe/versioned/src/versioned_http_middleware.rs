@@ -1,4 +1,4 @@
-//! VersionedHTTPMiddleware (versioned/src/VersionedHTTPMiddleware.php)
+//! `SilverStripe\Versioned\VersionedHTTPMiddleware` (versioned/src/VersionedHTTPMiddleware.php)
 
 use framework::control::request::{set_cookie, HttpRequest};
 use framework::security::Member;

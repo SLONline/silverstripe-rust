@@ -7,6 +7,7 @@ use super::paginated_list::PaginatedList;
 use super::ss_list::SsList;
 use crate::view::value::Value;
 
+/// `ListDecorator`: access to the list a decorator wraps.
 pub trait ListDecorator {
     /// getList()
     fn get_list(&self) -> &ArrayList;

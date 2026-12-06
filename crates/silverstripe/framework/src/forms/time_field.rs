@@ -11,19 +11,26 @@ use crate::intl_date_formatter::{self as intl, IntlDateFormatter};
 use crate::php_ops::strtotime;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\TimeField`.
 pub const TIME_FIELD: &str = "SilverStripe\\Forms\\TimeField";
 const ANCESTRY: &[&str] = &[TIME_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 /// DBTime::ISO_TIME
 pub const ISO_TIME: &str = "HH:mm:ss";
 
+/// `TimeField`: a time input.
 #[derive(Clone)]
 pub struct TimeField {
+    /// The parent class part (`TextField`); PHP inheritance is modelled by embedding.
     pub text_field: TextField,
+    /// `$locale`: overrides the current locale (None: current locale).
     pub locale: Option<String>,
+    /// `$timeFormat`: overrides the locale's time format (None: the locale's).
     pub time_format: Option<String>,
     /// IntlDateFormatter style (0 FULL … 3 SHORT)
     pub time_length: Option<i64>,
+    /// `$timezone`: custom timezone of the value.
     pub timezone: Option<String>,
+    /// `$html5`: use the HTML5 time input with ISO 8601 times (default true).
     pub html5: bool,
     /// i18n::get_locale()
     pub current_locale: String,
@@ -35,6 +42,7 @@ pub fn now() -> NaiveDateTime {
 }
 
 impl TimeField {
+    /// `TimeField::__construct($name, $title = null, $value = '')`.
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue) -> TimeField {
         let mut text_field = TextField::parent(name, title, None);
         text_field.form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_TIME.into());

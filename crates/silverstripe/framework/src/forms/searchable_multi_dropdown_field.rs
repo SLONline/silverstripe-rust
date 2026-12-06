@@ -18,6 +18,7 @@ use crate::view::i18n::Translator;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\SearchableMultiDropdownField`.
 pub const SEARCHABLE_MULTI_DROPDOWN_FIELD: &str = "SilverStripe\\Forms\\SearchableMultiDropdownField";
 const ANCESTRY: &[&str] = &[SEARCHABLE_MULTI_DROPDOWN_FIELD, MULTI_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
@@ -37,12 +38,16 @@ pub trait SearchableDropdownSource {
 /// SearchableDropdownTrait::_t() texts of getPlaceholder()
 #[derive(Clone)]
 pub struct PlaceholderTexts {
+    /// `SELECT_OR_TYPE_TO_SEARCH`: "Select or type to search...".
     pub select_or_type_to_search: String,
+    /// `TYPE_TO_SEARCH`: "Type to search...".
     pub type_to_search: String,
+    /// `SELECT`: "Select...".
     pub select: String,
 }
 
 impl PlaceholderTexts {
+    /// Translates the three texts with `t`.
     pub fn new(t: &Translator) -> PlaceholderTexts {
         let k = "SilverStripe\\Forms\\SearchableDropdownTrait";
         PlaceholderTexts {
@@ -53,20 +58,34 @@ impl PlaceholderTexts {
     }
 }
 
+/// `SearchableMultiDropdownField`: a MultiSelectField over a DataList with the React SearchableDropdownField
+/// (SearchableDropdownTrait).
 #[derive(Clone)]
 pub struct SearchableMultiDropdownField {
+    /// The parent class part (`MultiSelectField`); PHP inheritance is modelled by embedding.
     pub multi_select_field: MultiSelectField,
+    /// SearchableDropdownTrait `$sourceList`: the DataList the options come from.
     pub source_list: Option<Rc<dyn SearchableDropdownSource>>,
+    /// SearchableDropdownTrait `$isClearable` (default true).
     pub is_clearable: bool,
+    /// SearchableDropdownTrait `$isLazyLoaded`: options are fetched by the `search` action.
     pub is_lazy_loaded: bool,
+    /// SearchableDropdownTrait `$isMultiple`: several values can be selected.
     pub is_multiple: bool,
+    /// SearchableDropdownTrait `$isSearchable` (default true).
     pub is_searchable: bool,
+    /// SearchableDropdownTrait `$lazyLoadLimit`: the maximum number of lazy-loaded options (default 100).
     pub lazy_load_limit: i64,
+    /// SearchableDropdownTrait `$placeholder` (empty: see `use_dynamic_placeholder`).
     pub placeholder: String,
+    /// SearchableDropdownTrait `$useDynamicPlaceholder`: derive the placeholder from the searchable/lazy-load
+    /// settings (default true).
     pub use_dynamic_placeholder: bool,
+    /// SearchableDropdownTrait `$labelField`: the field of the records shown as option label (default `Title`).
     pub label_field: String,
     /// the relation's setByIDList() (None: saveInto() is not ported for the record)
     pub save_relation: Option<form_field::SaveRelation>,
+    /// The translated placeholder texts.
     pub texts: PlaceholderTexts,
 }
 

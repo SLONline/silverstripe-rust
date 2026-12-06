@@ -14,8 +14,10 @@ use super::cms_site_tree_filter::CMSSiteTreeFilter;
 #[allow(unused_imports)]
 use crate::model::site_tree::CLASS as SITE_TREE;
 
+/// The PHP class name of CMSSiteTreeFilter_PublishedPages.
 pub const CLASS: &str = "SilverStripe\\CMS\\Controllers\\CMSSiteTreeFilter_PublishedPages";
 
+/// `SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages`
 pub struct CMSSiteTreeFilterPublishedPages;
 
 impl CMSSiteTreeFilter for CMSSiteTreeFilterPublishedPages {

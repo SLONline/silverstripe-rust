@@ -10,8 +10,11 @@ use crate::value::{ConfigValue, Key, PhpArray};
 /// What ReflectionProperty gives of a static property
 #[derive(Clone, Debug)]
 pub struct ReflectionProperty {
+    /// `ReflectionProperty::getName()`.
     pub name: String,
+    /// `ReflectionProperty::isPrivate()`.
     pub is_private: bool,
+    /// `ReflectionProperty::getDocComment()` (empty when there is none).
     pub doc_comment: String,
     /// getValue(): None for an object (or a value that holds one)
     pub value: Option<ConfigValue>,
@@ -20,15 +23,20 @@ pub struct ReflectionProperty {
 /// What ReflectionClass gives of a class
 #[derive(Clone, Debug)]
 pub struct ReflectionClass {
+    /// `ReflectionClass::getName()`.
     pub name: String,
+    /// `ReflectionClass::getFileName()`.
     pub file_name: String,
+    /// The static properties of the class (`getProperties(ReflectionProperty::IS_STATIC)`).
     pub static_properties: Vec<ReflectionProperty>,
 }
 
 /// The classes (getClasses()) and their reflection (None: class_exists() fails)
 pub type ClassesFn = Box<dyn Fn() -> Vec<String>>;
+/// The reflection of a class by name (`None` when the class does not exist).
 pub type ReflectFn = Box<dyn Fn(&str) -> Option<ReflectionClass>>;
 
+/// `PrivateStaticTransformer`: adds the `private static` properties of the classes to the config.
 pub struct PrivateStaticTransformer {
     classes: ClassesFn,
     reflect: ReflectFn,
@@ -36,12 +44,16 @@ pub struct PrivateStaticTransformer {
 
 /// getClassConfig(): ['value' => …, 'metadata' => …, 'deprecated' => …]
 pub struct ClassConfig {
+    /// The config values by property name.
     pub value: PhpArray,
+    /// The metadata of the values.
     pub metadata: PhpArray,
+    /// The deprecated properties (those whose doc comment has `@deprecated`).
     pub deprecated: PhpArray,
 }
 
 impl PrivateStaticTransformer {
+    /// `new PrivateStaticTransformer($classes)`, with the reflection callback.
     pub fn new(classes: ClassesFn, reflect: ReflectFn) -> PrivateStaticTransformer {
         PrivateStaticTransformer { classes, reflect }
     }

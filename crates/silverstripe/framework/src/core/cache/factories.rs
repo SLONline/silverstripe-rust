@@ -13,10 +13,15 @@ use crate::core::environment::Environment;
 /// the args of a cache service (the `constructor:` of its Injector definition), merged over the factory's
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct CacheArgs {
+    /// `namespace`: the cache namespace.
     pub namespace: Option<String>,
+    /// `defaultLifetime`: the lifetime (seconds) of items set without a TTL.
     pub default_lifetime: Option<i64>,
+    /// `directory`: the filesystem cache directory.
     pub directory: Option<String>,
+    /// `useInjector`: whether PHP creates the adapters through the Injector (carried along; unused by the Rust factories).
     pub use_injector: Option<bool>,
+    /// `useInMemoryCache`: whether DefaultCacheFactory chains an in-memory cache in front (default true).
     pub use_in_memory_cache: Option<bool>,
     /// ApcuCacheFactory `version`
     pub version: Option<String>,
@@ -70,7 +75,9 @@ fn env(name: &str) -> Option<String> {
 /// SilverStripe\Core\Cache\DefaultCacheFactory: a filesystem cache, chained behind an in-memory one when
 /// SS_IN_MEMORY_CACHE_FACTORY names one
 pub struct DefaultCacheFactory {
+    /// The factory's own args (cache.yml), merged under the args of each service.
     pub args: CacheArgs,
+    /// BASE_PATH, used for the default directory and the in-memory namespaces.
     pub base_path: String,
 }
 
@@ -106,6 +113,7 @@ impl CacheFactory for DefaultCacheFactory {
 
 /// SilverStripe\Core\Cache\FilesystemCacheFactory
 pub struct FilesystemCacheFactory {
+    /// The directory the filesystem pools are created in.
     pub directory: String,
 }
 
@@ -118,6 +126,7 @@ impl CacheFactory for FilesystemCacheFactory {
 
 /// SilverStripe\Core\Cache\ManifestCacheFactory: SS_MANIFESTCACHE overrides the cache class
 pub struct ManifestCacheFactory {
+    /// The factory used when SS_MANIFESTCACHE is unset.
     pub inner: DefaultCacheFactory,
 }
 
@@ -162,6 +171,7 @@ fn base_namespace(namespace: &Option<String>, base_path: &str) -> String {
 /// SilverStripe\Core\Cache\ApcuCacheFactory: APCu's shared memory is the server process here – one
 /// in-memory pool per namespace (and version), shared by every cache created for it
 pub struct ApcuCacheFactory {
+    /// BASE_PATH, hashed into the pool namespace.
     pub base_path: String,
 }
 
@@ -186,6 +196,7 @@ impl InMemoryCacheFactory for ApcuCacheFactory {
 
 /// SilverStripe\Core\Cache\MemcachedCacheFactory: needs SS_MEMCACHED_DSN and the memcached extension
 pub struct MemcachedCacheFactory {
+    /// BASE_PATH, hashed into the pool namespace.
     pub base_path: String,
 }
 
@@ -212,6 +223,7 @@ impl InMemoryCacheFactory for MemcachedCacheFactory {
 
 /// SilverStripe\Core\Cache\RedisCacheFactory: needs SS_REDIS_DSN and a redis client
 pub struct RedisCacheFactory {
+    /// BASE_PATH, hashed into the pool namespace.
     pub base_path: String,
 }
 

@@ -5,6 +5,7 @@ use crate::orm::data_object_schema::{ClassSpec, Lit, DATA_OBJECT};
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Security\Permission`.
 pub const CLASS: &str = "SilverStripe\\Security\\Permission";
 
 /// Permission.privileged_permissions
@@ -12,10 +13,14 @@ pub fn privileged_permissions() -> Vec<String> {
     crate::core::config::config::Config::for_class("SilverStripe\\Security\\Permission").get_strings("privileged_permissions")
 }
 
+/// `Permission::GRANT_PERMISSION`
 pub const GRANT_PERMISSION: i64 = 1;
+/// `Permission::DENY_PERMISSION`
 pub const DENY_PERMISSION: i64 = -1;
+/// `Permission::INHERIT_PERMISSION`
 pub const INHERIT_PERMISSION: i64 = 0;
 
+/// ORM schema of Permission.
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -31,6 +36,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     many_many_through: &[],
 };
 
+/// `Permission`: permission codes granted to groups, and the checks of them.
 pub struct Permission;
 
 /// `$arg` of check / grant / deny
@@ -138,14 +144,20 @@ impl DataObjectHooks for Permission {
 /// `'sort'`; a plain string entry has no category and goes to "Other")
 #[derive(Clone, Debug)]
 pub struct PermissionDef {
+    /// The permission code.
     pub code: String,
+    /// The display name.
     pub name: String,
+    /// The category (None for a plain string entry).
     pub category: Option<String>,
+    /// The help text.
     pub help: Option<String>,
+    /// The sort order.
     pub sort: i64,
 }
 
 impl PermissionDef {
+    /// Builds a definition with a category.
     pub fn new(code: &str, name: String, category: String, help: Option<String>, sort: i64) -> PermissionDef {
         PermissionDef { code: code.to_string(), name, category: Some(category), help, sort }
     }
@@ -154,9 +166,13 @@ impl PermissionDef {
 /// An entry of Permission::get_codes(): `['name' => …, 'help' => …, 'sort' => …]`
 #[derive(Clone, Debug)]
 pub struct PermissionCode {
+    /// The permission code.
     pub code: String,
+    /// The display name.
     pub name: String,
+    /// The help text.
     pub help: Option<String>,
+    /// The sort order.
     pub sort: i64,
 }
 
@@ -315,6 +331,7 @@ impl Permission {
         Self::grant_arg(ds, group_id, code, "any")
     }
 
+    /// `Permission::grant($groupID, $code, $arg)` with an explicit arg (`any`, `all` or an ID).
     pub fn grant_arg(ds: &DataStore, group_id: i64, code: &str, arg: &str) -> Result<DataObject, OrmError> {
         Self::set_type(ds, group_id, code, arg, GRANT_PERMISSION)
     }
@@ -360,6 +377,7 @@ impl Permission {
         ids
     }
 
+    /// The IDs of the groups granting any of the codes directly or through a role (`SELECT DISTINCT`, unsorted).
     pub fn get_groups_by_permissions(ds: &DataStore, codes: &[&str]) -> Vec<i64> {
         let ph = placeholders(codes.len());
         let mut params: Vec<PhpValue> = codes.iter().map(|c| PhpValue::str(*c)).collect();

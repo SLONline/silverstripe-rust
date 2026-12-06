@@ -8,8 +8,10 @@ use crate::model::model_data::ModelData;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// The PHP class name `SilverStripe\Model\ArrayData`.
 pub const CLASS: &str = "SilverStripe\\Model\\ArrayData";
 
+/// `ArrayData`: the name/value pairs (in insertion order) and the embedded `ModelData` state.
 #[derive(Default, Clone)]
 pub struct ArrayData(pub Vec<(String, Value)>, pub ModelData);
 

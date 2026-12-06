@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 
+/// `ArraySort`: elements with their dependencies, sorted so dependencies come first.
 pub struct ArraySort {
     /// element => dependencies, in insertion order
     elements: Vec<(String, Vec<String>)>,
@@ -10,6 +11,7 @@ pub struct ArraySort {
 }
 
 impl ArraySort {
+    /// An empty sorter.
     pub fn new() -> ArraySort {
         ArraySort { elements: vec![], index: HashMap::new() }
     }

@@ -6,10 +6,13 @@ use crate::image_manipulation::FileData;
 /// A value of the `$options` array (only what the converters tell apart: an integer or anything else)
 #[derive(Clone, Debug, PartialEq)]
 pub enum ConvertOption {
+    /// An integer option.
     Int(i64),
+    /// Any other option value.
     Other(String),
 }
 
+/// `SilverStripe\Assets\Conversion\FileConverter`
 pub trait FileConverter: Sync {
     /// supportsConversion(): whether this converter can convert `from_extension` files into `to_extension`
     /// with these options

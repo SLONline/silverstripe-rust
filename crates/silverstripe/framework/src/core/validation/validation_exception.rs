@@ -5,6 +5,7 @@
 use super::validation_result::{ValidationResult, CAST_TEXT, TYPE_ERROR};
 use crate::core::class_info::ClassInfo;
 
+/// The PHP class name `SilverStripe\Core\Validation\ValidationException`.
 pub const CLASS: &str = "SilverStripe\\Core\\Validation\\ValidationException";
 
 /// DataObject::class
@@ -12,11 +13,15 @@ const DATA_OBJECT: &str = "SilverStripe\\ORM\\DataObject";
 
 /// `$result` of the constructor: a ValidationResult, a string, or nothing
 pub enum ValidationExceptionResult {
+    /// A ValidationResult.
     Result(ValidationResult),
+    /// A message, made into an error result.
     Message(String),
+    /// `null`: an empty (valid) result.
     None,
 }
 
+/// `SilverStripe\Core\Validation\ValidationException`: an error carrying a ValidationResult.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ValidationException {
     message: String,

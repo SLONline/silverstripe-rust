@@ -14,8 +14,10 @@ use crate::view::Engine;
 /// DBCurrency::class
 pub const DB_CURRENCY: &str = "SilverStripe\\ORM\\FieldType\\DBCurrency";
 
+/// `SilverStripe\ORM\FieldType\DBCurrency`: an amount of money.
 #[derive(Clone, Debug)]
 pub struct DBCurrency {
+    /// The DBDecimal properties (the PHP parent class).
     pub decimal: DBDecimal,
 }
 

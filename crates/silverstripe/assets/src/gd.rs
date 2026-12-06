@@ -10,6 +10,7 @@ const ALPHA_MAX: f64 = 127.0;
 /// A GD truecolor image: RGBA with GD alpha (0 opaque … 127 transparent) kept as RGBA8 (255 opaque)
 #[derive(Clone)]
 pub struct GdImage {
+    /// The pixels.
     pub img: RgbaImage,
 }
 
@@ -21,13 +22,18 @@ fn php_round(f: f64) -> i64 {
 /// Rectangle size with a pivot (only what the modifiers need)
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Rect {
+    /// Width.
     pub w: i64,
+    /// Height.
     pub h: i64,
+    /// Pivot X.
     pub x: i64,
+    /// Pivot Y.
     pub y: i64,
 }
 
 impl Rect {
+    /// A size with the pivot at 0, 0.
     pub fn new(w: i64, h: i64) -> Rect {
         Rect { w, h, x: 0, y: 0 }
     }
@@ -137,12 +143,15 @@ impl GdImage {
         Some(GdImage { img: img.to_rgba8() })
     }
 
+    /// Width in pixels.
     pub fn width(&self) -> i64 {
         self.img.width() as i64
     }
+    /// Height in pixels.
     pub fn height(&self) -> i64 {
         self.img.height() as i64
     }
+    /// The size of the image.
     pub fn size(&self) -> Rect {
         Rect::new(self.width(), self.height())
     }
@@ -344,10 +353,13 @@ fn alpha_blend(dst: Rgba<u8>, src: Rgba<u8>) -> Rgba<u8> {
 /// on the full canvas with its delay in 1/100 s, and the loop count (0: forever). None for any other file
 /// or a GIF of one frame.
 pub struct Animation {
+    /// The frames and their delays (1/100 s).
     pub frames: Vec<(GdImage, u16)>,
+    /// The loop count (0: forever).
     pub loops: u16,
 }
 
+/// The frames of the animated GIF at `path`.
 pub fn open_animation(path: &Path) -> Option<Animation> {
     use image::AnimationDecoder;
     let mut head = [0u8; 6];

@@ -17,9 +17,11 @@ use crate::search::search_context_form::build_form;
 use super::grid_field_form_action::GridFieldFormAction;
 use super::grid_state::GridStateData;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldFilterHeader`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldFilterHeader";
 
 #[derive(Default)]
+/// `GridFieldFilterHeader`: the search toggle and the search form placeholder.
 pub struct GridFieldFilterHeader {
     /// setSearchField()
     pub search_field: Option<String>,

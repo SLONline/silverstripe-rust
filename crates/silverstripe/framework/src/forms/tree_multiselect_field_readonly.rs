@@ -11,11 +11,15 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\TreeMultiselectField_Readonly`.
 pub const TREE_MULTISELECT_FIELD_READONLY: &str = "SilverStripe\\Forms\\TreeMultiselectField_Readonly";
 const ANCESTRY: &[&str] = &[TREE_MULTISELECT_FIELD_READONLY, TREE_MULTISELECT_FIELD, TREE_DROPDOWN_FIELD, form_field::FORM_FIELD];
 
+/// `TreeMultiselectField_Readonly`: the read-only TreeMultiselectField: the schema of a TreeMultiselectField with
+/// `$readonly = true`, rendered as the titles in a ReadonlyField and the IDs in a HiddenField.
 #[derive(Clone)]
 pub struct TreeMultiselectFieldReadonly {
+    /// The parent class part (`TreeMultiselectField`); PHP inheritance is modelled by embedding.
     pub tree_multiselect_field: TreeMultiselectField,
 }
 

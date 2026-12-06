@@ -10,9 +10,11 @@ use crate::dev::sapphire_test::{SapphireTest, TestClass};
 use crate::dev::test_kernel::TestKernel;
 use crate::orm::DataStore;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\State\\KernelTestState";
 
 #[derive(Default)]
+/// `KernelTestState`: the count of nested kernels
 pub struct KernelTestState {
     /// the kernels: the initial one and the nested ones ($kernels)
     kernels: usize,

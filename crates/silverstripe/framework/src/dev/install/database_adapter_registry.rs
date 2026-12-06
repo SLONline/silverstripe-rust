@@ -10,6 +10,7 @@ use ::config::value::{ConfigValue, Key, PhpArray};
 use super::database_configuration_helper::DatabaseConfigurationHelper;
 use super::my_sql_database_configuration_helper::MySQLDatabaseConfigurationHelper;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\Install\\DatabaseAdapterRegistry";
 
 /// private static $adapters = []
@@ -32,6 +33,7 @@ fn empty(config: &PhpArray, key: &str) -> bool {
     config.get_str(key).is_none_or(|v| v.is_empty())
 }
 
+/// `DatabaseAdapterRegistry`: the static API
 pub struct DatabaseAdapterRegistry;
 
 impl DatabaseAdapterRegistry {

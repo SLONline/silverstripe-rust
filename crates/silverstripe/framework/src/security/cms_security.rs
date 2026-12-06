@@ -32,8 +32,11 @@ use crate::view::globals::SiteGlobals;
 use crate::view::render::{Globals, Renderer};
 use crate::view::value::{Value, ViewData};
 
+/// PHP class name `SilverStripe\Security\CMSSecurity`.
 pub const CMS_SECURITY: &str = "SilverStripe\\Security\\CMSSecurity";
+/// PHP class name `SilverStripe\Security\MemberAuthenticator\CMSMemberAuthenticator`.
 pub const CMS_MEMBER_AUTHENTICATOR: &str = "SilverStripe\\Security\\MemberAuthenticator\\CMSMemberAuthenticator";
+/// PHP class name `SilverStripe\Security\MemberAuthenticator\CMSMemberLoginForm`.
 pub const CMS_MEMBER_LOGIN_FORM: &str = "SilverStripe\\Security\\MemberAuthenticator\\CMSMemberLoginForm";
 const FORM_CLASSES: &[&str] = &[CMS_MEMBER_LOGIN_FORM, MEMBER_LOGIN_FORM, LOGIN_FORM, FORM];
 /// CMSSecurity.allowed_actions merged with Security.allowed_actions

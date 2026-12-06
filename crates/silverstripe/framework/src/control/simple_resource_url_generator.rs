@@ -9,6 +9,7 @@ use crate::core::config::config::Config;
 use crate::core::path::Path;
 use crate::manifest::module_resource::ModuleResource;
 
+/// PHP class name of `SimpleResourceURLGenerator` (config lookups).
 pub const CLASS: &str = "SilverStripe\\Control\\SimpleResourceURLGenerator";
 
 /// RESOURCES_DIR
@@ -20,7 +21,9 @@ const VENDOR_DIR: &str = "vendor";
 /// `string|ModuleResource $relativePath` of urlForResource()
 #[derive(Clone, Debug)]
 pub enum Resource {
+    /// A path relative to the project root.
     Path(String),
+    /// A module resource.
     Module(ModuleResource),
 }
 
@@ -29,6 +32,7 @@ fn hex(b: &[u8]) -> String {
 }
 
 #[derive(Default)]
+/// `SilverStripe\Control\SimpleResourceURLGenerator`: the URL of a file or module resource.
 pub struct SimpleResourceURLGenerator {
     nonce_style: Option<String>,
     /// Director::baseFolder() of this generator (the Engine's project root)

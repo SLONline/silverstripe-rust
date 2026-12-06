@@ -18,19 +18,25 @@ use super::http_response_exception::HTTPResponseException;
 use super::request_handler::{self, ActionError, HandlerResult, RequestHandler};
 use crate::core::class_info::ClassInfo;
 
+/// PHP class name of `Controller`.
 pub const CLASS: &str = "SilverStripe\\Control\\Controller";
 
 /// The properties of a Controller
 #[derive(Clone, Debug)]
 pub struct ControllerState {
+    /// `$urlParams`: the URL parameters of the matched rule.
     pub url_params: Params,
+    /// `$requestParams`: the request's GET/POST vars.
     pub request_params: PhpValue,
+    /// `$action`: the action being handled.
     pub action: Option<String>,
     /// `$templates`: action => template names
     pub templates: Vec<(String, Vec<String>)>,
     /// `$template` (ModelData)
     pub template: Option<Vec<String>>,
+    /// `$response`: the response being built.
     pub response: HTTPResponse,
+    /// `$baseInitCalled`: whether `Controller::init()` ran (parent::init() was called).
     pub base_init_called: bool,
 }
 
@@ -52,7 +58,9 @@ impl Default for ControllerState {
 /// An entry of `Controller::$controller_stack`
 #[derive(Clone, Debug)]
 pub struct CurrentController {
+    /// The controller's class name.
     pub class: String,
+    /// The request the controller handles.
     pub request: HTTPRequest,
 }
 
@@ -70,9 +78,12 @@ fn classes_up_to(class: &str, stop: &str) -> Vec<String> {
     ClassInfo::ancestry(class).into_iter().rev().map(|(_, c)| c).take_while(|c| c != stop).collect()
 }
 
+/// The behaviour of `SilverStripe\Control\Controller`, implemented by each controller on top of `RequestHandler`.
 pub trait ControllerTrait: RequestHandler {
+    /// The controller properties of this object.
     fn controller(&self) -> &ControllerState;
 
+    /// Mutable access to the controller properties.
     fn controller_mut(&mut self) -> &mut ControllerState;
 
     /// init(): a subclass calls parent::init()
@@ -171,6 +182,7 @@ pub trait ControllerTrait: RequestHandler {
         &self.controller().response
     }
 
+    /// `getResponse()`, mutably.
     fn get_response_mut(&mut self) -> &mut HTTPResponse {
         &mut self.controller_mut().response
     }
@@ -405,6 +417,7 @@ macro_rules! controller_overrides {
     };
 }
 
+/// `SilverStripe\Control\Controller` (static API: the controller stack and URL helpers).
 pub struct Controller;
 
 impl Controller {

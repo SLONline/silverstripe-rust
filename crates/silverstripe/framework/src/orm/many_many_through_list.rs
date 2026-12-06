@@ -27,10 +27,13 @@ pub fn is_latest_versions(owner: &DataObject) -> bool {
 
 /// The item of add(): a record of the data class or an ID
 pub enum ThroughItem<'a> {
+    /// the ID of a related record
     Id(i64),
+    /// a related record
     Record(&'a mut DataObject),
 }
 
+/// `ManyManyThroughList`: the related records of a many_many relation through a join class.
 #[derive(Clone)]
 pub struct ManyManyThroughList {
     /// the related class (`to`)

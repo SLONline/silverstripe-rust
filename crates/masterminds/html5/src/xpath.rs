@@ -69,9 +69,13 @@ fn attrs(dom: &Dom, e: NodeId) -> &[(String, String)] {
 /// comment node
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum XNode {
+    /// The document node.
     Root,
+    /// An element.
     Elem(NodeId),
+    /// An attribute: the element and the index of the attribute.
     Attr(NodeId, usize),
+    /// A text, CDATA, comment or processing instruction node.
     Text(NodeId),
 }
 
@@ -88,9 +92,13 @@ impl XNode {
 /// The value of an expression
 #[derive(Clone, Debug)]
 pub enum Value {
+    /// A node-set.
     Nodes(Vec<XNode>),
+    /// A string.
     Str(String),
+    /// A number.
     Num(f64),
+    /// A boolean.
     Bool(bool),
 }
 
@@ -534,6 +542,7 @@ fn parent(dom: &Dom, n: XNode) -> Option<XNode> {
     }
 }
 
+/// The string-value of a node.
 pub fn string_value(dom: &Dom, n: XNode) -> String {
     match n {
         XNode::Attr(e, i) => attrs(dom, e).get(i).map(|(_, v)| v.clone()).unwrap_or_default(),
@@ -550,6 +559,7 @@ pub fn string_value(dom: &Dom, n: XNode) -> String {
     }
 }
 
+/// The name of a node (name()).
 pub fn name_of(dom: &Dom, n: XNode) -> String {
     match n {
         XNode::Elem(e) => dom.tag_name(e).unwrap_or("").to_string(),

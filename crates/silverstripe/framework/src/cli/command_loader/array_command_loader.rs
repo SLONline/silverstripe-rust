@@ -3,6 +3,7 @@
 
 use super::{CommandLoaderInterface, LoadedCommand};
 
+/// `ArrayCommandLoader`: combines several command loaders; the first that has a command wins.
 pub struct ArrayCommandLoader {
     /// private array $loaders
     loaders: Vec<Box<dyn CommandLoaderInterface>>,

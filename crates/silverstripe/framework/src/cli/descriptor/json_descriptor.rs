@@ -82,6 +82,7 @@ impl Json {
     }
 }
 
+/// Symfony `JsonDescriptor`: `--format=json`.
 pub struct JsonDescriptor;
 
 impl JsonDescriptor {
@@ -114,6 +115,7 @@ impl JsonDescriptor {
         Self::write_data(out, &Json::Map(data));
     }
 
+    /// `describeCommand()`: writes the command as JSON.
     pub fn describe_command(out: &ConsoleOutput, c: &ConsoleCommand, short: bool) {
         Self::write_data(out, &Self::get_command_data(c, short));
     }

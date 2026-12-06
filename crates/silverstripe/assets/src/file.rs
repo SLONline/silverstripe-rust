@@ -1,4 +1,4 @@
-//! SilverStripe\Assets\File – the ORM class (table `File`, Versioned, Hierarchy, InheritedPermissions,
+//! `SilverStripe\Assets\File` – the ORM class (table `File`, Versioned, Hierarchy, InheritedPermissions,
 //! AssetControlExtension). Reading files for the frontend goes through the `File` read model in lib.rs.
 //! Write hooks: onBeforeWrite (owner, name from the title, FileNameFilter, unique name in the folder,
 //! title, updateFilesystem), validate() (allowed extension), onAfterDelete (updateDependantObjects).
@@ -20,8 +20,10 @@ use crate::file_name_filter;
 use crate::storage::default_asset_name_generator::DefaultAssetNameGenerator;
 use crate::store::AssetStore;
 
+/// The PHP class name of File.
 pub const CLASS: &str = "SilverStripe\\Assets\\File";
 
+/// The DataObject config of the class (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -101,6 +103,7 @@ pub const ALLOWED_EXTENSIONS: &[&str] = &[
     "txt", "wav", "webm", "webp", "wma", "wmv", "xls", "xlsx", "xltx", "zip", "zipx",
 ];
 
+/// Whether `class` is Folder or a subclass of it.
 pub fn is_folder(class: &str) -> bool {
     DataObjectSchema::ancestry(class).iter().any(|c| c == crate::folder::CLASS)
 }
@@ -288,8 +291,10 @@ fn update_dependant_objects(ds: &DataStore, obj: &DataObject) -> Result<(), OrmE
     Ok(())
 }
 
+/// The File ORM hooks.
 pub struct File;
 
+/// The ORM hooks (`DataObjectHooks`) of the class.
 pub static HOOKS: File = File;
 
 impl DataObjectHooks for File {

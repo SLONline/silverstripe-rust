@@ -7,14 +7,19 @@ use framework::control::join_links;
 use framework::orm::Stage;
 use framework::view::Engine;
 
+/// The PHP class name of the navigator item.
 pub const CLASS: &str = "SilverStripe\\VersionedAdmin\\Navigator\\SilverStripeNavigatorItem_LiveLink";
 
+/// `SilverStripeNavigatorItem_LiveLink`.
 pub struct SilverStripeNavigatorItemLiveLink {
+    /// The record the navigator is shown for.
     pub record: Rc<dyn NavigatorRecord>,
+    /// The reading state of the request (stage, archive date, CMS or front end).
     pub ctx: Rc<NavigatorContext>,
 }
 
 impl SilverStripeNavigatorItemLiveLink {
+    /// The navigator item for `record`.
     pub fn create(record: Rc<dyn NavigatorRecord>, ctx: Rc<NavigatorContext>) -> Box<dyn SilverStripeNavigatorItem> {
         Box::new(SilverStripeNavigatorItemLiveLink { record, ctx })
     }

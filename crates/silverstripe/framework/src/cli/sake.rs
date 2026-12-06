@@ -32,10 +32,15 @@ pub const MAX_TASKS_TO_DISPLAY: usize = 20;
 
 /// What running a console command does
 pub enum Kind {
+    /// A wrapped `PolyCommand` (dev commands and build tasks).
     Poly(PolyCommandCliWrapper),
+    /// The `list` command.
     List,
+    /// The `help` command.
     Help,
+    /// The `tasks` command (`TasksCommand`).
     Tasks,
+    /// The `flush` command.
     Flush,
     /// NavigateCommand
     Navigate,
@@ -43,11 +48,15 @@ pub enum Kind {
     Unported,
 }
 
+/// A command registered in the application, with what running it does.
 pub struct Entry {
+    /// The command as the console sees it.
     pub cmd: ConsoleCommand,
+    /// What running it does.
     pub kind: Kind,
 }
 
+/// `SilverStripe\Cli\Sake`: the console application.
 pub struct Sake;
 
 /// NavigateCommand::configure() help
@@ -182,6 +191,7 @@ impl Sake {
         }
     }
 
+    /// `Sake::getLongVersion()`: `Silverstripe Sake <info>{version}</info>`.
     pub fn get_long_version(ds: &DataStore) -> String {
         let version = VersionProvider { base_path: &ds.base_path }.get_version();
         format!("Silverstripe Sake <info>{version}</info>")

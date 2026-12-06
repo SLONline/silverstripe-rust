@@ -12,6 +12,7 @@ use crate::middleware::middleware_aware::MiddlewareAware;
 use crate::transformer::transformer_interface::TransformerInterface;
 use crate::value::{ConfigValue, Key, PhpArray};
 
+/// `MemoryConfigCollection`: the config by lower-cased class name, with metadata, history and middlewares.
 #[derive(Default)]
 pub struct MemoryConfigCollection {
     /// lower-cased class => config, in insertion order

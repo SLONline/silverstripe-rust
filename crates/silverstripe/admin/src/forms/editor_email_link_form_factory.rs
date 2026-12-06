@@ -13,8 +13,10 @@ use framework::view::Engine;
 use super::link_form_factory::{insert_link_text, require_link_text_validator, LinkContext, LinkFormFactory};
 use crate::left_and_main::LeftAndMain;
 
+/// The PHP class name of EditorEmailLinkFormFactory.
 pub const CLASS: &str = "SilverStripe\\Admin\\Forms\\EditorEmailLinkFormFactory";
 
+/// `SilverStripe\Admin\Forms\EditorEmailLinkFormFactory`: the form of the TinyMCE "Link to an email address" dialog.
 pub struct EditorEmailLinkFormFactory;
 
 impl LinkFormFactory for EditorEmailLinkFormFactory {

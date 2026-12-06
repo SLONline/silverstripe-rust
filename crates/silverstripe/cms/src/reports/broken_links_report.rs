@@ -1,4 +1,4 @@
-//! BrokenLinksReport (cms/code/Reports/BrokenLinksReport.php)
+//! `SilverStripe\CMS\Reports\BrokenLinksReport` (cms/code/Reports/BrokenLinksReport.php)
 
 use std::rc::Rc;
 
@@ -20,11 +20,13 @@ use ::reports::report::{count, no_description, ReportClass, ReportColumn};
 use super::{PageRecord, REDIRECTOR_PAGE, VIRTUAL_PAGE};
 use crate::controllers::cms_main_tree;
 
+/// The PHP class name of BrokenLinksReport.
 pub const CLASS_NAME: &str = "SilverStripe\\CMS\\Reports\\BrokenLinksReport";
 
 /// sourceRecords() returns an ArrayList: every column sorts
 const SORTABLE: &[&str] = &["Title", "LastEdited", "BrokenReason", "AbsoluteLink"];
 
+/// The report class definition.
 pub static CLASS: ReportClass = ReportClass {
     class: CLASS_NAME,
     title,

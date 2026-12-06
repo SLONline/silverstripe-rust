@@ -4,6 +4,7 @@
 use super::password_encryptor::PasswordEncryptor;
 use super::random_generator::RandomGenerator;
 
+/// `PasswordEncryptor_Blowfish`: bcrypt password hashing.
 pub struct PasswordEncryptorBlowfish;
 
 /// PasswordEncryptor_Blowfish::$cost

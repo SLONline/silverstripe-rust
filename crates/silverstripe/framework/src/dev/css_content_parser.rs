@@ -12,15 +12,19 @@ use html5::dom::{Dom, NodeData, NodeId, DOCUMENT};
 use html5::xpath::XNode;
 use regex::Regex;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\CSSContentParser";
 
 /// A SimpleXMLElement of an xpath() result: an element, or an attribute (element, name)
 #[derive(Clone, Debug, PartialEq)]
 pub enum XmlNode {
+    /// an element node
     Element(NodeId),
+    /// an attribute: its element and its name
     Attribute(NodeId, String),
 }
 
+/// `CSSContentParser`: the parsed document of a page
 pub struct CSSContentParser {
     dom: Dom,
 }
@@ -230,6 +234,7 @@ fn is_name_char(c: char) -> bool {
     c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | ':')
 }
 
+/// Parses a well-formed XML document (as simplexml_load_string() would); None when it is not well-formed
 pub fn parse_xml(xml: &str) -> Option<Dom> {
     let mut dom = Dom::new();
     let mut stack: Vec<NodeId> = vec![DOCUMENT];

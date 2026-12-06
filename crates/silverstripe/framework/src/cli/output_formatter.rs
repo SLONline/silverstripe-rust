@@ -7,7 +7,9 @@ use regex::Regex;
 
 static TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)<(([a-z](?:[^\\<>]*))|/([a-z](?:[^\\<>]*))?)>").unwrap());
 
+/// Symfony `OutputFormatter`: converts style tags to ANSI codes.
 pub struct OutputFormatter {
+    /// Whether to emit ANSI codes (otherwise style tags are stripped).
     pub decorated: bool,
 }
 
@@ -42,6 +44,7 @@ fn handles_href_gracefully() -> bool {
 }
 
 impl OutputFormatter {
+    /// `new OutputFormatter($decorated)`
     pub fn new(decorated: bool) -> Self {
         OutputFormatter { decorated }
     }

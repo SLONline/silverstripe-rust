@@ -12,6 +12,7 @@ use crate::orm::connect::my_sql_schema_manager::MySQLSchemaManager;
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name of `DatabaseSessionHandler`.
 pub const CLASS: &str = "SilverStripe\\Control\\SessionHandler\\DatabaseSessionHandler";
 
 type Connector = Box<dyn Fn() -> Option<PooledConn> + Send + Sync>;
@@ -19,6 +20,7 @@ type Connector = Box<dyn Fn() -> Option<PooledConn> + Send + Sync>;
 /// DB::get_conn() of the server: how a handler gets its connection
 static CONNECTOR: OnceLock<Connector> = OnceLock::new();
 
+/// `SilverStripe\Control\SessionHandler\DatabaseSessionHandler`: sessions stored in a database table (`table_name`, default `_sessions`).
 pub struct DatabaseSessionHandler {
     /// DB::get_conn() (None: DB::is_active() is false)
     db: Option<DataStore>,

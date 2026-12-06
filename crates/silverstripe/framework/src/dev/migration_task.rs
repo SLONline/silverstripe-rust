@@ -7,8 +7,10 @@ use crate::dev::command::dev_command::SUCCESS;
 use crate::orm::DataStore;
 use crate::poly_execution::poly_output::PolyOutput;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\MigrationTask";
 
+/// `MigrationTask`: a BuildTask with an up() and a down() migration
 pub trait MigrationTask: BuildTask {
     /// up()
     fn up(&self, ds: &DataStore);

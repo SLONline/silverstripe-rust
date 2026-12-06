@@ -6,6 +6,7 @@ use framework::forms::grid_field::grid_field::GridField;
 use crate::grid_field_archive_action::CLASS as ARCHIVE_ACTION;
 use crate::grid_field_restore_action::CLASS as RESTORE_ACTION;
 
+/// `VersionedGridFieldRemoveComponentsExtension` (Extension of GridField).
 pub struct VersionedGridFieldRemoveComponentsExtension;
 
 impl VersionedGridFieldRemoveComponentsExtension {

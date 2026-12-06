@@ -8,8 +8,10 @@ use framework::php_serialize::PhpValue;
 
 use super::asset_form_factory::{build_file_status_icon, AssetFormFactory, AssetRecord, Context};
 
+/// The PHP class name of FolderFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\FolderFormFactory";
 
+/// `FolderFormFactory`.
 #[derive(Default)]
 pub struct FolderFormFactory;
 

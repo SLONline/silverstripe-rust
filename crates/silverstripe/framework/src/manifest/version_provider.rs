@@ -7,6 +7,7 @@ use std::sync::{Mutex, OnceLock};
 
 use crate::core::config::config::Config;
 
+/// PHP class name `SilverStripe\Core\Manifest\VersionProvider`, the config key of this class.
 pub const CLASS: &str = "SilverStripe\\Core\\Manifest\\VersionProvider";
 
 /// the `VersionProvider.modules` default when the config has none
@@ -15,7 +16,9 @@ pub const MODULES: &[(&str, &str)] = &[("silverstripe/framework", "Framework")];
 /// CacheInterface.VersionProvider
 static CACHE: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 
+/// `VersionProvider`: the versions of the installed modules for a project.
 pub struct VersionProvider<'a> {
+    /// The project base path (where `vendor/composer/installed.json` lives).
     pub base_path: &'a Path,
 }
 

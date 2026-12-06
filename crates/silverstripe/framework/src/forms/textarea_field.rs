@@ -6,14 +6,20 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\TextareaField`.
 pub const TEXTAREA_FIELD: &str = "SilverStripe\\Forms\\TextareaField";
 const ANCESTRY: &[&str] = &[TEXTAREA_FIELD, form_field::FORM_FIELD];
 
+/// `TextareaField`: multi-line text.
 #[derive(Clone)]
 pub struct TextareaField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
+    /// `$rows`: visible number of text lines (default 5).
     pub rows: i64,
+    /// `$cols`: visible number of text columns (default 20).
     pub cols: i64,
+    /// `$maxLength`: the `maxlength` attribute (None: none).
     pub max_length: Option<i64>,
 }
 
@@ -27,6 +33,7 @@ impl TextareaField {
         f
     }
 
+    /// The TextareaField part of a subclass (PHP `parent::__construct($name, $title)`).
     pub fn parent(name: &str, title: Option<PhpValue>) -> TextareaField {
         let mut form_field = FormField::new(name, title);
         form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_TEXT.into());

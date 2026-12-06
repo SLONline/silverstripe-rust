@@ -23,6 +23,7 @@ fn url_path(uri: &str) -> Option<String> {
     (!rest.is_empty()).then(|| rest.to_string())
 }
 
+/// `UriResolver`.
 pub struct UriResolver;
 
 impl UriResolver {

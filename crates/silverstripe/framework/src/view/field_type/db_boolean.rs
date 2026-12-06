@@ -5,6 +5,7 @@ use crate::view::dbfield::field_method;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// `DBBoolean` as a template value (the wrapped bool).
 #[derive(Clone, Copy, Debug)]
 pub struct DBBoolean(pub bool);
 
@@ -14,6 +15,7 @@ impl DBBoolean {
         DBBoolean(!matches!(value.to_ascii_lowercase().as_str(), "false" | "f" | "0" | ""))
     }
 
+    /// The template value (`Value::Bool`).
     pub fn value(self) -> Value {
         Value::Bool(self.0)
     }
@@ -32,6 +34,7 @@ impl DBBoolean {
         if self.0 { "true" } else { "false" }
     }
 
+    /// Template method call by lowercase name (`Nice`, `NiceAsBoolean`, `exists`, `JSON`, then the generic DBField methods).
     pub fn call(&self, name: &str, r: &Renderer) -> Option<Value> {
         match name {
             "nice" => Some(Value::text(self.nice(r))),

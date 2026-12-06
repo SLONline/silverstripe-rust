@@ -9,14 +9,18 @@ use crate::view::i18n::locale_data;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `DBTime` as a template value.
 #[derive(Clone, Debug)]
 pub struct DBTime {
+    /// the time (None for null or an unparsable value)
     pub value: Option<NaiveTime>,
 }
 
 impl DBTime {
+    /// `DBTime::ISO_TIME`: the ICU pattern of the ISO time format.
     pub const ISO_TIME: &'static str = "HH:mm:ss";
 
+    /// A DBTime of `value`.
     pub fn new(value: Option<NaiveTime>) -> Self {
         DBTime { value }
     }
@@ -29,6 +33,7 @@ impl DBTime {
         DBTime::new(value)
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

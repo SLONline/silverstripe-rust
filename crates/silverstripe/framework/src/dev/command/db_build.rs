@@ -18,6 +18,7 @@ const CLASSNAME_VALUE_REMAPPING: &[(&str, &str)] = &[];
 /// DbBuild.show_record_counts
 const SHOW_RECORD_COUNTS: bool = true;
 
+/// `DbBuild`: the `db:build` / `dev/build` command
 pub struct DbBuild {
     /// the database did not exist and was created before the build (DB::is_active() was false)
     pub created_database: Option<String>,

@@ -5,9 +5,11 @@ use super::test_state::TestState;
 use crate::dev::sapphire_test::{SapphireTest, TestClass};
 use crate::orm::DataStore;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\State\\LoggerState";
 
 #[derive(Default)]
+/// `LoggerState`
 pub struct LoggerState;
 
 impl TestState for LoggerState {

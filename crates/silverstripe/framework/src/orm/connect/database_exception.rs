@@ -11,8 +11,11 @@ use regex::Regex;
 use crate::php_serialize::PhpValue;
 use crate::view::parsers::sql_formatter::SQLFormatter;
 
+/// DatabaseException::class
 pub const DATABASE_EXCEPTION: &str = "SilverStripe\\ORM\\Connect\\DatabaseException";
+/// DuplicateEntryException::class (a duplicate entry for a unique key)
 pub const DUPLICATE_ENTRY_EXCEPTION: &str = "SilverStripe\\ORM\\Connect\\DuplicateEntryException";
+/// GeneratedColumnValueException::class (a value written to a generated column)
 pub const GENERATED_COLUMN_VALUE_EXCEPTION: &str = "SilverStripe\\ORM\\Connect\\GeneratedColumnValueException";
 /// NullDatabaseException extends LogicException: NullDatabase can't run queries
 pub const NULL_DATABASE_EXCEPTION: &str = "SilverStripe\\ORM\\Connect\\NullDatabaseException";
@@ -21,10 +24,12 @@ static DUPLICATE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Duplicate entr
 static GENERATED: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"The value specified for generated column '(?P<col>[^']+)' in table '(?P<table>[^']+)' is not allowed").unwrap());
 
+/// A database exception as a value: its class, message and (for a failed query) the SQL and parameters.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DatabaseException {
     /// DatabaseException, DuplicateEntryException or GeneratedColumnValueException
     pub class: &'static str,
+    /// getMessage()
     pub message: String,
     /// getSQL()
     pub sql: Option<String>,
@@ -91,6 +96,7 @@ impl DatabaseException {
         }
     }
 
+    /// The error string the DataStore returns: `"<exception class>: <message>"` (read back by `parse()`).
     pub fn to_error_string(&self) -> String {
         format!("{}: {}", self.class, self.message)
     }

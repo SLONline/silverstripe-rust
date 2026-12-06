@@ -29,6 +29,7 @@ impl Extension {
     /// private static $allowed_actions = []
     pub const ALLOWED_ACTIONS: &'static [&'static str] = &[];
 
+    /// A new extension with no owner.
     pub fn new() -> Extension {
         Extension::default()
     }

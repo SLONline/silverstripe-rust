@@ -12,13 +12,16 @@ use super::Stage;
 /// the reading mode `Archive.<date>.<stage>`
 #[derive(Clone, Debug, PartialEq)]
 pub struct ArchiveMode {
+    /// the archive date (compared with `LastEdited`)
     pub date: String,
+    /// the stage whose versions are read (`WasDraft` / `WasPublished`)
     pub stage: Stage,
 }
 
 /// the versioned tables of the database: table => (base table, columns of the draft table)
 #[derive(Default)]
 pub struct VersionedTables {
+    /// table => (base table, columns of the draft table)
     pub tables: HashMap<String, (String, Vec<String>)>,
 }
 

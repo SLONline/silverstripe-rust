@@ -1,6 +1,7 @@
 //! `Egulias\EmailValidator\Result\Reason\Reason` (and DetailedReason): the code and description of a
 //! reason. The PHP subclasses are the constructor functions of the sibling modules.
 
+/// A reason an email is invalid.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Reason {
     code: i32,
@@ -8,6 +9,7 @@ pub struct Reason {
 }
 
 impl Reason {
+    /// A reason with its code and description (the PHP subclasses pass their own).
     pub fn new(code: i32, description: String) -> Reason {
         Reason { code, description }
     }

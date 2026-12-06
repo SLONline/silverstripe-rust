@@ -5,11 +5,13 @@
 use crate::orm::data_object::Extension;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Security\InheritedPermissionsExtension`.
 pub const CLASS: &str = "SilverStripe\\Security\\InheritedPermissionsExtension";
 
 /// InheritedPermissions::INHERIT
 pub const INHERIT: &str = "Inherit";
 
+/// `InheritedPermissionsExtension`: adds the inherited-permission fields and relations.
 pub struct InheritedPermissionsExtension;
 
 impl Extension for InheritedPermissionsExtension {

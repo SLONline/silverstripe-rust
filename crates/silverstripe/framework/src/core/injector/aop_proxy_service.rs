@@ -9,6 +9,7 @@ use super::before_call_aspect::BeforeCallAspect;
 use crate::core::custom_methods::MethodObject;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\Core\Injector\AopProxyService`: wraps a service with before/after call aspects.
 #[derive(Default)]
 pub struct AopProxyService {
     /// public $beforeCall: method => handlers
@@ -20,6 +21,7 @@ pub struct AopProxyService {
 }
 
 impl AopProxyService {
+    /// A proxy with no proxied object and no aspects.
     pub fn new() -> AopProxyService {
         AopProxyService::default()
     }

@@ -8,8 +8,10 @@ use crate::view::render::Renderer;
 
 use super::grid_field::{create_tag, GridField, GridFieldComponent};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridState_Component`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridState_Component";
 
+/// `GridState_Component`: renders the GridState hidden field.
 pub struct GridStateComponent;
 
 impl GridFieldComponent for GridStateComponent {

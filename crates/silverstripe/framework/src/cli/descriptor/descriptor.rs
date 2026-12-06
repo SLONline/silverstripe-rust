@@ -16,12 +16,17 @@ pub struct DescribedApplication<'a> {
 /// InputOption::getDefault() / InputArgument::getDefault() as a PHP value
 #[derive(Clone, Debug, PartialEq)]
 pub enum DefaultValue {
+    /// PHP `null`.
     Null,
+    /// A PHP bool.
     Bool(bool),
+    /// A PHP string.
     Str(String),
+    /// A PHP list of strings.
     Array(Vec<String>),
 }
 
+/// Symfony `Descriptor`: helpers shared by the format descriptors.
 pub struct Descriptor;
 
 impl Descriptor {

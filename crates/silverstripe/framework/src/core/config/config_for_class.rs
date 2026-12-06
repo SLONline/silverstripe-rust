@@ -5,6 +5,7 @@ use ::config::value::{ConfigValue, PhpArray};
 
 use super::config::Config;
 
+/// `SilverStripe\Core\Config\Config_ForClass`: the config of one class (`Config::forClass()`, `config()`).
 #[derive(Clone, Debug)]
 pub struct ConfigForClass {
     class: String,

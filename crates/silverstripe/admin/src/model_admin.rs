@@ -1,4 +1,4 @@
-//! ModelAdmin (admin/code/ModelAdmin.php) – generic GridField admin for managed models.
+//! `SilverStripe\Admin\ModelAdmin` (admin/code/ModelAdmin.php) – generic GridField admin for managed models.
 
 use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -50,6 +50,7 @@ use crate::admin_controller::{AdminClass, ManagedModel};
 use crate::admin_root_controller::{error_response, exception_response, SUB_URLS_ERROR, html_response, json_response, plain_error, render_main};
 use crate::left_and_main::{LeftAndMain, LEFT_AND_MAIN};
 
+/// The PHP class name of ModelAdmin.
 pub const MODEL_ADMIN: &str = "SilverStripe\\Admin\\ModelAdmin";
 
 /// ModelAdmin.page_length
@@ -57,6 +58,7 @@ pub fn page_length() -> i64 {
     framework::core::config::config::Config::for_class("SilverStripe\\Admin\\ModelAdmin").get_int("page_length").unwrap_or(0)
 }
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: MODEL_ADMIN,
     parent: LEFT_AND_MAIN,

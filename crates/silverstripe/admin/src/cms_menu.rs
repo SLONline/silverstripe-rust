@@ -1,4 +1,4 @@
-//! CMSMenu (admin/code/CMSMenu.php) – the main CMS menu built from the registered controllers.
+//! `SilverStripe\Admin\CMSMenu` (admin/code/CMSMenu.php) – the main CMS menu built from the registered controllers.
 
 use std::sync::RwLock;
 
@@ -19,10 +19,13 @@ pub enum Sort {
     UrlPriority,
 }
 
+/// A pending change to the menu (`CMSMenu::$menu_item_changes`).
 pub enum Change {
+    /// add_menu_item() / add_menu_item_obj(): code and item.
     Add(String, CMSMenuItem),
     /// add_controller(): the item is built when the menu is (its title needs the request's locale)
     AddController(&'static AdminClass),
+    /// remove_menu_item(): the item code.
     Remove(String),
 }
 
@@ -30,6 +33,7 @@ pub enum Change {
 static MENU_ITEM_CHANGES: RwLock<Vec<Change>> = RwLock::new(Vec::new());
 static MENU_IS_CLEARED: RwLock<bool> = RwLock::new(false);
 
+/// `SilverStripe\Admin\CMSMenu`: the CMS main menu.
 pub struct CMSMenu;
 
 impl CMSMenu {

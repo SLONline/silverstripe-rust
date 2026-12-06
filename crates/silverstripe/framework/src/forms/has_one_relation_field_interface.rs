@@ -4,6 +4,7 @@
 
 use super::form_field::FormFieldTrait;
 
+/// PHP class name `SilverStripe\Forms\HasOneRelationFieldInterface`.
 pub const HAS_ONE_RELATION_FIELD_INTERFACE: &str = "SilverStripe\\Forms\\HasOneRelationFieldInterface";
 
 /// The classes that implement the interface

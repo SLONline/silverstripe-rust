@@ -9,7 +9,9 @@ use super::choice_form_field::ChoiceFormField;
 /// `string|array|null` value of a field
 #[derive(Clone, Debug, PartialEq)]
 pub enum FieldValue {
+    /// `null`.
     Null,
+    /// A string.
     Str(String),
     /// an array: key => value, in order
     List(Vec<(String, String)>),
@@ -18,9 +20,13 @@ pub enum FieldValue {
 /// A value given to setValue()
 #[derive(Clone, Debug, PartialEq)]
 pub enum SetValue {
+    /// `null`.
     Null,
+    /// A bool (ticks or unticks a checkbox).
     Bool(bool),
+    /// A string.
     Str(String),
+    /// An array: key => value, in order.
     List(Vec<(String, String)>),
 }
 
@@ -43,11 +49,16 @@ pub enum Kind {
     File,
 }
 
+/// A field of a form.
 #[derive(Clone, Debug)]
 pub struct FormField {
+    /// The node of the field.
     pub node: NodeId,
+    /// The name of the field (`[]` removed from a multiple select).
     pub name: String,
+    /// The value of the field.
     pub value: FieldValue,
+    /// What the subclass of the field adds.
     pub kind: Kind,
 }
 

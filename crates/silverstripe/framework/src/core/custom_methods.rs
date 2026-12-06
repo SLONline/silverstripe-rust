@@ -24,9 +24,19 @@ pub enum ExtraMethod {
     /// `['callback' => $callback]`
     Callback(MethodCallback),
     /// `['property' => $property, 'index' => $index]`
-    Property { property: String, index: Option<String> },
+    Property {
+        /// The property holding the object (or array of objects).
+        property: String,
+        /// The array index of the object in the property, if any.
+        index: Option<String>,
+    },
     /// `['wrap' => $wrap, 'method' => $method]`
-    Wrap { wrap: String, method: String },
+    Wrap {
+        /// The method called, with the added method's name prepended to the arguments.
+        wrap: String,
+        /// The added method's name.
+        method: String,
+    },
     /// `['function' => $function]`
     Function(MethodCallback),
 }
@@ -34,7 +44,9 @@ pub enum ExtraMethod {
 /// The object in a property that methods are taken from
 #[derive(Clone)]
 pub enum PropertyObject {
+    /// An extension instance.
     Extension(Arc<dyn ExtensionInstance>),
+    /// Any other object with custom methods.
     Object(Arc<dyn MethodObject>),
 }
 
@@ -98,6 +110,7 @@ pub struct CustomMethods {
 }
 
 impl CustomMethods {
+    /// An empty state (no extra method registers).
     pub fn new() -> CustomMethods {
         CustomMethods::default()
     }

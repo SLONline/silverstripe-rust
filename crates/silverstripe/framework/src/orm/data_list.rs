@@ -11,6 +11,8 @@ use crate::orm::queries::sql_select::SQLSelect;
 use crate::orm::{DataStore, Stage};
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\ORM\DataList`: a lazy query for records of one class over its DataQuery; it runs
+/// only when its items, count or columns are read
 #[derive(Clone, Debug)]
 pub struct DataList {
     /// protected DataQuery $dataQuery
@@ -318,12 +320,14 @@ impl DataList {
         self.try_alter_data_query(|q| q.sub_group_with(connective, clause, build).map(|_| ()))
     }
 
-    /// DataQuery::disjunctiveGroup($clause)
+    /// DataQuery::disjunctiveGroup(): a group of predicates joined by OR, added as one
+    /// `WHERE` (or `HAVING` when `clause` is "HAVING") condition
     pub fn disjunctive_group(self, clause: &str, build: impl FnOnce(DataQuerySubGroup) -> Result<DataQuerySubGroup, String>) -> Result<DataList, String> {
         self.sub_group_with("OR", clause, build)
     }
 
-    /// DataQuery::conjunctiveGroup($clause)
+    /// DataQuery::conjunctiveGroup(): a group of predicates joined by AND, added as one
+    /// `WHERE` (or `HAVING` when `clause` is "HAVING") condition
     pub fn conjunctive_group(self, clause: &str, build: impl FnOnce(DataQuerySubGroup) -> Result<DataQuerySubGroup, String>) -> Result<DataList, String> {
         self.sub_group_with("AND", clause, build)
     }
@@ -354,6 +358,7 @@ impl DataList {
         self.try_alter_data_query(|q| q.filter_or_exclude_by_query(&list.data_query, field_to_filter_by, field_from_other_list, exclude).map(|_| ()))
     }
 
+    /// DataList::dataClass()
     pub fn data_class(&self) -> &str {
         &self.data_query.class
     }
@@ -463,7 +468,7 @@ impl DataList {
         })
     }
 
-    /// DataList::sort(...$args) with a string ("Col [DIR], Rel.Col [DIR]") or null: the sort is
+    /// DataList::sort(...$args) with a string (`"Col [DIR], Rel.Col [DIR]"`) or null: the sort is
     /// wiped, every column validated (no raw SQL, linear relations only) and its relation joined
     pub fn sort_string(self, sort: Option<&str>) -> Result<DataList, String> {
         let Some(sort) = sort else { return self.sort_columns(&[]) };
@@ -727,6 +732,7 @@ impl DataList {
         Ok(self.clone().filter("ID", PhpValue::Int(id)).limit(1).to_vec(ds)?.into_iter().next())
     }
 
+    /// DataList::first(): the first record in the list order, if any
     pub fn first(&self, ds: &DataStore) -> Result<Option<DataObject>, OrmError> {
         Ok(self.clone().limit(1).to_vec(ds)?.into_iter().next())
     }

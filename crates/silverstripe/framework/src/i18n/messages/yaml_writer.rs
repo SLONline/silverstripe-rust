@@ -8,6 +8,7 @@ use super::symfony_yaml::Dumper;
 use super::writer::Writer;
 use crate::i18n::text_collection::i18n_text_collector::{ksort, parse_plurals, PLURALS};
 
+/// `YamlWriter`: writes `lang/{locale}.yml` files using the Symfony YAML `Dumper`.
 pub struct YamlWriter;
 
 impl Writer for YamlWriter {

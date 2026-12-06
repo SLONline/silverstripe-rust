@@ -7,8 +7,10 @@ use crate::view::render::Renderer;
 
 use super::grid_field::{create_tag, GridField, GridFieldComponent};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldLevelup`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldLevelup";
 
+/// `GridFieldLevelup`: the "navigate up a level" link.
 pub struct GridFieldLevelup {
     /// the record whose children are listed
     pub current_id: i64,

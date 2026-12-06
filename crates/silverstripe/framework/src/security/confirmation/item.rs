@@ -2,9 +2,11 @@
 
 use crate::php_serialize::{unserialize, PhpValue};
 
+/// PHP class name `SilverStripe\Security\Confirmation\Item`.
 pub const ITEM_CLASS: &str = "SilverStripe\\Security\\Confirmation\\Item";
 
 #[derive(Clone, Debug, PartialEq)]
+/// `Confirmation\Item`: one item to confirm (token, name, description, confirmed flag).
 pub struct Item {
     token: String,
     name: String,
@@ -18,22 +20,27 @@ impl Item {
         Item { token: token.into(), name: name.into(), description: description.into(), confirmed: false }
     }
 
+    /// `Item::getToken()`
     pub fn get_token(&self) -> &str {
         &self.token
     }
 
+    /// `Item::getName()`
     pub fn get_name(&self) -> &str {
         &self.name
     }
 
+    /// `Item::getDescription()`
     pub fn get_description(&self) -> &str {
         &self.description
     }
 
+    /// `Item::isConfirmed()`
     pub fn is_confirmed(&self) -> bool {
         self.confirmed
     }
 
+    /// `Item::confirm()`: marks the item as confirmed.
     pub fn confirm(&mut self) {
         self.confirmed = true;
     }

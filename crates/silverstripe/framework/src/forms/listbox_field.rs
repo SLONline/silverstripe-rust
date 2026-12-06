@@ -10,12 +10,16 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\ListboxField`.
 pub const LISTBOX_FIELD: &str = "SilverStripe\\Forms\\ListboxField";
 const ANCESTRY: &[&str] = &[LISTBOX_FIELD, MULTI_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `ListboxField`: `<select multiple>`.
 #[derive(Clone)]
 pub struct ListboxField {
+    /// The parent class part (`MultiSelectField`); PHP inheritance is modelled by embedding.
     pub multi_select_field: MultiSelectField,
+    /// `$size`: the height of the field in rows (the `size` attribute).
     pub size: PhpValue,
     /// ListboxField::$disabledItems (kept as given, unlike SelectField)
     pub disabled_items: PhpValue,

@@ -13,6 +13,7 @@ use crate::core::config::config::Config;
 const SAKE: &str = "SilverStripe\\Cli\\Sake";
 const NAVIGATE_COMMAND: &str = "SilverStripe\\Cli\\Command\\NavigateCommand";
 
+/// `InjectorCommandLoader`: loads the commands configured in `Sake.commands`.
 #[derive(Default)]
 pub struct InjectorCommandLoader {
     /// private $commands: name => command (the class), private $commandAliases (no Rust command
@@ -21,6 +22,7 @@ pub struct InjectorCommandLoader {
 }
 
 impl InjectorCommandLoader {
+    /// `__construct()`: commands are read from config lazily on first use.
     pub fn new() -> InjectorCommandLoader {
         InjectorCommandLoader::default()
     }
