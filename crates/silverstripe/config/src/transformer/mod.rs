@@ -1,4 +1,4 @@
-//! SilverStripe\Config\Transformer
+//! `SilverStripe\Config\Transformer`
 
 pub mod private_static_transformer;
 pub mod transformer_interface;

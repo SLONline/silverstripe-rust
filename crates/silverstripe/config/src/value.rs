@@ -3,9 +3,12 @@
 
 use std::fmt::Write;
 
+/// A PHP array key.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Key {
+    /// An integer key.
     Int(i64),
+    /// A string key (never a canonical decimal integer string).
     Str(String),
 }
 
@@ -21,6 +24,7 @@ impl Key {
         }
     }
 
+    /// The key as a string (`(string)$key`).
     pub fn as_string(&self) -> String {
         match self {
             Key::Int(i) => i.to_string(),
@@ -29,6 +33,7 @@ impl Key {
     }
 }
 
+/// An ordered PHP array: insertion order is kept and `$a[]` appends after the highest int key.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PhpArray {
     entries: Vec<(Key, ConfigValue)>,
@@ -36,30 +41,37 @@ pub struct PhpArray {
 }
 
 impl PhpArray {
+    /// An empty array.
     pub fn new() -> PhpArray {
         PhpArray::default()
     }
 
+    /// `count($a)`.
     pub fn len(&self) -> usize {
         self.entries.len()
     }
 
+    /// Whether the array has no entries.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
 
+    /// The entries in order.
     pub fn iter(&self) -> impl Iterator<Item = &(Key, ConfigValue)> {
         self.entries.iter()
     }
 
+    /// `$a[$key]` (`None` when the key is not set).
     pub fn get(&self, key: &Key) -> Option<&ConfigValue> {
         self.entries.iter().find(|(k, _)| k == key).map(|(_, v)| v)
     }
 
+    /// `$a[$key]` with a string key converted the way PHP does (`'1'` is the int key `1`).
     pub fn get_str(&self, key: &str) -> Option<&ConfigValue> {
         self.get(&Key::from_str_key(key))
     }
 
+    /// `array_key_exists($key, $a)`.
     pub fn contains_key(&self, key: &Key) -> bool {
         self.entries.iter().any(|(k, _)| k == key)
     }
@@ -83,6 +95,7 @@ impl PhpArray {
         self.insert(k, value);
     }
 
+    /// `unset($a[$key])`, returning the removed value.
     pub fn remove(&mut self, key: &Key) -> Option<ConfigValue> {
         let i = self.entries.iter().position(|(k, _)| k == key)?;
         Some(self.entries.remove(i).1)
@@ -104,18 +117,26 @@ impl FromIterator<(Key, ConfigValue)> for PhpArray {
     }
 }
 
+/// A PHP value as the config holds it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum ConfigValue {
+    /// `null`.
     #[default]
     Null,
+    /// A bool.
     Bool(bool),
+    /// An int.
     Int(i64),
+    /// A float.
     Float(f64),
+    /// A string.
     Str(String),
+    /// An array.
     Array(PhpArray),
 }
 
 impl ConfigValue {
+    /// The array, if the value is one.
     pub fn as_array(&self) -> Option<&PhpArray> {
         match self {
             ConfigValue::Array(a) => Some(a),
@@ -123,6 +144,7 @@ impl ConfigValue {
         }
     }
 
+    /// The string, if the value is one.
     pub fn as_str(&self) -> Option<&str> {
         match self {
             ConfigValue::Str(s) => Some(s),
@@ -130,6 +152,7 @@ impl ConfigValue {
         }
     }
 
+    /// Whether the value is `null`.
     pub fn is_null(&self) -> bool {
         matches!(self, ConfigValue::Null)
     }

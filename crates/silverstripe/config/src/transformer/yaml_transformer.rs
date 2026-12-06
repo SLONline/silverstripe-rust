@@ -13,9 +13,13 @@ use crate::merge_strategy::priority::Priority;
 use crate::top_sort::ArraySort;
 use crate::value::{ConfigValue, Key, PhpArray};
 
+/// `YamlTransformer::BEFORE_FLAG`.
 pub const BEFORE_FLAG: &str = "before";
+/// `YamlTransformer::AFTER_FLAG`.
 pub const AFTER_FLAG: &str = "after";
+/// `YamlTransformer::ONLY_FLAG`.
 pub const ONLY_FLAG: &str = "only";
+/// `YamlTransformer::EXCEPT_FLAG`.
 pub const EXCEPT_FLAG: &str = "except";
 
 /// A rule of Only/Except: called with the value, or with the key and the value of a named parameter
@@ -24,18 +28,22 @@ pub type Rule = Box<dyn Fn(&ConfigValue, Option<&ConfigValue>) -> bool>;
 /// One named YAML document
 #[derive(Clone, Debug)]
 pub struct YamlDocument {
+    /// The file the document is in.
     pub filename: String,
     /// the header with lower-cased keys (`name` always set)
     pub header: PhpArray,
+    /// The parsed document content.
     pub content: ConfigValue,
 }
 
 impl YamlDocument {
+    /// The document name (the `name` header).
     pub fn name(&self) -> String {
         self.header.get_str("name").map(|v| v.to_php_string()).unwrap_or_default()
     }
 }
 
+/// `YamlTransformer`: loads YAML config files into a collection.
 pub struct YamlTransformer {
     files: Vec<String>,
     base_directory: String,

@@ -1,3 +1,3 @@
-//! SilverStripe\Config\MergeStrategy
+//! `SilverStripe\Config\MergeStrategy`
 
 pub mod priority;

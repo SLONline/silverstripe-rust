@@ -3,6 +3,7 @@
 use super::config_collection_interface::ConfigCollectionInterface;
 use crate::value::{ConfigValue, PhpArray};
 
+/// `SilverStripe\Config\Collections\MutableConfigCollectionInterface`: a config collection that can be changed.
 pub trait MutableConfigCollectionInterface: ConfigCollectionInterface {
     /// set($class, $name, $data, $metadata)
     fn set(&mut self, class: &str, name: Option<&str>, data: ConfigValue, metadata: PhpArray);

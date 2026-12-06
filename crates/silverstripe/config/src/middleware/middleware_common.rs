@@ -2,12 +2,14 @@
 
 use crate::collections::config_collection_interface::Exclude;
 
+/// `MiddlewareCommon`: the disable flag shared by the middlewares.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MiddlewareCommon {
     disable_flag: i64,
 }
 
 impl MiddlewareCommon {
+    /// `__construct($disableFlag)`: the middleware is skipped when `$excludeMiddleware` has all of `disable_flag` set.
     pub fn new(disable_flag: i64) -> MiddlewareCommon {
         MiddlewareCommon { disable_flag }
     }

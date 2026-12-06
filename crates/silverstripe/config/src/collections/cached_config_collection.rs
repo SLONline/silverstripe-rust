@@ -17,8 +17,11 @@ pub const CACHE_KEY: &str = "__CACHE__";
 
 /// The cache of the built collection (`Psr\SimpleCache\CacheInterface`)
 pub trait CacheInterface: Send + Sync {
+    /// `CacheInterface::get()`: the cached collection under `key`, if any.
     fn get(&self, key: &str) -> Option<MemoryConfigCollection>;
+    /// `CacheInterface::set()`: caches the collection under `key`.
     fn set(&self, key: &str, value: &MemoryConfigCollection);
+    /// `CacheInterface::clear()`: removes every cached entry.
     fn clear(&self);
 }
 
@@ -40,9 +43,12 @@ impl CacheInterface for MemoryCache {
     }
 }
 
+/// The collection creator (`setCollectionCreator()`): builds the config when it is not cached.
 pub type CollectionCreator = Arc<dyn Fn() -> MemoryConfigCollection + Send + Sync>;
+/// The nest factory: makes the nested collection of `nest()` from the built collection.
 pub type NestFactory = Arc<dyn Fn(&MemoryConfigCollection) -> Box<dyn ConfigCollectionInterface> + Send + Sync>;
 
+/// `CachedConfigCollection`: the root config collection, built lazily and cached.
 #[derive(Default)]
 pub struct CachedConfigCollection {
     cache: Option<Arc<dyn CacheInterface>>,
