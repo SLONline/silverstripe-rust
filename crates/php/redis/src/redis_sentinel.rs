@@ -6,11 +6,17 @@ use crate::tls::SslOptions;
 /// the `$options` of `new RedisSentinel($options)`
 #[derive(Clone, Debug, Default)]
 pub struct SentinelOptions {
+    /// `host`.
     pub host: String,
+    /// `port`.
     pub port: u16,
+    /// `connectTimeout`.
     pub connect_timeout: f64,
+    /// `readTimeout`.
     pub read_timeout: f64,
+    /// `auth`.
     pub auth: Option<Auth>,
+    /// The `ssl` options of the stream context.
     pub ssl: Option<SslOptions>,
 }
 

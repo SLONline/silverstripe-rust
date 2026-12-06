@@ -1,5 +1,5 @@
 //! The `tls://` transport of a phpredis connection: PHP's stream layer with the "ssl" context options
-//! (https://php.net/context.ssl) a connection is given. The options this client honours: verify_peer and
+//! (<https://php.net/context.ssl>) a connection is given. The options this client honours: verify_peer and
 //! verify_peer_name (default true), peer_name, cafile, allow_self_signed, SNI_enabled, local_cert and
 //! local_pk. Without a cafile the trusted roots are the Mozilla set (webpki-roots), where PHP takes
 //! OpenSSL's default store.
@@ -15,6 +15,7 @@ use rustls::{ClientConfig, ClientConnection, DigitallySignedStruct, RootCertStor
 /// the "ssl" stream context options, as name => value (booleans "1" / "")
 pub type SslOptions = Vec<(String, String)>;
 
+/// A TLS connection over TCP.
 pub type TlsStream = StreamOwned<ClientConnection, TcpStream>;
 
 fn opt<'a>(options: &'a [(String, String)], name: &str) -> Option<&'a str> {
