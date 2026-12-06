@@ -1257,7 +1257,7 @@ impl DataObject {
 
     /// DataObject::getManyManyComponents($componentName, $id): the many_many list (eager loaded, unsaved, through)
     pub fn get_many_many_components(&mut self, component_name: &str, id: Option<i64>) -> Result<Components, OrmError> {
-        let Some(c) = DataObjectSchema::many_many_component(&self.class, component_name) else {
+        let Some(c) = DataObjectSchema::many_many_component_any(&self.class, component_name).map_err(OrmError::invalid_argument)?.filter(|c| c.parent_class != crate::orm::data_object_schema::DATA_OBJECT) else {
             // a many_many through relation an extension adds (LinkTracking, FileTracking)
             let registered = || {
                 let t = crate::orm::data_object_schema::data_object_many_many_through().into_iter().find(|t| t.name == component_name)?;
@@ -1299,7 +1299,12 @@ impl DataObject {
                 Some(&c.parent_class),
                 Some(&self.class),
             );
-            return Ok(Components::ManyManyThrough(list.for_foreign_id(crate::orm::relation_list::ForeignId::One(id))));
+            // If we have a default sort set for our "join" then we should overwrite any default already set.
+            let mut list = list.for_foreign_id(crate::orm::relation_list::ForeignId::One(id));
+            if let Some(join_sort) = DataObjectSchema::hooks(&c.join).and_then(|h| h.default_sort()) {
+                list = list.order_by(join_sort);
+            }
+            return Ok(Components::ManyManyThrough(list));
         }
         Ok(Components::ManyMany(ManyManyList::new(&c.child_class, &c.join, &c.child_field, &c.parent_field, extra_fields).for_foreign_id(id)))
     }
@@ -1396,6 +1401,16 @@ impl DataObject {
                 None => out.push((n, PhpValue::Str(c))),
             }
         }
+        // the through relations declared on the class and its ancestors
+        for c in DataObjectSchema::ancestry(class) {
+            for t in DataObjectSchema::spec(&c).map(|s| s.many_many_through).unwrap_or(&[]) {
+                let v = PhpValue::assoc(vec![("through", PhpValue::str(t.through)), ("from", PhpValue::str(t.from)), ("to", PhpValue::str(t.to))]);
+                match out.iter_mut().find(|(k, _)| k == t.name) {
+                    Some(slot) => slot.1 = v,
+                    None => out.push((t.name.to_string(), v)),
+                }
+            }
+        }
         out
     }
 
@@ -1489,6 +1504,12 @@ impl DataObject {
         }
         if let Some(m) = ManyManyList::for_relation(self, relation) {
             return Ok(Some(RelValue::List(m.list(), "SilverStripe\\ORM\\ManyManyList")));
+        }
+        // a many_many through a join class (declared on the class, or its inverse)
+        if DataObjectSchema::many_many_component_any(&self.class, relation).ok().flatten().is_some_and(|c| c.parent_class != crate::orm::data_object_schema::DATA_OBJECT) {
+            if let Components::ManyManyThrough(l) = self.clone().get_many_many_components(relation, None)? {
+                return Ok(Some(RelValue::List(l.data_list(), "SilverStripe\\ORM\\ManyManyThroughList")));
+            }
         }
         Ok(None)
     }

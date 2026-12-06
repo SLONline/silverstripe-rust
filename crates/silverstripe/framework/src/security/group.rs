@@ -70,6 +70,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[("Members", crate::security::MEMBER_CLASS), ("Roles", crate::security::permission_role_cms_fields::CLASS)],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 /// A Group record (as the CMS edit form sees it); its ORM side is the DataObjectHooks

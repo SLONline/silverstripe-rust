@@ -33,6 +33,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 /// `Permission`: permission codes granted to groups, and the checks of them.

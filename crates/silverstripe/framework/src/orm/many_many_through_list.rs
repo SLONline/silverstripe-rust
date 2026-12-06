@@ -46,6 +46,8 @@ pub struct ManyManyThroughList {
     query_params: Vec<(String, String)>,
     add_callbacks: Option<CallbackList<DataObject>>,
     remove_callbacks: Option<CallbackList<[i64]>>,
+    /// orderBy() of the list (the join class's default_sort, getManyManyComponents())
+    order_by: Option<String>,
 }
 
 impl ManyManyThroughList {
@@ -59,6 +61,7 @@ impl ManyManyThroughList {
             query_params: vec![],
             add_callbacks: None,
             remove_callbacks: None,
+            order_by: None,
         }
     }
 
@@ -112,7 +115,16 @@ impl ManyManyThroughList {
         for (k, v) in &self.query_params {
             list = list.set_data_query_param(k, v);
         }
+        if let Some(o) = &self.order_by {
+            list = list.order_by(o);
+        }
         list
+    }
+
+    /// DataList::orderBy($orderBy) of the list
+    pub fn order_by(mut self, order_by: &str) -> ManyManyThroughList {
+        self.order_by = Some(order_by.to_string());
+        self
     }
 
     /// foreignIDFilter(): none, the manipulator applies the foreign ID to the join records

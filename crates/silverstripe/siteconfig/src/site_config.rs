@@ -68,6 +68,7 @@ pub static SPEC: ClassSpec = ClassSpec {
         ("CreateTopLevelMembers", "SilverStripe\\Security\\Member"),
     ],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 /// The overridden DataObject methods of SiteConfig (none of the write hooks)

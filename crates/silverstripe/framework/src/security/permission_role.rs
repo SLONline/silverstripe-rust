@@ -35,6 +35,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[],
     belongs_many_many: &[("Groups", "SilverStripe\\Security\\Group")],
+    many_many_through: &[],
 };
 
 /// A PermissionRole record (as the CMS edit form sees it); its ORM side is the DataObjectHooks

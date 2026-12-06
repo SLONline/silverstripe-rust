@@ -72,6 +72,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &["VirtualPages"],
     many_many: &[],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 /// SiteTree.nested_urls

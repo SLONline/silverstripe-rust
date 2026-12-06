@@ -22,6 +22,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 /// `PermissionRoleCode`: the DataObjectHooks of a permission code assigned to a role.

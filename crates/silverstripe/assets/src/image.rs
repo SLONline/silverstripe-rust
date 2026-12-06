@@ -138,6 +138,7 @@ pub static SPEC: framework::orm::data_object_schema::ClassSpec = framework::orm:
     cascade_deletes: &[],
     many_many: &[],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 pub static HOOKS: framework::orm::data_object::NoHooks = framework::orm::data_object::NoHooks;

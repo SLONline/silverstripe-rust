@@ -68,6 +68,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[],
     belongs_many_many: &[("Groups", "SilverStripe\\Security\\Group")],
+    many_many_through: &[],
 };
 
 /// Member.unique_identifier_field

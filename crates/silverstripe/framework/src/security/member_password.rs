@@ -23,6 +23,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[],
     belongs_many_many: &[],
+    many_many_through: &[],
 };
 
 /// `MemberPassword`: the DataObjectHooks of a member's previous password record.

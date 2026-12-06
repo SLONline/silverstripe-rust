@@ -35,6 +35,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     cascade_deletes: &[],
     many_many: &[("ReferencedBy", CLASS)],
     belongs_many_many: &[("References", "SilverStripe\\Versioned\\ChangeSetItem.ReferencedBy")],
+    many_many_through: &[],
 };
 
 pub struct ChangeSetItem;
