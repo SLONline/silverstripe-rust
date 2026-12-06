@@ -313,6 +313,9 @@ pub struct Redis {
     pub(crate) rx: i64,
     /// the warnings (E_WARNING) the last call raised
     pub warnings: Vec<String>,
+    /// a reply line already read (by RedisCluster's cluster_check_response()) that the reading
+    /// primitives return first
+    pub(crate) pushback: Option<Vec<u8>>,
     // the typed API's pipeline
     pipeline: Option<Vec<Vec<Vec<u8>>>>,
     options: HashMap<i64, i64>,
@@ -354,6 +357,7 @@ impl Default for Redis {
             tx: 0,
             rx: 0,
             warnings: vec![],
+            pushback: None,
             pipeline: None,
             options: HashMap::new(),
         }
@@ -910,6 +914,9 @@ impl Redis {
 
     /// redis_sock_gets(): a line without its CRLF
     pub(crate) fn gets(&mut self) -> Res<Vec<u8>> {
+        if let Some(line) = self.pushback.take() {
+            return Ok(line);
+        }
         if self.conn.is_some() {
             self.check_eof(true, false)?;
         }
@@ -997,6 +1004,14 @@ impl Redis {
 
     /// redis_read_reply_type(): the type byte and, for integers, bulks and multi-bulks, the number
     pub(crate) fn read_reply_type(&mut self) -> Res<(u8, i64)> {
+        if let Some(line) = self.pushback.take() {
+            let c = line.first().copied().unwrap_or(0);
+            if matches!(c, b':' | b'$' | b'*') {
+                return Ok((c, atol(&line[1..])));
+            }
+            self.pushback = Some(line.get(1..).unwrap_or_default().to_vec());
+            return Ok((c, 0));
+        }
         if self.conn.is_some() {
             self.check_eof(true, false)?;
         }

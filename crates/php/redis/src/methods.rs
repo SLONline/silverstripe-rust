@@ -859,7 +859,7 @@ impl Redis {
 
     // ---- the methods ----
 
-    fn dispatch(&mut self, name: &str, a: &mut Args) -> Res<Zval> {
+    pub(crate) fn dispatch(&mut self, name: &str, a: &mut Args) -> Res<Zval> {
         let m = name.to_ascii_lowercase();
         // the variadic commands that check their argument count themselves
         let min = match m.as_str() {

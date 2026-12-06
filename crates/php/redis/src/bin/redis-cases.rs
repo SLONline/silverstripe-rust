@@ -152,17 +152,16 @@ fn main() {
                 _ => vec![],
             };
             let mut res = String::new();
-            match Object::construct(class, &args) {
-                Ok((o, warnings)) => {
-                    redis = o;
-                    for w in warnings {
-                        res.push_str(&format!(" warning={}", Zval::str(w.as_bytes()).dump()));
-                    }
-                }
+            let (o, warnings) = Object::construct(class, &args);
+            match o {
+                Ok(o) => redis = o,
                 Err(e) => {
                     redis = Object::Redis(Box::default());
                     res = format!(" EXC({}): {}", e.class, e.message);
                 }
+            }
+            for w in warnings {
+                res.push_str(&format!(" warning={}", Zval::str(w.as_bytes()).dump()));
             }
             last_error = Zval::Null;
             writeln!(out, "{no} @new{res}").unwrap();

@@ -3,6 +3,7 @@
 //! reply conversions, options (serializer, prefix, scan, reply literal …), MULTI and pipelines of
 //! phpredis; the typed API of [`Redis`] serves the Rust callers (Symfony Cache).
 
+pub mod cluster_methods;
 pub mod methods;
 pub mod pool;
 pub mod redis;
@@ -17,6 +18,7 @@ pub use redis::{Redis, Reply};
 
 use redis::Res;
 use redis_array::RedisArray;
+use redis_cluster::RedisCluster;
 use redis_sentinel::RedisSentinel;
 use zval::Zval;
 
@@ -29,11 +31,24 @@ pub enum Object {
     Sentinel(Box<RedisSentinel>),
     /// `\RedisArray` (None when its constructor failed: every method returns false).
     Array(Option<Box<RedisArray>>),
+    /// `\RedisCluster`.
+    Cluster(Box<RedisCluster>),
 }
 
 impl Object {
-    /// `new $class(...$args)`: the object and the warnings of its constructor
-    pub fn construct(class: &str, args: &[Zval]) -> Res<(Object, Vec<String>)> {
+    /// `new $class(...$args)`: the object (or the exception) and the warnings of its constructor
+    pub fn construct(class: &str, args: &[Zval]) -> (Res<Object>, Vec<String>) {
+        if class.eq_ignore_ascii_case("rediscluster") {
+            let (r, w) = RedisCluster::construct(args);
+            return (r.map(|c| Object::Cluster(Box::new(c))), w);
+        }
+        match Self::construct_other(class, args) {
+            Ok((o, w)) => (Ok(o), w),
+            Err(e) => (Err(e), vec![]),
+        }
+    }
+
+    fn construct_other(class: &str, args: &[Zval]) -> Res<(Object, Vec<String>)> {
         match class.to_ascii_lowercase().as_str() {
             "redissentinel" => {
                 let (_, a) = methods::check_args("RedisSentinel", "__construct", args)?;
@@ -62,6 +77,7 @@ impl Object {
             Object::Redis(r) => r.call_method(name, args),
             Object::Sentinel(s) => s.call_method(name, args),
             Object::Array(a) => RedisArray::call_method_of(a.as_deref_mut(), name, args),
+            Object::Cluster(c) => c.call_method(name, args),
         }
     }
 
@@ -71,6 +87,7 @@ impl Object {
             Object::Redis(r) => std::mem::take(&mut r.warnings),
             Object::Sentinel(s) => s.take_warnings(),
             Object::Array(a) => a.as_mut().map(|a| a.take_warnings()).unwrap_or_default(),
+            Object::Cluster(c) => c.take_warnings(),
         }
     }
 }

@@ -1,0 +1,268 @@
+#!server $PORT,$PORT2,$PORT3 --cluster
+# RedisCluster cases for tools/redis-compare.sh: a fake Redis Cluster of three masters ($PORT,
+# $PORT2, $PORT3; the slots split between them in order) that answers CLUSTER SLOTS, MOVED for a
+# key of another node's slot, and ASK for a key missing from a slot being migrated ("CLUSTER
+# SETSLOT"). The wire shows every connection with its port. Format: see tools/redis-php.php.
+@fake FAKE.CONNLOG 1
+
+# ---- the constructor: seeds, CLUSTER SLOTS on the seed, then a connection per node ----
+@new RedisCluster [null, ["127.0.0.1:$PORT"]]
+_masters
+getMode
+getLastError
+_redir
+@new RedisCluster [null, []]
+@new RedisCluster [null, ["nocolon", 5, "127.0.0.1:$PORT2"]]
+_masters
+@new RedisCluster [null, ["nocolon"]]
+@new RedisCluster [null, ["127.0.0.1:1"]]
+@new RedisCluster [""]
+@new RedisCluster [null, ["127.0.0.1:$PORT"], 3000000000]
+@new RedisCluster [null, ["127.0.0.1:$PORT"], 0, 3000000000]
+@new RedisCluster [null, ["127.0.0.1:$PORT", "127.0.0.1:$PORT"], 1.5, 2.5, false, "secret"]
+get ["foo"]
+@new RedisCluster [null, ["127.0.0.1:$PORT"], 0, 0, false, ["user", "secret"]]
+get ["foo"]
+
+# ---- commands go to the master of their key's slot ----
+@new RedisCluster [null, ["127.0.0.1:$PORT3"]]
+set ["foo", "1"]
+get ["foo"]
+set ["bar", "2"]
+get ["bar"]
+get ["c"]
+ttl ["foo"]
+setex ["c", 100, "x"]
+ttl ["c"]
+incr ["k"]
+incrBy ["k", 5]
+type ["k"]
+lpush ["{a}l", "x", "y"]
+lrange ["{a}l", 0, -1]
+hset ["h", "f", "v"]
+hgetall ["h"]
+hmget ["h", ["f", "g"]]
+sadd ["s", "m1", "m2"]
+smembers ["s"]
+zadd ["z", 1, "one", 2, "two"]
+zrange ["z", 0, -1, true]
+exists ["foo"]
+expire ["foo", 100]
+_redir
+getLastError
+
+# ---- MOVED: the slot of "foo" (12182) moves to the first node ----
+@fake CLUSTER SETSLOT 12182 NODE $PORT
+get ["foo"]
+_redir
+set ["foo", "moved"]
+get ["foo"]
+_masters
+@fake CLUSTER SETSLOT 12182 NODE $PORT2
+get ["foo"]
+_redir
+@fake CLUSTER SETSLOT 12182 NODE $PORT3
+get ["foo"]
+
+# ---- ASK: the slot of "bar" (5061) migrates to the second node ----
+@fake CLUSTER SETSLOT 5061 MIGRATING $PORT2
+get ["bar"]
+get ["{bar}2"]
+_redir
+set ["{bar}3", "x"]
+@fake CLUSTER SETSLOT 5061 NODE $PORT
+get ["bar"]
+
+# ---- error replies: false and the last error, CLUSTERDOWN is an exception ----
+@reply -ERR something went wrong\r\n
+get ["x"]
+getLastError
+get ["x"]
+getLastError
+@reply -WRONGTYPE Operation against a key holding the wrong kind of value\r\n
+incr ["x"]
+getLastError
+clearLastError
+getLastError
+@reply -CLUSTERDOWN The cluster is down\r\n
+get ["x"]
+getLastError
+get ["x"]
+
+# ---- multi-key commands: batches of adjacent keys of one slot ----
+mset [{"a": "1", "b": "2", "c": "3", "{a}x": "4"}]
+mget [["a", "b", "c", "{a}x", "nokey"]]
+mget [["a", "{a}x"]]
+mget [[]]
+msetnx [{"n1": "1", "n2": "2"}]
+msetnx [{"n1": "1", "n3": "3"}]
+mset [[]]
+exists ["a", "{a}x"]
+exists ["a", "b"]
+touch ["a", "{a}x"]
+del ["a", "b"]
+del [["c", "{a}x", "zz"]]
+del [[]]
+unlink ["n1", "n2"]
+unlink [["n1"]]
+
+# ---- keys of different slots in one command: a warning, not sent ----
+sinter ["a", "b"]
+sinter ["{a}1", "{a}2"]
+sunionstore ["{a}d", "{a}1", "b"]
+rename ["a", "b"]
+rename ["{a}1", "{a}2"]
+rpoplpush ["a", "b"]
+brpoplpush ["a", "b", 1]
+bitop ["AND", "a", "b", "c"]
+bitop ["AND", "{a}d", "{a}1"]
+blpop [["a", "b"], 1]
+lcs ["a", "b"]
+zinterstore ["a", ["b", "c"]]
+zunion [["a", "b"]]
+zdiff [["a", "b"]]
+zdiffstore ["a", ["b"]]
+zrangestore ["a", "b", 0, 1]
+sintercard [["a", "b"]]
+lmpop [["a", "b"], "LEFT"]
+eval ["return 1", ["a", "b"], 2]
+eval ["return 1", ["{a}1", "{a}2", "arg"], 2]
+smove ["a", "b", "m"]
+lmove ["a", "b", "LEFT", "RIGHT"]
+pfmerge ["a", ["b"]]
+pfcount [["a", "b"]]
+copy ["a", "b"]
+object ["encoding", "foo"]
+xread [{"a": "0", "b": "0"}]
+
+# ---- the options ----
+setOption [2, "p:"]
+getOption [2]
+set ["k", "v"]
+get ["k"]
+_prefix ["k"]
+mget [["k", "s"]]
+setOption [1, 1]
+set ["s", [1, 2]]
+get ["s"]
+mget [["s"]]
+_serialize [[1]]
+setOption [1, 0]
+setOption [2, ""]
+getOption [5]
+setOption [5, 2]
+getOption [5]
+setOption [5, 9]
+getOption [5]
+setOption [5, 0]
+setOption [3, 2]
+getOption [3]
+setOption [11, 3]
+getOption [11]
+
+# ---- commands directed at a node: by a key or [host, port] ----
+ping ["foo"]
+ping [["127.0.0.1", $PORT2]]
+ping [["127.0.0.1", $PORT2], "hi"]
+ping [["127.0.0.1", 1]]
+ping [["127.0.0.1"]]
+ping [5]
+echo ["foo", "hello"]
+echo [["127.0.0.1", $PORT], "hello"]
+dbsize [["127.0.0.1", $PORT]]
+dbsize ["foo"]
+flushdb [["127.0.0.1", $PORT]]
+flushdb ["foo", true]
+dbsize ["foo"]
+flushall [["127.0.0.1", $PORT2]]
+info [["127.0.0.1", $PORT], "server"]
+info ["foo"]
+time ["foo"]
+lastsave ["foo"]
+save ["foo"]
+bgsave ["foo"]
+bgrewriteaof ["foo"]
+role ["foo"]
+set ["r", "1"]
+randomkey ["r"]
+rawcommand ["foo", "PING"]
+rawcommand [["127.0.0.1", $PORT3], "GET", "r"]
+rawcommand [["127.0.0.1", $PORT3], "NOSUCH"]
+client ["foo", "getname"]
+client ["foo", "setname", "n1"]
+client ["foo", "list"]
+client ["foo", "nosuch"]
+config ["foo", "GET", "timeout"]
+cluster ["foo", "KEYSLOT", "foo"]
+cluster [["127.0.0.1", $PORT], "SLOTS"]
+script ["foo", "flush"]
+script ["foo"]
+slowlog ["foo", "len"]
+pubsub ["foo", "channels"]
+acl ["foo", "whoami"]
+set ["k1", "1"]
+set ["k2", "1"]
+set ["k3", "1"]
+keys ["k*"]
+keys ["nomatch*"]
+scan [null, ["127.0.0.1", $PORT2]]
+scan [null, ["127.0.0.1", $PORT2], "k*", 100]
+scan [0, ["127.0.0.1", $PORT2]]
+hscan ["h", null]
+sscan ["s", null]
+zscan ["z", null]
+
+# ---- MULTI: MULTI is sent to a node with its first command, EXEC to every node in order ----
+multi
+getMode
+set ["a", "1"]
+get ["a"]
+get ["b"]
+incr ["c"]
+set ["{a}2", "2"]
+exec
+getMode
+multi
+mget [["a", "b"]]
+del ["a", "b"]
+mset [{"a": "1", "b": "2"}]
+ping ["a"]
+exec
+multi [2]
+getMode
+multi
+discard
+discard
+exec
+multi
+get ["a"]
+discard
+get ["a"]
+multi
+watch ["a"]
+rawcommand ["a", "PING"]
+scan [null, ["127.0.0.1", $PORT]]
+exec
+multi
+get ["a"]
+@reply *-1\r\n
+exec
+
+# ---- WATCH: one WATCH per slot (all sent to the node of the first key), UNWATCH to every node watching ----
+@new RedisCluster [null, ["127.0.0.1:$PORT3"]]
+get ["a"]
+get ["b"]
+watch ["b"]
+watch ["a", "b", "{a}x", "c"]
+watch ["c", "b"]
+unwatch
+unwatch
+watch []
+watch ["a"]
+multi
+set ["a", "2"]
+exec
+get ["a"]
+close
+get ["a"]
+getMode

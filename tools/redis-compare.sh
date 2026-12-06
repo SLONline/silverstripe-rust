@@ -9,7 +9,7 @@ set -u
 source "$(dirname "$0")/env.sh"
 cd "$ROOT"
 FILES=("$@")
-[ ${#FILES[@]} -eq 0 ] && FILES=(tools/redis-cases.txt tools/redis-cases-replies.txt tools/redis-cases-pconnect.txt tools/redis-cases-sentinel.txt tools/redis-cases-array.txt)
+[ ${#FILES[@]} -eq 0 ] && FILES=(tools/redis-cases.txt tools/redis-cases-replies.txt tools/redis-cases-pconnect.txt tools/redis-cases-sentinel.txt tools/redis-cases-array.txt tools/redis-cases-cluster.txt)
 OUT=${OUT:-$(mktemp -d "${TMPDIR:-/tmp}/redis-compare.XXXXXX")}
 mkdir -p "$OUT"
 cargo build -q -p php-redis --bin redis-cases || exit 1
@@ -28,14 +28,18 @@ for f in "${FILES[@]}"; do
     name=$(basename "$f" .txt)
     : > "$OUT/$name.php.log"; : > "$OUT/$name.rs.log"
     # a first line "#!server ARGS" gives the fake server more arguments (--sentinel …, --cluster);
-    # $PORT in them is the server's port
+    # $PORT, $PORT2 and $PORT3 in them are 8160, 8260 and 8360; a first argument "$PORT,…" is the
+    # list of ports the server listens on (a cluster of several nodes)
     SARGS=$(head -1 "$f" | sed -n 's/^#!server //p')
+    SARGS=${SARGS//\$PORT3/8360}; SARGS=${SARGS//\$PORT2/8260}; SARGS=${SARGS//\$PORT/8160}
+    PORTS=8160
+    case "$SARGS" in 8160,*) PORTS=${SARGS%% *}; SARGS=${SARGS#"$PORTS"} ;; esac
     # one after the other on the same ports (host names with ports, as RedisArray hashes them and
     # RedisCluster reports them, are the same then)
-    start 8160 --log-full "$OUT/$name.php.log" ${SARGS//\$PORT/8160}; P1=$SP
+    start "$PORTS" --log-full "$OUT/$name.php.log" $SARGS; P1=$SP
     "$PHPDIR/php" -c "$INI" -d extension=redis.so tools/redis-php.php 8160 "$f" > "$OUT/$name.php.out" 2>&1
     kill $P1 2>/dev/null; wait $P1 2>/dev/null
-    start 8160 --log-full "$OUT/$name.rs.log" ${SARGS//\$PORT/8160}; P2=$SP
+    start "$PORTS" --log-full "$OUT/$name.rs.log" $SARGS; P2=$SP
     "$BIN" 8160 "$f" > "$OUT/$name.rs.out" 2>&1
     kill $P2 2>/dev/null; wait $P2 2>/dev/null
     python3 - "$OUT/$name" "${VERBOSE:-0}" <<'PY'
@@ -54,7 +58,7 @@ def outs(p):
     return d
 def wire(p):
     # while the fake server logs connections (FAKE.CONNLOG 1) every command shows its connection,
-    # numbered in the order the connections appear, and every new connection is "<connect cN>"
+    # numbered in the order the connections appear, and every new connection is "<connect cN :port>"
     w = collections.defaultdict(list); case = '0'; conns = {}; connlog = False
     def cid(n):
         return 'c%d' % conns.setdefault(n, len(conns) + 1)
@@ -68,7 +72,7 @@ def wire(p):
         elif 'connlog' in e:
             connlog = e['connlog']
         elif 'connect' in e:
-            w[case].append('<connect %s>' % cid(e['conn']))
+            w[case].append('<connect %s :%s>' % (cid(e['conn']), e['connect']))
         elif 'cmd' in e:
             cmd = list(e['cmd'])
             # the liveness check of a pooled pconnect() connection: "ECHO phpredis:<uniqid>"
