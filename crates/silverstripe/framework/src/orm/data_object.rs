@@ -1328,7 +1328,9 @@ impl DataObject {
         DataObjectSchema::ancestry(&self.class).iter().rev().find_map(|c| DataObjectSchema::hooks(c).and_then(|h| h.getter(ds, self, name))).or_else(|| {
             // DataObject's own getters
             match name {
-                "classname" => Some(PhpValue::Str(self.get_class_name())),
+                // getClassName(): differs from the field only for a class that no longer exists (the
+                // field itself keeps its DBClassName casting in templates)
+                "classname" if self.get_obsolete_class_name() != PhpValue::Null => Some(PhpValue::Str(self.get_class_name())),
                 "obsoleteclassname" => Some(self.get_obsolete_class_name()),
                 "generalsearchfieldname" => Some(PhpValue::Str(self.get_general_search_field_name())),
                 _ => None,
