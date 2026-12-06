@@ -12,6 +12,7 @@ fn hex(s: &str) -> Vec<u8> {
 /// the servers of the fixture's DSNs (memcached:?host[h:p]=w&… or memcached://h:p)
 fn servers(dsn: &str) -> Vec<(String, u16, u32)> {
     if let Some(h) = dsn.strip_prefix("memcached://") {
+        let h = h.split('?').next().unwrap();
         let (host, port) = h.rsplit_once(':').unwrap();
         return vec![(host.into(), port.parse().unwrap(), 0)];
     }
@@ -37,6 +38,16 @@ fn same_server_flags_and_payload_as_php() {
             m.set_option(o, OptValue::Bool(v));
         }
         m.set_option(OPT_SERIALIZER, OptValue::Int(SERIALIZER_PHP));
+        // the options of a memcached:// DSN (MemcachedAdapter: compression_type, compression_level)
+        if let Some(query) = dsn.strip_prefix("memcached://").and_then(|d| d.split_once('?')).map(|(_, q)| q) {
+            for (k, v) in query.split('&').filter_map(|p| p.split_once('=')) {
+                match k {
+                    "compression_type" => m.set_option(php_memcached::memcached::OPT_COMPRESSION_TYPE, OptValue::Int(php_memcached::memcached::constant(&format!("COMPRESSION_{}", v.to_uppercase())).unwrap())),
+                    "compression_level" => m.set_option(php_memcached::memcached::OPT_COMPRESSION_LEVEL, OptValue::Int(v.parse().unwrap())),
+                    other => panic!("DSN option {other}"),
+                };
+            }
+        }
         m.add_servers(&servers);
         let key = row["key"].as_str().unwrap();
         let value = hex(row["value"].as_str().unwrap());
