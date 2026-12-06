@@ -5,8 +5,8 @@
 // Case line: `<JSON config>\t<JSON HTML>`; the config is an object of directives (Core.LexerImpl defaults to
 // the second argument when given). Case output: the purified HTML, the E_USER_* errors triggered, the raw
 // errors of the error collector (Core.CollectErrors) and the exception thrown, if any.
-// The library comes from $HTMLPURIFIER_LIB (default: ../scratch-purifier/htmlpurifier/library next to ss-php).
-$lib = getenv('HTMLPURIFIER_LIB') ?: dirname(getenv('SS_PHP') ?: __DIR__ . '/../../../ss-php') . '/scratch-purifier/htmlpurifier/library';
+// The library comes from $HTMLPURIFIER_LIB (default: vendor/ezyang/htmlpurifier/library of ss-php).
+$lib = getenv('HTMLPURIFIER_LIB') ?: (getenv('SS_PHP') ?: __DIR__ . '/../../../ss-php') . '/vendor/ezyang/htmlpurifier/library';
 require $lib . '/HTMLPurifier.auto.php';
 
 $CASES = file_get_contents($argv[1]);

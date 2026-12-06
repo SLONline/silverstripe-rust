@@ -1,9 +1,8 @@
 //! `SilverStripe\View\Parsers\HTMLCleaner` and its subclasses `TidyHTMLCleaner` / `PurifierHTMLCleaner`.
 //!
-//! The reference install has neither ezyang/htmlpurifier nor the tidy extension, so `HTMLCleaner::inst()` returns
-//! null there and HtmlDiff::cleanHTML() leaves the HTML as it is (see html_diff.rs). TidyHTMLCleaner::cleanHTML()
-//! fails as in PHP without tidy (`Error: Class "tidy" not found`); PurifierHTMLCleaner::cleanHTML() works as with
-//! ezyang/htmlpurifier installed, through its Rust port (crate ezyang-htmlpurifier).
+//! The reference install requires ezyang/htmlpurifier 4.19.1 (ported as crate ezyang-htmlpurifier) and has no tidy
+//! extension, so `HTMLCleaner::inst()` returns a PurifierHTMLCleaner and HtmlDiff::cleanHTML() purifies the HTML
+//! (see html_diff.rs). TidyHTMLCleaner::cleanHTML() fails as in PHP without tidy (`Error: Class "tidy" not found`).
 
 use crate::php_serialize::PhpValue;
 use crate::view::parsers::html_value::HtmlValue;
@@ -32,9 +31,9 @@ pub fn merge_config(default: &[(&str, PhpValue)], config: Option<Vec<(String, Ph
 }
 
 /// HTMLCleaner::inst(): PurifierHTMLCleaner if HTMLPurifier exists, else TidyHTMLCleaner if tidy does, else null –
-/// neither is available, so null
+/// HTMLPurifier is always there (crate ezyang-htmlpurifier)
 pub fn inst() -> Option<Box<dyn HTMLCleaner>> {
-    None
+    Some(Box::new(PurifierHTMLCleaner::new(None)))
 }
 
 /// TidyHTMLCleaner (needs the tidy extension)
@@ -105,8 +104,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn missing_libraries() {
-        assert!(inst().is_none());
+    fn inst_and_tidy() {
+        assert_eq!(inst().map(|c| c.clean_html("<p>x<script>y</script>")), Some(Ok("<p>x</p>".into())));
         let tidy = TidyHTMLCleaner::new(Some(vec![("wrap".into(), PhpValue::Int(80))]));
         assert_eq!(tidy.config().iter().find(|(k, _)| k == "wrap").map(|(_, v)| v.clone()), Some(PhpValue::Int(80)));
         assert_eq!(tidy.clean_html("<p>x"), Err("Error: Class \"tidy\" not found".into()));

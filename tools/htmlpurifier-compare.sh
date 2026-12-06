@@ -2,7 +2,7 @@
 # Compare ezyang/htmlpurifier: PHP tools/htmlpurifier/purify-php.php vs `cargo run -p ezyang-htmlpurifier
 # --example purify-cases` on tools/htmlpurifier-cases.txt (or the file given), every case once per lexer
 # (LEXERS, default "DirectLex DOMLex"). The PHP library comes from $HTMLPURIFIER_LIB
-# (default: scratch-purifier/htmlpurifier/library next to ss-php).
+# (default: vendor/ezyang/htmlpurifier/library of ss-php).
 FILE=${1:-tools/htmlpurifier-cases.txt}
 LEXERS=${LEXERS:-DirectLex DOMLex}
 source "$(dirname "$0")/env.sh"; PHPBIN=$PHPDIR/php

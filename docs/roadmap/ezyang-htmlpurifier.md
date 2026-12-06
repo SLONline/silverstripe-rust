@@ -1,8 +1,8 @@
 # ezyang/htmlpurifier
 
 Classes of ezyang/htmlpurifier 4.19.1 (`library/`), ported as `crates/ezyang/htmlpurifier` (lib `htmlpurifier`).
-The reference install (ss-php) does not require the package, so `tools/roadmap-gen.py` does not scan it and this file
-is kept by hand. `[x]` = ported 1:1 and verified against PHP, `[ ]` = not ported (the reason after `—`).
+The reference install (ss-php) requires the package, but it autoloads by psr-0, which `tools/roadmap-gen.py` does not
+scan, so this file is kept by hand. `[x]` = ported 1:1 and verified against PHP, `[ ]` = not ported (the reason after `—`).
 State: 206 of 232 classes ported; the 26 others are not needed by purify() (see the notes).
 
 Verification: `tools/htmlpurifier-compare.sh` runs every case with both lexers (DirectLex and DOMLex) against PHP:

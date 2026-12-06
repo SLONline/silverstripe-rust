@@ -267,7 +267,7 @@ fn create_final_diff_blocks(diff: Vec<(String, Edit)>, escaped: bool) -> Vec<(St
     blocks
 }
 
-/// HtmlDiff::cleanHTML(): HTMLCleaner::inst() if there is one (neither HTMLPurifier nor tidy is installed),
+/// HtmlDiff::cleanHTML(): HTMLCleaner::inst() if there is one (PurifierHTMLCleaner),
 /// else HTMLValue::getContent()
 fn clean_html(content: &str) -> String {
     let cleaned = super::html_cleaner::inst().and_then(|c| c.clean_html(content).ok());
