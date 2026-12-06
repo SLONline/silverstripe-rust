@@ -1,4 +1,4 @@
-//! SilverStripe\TemplateEngine\SSTemplateParser – the PEG grammar of SSTemplateParser.peg as a recursive descent
+//! `SilverStripe\TemplateEngine\SSTemplateParser` – the PEG grammar of SSTemplateParser.peg as a recursive descent
 //! parser with the same backtracking. PHP compiles a template to PHP code; here the result is the node tree the
 //! ScopeManager renders (TemplateParser::compileString()).
 //!
@@ -12,6 +12,7 @@ use std::sync::Arc;
 
 use crate::exception::SSTemplateParseException;
 
+/// One step of a lookup: a property or method name, with call arguments.
 #[derive(Debug, Clone)]
 pub struct Step {
     /// lower-cased name
@@ -22,8 +23,10 @@ pub struct Step {
     pub args: Option<Vec<Arg>>,
 }
 
+/// A lookup: `$A.B(arg).C`.
 #[derive(Debug, Clone)]
 pub struct Lookup {
+    /// The steps in order.
     pub steps: Vec<Step>,
 }
 
@@ -67,19 +70,29 @@ impl Arg {
     }
 }
 
+/// A ComparisonOperator.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum CmpOp {
+    /// `==` or `=`.
     Eq,
+    /// `!=`.
     Ne,
+    /// `<`.
     Lt,
+    /// `>`.
     Gt,
+    /// `<=`.
     Le,
+    /// `>=`.
     Ge,
 }
 
+/// An `if` condition.
 #[derive(Debug, Clone)]
 pub enum Expr {
+    /// `||`.
     Or(Box<Expr>, Box<Expr>),
+    /// `&&`.
     And(Box<Expr>, Box<Expr>),
     /// `not` of a PresenceCheck
     Not(Box<Expr>),
@@ -112,40 +125,63 @@ impl fmt::Debug for BlockHandler {
     }
 }
 
+/// A node of the parsed template.
 #[derive(Debug, Clone)]
 pub enum Node {
+    /// Literal template text.
     Text(String),
     /// Injection: getOutputValue()
     Lookup(Lookup),
+    /// `<% if %>` / `<% else_if %>` branches (condition, body) and the `<% else %>` body.
     If(Vec<(Expr, Vec<Node>)>, Option<Vec<Node>>),
     /// `<% loop %>` (None: loops on the current scope)
     Loop(Option<Lookup>, Vec<Node>),
+    /// `<% with %>`: the body rendered with the lookup's value as the scope.
     With(Lookup, Vec<Node>),
     /// `<% include Name arg=... %>`: lookups pass their value, the rest a string
     Include(String, Vec<(String, Arg)>),
     /// `<% require method(args) %>` (lower-cased method, string arguments)
     Require(String, Vec<Arg>),
+    /// `<% base_tag %>`.
     BaseTag,
     /// `<% current_page %>`
     CurrentPage,
-    Translate { key: String, default: String, args: Vec<(String, Arg)> },
+    /// `<%t Entity 'Default' is 'Context' name=$Value %>`
+    Translate {
+        /// The entity (translation key)
+        key: String,
+        /// The default string ('' when not given)
+        default: String,
+        /// The injection variables (name, argument)
+        args: Vec<(String, Arg)>,
+    },
     /// `<% uncached %>` (rendered every time)
     Block(Vec<Node>),
     /// `<% cached 'key', $Var if $Cond %>` – parts split by nested (un)cached blocks
     Cached(CacheBlock),
     /// a block added with addOpenBlock() (no body) or addClosedBlock()
-    Custom { handler: BlockHandler, args: Vec<Arg>, body: Option<Vec<Node>> },
+    Custom {
+        /// The registered block
+        handler: BlockHandler,
+        /// The block arguments
+        args: Vec<Arg>,
+        /// The enclosed template of a closed block (`None` for an open block)
+        body: Option<Vec<Node>>,
+    },
 }
 
+/// `<% cached %>`: the cache key arguments, the condition and the parts.
 #[derive(Debug, Clone)]
 pub struct CacheBlock {
     /// CacheBlockArguments – joined with `_` into the passed key
     pub args: Vec<Arg>,
     /// (`true` for `if`, `false` for `unless`, condition)
     pub cond: Option<(bool, Expr)>,
+    /// The template parts and the nested (un)cached blocks, in order.
     pub parts: Vec<CachePart>,
 }
 
+/// A part of a cached block.
 #[derive(Debug, Clone)]
 pub enum CachePart {
     /// CacheBlockTemplate: nodes, sha1 of its source, block index (1-based)

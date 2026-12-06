@@ -1,4 +1,4 @@
-//! SilverStripe\TemplateEngine\TemplateIteratorProvider (interface)
+//! `SilverStripe\TemplateEngine\TemplateIteratorProvider` (interface)
 
 /// Provides `<% loop %>` iterator variables to templates.
 pub trait TemplateIteratorProvider {

@@ -1,4 +1,4 @@
-//! SilverStripe\TemplateEngine\SSTemplateEngine – compiles `.ss` templates with SSTemplateParser and
+//! `SilverStripe\TemplateEngine\SSTemplateEngine` – compiles `.ss` templates with SSTemplateParser and
 //! executes the node tree in a ScopeManager (the PHP engine runs the compiled PHP code).
 //!
 //! The compiled templates are kept by the framework's view Engine (PHP: `.cache*` files in TEMP_PATH) and the
