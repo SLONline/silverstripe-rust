@@ -13,8 +13,10 @@ use crate::view::Engine;
 /// DBEmail::class
 pub const DB_EMAIL: &str = "SilverStripe\\ORM\\FieldType\\DBEmail";
 
+/// `SilverStripe\ORM\FieldType\DBEmail`: an email address.
 #[derive(Clone, Debug)]
 pub struct DBEmail {
+    /// The DBVarchar properties (the PHP parent class).
     pub varchar: DBVarchar,
 }
 

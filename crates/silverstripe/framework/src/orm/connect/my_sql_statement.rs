@@ -10,11 +10,15 @@ use crate::php_serialize::PhpValue;
 /// the buffered statement: the metadata fields, the rows and the cursor
 #[derive(Clone, Debug, Default)]
 pub struct StatementHandle {
+    /// The metadata fields of the result.
     pub fields: Vec<Field>,
+    /// The buffered rows, with native types.
     pub rows: Vec<Vec<PhpValue>>,
+    /// The cursor: the index of the next row.
     pub pos: usize,
 }
 
+/// `SilverStripe\ORM\Connect\MySQLStatement`: the result of a prepared mysqli statement.
 pub struct MySQLStatement {
     statement: StatementHandle,
     bound: bool,

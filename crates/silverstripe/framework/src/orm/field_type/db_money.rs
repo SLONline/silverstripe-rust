@@ -12,9 +12,12 @@ use crate::view::Engine;
 /// DBMoney::class
 pub const DB_MONEY: &str = "SilverStripe\\ORM\\FieldType\\DBMoney";
 
+/// `SilverStripe\ORM\FieldType\DBMoney`: an amount with its currency.
 #[derive(Clone, Debug)]
 pub struct DBMoney {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
+    /// The DBComposite properties.
     pub composite: DBCompositeBase,
     /// protected ?string $locale
     pub locale: Option<String>,

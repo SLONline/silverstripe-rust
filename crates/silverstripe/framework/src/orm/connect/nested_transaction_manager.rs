@@ -1,10 +1,11 @@
 //! `SilverStripe\ORM\Connect\NestedTransactionManager` – nested transactions on a TransactionManager:
-//! the outer one is the child's transaction, the inner ones its savepoints ("nesting<n>"). Without
+//! the outer one is the child's transaction, the inner ones its savepoints (`nesting<n>`). Without
 //! savepoints a rolled back inner transaction makes the outer one roll back too.
 
 use super::database_exception::DATABASE_EXCEPTION;
 use super::transaction_manager::{truthy, TransactionManager};
 
+/// `SilverStripe\ORM\Connect\NestedTransactionManager`: nested transactions on top of a child TransactionManager.
 pub struct NestedTransactionManager<'a> {
     transaction_nesting: i64,
     child: Box<dyn TransactionManager + 'a>,

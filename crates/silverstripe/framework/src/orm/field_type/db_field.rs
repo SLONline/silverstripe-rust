@@ -6,41 +6,70 @@ use super::db_date::{parse_date, DateKind};
 use crate::forms::validation::ValidationResult;
 use crate::php_serialize::PhpValue;
 
+/// The DBField subclass a `DBField` value was created as (from the spec's class name).
 #[derive(Clone, Debug, PartialEq)]
 pub enum FieldClass {
+    /// DBPrimaryKey
     PrimaryKey,
+    /// DBForeignKey
     ForeignKey,
+    /// DBInt
     Int,
+    /// DBBigInt
     BigInt,
+    /// DBYear
     Year,
+    /// DBBoolean
     Boolean,
+    /// DBDecimal
     Decimal,
+    /// DBCurrency
     Currency,
+    /// DBPercentage
     Percentage,
+    /// DBFloat
     Float,
+    /// DBDouble
     Double,
+    /// DBVarchar (also DBClassNameVarchar) with its size
     Varchar(usize),
+    /// DBText
     Text,
+    /// DBHTMLText (also DBHTMLFragment)
     HTMLText,
+    /// DBHTMLVarchar with its size
     HTMLVarchar(usize),
+    /// DBEnum with its values
     Enum(Vec<String>),
+    /// DBMultiEnum with its values
     MultiEnum(Vec<String>),
-    /// DBEmail / DBUrl / DBIp / DBLocale – Varchar(255) with a format validator
+    /// DBEmail (like DBUrl, DBIp and DBLocale a Varchar(255) with a format validator)
     Email,
+    /// DBUrl
     Url,
+    /// DBIp
     Ip,
+    /// DBLocale
     Locale,
+    /// DBClassName
     ClassName,
+    /// DBDatetime
     Datetime,
+    /// DBDate
     Date,
+    /// DBTime
     Time,
     /// any other DBField subclass – treated as DBField
     Other(String),
 }
 
+/// A lightweight DBField instance used by DataObject::write() and validate(): the field's name, class and value.
 pub struct DBField {
+    /// The field (column) name.
     pub name: String,
+    /// The DBField subclass.
     pub class: FieldClass,
+    /// The current value.
     pub value: PhpValue,
     /// DBString options['nullifyEmpty']
     pub nullify_empty: bool,
@@ -416,7 +445,9 @@ pub const DB_FIELD: &str = "SilverStripe\\ORM\\FieldType\\DBField";
 /// The record setValue() gets: the row array or the model the field belongs to
 #[derive(Clone, Copy)]
 pub enum Record<'a> {
+    /// The row array (`$record` as an array).
     Array(&'a [(Key, PhpValue)]),
+    /// The DataObject the field belongs to.
     Model(&'a DataObject),
 }
 
@@ -438,6 +469,7 @@ pub struct DBFieldBase {
 }
 
 impl DBFieldBase {
+    /// The DBField properties `DBField::__construct($name)` sets: the name, every other property empty.
     pub fn new(name: Option<&str>) -> DBFieldBase {
         DBFieldBase {
             value: PhpValue::Null,
@@ -470,7 +502,9 @@ pub fn options_of(v: &PhpValue) -> Vec<(String, PhpValue)> {
 
 /// DBField's methods; an implementor overrides what its PHP class overrides
 pub trait DBFieldTrait {
+    /// The DBField properties of the implementor.
     fn base(&self) -> &DBFieldBase;
+    /// The DBField properties of the implementor, mutable.
     fn base_mut(&mut self) -> &mut DBFieldBase;
 
     /// static::class

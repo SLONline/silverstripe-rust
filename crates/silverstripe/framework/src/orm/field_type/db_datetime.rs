@@ -20,8 +20,10 @@ pub const ISO_DATETIME: &str = "y-MM-dd HH:mm:ss";
 /// DBDatetime::ISO_DATETIME_NORMALISED
 pub const ISO_DATETIME_NORMALISED: &str = "y-MM-dd'T'HH:mm:ss";
 
+/// `SilverStripe\ORM\FieldType\DBDatetime`: a date and time.
 #[derive(Clone, Debug)]
 pub struct DBDatetime {
+    /// The DBDate properties (the PHP parent class).
     pub date: DBDate,
     /// protected bool $immutable
     pub immutable: bool,

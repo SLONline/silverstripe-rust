@@ -5,6 +5,7 @@ use crate::php_serialize::{Key, PhpValue};
 /// `[$sql => $parameters]`
 pub type Assignment = (String, Vec<PhpValue>);
 
+/// `SilverStripe\ORM\Queries\SQLAssignmentRow`: column => `[sql => parameters]`, in order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SQLAssignmentRow {
     assignments: Vec<(String, Assignment)>,

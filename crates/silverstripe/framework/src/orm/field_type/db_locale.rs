@@ -11,8 +11,10 @@ use crate::intl_locale::Locale;
 /// DBLocale::class
 pub const DB_LOCALE: &str = "SilverStripe\\ORM\\FieldType\\DBLocale";
 
+/// `SilverStripe\ORM\FieldType\DBLocale`: a locale code.
 #[derive(Clone, Debug)]
 pub struct DBLocale {
+    /// The DBVarchar properties (the PHP parent class).
     pub varchar: DBVarchar,
 }
 

@@ -13,12 +13,17 @@ use crate::php_serialize::PhpValue;
 /// The `$query` of buildSQL() (its instanceof switch)
 #[derive(Clone, Copy)]
 pub enum SQLQueryRef<'a> {
+    /// An SQLDelete.
     Delete(&'a SQLDelete),
+    /// An SQLInsert.
     Insert(&'a SQLInsert),
+    /// An SQLUpdate.
     Update(&'a SQLUpdate),
+    /// An SQLSelect.
     Select(&'a SQLSelect),
 }
 
+/// `SilverStripe\ORM\Connect\DBQueryBuilder`: stateless, its methods are associated functions.
 pub struct DBQueryBuilder;
 
 impl DBQueryBuilder {

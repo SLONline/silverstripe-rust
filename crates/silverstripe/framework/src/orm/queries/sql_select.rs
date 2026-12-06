@@ -60,10 +60,18 @@ fn split_outside_parens(s: &str) -> Vec<String> {
 /// `$this->limit`: empty (`[]` / null), a literal string, or `['start' => …, 'limit' => …]`
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum Limit {
+    /// No limit.
     #[default]
     None,
+    /// A literal LIMIT string.
     Literal(String),
-    Array { start: i64, limit: Option<i64> },
+    /// `['start' => …, 'limit' => …]`
+    Array {
+        /// `start`: the offset
+        start: i64,
+        /// `limit`: the row count; None for no row count
+        limit: Option<i64>,
+    },
 }
 
 impl Limit {
@@ -92,12 +100,17 @@ impl Limit {
 /// one `$this->with[$name]`
 #[derive(Clone, Debug)]
 pub struct With {
+    /// The name of the common table expression.
     pub name: String,
+    /// `$cteFields`: its column names.
     pub cte_fields: Vec<String>,
+    /// The query of the CTE.
     pub query: SQLSelect,
+    /// WITH RECURSIVE.
     pub recursive: bool,
 }
 
+/// `SilverStripe\ORM\Queries\SQLSelect`: a SELECT query.
 #[derive(Clone, Debug, Default)]
 pub struct SQLSelect {
     /// FROM, WHERE, the connective and the text replacements

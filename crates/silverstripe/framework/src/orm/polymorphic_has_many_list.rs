@@ -1,4 +1,4 @@
-//! SilverStripe\ORM\PolymorphicHasManyList: a has_many through a polymorphic has_one
+//! `SilverStripe\ORM\PolymorphicHasManyList` (framework/src/ORM/PolymorphicHasManyList.php): a has_many through a polymorphic has_one
 //! (`{Field}ID` + `{Field}Class`, optionally `{Field}Relation`): the list is also restricted to the
 //! owner class and its subclasses, add() writes the class (and relation) column too.
 
@@ -14,8 +14,10 @@ use crate::orm::relation_list::RelationList;
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// `PolymorphicHasManyList`: a `HasManyList` that also filters and writes the owner's class column.
 #[derive(Clone, Default)]
 pub struct PolymorphicHasManyList {
+    /// the parent `HasManyList` (PHP inheritance; also reached through `Deref`)
     pub has_many: HasManyList,
     class_foreign_key: String,
     relation_foreign_key: String,

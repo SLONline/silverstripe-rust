@@ -16,6 +16,7 @@ use crate::orm::data_object_schema::DATA_OBJECT;
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// TempDatabase::class
 pub const CLASS: &str = "SilverStripe\\ORM\\Connect\\TempDatabase";
 
 /// TempDatabase.teardown_on_exit
@@ -46,6 +47,7 @@ fn rand_int(min: u64, max: u64) -> u64 {
     min + h.finish() % (max - min + 1)
 }
 
+/// `SilverStripe\ORM\Connect\TempDatabase`: a temporary test database.
 #[derive(Default)]
 pub struct TempDatabase {
     skipped_exception: Option<String>,
@@ -54,6 +56,7 @@ pub struct TempDatabase {
 }
 
 impl TempDatabase {
+    /// A TempDatabase not yet built.
     pub fn new() -> TempDatabase {
         TempDatabase::default()
     }

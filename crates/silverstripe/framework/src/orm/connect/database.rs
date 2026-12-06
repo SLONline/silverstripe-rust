@@ -70,7 +70,9 @@ pub fn addslashes(s: &str) -> String {
 /// a value of sortByField(): an int as it is, anything else quoted
 #[derive(Clone, Debug, PartialEq)]
 pub enum SortValue {
+    /// An integer, used as it is.
     Int(i64),
+    /// Any other value, quoted with `addslashes()`.
     Str(String),
 }
 
@@ -98,8 +100,11 @@ pub struct DatabaseBase {
     pub query_count: Cell<i64>,
 }
 
+/// `SilverStripe\ORM\Connect\Database`: the abstract database; the PHP abstract methods are the required methods (implemented by `MySQLDatabase`, `NullDatabase` …).
 pub trait Database {
+    /// The shared properties of the database (`DatabaseBase`).
     fn base(&self) -> &DatabaseBase;
+    /// The shared properties of the database, mutable.
     fn base_mut(&mut self) -> &mut DatabaseBase;
 
     /// get_class($this)
@@ -504,16 +509,21 @@ pub trait Database {
 /// `$manipulation[$table]`
 #[derive(Clone, Debug, Default)]
 pub struct TableManipulation {
+    /// The table name (the key of `$manipulation`).
     pub table: String,
     /// insert | update
     pub command: String,
+    /// `fields`: column => value (column names are not escaped).
     pub fields: Vec<(String, PhpValue)>,
+    /// `id`: the record ID; the update condition when `where_` is empty, and set as `ID` on an insert.
     pub id: Option<i64>,
     /// `[$predicate => $value]` conditions of an update (`where`)
     pub where_: Vec<(String, PhpValue)>,
+    /// `class`: the DataObject class the table belongs to.
     pub class: String,
 }
 
+/// `$manipulation`: the per-table writes of `Database::manipulate()`, in table order.
 pub type Manipulation = Vec<TableManipulation>;
 
 /// `$manipulation[$table]` (created on first use, keeping table order)

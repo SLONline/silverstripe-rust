@@ -1,7 +1,7 @@
 //! `SilverStripe\ORM\FieldType\DBString` – the abstract base of the string fields: the `nullifyEmpty`
 //! option, an empty string default, the string `exists()` / `prepValueForDB()` and the text template
 //! methods. An abstract class: its methods are the defaults of [`DBStringTrait`] and, for the DBField
-//! methods it overrides, the free functions here that implementors forward to ([`db_string_forward!`]).
+//! methods it overrides, the free functions here that implementors forward to (`db_string_forward!`).
 
 use super::db_field::{parent, set_field, DBFieldTrait};
 use crate::i18n::i18n::I18n;

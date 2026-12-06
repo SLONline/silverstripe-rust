@@ -16,8 +16,10 @@ pub const DBHTML_VARCHAR: &str = "SilverStripe\\ORM\\FieldType\\DBHTMLVarchar";
 /// `ShortcodeParser::get_active()`: the parser of the `default` name (the shortcodes registered on it)
 pub(crate) const ACTIVE_PARSER: &str = "default";
 
+/// `SilverStripe\ORM\FieldType\DBHTMLVarchar`: a short HTML string.
 #[derive(Clone, Debug)]
 pub struct DBHTMLVarchar {
+    /// The DBVarchar properties (the PHP parent class).
     pub varchar: DBVarchar,
     /// protected bool $processShortcodes
     pub process_shortcodes: bool,

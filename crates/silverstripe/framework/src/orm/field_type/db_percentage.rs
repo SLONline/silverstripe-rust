@@ -9,8 +9,10 @@ use crate::view::field_type::number_format;
 /// DBPercentage::class
 pub const DB_PERCENTAGE: &str = "SilverStripe\\ORM\\FieldType\\DBPercentage";
 
+/// `SilverStripe\ORM\FieldType\DBPercentage`: a fraction shown as a percentage.
 #[derive(Clone, Debug)]
 pub struct DBPercentage {
+    /// The DBDecimal properties (the PHP parent class).
     pub decimal: DBDecimal,
 }
 

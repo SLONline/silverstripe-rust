@@ -3,6 +3,7 @@
 //! The CMS reads it through `NavigatorRecord` (admin) and `ChangeSetItemObject::preview()` (versioned); a
 //! model of another module implements this trait for the record type it wraps.
 
+/// A record with a CMS preview link, MIME type and edit link.
 pub trait CMSPreviewable {
     /// PreviewLink($action = null): the URL the preview panel shows; None (or empty) disables the preview
     fn preview_link(&self, action: Option<&str>) -> Option<String>;

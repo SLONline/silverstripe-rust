@@ -7,8 +7,10 @@ use crate::orm::connect::db_schema_manager::{DBSchemaManager, FieldSpec};
 /// DBDouble::class
 pub const DB_DOUBLE: &str = "SilverStripe\\ORM\\FieldType\\DBDouble";
 
+/// `SilverStripe\ORM\FieldType\DBDouble`: a double precision floating point number.
 #[derive(Clone, Debug)]
 pub struct DBDouble {
+    /// The DBFloat properties (the PHP parent class).
     pub float: DBFloat,
 }
 

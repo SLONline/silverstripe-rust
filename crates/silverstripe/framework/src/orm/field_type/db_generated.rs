@@ -20,7 +20,9 @@ pub const GENERATION_STORED: &str = "STORED";
 /// DBGenerated::GENERATION_VIRTUAL
 pub const GENERATION_VIRTUAL: &str = "VIRTUAL";
 
+/// `SilverStripe\ORM\FieldType\DBGenerated`: a generated column wrapping a child field.
 pub struct DBGenerated {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
     /// private DBField $childField (unset in the singleton made without arguments)
     pub child_field: Option<Box<dyn DBFieldTrait>>,

@@ -1,4 +1,4 @@
-//! SilverStripe\ORM\DB – the global database facade: the named connections (primary, replicas,
+//! `SilverStripe\ORM\DB` (framework/src/ORM/DB.php) – the global database facade: the named connections (primary, replicas,
 //! made lazily from their configs), the query helpers and the schema shortcuts. The ORM itself runs
 //! on the request's `DataStore`; what else stays global (per thread) is the output state of a schema
 //! update: where `DB::alteration_message()` writes, whether it is quiet and whether it runs on the
@@ -39,7 +39,9 @@ pub type DatabaseConfig = Vec<(String, PhpValue)>;
 /// and the value of ALT_DB_KEY
 #[derive(Clone, Debug, Default)]
 pub struct AltDbSession {
+    /// whether the session is started
     pub started: bool,
+    /// the session value of `ALT_DB_KEY`
     pub value: Option<String>,
 }
 
@@ -106,6 +108,7 @@ pub fn capture<R>(f: impl FnOnce() -> R) -> (R, String) {
     (r, s)
 }
 
+/// `SilverStripe\ORM\DB`: static database facade (connections, queries, schema shortcuts).
 pub struct DB;
 
 impl DB {
@@ -114,6 +117,7 @@ impl DB {
         QUIET.with(|q| q.set(quiet));
     }
 
+    /// Whether `DB::quiet()` suppresses alteration messages on this thread.
     pub fn is_quiet() -> bool {
         QUIET.with(|q| q.get())
     }
@@ -123,6 +127,7 @@ impl DB {
         CLI.with(|c| c.set(cli));
     }
 
+    /// Director::is_cli() as set by `set_cli()` for this thread.
     pub fn is_cli() -> bool {
         CLI.with(|c| c.get())
     }

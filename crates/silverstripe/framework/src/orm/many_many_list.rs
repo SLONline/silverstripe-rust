@@ -1,4 +1,4 @@
-//! SilverStripe\ORM\ManyManyList: the related records of a many_many (or belongs_many_many) relation through
+//! `SilverStripe\ORM\ManyManyList` (framework/src/ORM/ManyManyList.php): the related records of a many_many (or belongs_many_many) relation through
 //! its join table. column('ID'), add(), removeByID(), setByIDList() and removeAll() write the join table like
 //! PHP, including the extra fields of the join table (many_many_extraFields).
 
@@ -13,14 +13,17 @@ use crate::orm::queries::sql_expression::SQLExpressionTrait;
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// `ManyManyList`: the related records of a many_many relation of one owner.
 pub struct ManyManyList {
     /// the related class
     pub data_class: String,
+    /// the join table
     pub join_table: String,
     /// the join table's key of the related records
     pub local_key: String,
     /// the join table's key of the owner
     pub foreign_key: String,
+    /// the owner's ID
     pub foreign_id: i64,
     /// many_many_extraFields of the relation: field => spec
     pub extra_fields: Vec<(String, String)>,

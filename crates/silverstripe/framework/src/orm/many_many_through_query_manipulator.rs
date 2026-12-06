@@ -17,6 +17,7 @@ use crate::orm::Stage;
 /// the placeholder the join subquery replaces after augmentSQL(), so it is not rewritten twice
 const SUBQUERY: &str = "SELECT $$_SUBQUERY_$$";
 
+/// Joins the join records of a many_many through relation into the query of the related records.
 #[derive(Debug)]
 pub struct ManyManyThroughQueryManipulator {
     /// the `through` class

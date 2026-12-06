@@ -14,8 +14,10 @@ use crate::view::Engine;
 /// DBBoolean::class
 pub const DB_BOOLEAN: &str = "SilverStripe\\ORM\\FieldType\\DBBoolean";
 
+/// `SilverStripe\ORM\FieldType\DBBoolean`: a boolean flag.
 #[derive(Clone, Debug)]
 pub struct DBBoolean {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
 }
 

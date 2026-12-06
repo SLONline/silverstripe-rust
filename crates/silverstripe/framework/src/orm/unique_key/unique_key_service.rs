@@ -9,6 +9,7 @@ use crate::core::class_info::ClassInfo;
 use crate::orm::data_object::DataObject;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\ORM\UniqueKey\UniqueKeyService`: the default UniqueKeyInterface.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct UniqueKeyService;
 

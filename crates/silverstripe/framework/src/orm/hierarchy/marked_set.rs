@@ -10,17 +10,25 @@ use std::collections::{HashMap, HashSet};
 
 /// The data of one node passed to the template (`getSubtree()` array)
 pub struct Subtree<N> {
+    /// the node
     pub node: N,
+    /// the node is marked
     pub marked: bool,
+    /// the node is expanded
     pub expanded: bool,
+    /// the node is opened in the tree
     pub opened: bool,
+    /// depth in the tree (0 for the subtree of the root)
     pub depth: usize,
     /// count of DB children (0 when limited past `node_threshold_leaf`)
     pub count: usize,
+    /// the node has more than `node_threshold_leaf` children, which are not listed
     pub limited: bool,
+    /// the subtrees of the marked children (empty unless expanded and not limited)
     pub children: Vec<Subtree<N>>,
 }
 
+/// `MarkedSet`: the marked, expanded and opened nodes of a hierarchy below `root`.
 pub struct MarkedSet<'a, N: Clone> {
     root: N,
     id: Box<dyn Fn(&N) -> i64 + 'a>,
@@ -30,6 +38,7 @@ pub struct MarkedSet<'a, N: Clone> {
     pub node_count_threshold: usize,
     /// `node_threshold_leaf`
     pub max_child_nodes: usize,
+    /// `$enableLimiting`: limit nodes with more than `max_child_nodes` children
     pub enable_limiting: bool,
     /// `$markedNodes` keeps insertion order (PHP array)
     marked_order: Vec<i64>,
@@ -41,6 +50,8 @@ pub struct MarkedSet<'a, N: Clone> {
 }
 
 impl<'a, N: Clone> MarkedSet<'a, N> {
+    /// __construct($rootNode, …, $nodeCountThreshold, $maxChildNodes): `id`, `children` and `num_children`
+    /// read the hierarchy of the handles (PHP calls the node's methods); limiting starts enabled.
     pub fn new(
         root: N,
         id: impl Fn(&N) -> i64 + 'a,
@@ -96,38 +107,46 @@ impl<'a, N: Clone> MarkedSet<'a, N> {
         id
     }
 
+    /// markExpanded($node): mark the node and expand it
     pub fn mark_expanded(&mut self, node: &N) {
         let id = self.mark(node);
         self.expanded.insert(id);
     }
 
+    /// markUnexpanded($node): mark the node without expanding it
     pub fn mark_unexpanded(&mut self, node: &N) {
         let id = self.mark(node);
         self.expanded.remove(&id);
     }
 
+    /// markOpened($node): mark the node and open it in the tree
     pub fn mark_opened(&mut self, node: &N) {
         let id = self.mark(node);
         self.tree_opened.insert(id);
     }
 
+    /// markClosed($node): mark the node and close it in the tree
     pub fn mark_closed(&mut self, node: &N) {
         let id = self.mark(node);
         self.tree_opened.remove(&id);
     }
 
+    /// isMarked($node)
     pub fn is_marked(&self, node: &N) -> bool {
         self.marked.contains_key(&(self.id)(node))
     }
 
+    /// isExpanded($node)
     pub fn is_expanded(&self, node: &N) -> bool {
         self.expanded.contains(&(self.id)(node))
     }
 
+    /// isTreeOpened($node)
     pub fn is_tree_opened(&self, node: &N) -> bool {
         self.tree_opened.contains(&(self.id)(node))
     }
 
+    /// clearMarks(): unmark every node
     pub fn clear_marks(&mut self) {
         self.marked_order.clear();
         self.marked.clear();

@@ -37,15 +37,22 @@ use crate::php_serialize::PhpValue;
 use mysql::{Opts, OptsBuilder, Pool, PoolConstraints, PoolOpts, PooledConn, Row};
 use sea_query::{MysqlQueryBuilder, SelectStatement};
 
+/// MySQL connection settings (the `SS_DATABASE_*` environment variables in PHP).
 #[derive(Clone, Debug)]
 pub struct DbConfig {
+    /// server host name or IP
     pub host: String,
+    /// TCP port
     pub port: u16,
+    /// user name
     pub user: String,
+    /// password
     pub pass: String,
+    /// database name
     pub name: String,
 }
 
+/// A MySQL connection pool (2..`max` connections); panics when the database is unreachable.
 pub fn pool(cfg: &DbConfig, max: usize) -> Pool {
     try_pool(cfg, max).expect("cannot connect to MySQL")
 }
@@ -74,10 +81,12 @@ pub fn select(conn: &mut PooledConn, q: &SelectStatement) -> Vec<Row> {
     })
 }
 
+/// Column `col` of `row` as an integer; 0 when missing, NULL or not convertible.
 pub fn get_i64(row: &Row, col: &str) -> i64 {
     row.get_opt::<Option<i64>, _>(col).and_then(|r| r.ok()).flatten().unwrap_or(0)
 }
 
+/// Column `col` of `row` as a string; None when missing or NULL.
 pub fn get_str(row: &Row, col: &str) -> Option<String> {
     row.get_opt::<Option<String>, _>(col).and_then(|r| r.ok()).flatten()
 }
@@ -125,7 +134,9 @@ pub fn with_fixed_now<R>(now: &str, f: impl FnOnce() -> R) -> R {
 /// decides it; the ORM only needs the table suffix)
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
+    /// `Versioned::DRAFT` ("Stage"): the base tables.
     Draft,
+    /// `Versioned::LIVE` ("Live"): the `_Live` tables.
     Live,
 }
 
@@ -214,6 +225,7 @@ impl DataStore {
         Some(f(unsafe { &*p }))
     }
 
+    /// A store on `conn` reading the Live stage, with no viewer, host or archive date set.
     pub fn new(conn: PooledConn, base_path: std::path::PathBuf) -> Self {
         DataStore {
             base_path,
@@ -246,7 +258,7 @@ impl DataStore {
         r
     }
 
-    /// Versioned::set_reading_mode('Archive.<date>.<stage>')
+    /// `Versioned::set_reading_mode('Archive.<date>.<stage>')`
     pub fn set_archive_mode(&self, mode: Option<versioned_archive::ArchiveMode>) {
         *self.archive.borrow_mut() = mode;
     }

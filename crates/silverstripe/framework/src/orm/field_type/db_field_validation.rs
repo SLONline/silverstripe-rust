@@ -19,8 +19,9 @@ use crate::forms::validation::{ValidationResult, CAST_TEXT, TYPE_ERROR};
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
-/// DBYear::MIN_YEAR / MAX_YEAR
+/// DBYear::MIN_YEAR
 pub const YEAR_MIN: i64 = 1901;
+/// DBYear::MAX_YEAR
 pub const YEAR_MAX: i64 = 2155;
 
 /// NumericNonStringFieldValidator (DBFloat / DBDouble)

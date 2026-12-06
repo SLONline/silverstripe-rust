@@ -7,11 +7,13 @@ use super::db_schema_manager::{col, AlteredIndex, DBSchemaManager, IndexSpec, Pa
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// MySQLSchemaManager::ID: the key of the MySQL options (`ENGINE=…`) in table options
 pub const ID: &str = "MySQLDatabase";
 /// MySQLSchemaManager::class
 pub const MY_SQL_SCHEMA_MANAGER: &str = "SilverStripe\\ORM\\Connect\\MySQLSchemaManager";
 /// MySQLDatabase.charset / collation
 pub const CHARSET: &str = "utf8mb4";
+/// MySQLDatabase.collation
 pub const COLLATION: &str = "utf8mb4_unicode_ci";
 
 /// `$this->database` of a schema manager: what it runs its queries on (the request's DataStore, or
@@ -32,7 +34,9 @@ impl SchemaConn for DataStore {
     }
 }
 
+/// `SilverStripe\ORM\Connect\MySQLSchemaManager`: DBSchemaManager for MySQL.
 pub struct MySQLSchemaManager<'a> {
+    /// `$this->database`: where the schema queries run.
     pub ds: &'a dyn SchemaConn,
     state: SchemaState,
     /// MySQLSchemaManager::$_cache_collation_info
@@ -66,16 +70,17 @@ fn s(v: &PhpValue) -> String {
 }
 
 impl<'a> MySQLSchemaManager<'a> {
+    /// A schema manager on a connection.
     pub fn new(ds: &'a dyn SchemaConn) -> Self {
         MySQLSchemaManager { ds, state: SchemaState::default(), collation_info: HashMap::new(), version: None }
     }
 
-    /// MySQLDatabase::getVersion()
     /// setDatabase(Database $database)
     pub fn set_database(&mut self, database: &'a dyn SchemaConn) {
         self.ds = database;
     }
 
+    /// MySQLDatabase::getVersion(): `SELECT VERSION()`, cached
     pub fn get_version(&mut self) -> String {
         if self.version.is_none() {
             let rows = self.query("SELECT VERSION()");

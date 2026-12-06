@@ -36,6 +36,7 @@ fn with_query(msg: &str, sql: Option<&str>) -> String {
 /// user_error of a lower level, or none at all)
 pub type DbResult<T> = Result<T, String>;
 
+/// `SilverStripe\ORM\Connect\DBConnector`: the abstract connector a Database runs its queries through.
 pub trait DBConnector {
     /// static::class (the class its config is read from)
     fn class(&self) -> &'static str {

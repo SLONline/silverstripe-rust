@@ -1,5 +1,5 @@
 //! `SilverStripe\ORM\FieldType\DBFloat` – a `float` column: ints and numeric strings cast to floats on set,
-//! validated as a number that is not a string. DBDouble embeds it ([`DBFloatTrait`], [`db_float_forward!`]).
+//! validated as a number that is not a string. DBDouble embeds it ([`DBFloatTrait`], `db_float_forward!`).
 
 
 use super::db_field::{float_param, DBFieldBase, DBFieldTrait, DB_FIELD};
@@ -12,8 +12,10 @@ use crate::view::field_type::{number_format, php_round};
 /// DBFloat::class
 pub const DB_FLOAT: &str = "SilverStripe\\ORM\\FieldType\\DBFloat";
 
+/// `SilverStripe\ORM\FieldType\DBFloat`: a floating point number.
 #[derive(Clone, Debug)]
 pub struct DBFloat {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
 }
 

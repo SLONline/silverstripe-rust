@@ -7,6 +7,7 @@ use super::database::Manipulation;
 use super::database_exception::NULL_DATABASE_EXCEPTION;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\ORM\Connect\NullDatabase`: a database that fails on every query.
 #[derive(Clone, Debug)]
 pub struct NullDatabase {
     error_message: String,
@@ -23,6 +24,7 @@ impl Default for NullDatabase {
 }
 
 impl NullDatabase {
+    /// A NullDatabase with the default error messages.
     pub fn new() -> Self {
         Self::default()
     }

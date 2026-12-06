@@ -6,6 +6,7 @@ use crate::orm::data_object_schema::DataObjectSchema;
 use crate::orm::db::{echo, DB};
 use crate::orm::DataStore;
 
+/// `SilverStripe\ORM\Connect\TableBuilder`: builds the tables of the DataObject classes.
 pub struct TableBuilder;
 
 impl TableBuilder {

@@ -10,42 +10,109 @@ use crate::orm::connect::db_schema_manager::{DBSchemaManager, FieldSpec, IndexSp
 use crate::orm::data_object_schema::{DataObjectSchema, DATA_OBJECT};
 use crate::php_serialize::PhpValue;
 
+/// The DBField subclass of a `SchemaField` with the constructor arguments its schema depends on.
 #[derive(Clone, Debug)]
 pub enum Kind {
     /// DBVarchar (and DBEmail, DBUrl, DBIp, DBLocale, DBHTMLVarchar, DBClassNameVarchar)
-    Varchar { size: i64 },
+    Varchar {
+        /// the column size (255 by default, 16 for DBLocale)
+        size: i64,
+    },
     /// DBText (and DBHTMLText / HTMLFragment)
     Text,
     /// DBInt
-    Int { default: i64 },
-    BigInt { default: i64 },
+    Int {
+        /// the default value
+        default: i64,
+    },
+    /// DBBigInt
+    BigInt {
+        /// the default value
+        default: i64,
+    },
+    /// DBForeignKey
     ForeignKey,
-    PrimaryKey { auto_increment: bool },
+    /// DBPrimaryKey
+    PrimaryKey {
+        /// protected bool $autoIncrement
+        auto_increment: bool,
+    },
+    /// DBYear
     Year,
-    Boolean { default: i64 },
+    /// DBBoolean
+    Boolean {
+        /// the default value (0 or 1)
+        default: i64,
+    },
     /// DBDecimal (DBCurrency, DBPercentage)
-    Decimal { whole: i64, decimal: i64, default: f64 },
-    Float { default: f64 },
+    Decimal {
+        /// the total number of digits (`$wholeSize`)
+        whole: i64,
+        /// the digits after the decimal point (`$decimalSize`)
+        decimal: i64,
+        /// the default value
+        default: f64,
+    },
+    /// DBFloat
+    Float {
+        /// the default value
+        default: f64,
+    },
+    /// DBDouble
     Double,
     /// DBEnum: values and default (index into the values or a value)
-    Enum { values: Vec<String>, default: Option<String> },
-    MultiEnum { values: Vec<String>, default: Option<String> },
+    Enum {
+        /// the allowed values
+        values: Vec<String>,
+        /// the default value (none for no default)
+        default: Option<String>,
+    },
+    /// DBMultiEnum: values and default
+    MultiEnum {
+        /// the allowed values
+        values: Vec<String>,
+        /// the default value (the spec's second argument)
+        default: Option<String>,
+    },
     /// DBClassName with its base class
-    ClassName { base: Option<String> },
+    ClassName {
+        /// the base class (the table's base data class when none)
+        base: Option<String>,
+    },
+    /// DBDate
     Date,
+    /// DBDatetime
     Datetime,
+    /// DBTime
     Time,
     /// DBGenerated: the child field, expression and STORED / VIRTUAL
-    Generated { child: Box<SchemaField>, expression: String, generation_type: String },
+    Generated {
+        /// the field the generated column is typed as
+        child: Box<SchemaField>,
+        /// the SQL expression
+        expression: String,
+        /// `STORED` or `VIRTUAL` (the default)
+        generation_type: String,
+    },
     /// DBComposite subclasses: `composite_db`
-    Composite { fields: Vec<(String, String)>, index: bool },
+    Composite {
+        /// the `composite_db` fields: (name suffix, spec)
+        fields: Vec<(String, String)>,
+        /// whether the composite fields get an index (DBPolymorphicForeignKey)
+        index: bool,
+    },
 }
 
+/// A DBField instance for the schema: `Injector::create($spec, $name)` of a db field spec.
 #[derive(Clone, Debug)]
 pub struct SchemaField {
+    /// The class name parsed from the spec.
     pub class: String,
+    /// The field name.
     pub name: String,
+    /// The table the field belongs to (`$tableName`), when known.
     pub table: Option<String>,
+    /// The DBField subclass and its arguments.
     pub kind: Kind,
     /// `$this->options` (only `index` and `default` matter here)
     pub options: serde_json::Map<String, Value>,
@@ -248,10 +315,12 @@ impl SchemaField {
         }
     }
 
+    /// `instanceof DBComposite`
     pub fn is_composite(&self) -> bool {
         matches!(self.kind, Kind::Composite { .. })
     }
 
+    /// `instanceof DBGenerated`
     pub fn is_generated(&self) -> bool {
         matches!(self.kind, Kind::Generated { .. })
     }
