@@ -16,6 +16,7 @@ use crate::view::Engine;
 /// One entry of DataObject::searchableFields()
 #[derive(Clone, Debug, Default)]
 pub struct SearchableField {
+    /// The field name (the key of `searchableFields()`).
     pub name: String,
     /// the filter class (PartialMatchFilter when empty)
     pub filter: Option<String>,
@@ -25,21 +26,28 @@ pub struct SearchableField {
     pub field: Option<String>,
     /// the DBField class of the field
     pub data_type: Option<String>,
+    /// The label of the search field.
     pub title: String,
+    /// `match_any`: the fields searched with OR for this one search value.
     pub match_any: Option<Vec<String>>,
     /// WithinRangeFilter defaults (DBField::getMinValue() / getMaxValue())
     pub range_from_default: Option<String>,
+    /// The upper default of a WithinRangeFilter.
     pub range_to_default: Option<String>,
 }
 
 /// individualFieldSearch() of a subclass (SiteTreeSearchContext's FilterClass)
 pub type IndividualFieldSearch<'a> = dyn Fn(&mut SearchContext, DataList, &str, &PhpValue) -> Option<DataList> + 'a;
 
+/// `SilverStripe\ORM\Search\SearchContext`: the model class, its search fields and filters, and the search params.
 pub struct SearchContext {
+    /// The class of the records searched (`$modelClass`).
     pub model_class: String,
     /// the names of the search form fields (getSearchFields())
     pub fields: Vec<String>,
+    /// The filters by field name (`$filters`).
     pub filters: Vec<(String, Box<dyn SearchFilter>)>,
+    /// The params of the last search (`getSearchParams()`).
     pub search_params: Vec<(String, PhpValue)>,
     /// getSearchFieldsSpec()
     pub searchable_fields: Vec<SearchableField>,
@@ -57,17 +65,28 @@ pub struct SearchContext {
 /// The `$sort` of getQuery(): `false` (keep the list's sort), `null` (no sort) or a sort string
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum SortArg<'a> {
+    /// `false`: keep the list's sort.
     False,
+    /// `null`: no sort.
     Null,
+    /// A sort string such as `Title ASC`.
     Sort(&'a str),
 }
 
 /// The `$limit` of getQuery(): null / false (none), a length, or `['limit' => …, 'start' => …]`
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum LimitArg {
+    /// No limit.
     None,
+    /// A length, from offset 0.
     Length(usize),
-    Array { limit: Option<usize>, start: Option<usize> },
+    /// `['limit' => …, 'start' => …]`.
+    Array {
+        /// The `limit` entry.
+        limit: Option<usize>,
+        /// The `start` entry (offset).
+        start: Option<usize>,
+    },
 }
 
 impl SearchContext {
@@ -456,6 +475,7 @@ fn strip_range_suffix(name: &str) -> &str {
 // Rust has no runtime DataObject schema to scaffold from: the owner of the list describes each searchable
 // field as a `SearchFieldSpec`, in searchableFields() order.
 
+/// The PHP class name `SilverStripe\ORM\Search\SearchContext`.
 pub const SEARCH_CONTEXT_CLASS: &str = "SilverStripe\\ORM\\Search\\SearchContext";
 const DATA_OBJECT: &str = "SilverStripe\\ORM\\DataObject";
 
@@ -463,11 +483,17 @@ const DATA_OBJECT: &str = "SilverStripe\\ORM\\DataObject";
 #[derive(Clone, Debug)]
 pub enum SearchFieldKind {
     /// DBVarchar / DBText::scaffoldSearchField(): TextField with the column size as maxlength
-    Text { max_length: Option<i64> },
+    Text {
+        /// The `maxlength` (the column size), if any.
+        max_length: Option<i64>,
+    },
     /// `'field' => HiddenField::class`
     Hidden,
     /// DBEnum / DBClassName: DropdownField with "Any" as the empty string (value => title)
-    Dropdown { source: Vec<(String, String)> },
+    Dropdown {
+        /// The options as (value, title) pairs.
+        source: Vec<(String, String)>,
+    },
     /// a DateField with WithinRangeFilter: WithinRangeFilter::convertToRangeField()
     DateRange,
 }
@@ -475,12 +501,16 @@ pub enum SearchFieldKind {
 /// One entry of searchableFields(): its name, `title` and form field
 #[derive(Clone, Debug)]
 pub struct SearchFieldSpec {
+    /// The field name.
     pub name: String,
+    /// The field label (`title`).
     pub title: String,
+    /// The form field to scaffold.
     pub kind: SearchFieldKind,
 }
 
 impl SearchFieldSpec {
+    /// A spec from a name, title and kind.
     pub fn new(name: &str, title: &str, kind: SearchFieldKind) -> SearchFieldSpec {
         SearchFieldSpec { name: name.into(), title: title.into(), kind }
     }

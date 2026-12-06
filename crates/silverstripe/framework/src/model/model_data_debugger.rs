@@ -7,8 +7,11 @@ use crate::view::value::{Value, ViewData};
 /// What the debugger reads of an object: its class, its public methods (name and the reflected
 /// parameters, as ModelDataDebugger prints them), its fields (`toMap()`, None without the method)
 pub struct DebugInfo {
+    /// The object's class name.
     pub class: String,
+    /// Its public methods, formatted as ModelDataDebugger prints them.
     pub methods: Vec<String>,
+    /// Its fields (`toMap()` keys), None when the object has no `toMap()`.
     pub fields: Option<Vec<String>>,
 }
 
@@ -65,6 +68,7 @@ pub const ARRAY_DATA_METHODS: &[&str] = &[
     "uninherited <small>(Parameter #0 [ <required> $name ])</small>",
 ];
 
+/// `ModelDataDebugger`: renders `$Debug` from an object's `DebugInfo`.
 pub struct ModelDataDebugger;
 
 impl ModelDataDebugger {

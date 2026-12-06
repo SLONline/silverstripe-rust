@@ -14,24 +14,36 @@ use crate::view::dbfield::raw2xml;
 pub struct ErrorRecord {
     /// the error number, or the exception's code
     pub code: Option<i64>,
+    /// The error message.
     pub message: String,
+    /// The file the error happened in.
     pub file: String,
+    /// The line the error happened on.
     pub line: i64,
+    /// The backtrace, when there is one.
     pub trace: Option<Vec<Frame>>,
-    /// get_class() of the exception (the message is then "Uncaught <class>: <message>")
+    /// get_class() of the exception (the message is then `Uncaught <class>: <message>`)
     pub exception_class: Option<String>,
 }
 
 /// Monolog log levels
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Level {
+    /// `Logger::DEBUG`.
     Debug = 100,
+    /// `Logger::INFO`.
     Info = 200,
+    /// `Logger::NOTICE`.
     Notice = 250,
+    /// `Logger::WARNING`.
     Warning = 300,
+    /// `Logger::ERROR`.
     Error = 400,
+    /// `Logger::CRITICAL`.
     Critical = 500,
+    /// `Logger::ALERT`.
     Alert = 550,
+    /// `Logger::EMERGENCY`.
     Emergency = 600,
 }
 
@@ -39,7 +51,7 @@ pub enum Level {
 pub struct DetailedErrorFormatter;
 
 impl DetailedErrorFormatter {
-    /// format(): `http_request` is "<METHOD> <REQUEST_URI>" ($_SERVER), when there was a request
+    /// format(): `http_request` is `<METHOD> <REQUEST_URI>` (`$_SERVER`), when there was a request
     pub fn format(&self, view: &DebugRenderer, record: &ErrorRecord, http_request: Option<&str>) -> String {
         let message = match &record.exception_class {
             Some(class) => format!("Uncaught {class}: {}", record.message),
@@ -102,15 +114,20 @@ pub fn obfuscate_email(email: &str) -> String {
 /// Email.admin_email: an address, or (address, name)
 #[derive(Clone, Debug, PartialEq)]
 pub enum AdminEmail {
+    /// Only an email address.
     Address(String),
+    /// An (address, name) pair.
     Named(String, String),
 }
 
 /// SilverStripe\Logging\DebugViewFriendlyErrorFormatter
 #[derive(Clone, Debug, PartialEq)]
 pub struct DebugViewFriendlyErrorFormatter {
+    /// The HTTP status used when the record has no code (500).
     pub status_code: u16,
+    /// The title of the error page ("There has been an error").
     pub title: String,
+    /// The text under the title, if any.
     pub body: Option<String>,
 }
 
@@ -159,7 +176,16 @@ fn contact_administrator_info(admin_email: Option<&AdminEmail>) -> Option<String
 /// what an ErrorOutputHandler writes: the response of a web request, or the text echoed on the CLI
 #[derive(Clone, Debug, PartialEq)]
 pub enum ErrorOutput {
-    Response { status: u16, content_type: String, body: String },
+    /// The HTTP response of a web request.
+    Response {
+        /// The HTTP status (200 when headers were already sent).
+        status: u16,
+        /// The `Content-Type` header.
+        content_type: String,
+        /// The formatted error.
+        body: String,
+    },
+    /// The text echoed on the CLI.
     Cli(String),
     /// the error is not shown (a deprecation notice nobody asked for)
     None,
@@ -170,11 +196,14 @@ pub enum ErrorOutput {
 pub struct ErrorOutputHandler {
     /// the lowest level handled ("notice" in dev, "error" elsewhere)
     pub level: Level,
+    /// The response's `Content-Type` ("text/html").
     pub content_type: String,
+    /// The response's HTTP status (500).
     pub status_code: u16,
 }
 
 impl ErrorOutputHandler {
+    /// A handler for errors at `level` and above, writing `text/html` with status 500.
     pub fn new(level: Level) -> Self {
         ErrorOutputHandler { level, content_type: "text/html".into(), status_code: 500 }
     }
@@ -234,7 +263,9 @@ pub trait ErrorHandler {
 /// logger and the error handler's)
 #[derive(Default)]
 pub struct MonologErrorHandler {
+    /// The loggers pushed with `push_logger()`.
     pub loggers: Vec<String>,
+    /// Whether `start()` has run.
     pub started: bool,
 }
 

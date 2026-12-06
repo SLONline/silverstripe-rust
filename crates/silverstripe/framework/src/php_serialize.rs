@@ -1,29 +1,41 @@
 //! PHP serialize()/unserialize() (and the `php` session serialize_handler) so sessions can be
 //! shared with the PHP application.
 
+/// A PHP array key.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Key {
+    /// An integer key.
     Int(i64),
+    /// A string key.
     Str(String),
 }
 
+/// A PHP value as `serialize()` / `unserialize()` see it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum PhpValue {
+    /// `null`.
     Null,
+    /// A bool.
     Bool(bool),
+    /// An int.
     Int(i64),
+    /// A float.
     Float(f64),
+    /// A string.
     Str(String),
+    /// An array: ordered (key, value) entries.
     Array(Vec<(Key, PhpValue)>),
     /// Objects are kept verbatim (class name, raw serialized properties `{...}` body)
     Object(String, String),
 }
 
 impl PhpValue {
+    /// A `PhpValue::Str` from anything convertible to a `String`.
     pub fn str(s: impl Into<String>) -> PhpValue {
         PhpValue::Str(s.into())
     }
 
+    /// The string of a `Str`, else None.
     pub fn as_str(&self) -> Option<&str> {
         match self {
             PhpValue::Str(s) => Some(s),
@@ -31,6 +43,7 @@ impl PhpValue {
         }
     }
 
+    /// The int of an `Int`, or of a `Str` that parses as one; else None.
     pub fn as_int(&self) -> Option<i64> {
         match self {
             PhpValue::Int(i) => Some(*i),
@@ -39,6 +52,7 @@ impl PhpValue {
         }
     }
 
+    /// `$arr[$key]` of an array (None for a missing key or a non-array).
     pub fn get(&self, key: &str) -> Option<&PhpValue> {
         match self {
             PhpValue::Array(a) => a.iter().find(|(k, _)| key_eq(k, key)).map(|(_, v)| v),
@@ -46,6 +60,7 @@ impl PhpValue {
         }
     }
 
+    /// Mutable `$arr[$key]` of an array (None for a missing key or a non-array).
     pub fn get_mut(&mut self, key: &str) -> Option<&mut PhpValue> {
         match self {
             PhpValue::Array(a) => a.iter_mut().find(|(k, _)| key_eq(k, key)).map(|(_, v)| v),
@@ -66,6 +81,7 @@ impl PhpValue {
         }
     }
 
+    /// `unset($arr[$key])`: removes the entry and returns its value.
     pub fn remove(&mut self, key: &str) -> Option<PhpValue> {
         if let PhpValue::Array(a) = self {
             if let Some(i) = a.iter().position(|(k, _)| key_eq(k, key)) {
@@ -114,6 +130,7 @@ impl PhpValue {
         }
     }
 
+    /// `serialize()`.
     pub fn to_serialized(&self) -> String {
         let mut s = String::new();
         self.serialize(&mut s);
@@ -212,6 +229,7 @@ impl Reader<'_> {
     }
 }
 
+/// `unserialize()` of a string; None on malformed input.
 pub fn unserialize(s: &str) -> Option<PhpValue> {
     let mut r = Reader { b: s.as_bytes(), i: 0 };
     r.value()
@@ -234,6 +252,7 @@ pub fn session_decode(s: &[u8]) -> Option<Vec<(String, PhpValue)>> {
     Some(out)
 }
 
+/// `session_encode()` for `session.serialize_handler = php`: `name|serialized` pairs.
 pub fn session_encode(data: &[(String, PhpValue)]) -> Vec<u8> {
     let mut s = vec![];
     for (k, v) in data {

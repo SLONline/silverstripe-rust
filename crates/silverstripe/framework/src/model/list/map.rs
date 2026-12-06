@@ -6,6 +6,7 @@ use super::array_list::{extract_value, ArrayList};
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `Map`: (key, value) pairs read from a list's items, plus `unshift()` / `push()` extras.
 pub struct Map {
     /// unshift() extras, the list's (key, value) pairs, push() extras – getIterator() order, duplicate keys kept
     pairs: Vec<(Value, Value)>,
@@ -28,14 +29,17 @@ impl Map {
         self.pairs.push((key, value));
     }
 
+    /// As a template value.
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }
 
+    /// The (key, value) pairs in iteration order (duplicate keys kept).
     pub fn pairs(&self) -> &[(Value, Value)] {
         &self.pairs
     }
 
+    /// `count()`: the number of pairs (duplicate keys counted).
     pub fn count(&self) -> usize {
         self.pairs.len()
     }

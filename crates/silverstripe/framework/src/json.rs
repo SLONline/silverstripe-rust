@@ -3,12 +3,18 @@
 
 use crate::view::dbfield::json_encode as json_string;
 
+/// A JSON value, built like the PHP array/scalar passed to `json_encode()`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Json {
+    /// `null`.
     Null,
+    /// `true` / `false`.
     Bool(bool),
+    /// An integer.
     Int(i64),
+    /// A float.
     Float(f64),
+    /// A string.
     Str(String),
     /// a PHP list (`[0 => .., 1 => ..]`)
     List(Vec<Json>),
@@ -19,6 +25,7 @@ pub enum Json {
 }
 
 impl Json {
+    /// A `Json::Str` from anything convertible to a `String`.
     pub fn str(s: impl Into<String>) -> Json {
         Json::Str(s.into())
     }
@@ -28,6 +35,7 @@ impl Json {
         Json::Map(vec![])
     }
 
+    /// The value under `key` of a `Map` (`None` for a missing key or a non-map).
     pub fn get(&self, key: &str) -> Option<&Json> {
         match self {
             Json::Map(m) => m.iter().find(|(k, _)| k == key).map(|(_, v)| v),
@@ -35,6 +43,7 @@ impl Json {
         }
     }
 
+    /// Mutable access to the value under `key` of a `Map` (`None` for a missing key or a non-map).
     pub fn get_mut(&mut self, key: &str) -> Option<&mut Json> {
         match self {
             Json::Map(m) => m.iter_mut().find(|(k, _)| k == key).map(|(_, v)| v),

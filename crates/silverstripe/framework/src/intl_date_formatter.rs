@@ -10,14 +10,22 @@ use crate::view::i18n::{locale_data, LocaleData};
 
 /// IntlDateFormatter::FULL … SHORT, NONE
 pub const FULL: i64 = 0;
+/// `IntlDateFormatter::LONG`.
 pub const LONG: i64 = 1;
+/// `IntlDateFormatter::MEDIUM`.
 pub const MEDIUM: i64 = 2;
+/// `IntlDateFormatter::SHORT`.
 pub const SHORT: i64 = 3;
+/// `IntlDateFormatter::NONE`: no date or no time part.
 pub const NONE: i64 = -1;
 
+/// PHP intl `IntlDateFormatter`: a locale and an ICU pattern used to format and parse dates.
 pub struct IntlDateFormatter {
+    /// The locale whose generated data (month names, …) is used.
     pub locale: String,
+    /// The ICU (SimpleDateFormat) pattern.
     pub pattern: String,
+    /// Whether `parse()` is lenient (the default, like PHP) or strict.
     pub lenient: bool,
 }
 
@@ -46,10 +54,12 @@ impl IntlDateFormatter {
         IntlDateFormatter { locale: locale.into(), pattern: style_pattern(locale_data(locale), date_type, time_type), lenient: true }
     }
 
+    /// `IntlDateFormatter::setPattern()`.
     pub fn set_pattern(&mut self, pattern: &str) {
         self.pattern = pattern.into();
     }
 
+    /// `IntlDateFormatter::setLenient()`.
     pub fn set_lenient(&mut self, lenient: bool) {
         self.lenient = lenient;
     }

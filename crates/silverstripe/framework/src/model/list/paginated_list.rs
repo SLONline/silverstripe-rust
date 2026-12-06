@@ -9,16 +9,21 @@ use crate::model::array_data::ArrayData;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `PaginatedList`: one page of an `ArrayList`, with the page links templates use.
 pub struct PaginatedList {
+    /// The decorated list.
     pub list: ArrayList,
     /// `$request[$getVar]` (the request vars of the constructor)
     pub request_vars: Vec<(String, String)>,
     /// `$request->getURL(true)` when the request is an HTTPRequest (else the current request's)
     pub url: String,
+    /// `$getVar`: the request variable holding the page start ("start").
     pub get_var: String,
+    /// `$pageLength`: items per page (10); 0 shows all items on one page.
     pub page_length: i64,
     page_start: Cell<Option<i64>>,
     total_items: Cell<Option<i64>>,
+    /// `$limitItems`: whether the iterator limits the list to the current page (true).
     pub limit_items: bool,
 }
 
@@ -37,30 +42,37 @@ impl PaginatedList {
         }
     }
 
+    /// As a template value.
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }
 
+    /// `setPaginationGetVar()`.
     pub fn set_pagination_get_var(&mut self, var: &str) {
         self.get_var = var.into();
     }
 
+    /// `setPageLength()`.
     pub fn set_page_length(&mut self, length: i64) {
         self.page_length = length;
     }
 
+    /// `setCurrentPage()`: sets the page start to `(page - 1) * pageLength`.
     pub fn set_current_page(&mut self, page: i64) {
         self.page_start.set(Some((page - 1) * self.page_length));
     }
 
+    /// `setPageStart()`.
     pub fn set_page_start(&mut self, start: i64) {
         self.page_start.set(Some(start));
     }
 
+    /// `setTotalItems()`: overrides the list count.
     pub fn set_total_items(&mut self, items: i64) {
         self.total_items.set(Some(items));
     }
 
+    /// `setLimitItems()`.
     pub fn set_limit_items(&mut self, limit: bool) {
         self.limit_items = limit;
     }
@@ -79,6 +91,7 @@ impl PaginatedList {
         start
     }
 
+    /// `getTotalItems()`: the set total, else the list count.
     pub fn get_total_items(&self) -> i64 {
         if let Some(t) = self.total_items.get() {
             return t;
@@ -96,6 +109,7 @@ impl PaginatedList {
         }
     }
 
+    /// `CurrentPage()`: the 1-based number of the current page.
     pub fn current_page(&self) -> i64 {
         if self.page_length != 0 {
             (self.get_page_start() as f64 / self.page_length as f64).floor() as i64 + 1
@@ -104,6 +118,7 @@ impl PaginatedList {
         }
     }
 
+    /// `TotalPages()`.
     pub fn total_pages(&self) -> i64 {
         if self.page_length != 0 {
             (self.get_total_items() as f64 / self.page_length as f64).ceil() as i64
@@ -172,6 +187,7 @@ impl PaginatedList {
         ArrayList::new(result)
     }
 
+    /// `FirstItem()`: the 1-based position of the first item on the current page.
     pub fn first_item(&self) -> i64 {
         match self.get_page_start() {
             0 => 1,
@@ -179,6 +195,7 @@ impl PaginatedList {
         }
     }
 
+    /// `LastItem()`: the 1-based position of the last item on the current page.
     pub fn last_item(&self) -> i64 {
         if self.page_length == 0 {
             return self.get_total_items();
