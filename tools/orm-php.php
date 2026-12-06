@@ -265,6 +265,13 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                 case 'requireTable':
                     \SilverStripe\ORM\DB::get_schema()->schemaUpdate(fn () => DataObject::singleton($rest)->requireTable());
                     echo "$cmd $rest\n"; break;
+                case 'membersByPermission':
+                case 'groupsByPermission':
+                    // `membersByPermission CODE[,CODE]` / `groupsByPermission CODE[,CODE]`: the record IDs
+                    $codes = explode(',', trim($rest));
+                    $list = $cmd === 'groupsByPermission' ? \SilverStripe\Security\Permission::get_groups_by_permission($codes) : \SilverStripe\Security\Permission::get_members_by_permission($codes);
+                    $ids = []; foreach ($list as $r) { $ids[] = $r->ID; }
+                    echo "$cmd $rest -> " . json_encode($ids) . "\n"; break;
                 case 'permissionsForMember':
                 case 'groupList':
                     // `permissionsForMember ID` / `groupList ID`: Permission::permissions_for_member() / groupList()

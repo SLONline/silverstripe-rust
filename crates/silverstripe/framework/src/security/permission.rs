@@ -108,24 +108,9 @@ impl Permission {
         if group_ids.is_empty() || codes.is_empty() {
             return false;
         }
-        let ids = vec!["?"; group_ids.len()].join(", ");
-        let cs = vec!["?"; codes.len()].join(", ");
-        let mut params: Vec<PhpValue> = group_ids.iter().map(|i| PhpValue::Int(*i)).collect();
-        params.extend(codes.iter().map(|c| PhpValue::Str(c.to_string())));
-        let p = ds.prepared(
-            &format!("SELECT COUNT(*) FROM \"Permission\" WHERE \"GroupID\" IN ({ids}) AND \"Code\" IN ({cs})"),
-            &params,
-        );
-        let r = ds.prepared(
-            &format!(
-                "SELECT COUNT(*) FROM \"PermissionRoleCode\" INNER JOIN \"Group_Roles\" ON \"Group_Roles\".\"PermissionRoleID\" = \"PermissionRoleCode\".\"RoleID\" WHERE \"Group_Roles\".\"GroupID\" IN ({ids}) AND \"PermissionRoleCode\".\"Code\" IN ({cs})"
-            ),
-            &params,
-        );
-        let n = |x: Result<Vec<Vec<(String, PhpValue)>>, String>| {
-            x.ok().and_then(|r| r.first().and_then(|r| r.first()).map(|(_, v)| v.to_int())).unwrap_or(0)
-        };
-        n(p) + n(r) > 0
+        // Permission::get_groups_by_permission($codes)->columnUnique('ID')
+        let granting: Vec<i64> = Self::groups_by_permission_list(codes).column_unique(ds, "ID").unwrap_or_default().iter().map(|v| v.to_int()).collect();
+        group_ids.iter().any(|id| granting.contains(id))
     }
 }
 
@@ -281,21 +266,16 @@ impl Permission {
         }
         // Include other permissions from the database which aren't included above
         let known: Vec<String> = all.iter().flat_map(|(_, l)| l.iter().map(|c| c.code.clone())).collect();
-        let mut sql = "SELECT DISTINCT \"Permission\".\"Code\" FROM \"Permission\" WHERE \"Permission\".\"Code\" NOT IN (?".to_string();
-        let mut params = vec![PhpValue::str("")];
-        for k in &known {
-            sql.push_str(", ?");
-            params.push(PhpValue::Str(k.clone()));
-        }
-        sql.push(')');
-        for row in ds.prepared(&sql, &params).unwrap_or_default() {
-            if let Some((_, v)) = row.first() {
-                if v.is_null() {
-                    continue;
-                }
-                let code = v.to_php_string();
-                put(&mut all, "Other", PermissionCode { code: code.clone(), name: code, help: None, sort: 0 });
-            }
+        let mut flat_code_array = vec![PhpValue::str("")];
+        flat_code_array.extend(known.iter().map(|k| PhpValue::Str(k.clone())));
+        // Permission::get()->exclude(['Code' => $flatCodeArray])->column('Code')
+        let other_perms = DataList::create(CLASS)
+            .exclude_by(&[("Code", PhpValue::list(flat_code_array))])
+            .and_then(|l| l.column(ds, "Code").map_err(|e| e.message))
+            .unwrap_or_default();
+        for v in other_perms.into_iter().filter(|v| !v.is_null()) {
+            let code = v.to_php_string();
+            put(&mut all, "Other", PermissionCode { code: code.clone(), name: code, help: None, sort: 0 });
         }
         // Don't let people hijack ADMIN rights: unset($allCodes['ADMIN']) drops a category named ADMIN, which
         // no provider uses
@@ -382,15 +362,21 @@ impl Permission {
 
     /// The IDs of the groups granting any of the codes directly or through a role (`SELECT DISTINCT`, unsorted).
     pub fn get_groups_by_permissions(ds: &DataStore, codes: &[&str]) -> Vec<i64> {
+        Self::groups_by_permission_list(codes).to_vec(ds).unwrap_or_default().iter().map(|g| g.id()).collect()
+    }
+
+    /// Permission::get_groups_by_permission($codes): the Group DataList; via roles are groups that have
+    /// the permission via a role
+    pub fn groups_by_permission_list(codes: &[&str]) -> DataList {
         let ph = placeholders(codes.len());
         let mut params: Vec<PhpValue> = codes.iter().map(|c| PhpValue::str(*c)).collect();
         params.extend(codes.iter().map(|c| PhpValue::str(*c)));
-        ids_of(ds.prepared(
-            &format!(
-                "SELECT DISTINCT \"Group\".* FROM \"Group\" LEFT JOIN \"Permission\" ON \"Permission\".\"GroupID\" = \"Group\".\"ID\" LEFT JOIN \"Group_Roles\" ON \"Group_Roles\".\"GroupID\" = \"Group\".\"ID\" LEFT JOIN \"PermissionRole\" ON \"Group_Roles\".\"PermissionRoleID\" = \"PermissionRole\".\"ID\" LEFT JOIN \"PermissionRoleCode\" ON \"PermissionRoleCode\".\"RoleID\" = \"PermissionRole\".\"ID\" WHERE (\"PermissionRoleCode\".\"Code\" IN ({ph}) OR \"Permission\".\"Code\" IN ({ph}))"
-            ),
-            &params,
-        ))
+        DataList::create(crate::security::group::CLASS)
+            .where_(&format!("\"PermissionRoleCode\".\"Code\" IN ({ph}) OR \"Permission\".\"Code\" IN ({ph})"), params)
+            .left_join("Permission", "\"Permission\".\"GroupID\" = \"Group\".\"ID\"", None)
+            .left_join("Group_Roles", "\"Group_Roles\".\"GroupID\" = \"Group\".\"ID\"", None)
+            .left_join("PermissionRole", "\"Group_Roles\".\"PermissionRoleID\" = \"PermissionRole\".\"ID\"", None)
+            .left_join("PermissionRoleCode", "\"PermissionRoleCode\".\"RoleID\" = \"PermissionRole\".\"ID\"", None)
     }
 
     /// Permission::get_members_by_permission($code): the IDs of the members of the granting groups and
@@ -405,13 +391,15 @@ impl Permission {
             return vec![];
         }
         let params: Vec<PhpValue> = group_ids.iter().map(|i| PhpValue::Int(*i)).collect();
-        ids_of(ds.prepared(
-            &format!(
-                "SELECT DISTINCT \"Member\".* FROM \"Member\" LEFT JOIN \"Group_Members\" ON \"Member\".\"ID\" = \"Group_Members\".\"MemberID\" LEFT JOIN \"Group\" ON \"Group_Members\".\"GroupID\" = \"Group\".\"ID\" WHERE (\"Group\".\"ID\" IN ({})) ORDER BY \"Member\".\"Surname\" ASC, \"Member\".\"FirstName\" ASC",
-                placeholders(group_ids.len())
-            ),
-            &params,
-        ))
+        DataList::create(crate::security::member::CLASS)
+            .where_(&format!("\"Group\".\"ID\" IN ({})", placeholders(group_ids.len())), params)
+            .left_join("Group_Members", "\"Member\".\"ID\" = \"Group_Members\".\"MemberID\"", None)
+            .left_join("Group", "\"Group_Members\".\"GroupID\" = \"Group\".\"ID\"", None)
+            .to_vec(ds)
+            .unwrap_or_default()
+            .iter()
+            .map(|m| m.id())
+            .collect()
     }
 
     /// Permission::groupList($memberID): the IDs of the member's groups (`$member->Groups()`, the direct

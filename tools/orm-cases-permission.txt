@@ -19,3 +19,13 @@ dbQuery INSERT INTO "Group_Roles" ("GroupID", "PermissionRoleID") VALUES (1, 1)
 dbQuery INSERT INTO "Permission" ("ClassName", "Code", "Type", "GroupID") VALUES ('SilverStripe\\Security\\Permission', 'VIEW_DRAFT_CONTENT', 0, 2)
 permissionsForMember 2
 permissionsForMember 1
+----
+# get_groups_by_permission()/get_members_by_permission(): direct grants, role codes, descendant groups
+dbQuery INSERT INTO "Group_Members" ("GroupID", "MemberID") VALUES (3, 1)
+dbQuery INSERT INTO "Group_Roles" ("GroupID", "PermissionRoleID") VALUES (2, 1)
+groupsByPermission CMS_ACCESS_CMSMain
+groupsByPermission VIEW_DRAFT_CONTENT,ADMIN
+groupsByPermission NONEXISTENT
+membersByPermission CMS_ACCESS_CMSMain
+membersByPermission ADMIN
+membersByPermission NONEXISTENT

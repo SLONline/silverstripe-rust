@@ -606,6 +606,14 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                     };
                     out.push_str(&format!("{cmd} {rest} -> {res}\n"));
                 }
+                "membersByPermission" | "groupsByPermission" => {
+                    // `membersByPermission CODE[,CODE]` / `groupsByPermission CODE[,CODE]`: the record IDs of
+                    // Permission::get_members_by_permission() / get_groups_by_permission()
+                    use framework::security::permission::Permission;
+                    let codes: Vec<&str> = rest.trim().split(',').collect();
+                    let ids = if cmd == "groupsByPermission" { Permission::get_groups_by_permissions(ds, &codes) } else { Permission::get_members_by_permission(ds, &codes) };
+                    out.push_str(&format!("{cmd} {rest} -> {}\n", serde_json::json!(ids)));
+                }
                 "permissionsForMember" | "groupList" => {
                     // `permissionsForMember ID` / `groupList ID`: Permission::permissions_for_member() / groupList()
                     use framework::security::permission::Permission;
