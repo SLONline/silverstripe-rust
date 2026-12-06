@@ -104,7 +104,7 @@ pub fn generate_export_file_data(gf: &GridField, export_columns: &[(String, Stri
     let handled: Vec<String> = dc.as_ref().map(|c| c.columns_handled(gf)).unwrap_or_default();
     let mut out = String::from("\u{FEFF}");
     out.push_str(&csv_line(&columns.iter().map(|(_, t)| t.clone()).collect::<Vec<_>>()));
-    for item in gf.unpaginated_list(r).iter().filter(|i| i.can_view()) {
+    for item in gf.unpaginated_list(r).items(r).iter().filter(|i| i.can_view()) {
         let row: Vec<String> = columns
             .iter()
             .map(|(source, header)| match &dc {

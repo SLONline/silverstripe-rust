@@ -1,0 +1,173 @@
+# RedisArray cases for tools/redis-compare.sh: three nodes, the fake server's port and two more ports
+# with their own data. Format: see tools/redis-php.php.
+@fake FAKE.LISTEN $PORT2
+@fake FAKE.LISTEN $PORT3
+@fake FAKE.CONNLOG 1
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2", "127.0.0.1:$PORT3"]]
+_hosts
+_target ["foo"]
+_target ["bar"]
+_target ["x{foo}y"]
+_target ["{}"]
+_target [12]
+_instance ["127.0.0.1:$PORT2"]
+_instance ["nope"]
+_function
+_distributor
+_continuum
+set ["foo", "1"]
+set ["bar", "2"]
+set ["baz", "3"]
+set ["k1", "a"]
+set ["k2", "b"]
+get ["foo"]
+get ["nokey"]
+mget [["foo", "bar", "baz", "nokey", "k1"]]
+mget [[]]
+mget [["foo", 12]]
+exists ["foo"]
+incr ["counter"]
+incrBy ["counter", 5]
+hset ["h", "f", "v"]
+hgetall ["h"]
+mset [{"m1": "x", "m2": "y", "m3": "z", "17": "n"}]
+mget [["m1", "m2", "m3", "17"]]
+mset [[]]
+del ["m1"]
+del ["m2", "m3", "nokey"]
+del [["foo", "bar"]]
+unlink ["baz"]
+del []
+keys ["*"]
+info
+ping
+save
+bgsave
+select [1]
+select [0]
+getOption [1]
+setOption [2, "pfx:"]
+getOption [2]
+set ["pk", "v"]
+get ["pk"]
+setOption [2, ""]
+flushdb
+flushall [true]
+keys ["*"]
+get []
+nosuchcommand ["k"]
+__call ["get", ["k1"]]
+__call ["set", ["cc", "1"]]
+get ["cc"]
+scan [null, "127.0.0.1:$PORT"]
+scan [0, "127.0.0.1:$PORT", "*", 10]
+scan [null, "nope"]
+hscan ["h", null]
+sscan ["s", null, "*", 5]
+# multi on one node
+multi ["127.0.0.1:$PORT2"]
+set ["mk", "1"]
+get ["mk"]
+mget [["mk"]]
+exec
+exec
+multi ["127.0.0.1:$PORT2", 2]
+get ["mk"]
+exec
+multi ["127.0.0.1:$PORT2"]
+set ["mk", "2"]
+discard
+get ["mk"]
+discard
+unwatch
+multi ["127.0.0.1:$PORT2"]
+unwatch
+discard
+multi ["nope"]
+multi ["127.0.0.1:$PORT2", 3]
+# consistent hashing
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2", "127.0.0.1:$PORT3"], {"consistent": true}]
+_target ["foo"]
+_target ["bar"]
+_target ["a"]
+_target ["b"]
+_target ["c"]
+_target ["user:1"]
+_target ["user:2"]
+_target ["user:3"]
+_continuum
+# algorithm
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2", "127.0.0.1:$PORT3"], {"algorithm": "md5"}]
+_target ["foo"]
+_target ["bar"]
+_target ["user:1"]
+_target ["user:2"]
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2", "127.0.0.1:$PORT3"], {"algorithm": "sha256", "consistent": true}]
+_target ["foo"]
+_target ["bar"]
+_target ["user:1"]
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2", "127.0.0.1:$PORT3"], {"algorithm": "nosuchalgo"}]
+_target ["foo"]
+_target ["bar"]
+# index
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2"], {"index": true}]
+set ["ik", "1"]
+get ["ik"]
+mset [{"i1": "a", "i2": "b"}]
+del ["ik", "i1"]
+smembers ["__phpredis_array_index__"]
+# previous ring: a failed read goes to the previous ring, autorehash moves the key
+@new RedisArray [["127.0.0.1:$PORT"]]
+flushall
+set ["p1", "v1"]
+set ["p2", "v2"]
+set ["p3", "v3"]
+set ["p4", "v4"]
+hset ["ph", "f", "v"]
+sadd ["ps", "a", "b"]
+rpush ["pl", "x", "y"]
+zadd ["pz", 1, "m"]
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2"], {"previous": ["127.0.0.1:$PORT"]}]
+_target ["p1"]
+_target ["p2"]
+_target ["p3"]
+_target ["p4"]
+get ["p1"]
+get ["p2"]
+get ["p3"]
+get ["p4"]
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2"], {"previous": ["127.0.0.1:$PORT"], "autorehash": true}]
+get ["p1"]
+get ["p2"]
+get ["p3"]
+get ["p4"]
+get ["p4"]
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2", "127.0.0.1:$PORT3"], {"previous": ["127.0.0.1:$PORT", "127.0.0.1:$PORT2"]}]
+_rehash
+keys ["*"]
+hgetall ["ph"]
+smembers ["ps"]
+lrange ["pl", 0, -1]
+zrange ["pz", 0, -1, true]
+# options and failures
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2"], {"lazy_connect": true, "connect_timeout": 0.5, "read_timeout": 1, "retry_interval": 10}]
+ping
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2"], {"auth": "secret"}]
+@new RedisArray [["127.0.0.1:$PORT", "127.0.0.1:$PORT2"], {"lazy_connect": true, "auth": "secret"}]
+get ["x"]
+@new RedisArray [["127.0.0.1:8169"]]
+_hosts
+get ["x"]
+ping
+@new RedisArray [["127.0.0.1:8169"], {"lazy_connect": true}]
+_hosts
+get ["x"]
+@new RedisArray [[]]
+_hosts
+@new RedisArray [[5]]
+@new RedisArray ["noname"]
+_hosts
+get ["x"]
+@new RedisArray [5]
+@new RedisArray [["127.0.0.1:$PORT"], {"pconnect": true}]
+ping

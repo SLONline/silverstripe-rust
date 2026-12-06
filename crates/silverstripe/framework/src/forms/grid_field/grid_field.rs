@@ -10,7 +10,8 @@ use std::rc::Rc;
 
 use crate::control::join_links;
 use crate::json::Json;
-use crate::orm::data_object::OrmError;
+use crate::orm::data_list::DataList;
+use crate::orm::data_object::{DataObject, OrmError};
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
@@ -137,7 +138,7 @@ pub trait GridFieldComponent: Any {
         false
     }
     /// GridField_DataManipulator::getManipulatedData()
-    fn manipulate(&self, _gf: &GridField, list: Vec<Rc<dyn GridRecord>>, _r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
+    fn manipulate(&self, _gf: &GridField, list: GridFieldList, _r: &Renderer) -> GridFieldList {
         list
     }
     /// GridField_ActionProvider::getActions()
@@ -179,11 +180,13 @@ pub trait ActionMenuItem {
 }
 
 /// What an alter action needs from outside the GridField
-pub struct GridActionContext<'a> {
+pub struct GridActionContext<'a, 'r> {
     /// The data store the action reads and writes.
     pub ds: &'a DataStore,
     /// The translator for messages of the action.
     pub i18n: &'a crate::view::i18n::Translator,
+    /// The renderer (the records of a DataList are made with it).
+    pub renderer: &'a Renderer<'r>,
 }
 
 /// The ORM list of the GridField (getList()) that the alter actions change
@@ -214,14 +217,132 @@ pub enum GridList {
     },
 }
 
-/// An ORM list behind the GridField that GridFieldPaginator limits in SQL (`$dataList->limit()` and
-/// `$dataList->count()`), so that the records of a page are the ones MySQL returns for that LIMIT
-pub trait GridPagedSource {
-    /// count()
-    fn count(&self) -> i64;
-    /// the records of one page: the sort of GridFieldSortableHeader (`(column, direction)`, if any),
-    /// then `limit($length, $offset)`
-    fn page(&self, sort: Option<(String, String)>, length: i64, offset: i64, r: &Renderer) -> Vec<Rc<dyn GridRecord>>;
+/// Makes the GridField record of a DataObject of a [`GridFieldList::DataList`] (the caller's view of the
+/// model: its permissions, status flags and computed columns)
+pub type RecordFactory = Rc<dyn Fn(&DataStore, DataObject, &Renderer) -> Rc<dyn GridRecord>>;
+
+/// `GridField::$list`: the SS_List given to GridField::create() / setList(). An ArrayList holds records the
+/// caller made; a DataList is a query that runs only when the GridField reads it (count(), the records of
+/// a page), through the current DataStore (`DataStore::enter()`), like PHP's global connection. Both are
+/// Limitable, Sortable and Filterable.
+#[derive(Clone)]
+pub enum GridFieldList {
+    /// `ArrayList`: the records in memory
+    ArrayList(Vec<Rc<dyn GridRecord>>),
+    /// `DataList` (or a relation list): the query and the record of each DataObject it returns
+    DataList(DataList, RecordFactory),
+}
+
+impl From<Vec<Rc<dyn GridRecord>>> for GridFieldList {
+    fn from(records: Vec<Rc<dyn GridRecord>>) -> GridFieldList {
+        GridFieldList::ArrayList(records)
+    }
+}
+
+impl GridFieldList {
+    /// A DataList whose DataObjects become GridField records through `record`.
+    pub fn data_list(list: DataList, record: impl Fn(&DataStore, DataObject, &Renderer) -> Rc<dyn GridRecord> + 'static) -> GridFieldList {
+        GridFieldList::DataList(list, Rc::new(record))
+    }
+
+    /// The DataList, when the list is one (`$list instanceof DataList`).
+    pub fn as_data_list(&self) -> Option<&DataList> {
+        match self {
+            GridFieldList::DataList(list, _) => Some(list),
+            GridFieldList::ArrayList(_) => None,
+        }
+    }
+
+    /// `count()`: SQL `COUNT` for a DataList (0 without a current DataStore).
+    pub fn count(&self) -> i64 {
+        match self {
+            GridFieldList::ArrayList(items) => items.len() as i64,
+            GridFieldList::DataList(list, _) => DataStore::with_current(|ds| list.count(ds).unwrap_or(0)).unwrap_or(0),
+        }
+    }
+
+    /// `limit($length, $offset)` (SS_Limitable); a None length is no limit.
+    pub fn limit(self, length: Option<i64>, offset: i64) -> GridFieldList {
+        let offset = offset.max(0);
+        match self {
+            GridFieldList::ArrayList(items) => {
+                let rest = items.into_iter().skip(offset as usize);
+                GridFieldList::ArrayList(match length {
+                    Some(n) => rest.take(n.max(0) as usize).collect(),
+                    None => rest.collect(),
+                })
+            }
+            GridFieldList::DataList(list, record) => GridFieldList::DataList(list.limit_offset(length.map(|n| n.max(0) as usize), offset as usize), record),
+        }
+    }
+
+    /// `sort($column, $direction)` (SS_Sortable): a DataList sorts in SQL (an invalid column is an
+    /// InvalidArgumentException), an ArrayList by the record values (NULL first, numbers numerically,
+    /// strings case-insensitively)
+    pub fn sort(self, column: &str, direction: &str, r: &Renderer) -> Result<GridFieldList, String> {
+        match self {
+            GridFieldList::ArrayList(mut items) => {
+                items.sort_by(|a, b| {
+                    let o = super::grid_field_sortable_header::compare(&a.field(column), &b.field(column), r);
+                    if direction.eq_ignore_ascii_case("desc") {
+                        o.reverse()
+                    } else {
+                        o
+                    }
+                });
+                Ok(GridFieldList::ArrayList(items))
+            }
+            GridFieldList::DataList(list, record) => Ok(GridFieldList::DataList(list.sort_columns(&[(column.to_string(), direction.to_string())])?, record)),
+        }
+    }
+
+    /// `prepopulateCaches()` of a DataList (the onPrepopulateCaches extensions, e.g. Versioned's version
+    /// number cache); nothing for an ArrayList
+    pub fn prepopulate_caches(&self) {
+        if let GridFieldList::DataList(list, _) = self {
+            DataStore::with_current(|ds| list.prepopulate_caches(ds));
+        }
+    }
+
+    /// The records in list order (`foreach ($list as $record)`): a DataList runs its query.
+    pub fn items(&self, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
+        match self {
+            GridFieldList::ArrayList(items) => items.clone(),
+            GridFieldList::DataList(list, record) => DataStore::with_current(|ds| match list.to_vec(ds) {
+                Ok(objects) => objects.into_iter().map(|o| record(ds, o, r)).collect(),
+                Err(_) => vec![],
+            })
+            .unwrap_or_default(),
+        }
+    }
+
+    /// `byID($id)`: a DataList reads the one record.
+    pub fn by_id(&self, id: i64, r: &Renderer) -> Option<Rc<dyn GridRecord>> {
+        match self {
+            GridFieldList::ArrayList(items) => items.iter().find(|rec| rec.id() == id).cloned(),
+            GridFieldList::DataList(list, record) => {
+                DataStore::with_current(|ds| list.clone().filter("ID", PhpValue::Int(id)).first(ds).ok().flatten().map(|o| record(ds, o, r))).flatten()
+            }
+        }
+    }
+
+    /// Whether `byID($id)` finds a record (the same query, without making the record).
+    pub fn has_id(&self, id: i64) -> bool {
+        match self {
+            GridFieldList::ArrayList(items) => items.iter().any(|rec| rec.id() == id),
+            GridFieldList::DataList(list, _) => {
+                DataStore::with_current(|ds| list.clone().filter("ID", PhpValue::Int(id)).first(ds).ok().flatten().is_some()).unwrap_or(false)
+            }
+        }
+    }
+
+    /// `column('ID')`
+    pub fn ids(&self) -> Vec<i64> {
+        match self {
+            GridFieldList::ArrayList(items) => items.iter().map(|rec| rec.id()).collect(),
+            GridFieldList::DataList(list, _) => DataStore::with_current(|ds| list.ids(ds).unwrap_or_default()).unwrap_or_default(),
+        }
+    }
 }
 
 /// `GridField`: a list of records rendered as a table by its components.
@@ -236,12 +357,10 @@ pub struct GridField {
     pub form_action: String,
     /// Metadata of the model class (`singleton($modelClass)`).
     pub model: GridModel,
-    /// The records of the list (`getList()`).
-    pub list: Vec<Rc<dyn GridRecord>>,
+    /// The list (`getList()`).
+    pub list: GridFieldList,
     /// the ORM list behind `list` (None: the alter actions that write are not available)
     pub list_source: Option<GridList>,
-    /// the ORM list that GridFieldPaginator pages in SQL (None: `list` is paged in memory)
-    pub paged_source: Option<Rc<dyn GridPagedSource>>,
     /// The components (`GridFieldConfig::getComponents()`).
     pub components: RefCell<Vec<Rc<dyn GridFieldComponent>>>,
     /// The extra CSS classes (`addExtraClass()`); `grid-field` initially.
@@ -279,7 +398,7 @@ pub struct GridField {
 
 impl GridField {
     /// `GridField::__construct()`: adds a `GridState_Component` when `components` has none.
-    pub fn new(name: &str, form_id: &str, form_action: &str, model: GridModel, list: Vec<Rc<dyn GridRecord>>, components: Vec<Rc<dyn GridFieldComponent>>) -> GridField {
+    pub fn new(name: &str, form_id: &str, form_action: &str, model: GridModel, list: impl Into<GridFieldList>, components: Vec<Rc<dyn GridFieldComponent>>) -> GridField {
         let mut components = components;
         // setConfig(): GridState_Component is always there
         if !components.iter().any(|c| c.class() == super::grid_state_component::CLASS) {
@@ -291,9 +410,8 @@ impl GridField {
             form_id: form_id.to_string(),
             form_action: form_action.to_string(),
             model,
-            list,
+            list: list.into(),
             list_source: None,
-            paged_source: None,
             components: RefCell::new(components),
             field_type: "grid".to_string(),
             state_level: 0,
@@ -492,7 +610,7 @@ impl GridField {
     }
 
     /// getManipulatedList() without the GridFieldPaginator (`->limit(null)`)
-    pub fn unpaginated_list(&self, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
+    pub fn unpaginated_list(&self, r: &Renderer) -> GridFieldList {
         let mut list = self.list.clone();
         for c in self.components() {
             if c.is_data_manipulator() && c.class() != super::grid_field_paginator::CLASS {
@@ -503,7 +621,7 @@ impl GridField {
     }
 
     /// GridField::getManipulatedList()
-    pub fn manipulated_list(&self, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
+    pub fn manipulated_list(&self, r: &Renderer) -> GridFieldList {
         let mut list = self.list.clone();
         for c in self.components() {
             if c.is_data_manipulator() {
@@ -608,11 +726,15 @@ impl GridField {
 
         let get = |content: &Vec<(String, String)>, k: &str| content.iter().find(|(ck, _)| ck == k).map(|(_, v)| v.clone()).unwrap_or_default();
 
-        let total = list.len();
+        // Note we can't rely on GridFieldPaginator to get the total, because it may get that count before
+        // other components edit the list.
+        let total = list.count() as usize;
         let mut body = String::new();
         if total > 0 {
             let mut rows = vec![];
-            for (index, record) in list.iter().enumerate() {
+            // Versioned::prepopulateVersionNumberCache() (onPrepopulateCaches) for the canView() checks below
+            list.prepopulate_caches();
+            for (index, record) in list.items(r).iter().enumerate() {
                 if !record.can_view() {
                     continue;
                 }
@@ -869,6 +991,26 @@ impl GridRecord for ArrayRecord {
     }
 }
 
+/// A DataObject as a GridField record: `relField()` of a database field cast by its spec, the default
+/// permissions (a caller with permission checks wraps the record)
+impl GridRecord for DataObject {
+    fn id(&self) -> i64 {
+        DataObject::id(self)
+    }
+
+    fn class_name(&self) -> String {
+        self.class().to_string()
+    }
+
+    fn field(&self, name: &str) -> Value {
+        self.db_object(name).map(|f| crate::orm::data_object_view::db_value(&f)).unwrap_or(Value::Null)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
 /// A component known only by its class (its HTML is not ported yet)
 pub struct NamedComponent(pub &'static str);
 
@@ -879,5 +1021,40 @@ impl GridFieldComponent for NamedComponent {
 
     fn as_any(&self) -> &dyn Any {
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn records(n: i64) -> GridFieldList {
+        GridFieldList::ArrayList((1..=n).map(|id| Rc::new(ArrayRecord::new(id, "Some\\Model", vec![])) as Rc<dyn GridRecord>).collect())
+    }
+
+    #[test]
+    fn array_list_limit_like_array_list() {
+        let page = records(40).limit(Some(15), 30);
+        assert_eq!(page.ids(), (31..=40).collect::<Vec<_>>());
+        assert_eq!(page.count(), 10);
+        assert_eq!(records(5).limit(None, 2).ids(), vec![3, 4, 5]);
+        // a negative offset is treated as 0
+        assert_eq!(records(5).limit(Some(2), -15).ids(), vec![1, 2]);
+    }
+
+    #[test]
+    fn array_list_by_id() {
+        let list = records(3);
+        assert!(list.has_id(2));
+        assert!(!list.has_id(4));
+        assert!(list.as_data_list().is_none());
+    }
+
+    #[test]
+    fn data_list_without_store_is_empty() {
+        let list = GridFieldList::data_list(DataList::create("SilverStripe\\Security\\Member"), |_, o, _| Rc::new(o) as Rc<dyn GridRecord>);
+        assert!(list.as_data_list().is_some());
+        assert_eq!(list.count(), 0);
+        assert!(list.ids().is_empty());
     }
 }

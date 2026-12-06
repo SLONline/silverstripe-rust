@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use super::form_field::{self, FieldRc, FormField, FormFieldTrait, Props};
 use super::form_request_handler::FormRequestHandler;
-use super::grid_field::grid_field::{GridField, GridFieldComponent, GridList, GridModel, GridRecord, GRID_FIELD};
+use super::grid_field::grid_field::{GridField, GridFieldComponent, GridFieldList, GridList, GridModel, GRID_FIELD};
 use crate::control::parse_query;
 use crate::php_serialize::PhpValue;
 use crate::view::render::{with_current, Renderer};
@@ -37,8 +37,8 @@ pub struct GridFieldFormField {
     pub form_field: FormField,
     /// What the GridField needs to know about its model class.
     pub model: GridModel,
-    /// The records of the GridField's list.
-    pub list: Vec<Rc<dyn GridRecord>>,
+    /// The GridField's list.
+    pub list: GridFieldList,
     /// the ORM list behind `list`
     pub list_source: Option<GridList>,
     /// the GridFieldConfig's components
@@ -56,8 +56,8 @@ pub struct GridFieldFormField {
 
 impl GridFieldFormField {
     /// GridField::create($name, $title, $list, $config)
-    pub fn new(name: &str, title: Option<PhpValue>, model: GridModel, list: Vec<Rc<dyn GridRecord>>, components: Vec<Rc<dyn GridFieldComponent>>) -> GridFieldFormField {
-        GridFieldFormField { form_field: FormField::new(name, title), model, list, list_source: None, components, state_level: 0, readonly_copies: 0, posted_state: None, pjax_header: None }
+    pub fn new(name: &str, title: Option<PhpValue>, model: GridModel, list: impl Into<GridFieldList>, components: Vec<Rc<dyn GridFieldComponent>>) -> GridFieldFormField {
+        GridFieldFormField { form_field: FormField::new(name, title), model, list: list.into(), list_source: None, components, state_level: 0, readonly_copies: 0, posted_state: None, pjax_header: None }
     }
 
     /// The GridField of this field in its form

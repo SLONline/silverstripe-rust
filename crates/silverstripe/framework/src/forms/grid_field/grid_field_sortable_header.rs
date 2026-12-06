@@ -12,7 +12,7 @@ use crate::php_serialize::{Key, PhpValue};
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
-use super::grid_field::{render_with, GridField, GridFieldComponent, GridRecord};
+use super::grid_field::{render_with, GridField, GridFieldComponent, GridFieldList};
 use super::grid_field_form_action::GridFieldFormAction;
 use super::grid_state::GridStateData;
 
@@ -106,20 +106,23 @@ impl GridFieldComponent for GridFieldSortableHeader {
         true
     }
 
-    fn manipulate(&self, gf: &GridField, mut list: Vec<Rc<dyn GridRecord>>, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
+    /// getManipulatedData(): `$dataList->sort($state->SortColumn, $state->SortDirection('asc'))` once the
+    /// column is validated against the display fields and the field sorting (SQL injection)
+    fn manipulate(&self, gf: &GridField, list: GridFieldList, r: &Renderer) -> GridFieldList {
         let (col, dir) = state(gf);
         if col.is_empty() {
             return list;
         }
-        list.sort_by(|a, b| {
-            let o = compare(&a.field(&col), &b.field(&col), r);
-            if dir.eq_ignore_ascii_case("desc") {
-                o.reverse()
-            } else {
-                o
-            }
+        // Prevent SQL Injection by validating that SortColumn exists (PHP throws a LogicException)
+        let display = gf.component::<super::grid_field_data_columns::GridFieldDataColumns>().and_then(|c| {
+            c.as_any().downcast_ref::<super::grid_field_data_columns::GridFieldDataColumns>().map(|c| c.display_fields(gf))
         });
-        list
+        let known = display.is_some_and(|d| d.iter().any(|(k, _)| *k == col)) || self.field_sorting.iter().any(|(_, s)| *s == col);
+        if !known {
+            return list;
+        }
+        // an invalid sort column of a DataList is an InvalidArgumentException in PHP
+        list.clone().sort(&col, &dir, r).unwrap_or(list)
     }
 
     fn actions(&self, _gf: &GridField) -> Vec<String> {

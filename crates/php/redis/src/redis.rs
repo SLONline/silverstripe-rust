@@ -11,6 +11,7 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
 
+use crate::pool::{self, Backoff};
 use crate::serial;
 use crate::zval::{atof, atol, PhpArray, Zval};
 
@@ -206,6 +207,8 @@ pub enum Auth {
 pub(crate) enum H {
     /// redis_boolean_response: a status reply is true
     Bool,
+    /// the boolean reply of WATCH (true) / UNWATCH (false): `watching` is set on success
+    Watch(bool),
     /// the boolean reply of SELECT: the database number is kept on success
     Select(i64),
     /// the boolean reply of AUTH: the credentials are kept on success
@@ -256,6 +259,16 @@ pub(crate) enum Decode {
     Double,
 }
 
+/// redis_sock->status (REDIS_SOCK_STATUS_*)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Status {
+    Failed,
+    Disconnected,
+    Connected,
+    Authenticated,
+    Ready,
+}
+
 /// \Redis
 pub struct Redis {
     pub(crate) conn: Option<BufReader<Stream>>,
@@ -263,8 +276,13 @@ pub struct Redis {
     pub(crate) port: u16,
     /// connect() or pconnect() was called (getHost() etc. answer)
     pub(crate) has_sock: bool,
-    /// AUTH and SELECT done on the open socket (phpredis sends them before the first command)
-    pub(crate) ready: bool,
+    /// redis_sock->status: AUTH and SELECT follow on a connected socket before the first command;
+    /// FAILED after a lost connection that could not be reconnected
+    pub(crate) status: Status,
+    /// WATCH succeeded (a lost connection is not reconnected then)
+    pub(crate) watching: bool,
+    /// a RedisSentinel's connection (redis_sock->sentinel)
+    pub(crate) sentinel: bool,
     /// a failed connect() freed the socket: everything fails with "Redis server went away"
     pub(crate) freed: bool,
     pub(crate) timeout: f64,
@@ -288,13 +306,16 @@ pub struct Redis {
     pub(crate) compression_level: i64,
     pub(crate) tcp_keepalive: i64,
     pub(crate) max_retries: i64,
-    pub(crate) backoff_algorithm: i64,
-    pub(crate) backoff_base: i64,
-    pub(crate) backoff_cap: i64,
+    /// connect()'s retry interval in microseconds
+    pub(crate) retry_interval: u64,
+    pub(crate) backoff: Backoff,
     pub(crate) tx: i64,
     pub(crate) rx: i64,
     /// the warnings (E_WARNING) the last call raised
     pub warnings: Vec<String>,
+    /// a reply line already read (by RedisCluster's cluster_check_response()) that the reading
+    /// primitives return first
+    pub(crate) pushback: Option<Vec<u8>>,
     // the typed API's pipeline
     pipeline: Option<Vec<Vec<Vec<u8>>>>,
     options: HashMap<i64, i64>,
@@ -307,7 +328,9 @@ impl Default for Redis {
             host: String::new(),
             port: 6379,
             has_sock: false,
-            ready: false,
+            status: Status::Disconnected,
+            watching: false,
+            sentinel: false,
             freed: false,
             timeout: 0.0,
             read_timeout: 0.0,
@@ -329,15 +352,29 @@ impl Default for Redis {
             compression_level: 0,
             tcp_keepalive: 0,
             max_retries: 10,
-            backoff_algorithm: 0,
-            backoff_base: 0,
-            backoff_cap: 0,
+            retry_interval: 0,
+            backoff: Backoff::new(0),
             tx: 0,
             rx: 0,
             warnings: vec![],
+            pushback: None,
             pipeline: None,
             options: HashMap::new(),
         }
+    }
+}
+
+impl Drop for Redis {
+    /// PHP_METHOD(Redis, __destruct) (DISCARD of an open MULTI) and free_redis_object(): the socket
+    /// is disconnected without force, so a pconnect() stream goes back to its pool
+    fn drop(&mut self) {
+        if self.mode & MULTI != 0 && self.mode & PIPELINE == 0 {
+            if self.conn.is_some() && self.send(&command(&[arg("DISCARD")])).is_ok() {
+                let _ = self.gets();
+            }
+            self.callbacks.clear();
+        }
+        self.disconnect(false, true);
     }
 }
 
@@ -383,7 +420,7 @@ impl Redis {
     /// connect() with the context `['auth' => …, 'stream' => $ssl]`: a `tls://` host (or any host with a
     /// stream context, as phpredis picks the "ssl" scheme then) is connected over TLS
     pub fn connect_with(&mut self, host: &str, port: u16, timeout: f64, read_timeout: f64, auth: Option<&Auth>, ssl: Option<&crate::tls::SslOptions>) -> Result<bool, String> {
-        self.conn = None;
+        self.disconnect(false, true);
         self.host = host.to_string();
         self.port = port;
         self.has_sock = true;
@@ -404,45 +441,368 @@ impl Redis {
         self.open_socket()?;
         if let Err(e) = self.prepare()? {
             self.set_err(&e);
-            self.conn = None;
+            self.disconnect(true, true);
             return Err(Exception::redis(cstr(&e)));
         }
         Ok(())
     }
 
+    /// redis_sock_server_open() without the exception of redis_sock_get(): connected, AUTH, SELECT
+    pub(crate) fn server_open(&mut self) -> Res<()> {
+        if self.status == Status::Failed {
+            return Err(Exception::redis("Redis server went away"));
+        }
+        if self.conn.is_none() {
+            self.sock_connect()?;
+        }
+        match self.prepare()? {
+            Ok(()) => Ok(()),
+            Err(e) => Err(Exception::redis(cstr(&e))),
+        }
+    }
+
     /// the socket only: AUTH and SELECT follow before the first command ([`Redis::prepare`])
     pub(crate) fn open_socket(&mut self) -> Res<()> {
-        self.conn = None;
-        self.ready = false;
-        let stream = self.open_stream().map_err(Exception::redis)?;
+        self.sock_connect()
+    }
+
+    /// the address php_stream_xport_create() gets: "tcp://host:port" ("ssl" with a stream context or
+    /// as the given scheme, "[ipv6]"), "unix://path" for a path
+    fn xport_address(&self) -> String {
+        let (scheme, address) = match self.host.split_once("://") {
+            Some((s, a)) => (s.to_string(), a.to_string()),
+            None => ((if self.ssl.is_some() { "ssl" } else { "tcp" }).to_string(), self.host.clone()),
+        };
+        if address.starts_with('/') && self.port < 1 {
+            return format!("unix://{address}");
+        }
+        let port = if self.port == 0 { 6379 } else { self.port };
+        if address.contains(':') && !address.contains('[') {
+            format!("{scheme}://[{address}]:{port}")
+        } else {
+            format!("{scheme}://{address}:{port}")
+        }
+    }
+
+    /// the user and password of the kept credentials (redis_sock->user / pass)
+    fn credentials(&self) -> (Option<Vec<u8>>, Option<Vec<u8>>) {
+        match &self.auth {
+            Some(Zval::Arr(x)) => {
+                let v: Vec<Vec<u8>> = x.values().map(|v| v.to_bytes()).collect();
+                match v.len() {
+                    0 => (None, None),
+                    1 => (None, Some(v[0].clone())),
+                    _ => (Some(v[0].clone()), Some(v[1].clone())),
+                }
+            }
+            Some(v) => (None, Some(v.to_bytes())),
+            None => (None, None),
+        }
+    }
+
+    /// the pool of redis_sock_get_connection_pool()
+    fn pool_id(&self) -> String {
+        let (user, pass) = self.credentials();
+        pool::pool_id(&self.host, self.port as i64, self.persistent_id.as_deref(), user.as_deref(), pass.as_deref())
+    }
+
+    /// the persistent id of a pconnect() stream without pooling
+    fn persistent_key(&self) -> String {
+        match &self.persistent_id {
+            Some(id) => format!("phpredis:{}:{}", self.xport_address(), id),
+            None => format!("phpredis:{}:{:.6}", self.xport_address(), self.timeout),
+        }
+    }
+
+    /// redis_sock_connect(): a new stream (an idle one of the pool for pconnect(), checked with
+    /// redis_sock_check_liveness(); the stream kept under the persistent id with pooling disabled);
+    /// the error text is kept as the last error
+    pub(crate) fn sock_connect(&mut self) -> Res<()> {
+        if self.conn.is_some() {
+            self.disconnect(false, true);
+        }
+        let mut pool_id = None;
+        let mut persistent_key = None;
+        if self.persistent {
+            if pool::ini_int("redis.pconnect.pooling_enabled") != 0 {
+                let id = self.pool_id();
+                let idle = pool::pools().entry(id.clone()).or_default().list.pop_back();
+                if let Some(stream) = idle {
+                    self.conn = Some(stream);
+                    if self.check_liveness() {
+                        return Ok(());
+                    }
+                    pool::pools().entry(id.clone()).or_default().nb_active -= 1;
+                }
+                let limit = pool::ini_int("redis.pconnect.connection_limit");
+                if limit > 0 && pool::pools().entry(id.clone()).or_default().nb_active >= limit {
+                    self.set_err(b"Connection limit reached");
+                    return Err(Exception::redis("Connection limit reached"));
+                }
+                pool_id = Some(id);
+            } else {
+                persistent_key = Some(self.persistent_key());
+            }
+        }
+        // php_stream_xport_create() with a persistent id: the stream of that id while it is alive
+        if let Some(key) = &persistent_key {
+            let mut list = pool::persistent_list();
+            if let Some(s) = list.get(key) {
+                if s.is_alive()
+                    && let Some(c) = s.try_clone()
+                {
+                    drop(list);
+                    self.conn = Some(BufReader::new(c));
+                    self.after_connect();
+                    return Ok(());
+                }
+                if let Some(dead) = list.remove(key) {
+                    dead.shutdown();
+                }
+            }
+        }
+        let stream = match self.open_stream() {
+            Ok(s) => s,
+            Err(e) => {
+                self.set_err(e.as_bytes());
+                return Err(Exception::redis(e));
+            }
+        };
+        if let Some(key) = persistent_key
+            && let Some(c) = stream.try_clone()
+        {
+            pool::persistent_list().insert(key, c);
+        }
+        if let Some(id) = pool_id {
+            pool::pools().entry(id).or_default().nb_active += 1;
+        }
         self.conn = Some(BufReader::new(stream));
+        self.after_connect();
         Ok(())
     }
 
-    /// AUTH with the kept credentials and SELECT of the database on a new socket; the error text
-    /// when AUTH fails
+    /// the end of redis_sock_connect(): the read timeout when one is set, status CONNECTED
+    fn after_connect(&mut self) {
+        if self.read_timeout != 0.0
+            && let Some(r) = &self.conn
+        {
+            r.get_ref().set_read_timeout((self.read_timeout > 0.0).then(|| Duration::from_secs_f64(self.read_timeout)));
+        }
+        self.status = Status::Connected;
+    }
+
+    /// redis_sock_check_liveness(): an idle stream of the pool is alive (and not dirty), then with
+    /// redis.pconnect.echo_check_liveness "ECHO phpredis:<uniqid>" (after AUTH with the kept
+    /// credentials) must answer with its id; a dead stream is closed
+    fn check_liveness(&mut self) -> bool {
+        if self.liveness().is_some() {
+            return true;
+        }
+        self.status = Status::Disconnected;
+        self.conn = None;
+        false
+    }
+
+    fn liveness(&mut self) -> Option<()> {
+        let r = self.conn.as_mut()?;
+        if !r.get_ref().is_alive() {
+            return None;
+        }
+        // redis_stream_detect_dirty()
+        let action = pool::ini_int("redis.pconnect.pool_detect_dirty").clamp(0, 2);
+        if action != 0 {
+            if !r.buffer().is_empty() {
+                if action == 1 {
+                    return None;
+                }
+                let n = r.buffer().len();
+                r.consume(n);
+            }
+            let timeout = pool::ini_int("redis.pconnect.pool_poll_timeout").max(0);
+            if r.get_ref().readable_within(timeout.min(i32::MAX as i64) as i32) {
+                return None;
+            }
+        }
+        self.status = Status::Connected;
+        if pool::ini_int("redis.pconnect.echo_check_liveness") == 0 {
+            return Some(());
+        }
+        let mut cmd = vec![];
+        let auth = self.auth_command();
+        if let Some(a) = &auth {
+            cmd.extend_from_slice(a);
+        }
+        let id = pool::uniqid();
+        cmd.extend_from_slice(&command(&[arg("ECHO"), arg(&id)]));
+        let r = self.conn.as_mut()?;
+        r.get_mut().write_all(&cmd).ok()?;
+        self.tx += cmd.len() as i64;
+        let mut line = self.raw_line()?;
+        if auth.is_some() {
+            if line.starts_with(b"+OK") || line.starts_with(b"-ERR Client sent AUTH") {
+                line = self.raw_line()?;
+            } else if line.starts_with(b"-NOAUTH") {
+                // the AUTH failed: the next command fails
+                return self.raw_line()?.starts_with(b"-NOAUTH").then_some(());
+            } else {
+                return None;
+            }
+            self.status = Status::Authenticated;
+        } else if line.starts_with(b"-NOAUTH") {
+            return Some(());
+        }
+        if (self.sentinel && (!line.starts_with(b"-ERR unknown command") || !line.windows(id.len()).any(|w| w == id.as_bytes())))
+            || line.first() != Some(&b'$')
+            || atol(&line[1..]) != id.len() as i64
+        {
+            return None;
+        }
+        let echo = self.raw_line()?;
+        echo.starts_with(id.as_bytes()).then_some(())
+    }
+
+    /// a reply line without the checks and errors of gets() (the liveness check)
+    fn raw_line(&mut self) -> Option<Vec<u8>> {
+        let mut line = vec![];
+        let n = self.conn.as_mut()?.read_until(b'\n', &mut line).ok()?;
+        if n == 0 || !line.ends_with(b"\r\n") {
+            return None;
+        }
+        self.rx += n as i64;
+        line.truncate(line.len() - 2);
+        Some(line)
+    }
+
+    /// redis_sock_auth_cmd(): AUTH with the kept credentials (none without a password)
+    fn auth_command(&self) -> Option<Vec<u8>> {
+        let a = self.auth.as_ref()?;
+        let mut args = vec![arg("AUTH")];
+        match a {
+            Zval::Arr(x) => args.extend(x.values().map(|v| v.to_bytes())),
+            v => args.push(v.to_bytes()),
+        }
+        Some(command(&args))
+    }
+
+    /// redis_sock_auth(): AUTH with the kept credentials must answer +OK; the reply line otherwise
+    fn sock_auth(&mut self) -> Res<Result<(), Vec<u8>>> {
+        let Some(cmd) = self.auth_command() else { return Ok(Ok(())) };
+        self.send(&cmd)?;
+        let line = self.gets()?;
+        if line.first() != Some(&b'+') {
+            return Ok(Err(line.get(1..).unwrap_or_default().to_vec()));
+        }
+        Ok(Ok(()))
+    }
+
+    /// reselect_db(): SELECT of the kept database must answer +OK
+    fn reselect_db(&mut self) -> Res<bool> {
+        self.send(&command(&[arg("SELECT"), arg(self.dbnum.to_string())]))?;
+        Ok(self.gets()?.starts_with(b"+OK"))
+    }
+
+    /// redis_sock_server_open() on a connected socket: AUTH with the kept credentials and SELECT of
+    /// the database; the error text when AUTH fails
     pub(crate) fn prepare(&mut self) -> Res<Result<(), Vec<u8>>> {
-        if self.ready {
+        if self.status == Status::Ready {
             return Ok(Ok(()));
         }
-        if let Some(a) = self.auth.clone() {
-            let mut args = vec![arg("AUTH")];
-            match &a {
-                Zval::Arr(x) => args.extend(x.values().map(|v| v.to_bytes())),
-                v => args.push(v.to_bytes()),
+        if self.status == Status::Connected {
+            if let Err(e) = self.sock_auth()? {
+                return Ok(Err(e));
             }
-            self.send(&command(&args))?;
-            let line = self.gets()?;
-            if line.first() != Some(&b'+') {
-                return Ok(Err(line.get(1..).unwrap_or_default().to_vec()));
-            }
+            self.status = Status::Authenticated;
         }
-        if self.dbnum != 0 {
-            self.send(&command(&[arg("SELECT"), arg(self.dbnum.to_string())]))?;
-            self.gets()?;
+        if self.dbnum != 0 && !self.reselect_db()? {
+            return Ok(Err(vec![]));
         }
-        self.ready = true;
+        self.status = Status::Ready;
         Ok(Ok(()))
+    }
+
+    /// redis_sock_disconnect(): a pconnect() stream goes back to its pool (closed when forced or
+    /// outside ATOMIC mode, and then the reply callbacks are freed), a persistent stream without
+    /// pooling stays open for its id unless forced; status DISCONNECTED
+    pub(crate) fn disconnect(&mut self, force: bool, reset_mode: bool) {
+        if let Some(r) = self.conn.take() {
+            if self.persistent {
+                let pooled = pool::ini_int("redis.pconnect.pooling_enabled") != 0;
+                if force || self.mode != ATOMIC {
+                    if pooled {
+                        pool::pools().entry(self.pool_id()).or_default().nb_active -= 1;
+                    } else {
+                        let key = self.persistent_key();
+                        if let Some(s) = pool::persistent_list().remove(&key) {
+                            s.shutdown();
+                        }
+                    }
+                    drop(r);
+                    self.callbacks.clear();
+                } else if pooled {
+                    pool::pools().entry(self.pool_id()).or_default().list.push_front(r);
+                }
+            }
+        }
+        if reset_mode {
+            self.mode = ATOMIC;
+        }
+        self.status = Status::Disconnected;
+        self.watching = false;
+    }
+
+    /// redis_check_eof(): before a write (with retries) and a read (`no_retry`), a stream the server
+    /// closed is connected again up to OPT_MAX_RETRIES times, the backoff's delay before each attempt,
+    /// then AUTH and SELECT; not in MULTI mode or while watching. A failure closes the stream, the
+    /// status is FAILED and the RedisException says why.
+    pub(crate) fn check_eof(&mut self, no_retry: bool, no_throw: bool) -> Res<bool> {
+        let eof = match &self.conn {
+            Some(r) if self.status != Status::Failed => pool::stream_eof(r),
+            _ => {
+                if !no_throw {
+                    return Err(Exception::redis("Connection closed"));
+                }
+                return Ok(false);
+            }
+        };
+        if !eof {
+            return Ok(true);
+        }
+        let mut errmsg = "Connection lost";
+        if self.mode & MULTI != 0 || self.watching {
+            errmsg = "Connection lost and socket is in MULTI/watching mode";
+        } else {
+            self.backoff.reset();
+            let mut i = 0;
+            while !no_retry && i < self.max_retries {
+                if self.conn.is_some() {
+                    self.disconnect(true, false);
+                }
+                let delay = self.backoff.compute(i as u32);
+                if delay != 0 {
+                    std::thread::sleep(Duration::from_micros(delay));
+                }
+                i += 1;
+                if self.sock_connect().is_ok() && self.conn.as_ref().is_some_and(|r| !pool::stream_eof(r)) {
+                    if self.sock_auth()?.is_err() {
+                        errmsg = "AUTH failed while reconnecting";
+                        break;
+                    }
+                    self.status = Status::Authenticated;
+                    if self.dbnum != 0 && !self.reselect_db()? {
+                        errmsg = "SELECT failed while reconnecting";
+                        break;
+                    }
+                    self.status = Status::Ready;
+                    return Ok(true);
+                }
+            }
+        }
+        self.disconnect(true, true);
+        self.status = Status::Failed;
+        if !no_throw {
+            return Err(Exception::redis(errmsg));
+        }
+        Ok(false)
     }
 
     fn open_stream(&mut self) -> Result<Stream, String> {
@@ -503,6 +863,9 @@ impl Redis {
         if self.freed {
             return Err(Exception::redis("Redis server went away"));
         }
+        if self.status == Status::Failed {
+            return Err(Exception::redis(format!("Redis server {}:{} went away", self.host, self.port)));
+        }
         if self.conn.is_none() {
             if !self.has_sock {
                 self.host = "127.0.0.1".into();
@@ -518,25 +881,32 @@ impl Redis {
             }
             self.has_sock = true;
         }
-        match self.prepare()? {
-            Ok(()) => Ok(()),
-            Err(_) => Err(Exception::redis(format!("Redis server {}:{} went away", self.host, self.port))),
+        // a failed redis_sock_server_open() (also after an exception inside it) throws "went away"
+        match self.prepare() {
+            Ok(Ok(())) => Ok(()),
+            _ => Err(Exception::redis(format!("Redis server {}:{} went away", self.host, self.port))),
         }
     }
 
+    /// redis_sock_write(): redis_check_eof() (a lost connection is connected again) and the bytes
     pub(crate) fn send(&mut self, bytes: &[u8]) -> Res<()> {
         let host = format!("{}:{}", self.host, self.port);
+        if self.conn.is_none() {
+            return Err(Exception::redis("Redis server went away"));
+        }
+        self.check_eof(false, false)?;
         let r = self.conn.as_mut().ok_or_else(|| Exception::redis("Redis server went away"))?;
         if r.get_mut().write_all(bytes).and_then(|_| r.get_mut().flush()).is_err() {
-            self.conn = None;
+            self.disconnect(true, false);
             return Err(Exception::redis(format!("write error on connection to {host}")));
         }
         self.tx += bytes.len() as i64;
         Ok(())
     }
 
+    /// a failed read of redis_sock_gets(): the stream is closed (redis_sock_disconnect(force, reset mode))
     fn read_error(&mut self) -> Exception {
-        self.conn = None;
+        self.disconnect(true, true);
         Exception::redis(format!("read error on connection to {}:{}", self.host, self.port))
     }
 
@@ -544,6 +914,12 @@ impl Redis {
 
     /// redis_sock_gets(): a line without its CRLF
     pub(crate) fn gets(&mut self) -> Res<Vec<u8>> {
+        if let Some(line) = self.pushback.take() {
+            return Ok(line);
+        }
+        if self.conn.is_some() {
+            self.check_eof(true, false)?;
+        }
         let mut line = vec![];
         let n = match self.conn.as_mut() {
             Some(r) => r.read_until(b'\n', &mut line),
@@ -567,6 +943,9 @@ impl Redis {
     pub(crate) fn read_bulk(&mut self, n: i64) -> Res<Option<Vec<u8>>> {
         if n < 0 {
             return Ok(None);
+        }
+        if self.conn.is_some() {
+            self.check_eof(true, false)?;
         }
         let mut b = vec![0u8; n as usize + 2];
         let ok = match self.conn.as_mut() {
@@ -625,6 +1004,17 @@ impl Redis {
 
     /// redis_read_reply_type(): the type byte and, for integers, bulks and multi-bulks, the number
     pub(crate) fn read_reply_type(&mut self) -> Res<(u8, i64)> {
+        if let Some(line) = self.pushback.take() {
+            let c = line.first().copied().unwrap_or(0);
+            if matches!(c, b':' | b'$' | b'*') {
+                return Ok((c, atol(&line[1..])));
+            }
+            self.pushback = Some(line.get(1..).unwrap_or_default().to_vec());
+            return Ok((c, 0));
+        }
+        if self.conn.is_some() {
+            self.check_eof(true, false)?;
+        }
         let mut c = [0u8; 1];
         let ok = match self.conn.as_mut() {
             Some(r) => r.read_exact(&mut c).is_ok(),
@@ -632,6 +1022,7 @@ impl Redis {
         };
         if !ok {
             self.conn = None;
+            self.status = Status::Disconnected;
             return Err(Exception::redis("socket error on read socket"));
         }
         self.rx += 1;
@@ -792,7 +1183,7 @@ impl Redis {
         let r = self.conn.as_mut().ok_or("Redis server went away")?;
         let reply = read_reply(r).map_err(|_| lost.clone());
         if reply.is_err() {
-            self.conn = None;
+            self.disconnect(true, true);
         }
         reply
     }

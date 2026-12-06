@@ -5,12 +5,12 @@
 //! encoding key, virtual buckets, and the result codes, messages and libmemcached's last error PHP
 //! reports. The reference build has igbinary and JSON but neither msgpack nor zstd.
 
-use std::cell::RefCell;
-use std::collections::{HashMap, VecDeque};
-use std::sync::{Mutex, OnceLock};
-use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::collections::HashMap;
+use std::io::{Read, Write};
+use std::net::{Shutdown, TcpStream, ToSocketAddrs};
+use std::os::fd::{AsRawFd, RawFd};
 use std::os::unix::net::UnixStream;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use md5::{Digest, Md5};
@@ -258,23 +258,46 @@ pub fn strerror(rc: i32) -> &'static str {
         5 => "WRITE FAILURE",
         6 => "READ FAILURE",
         7 => "UNKNOWN READ FAILURE",
+        4 => "CONNECTION BIND FAILURE",
         8 => "PROTOCOL ERROR",
         9 => "CLIENT ERROR",
         10 => "SERVER ERROR",
         11 => "ERROR was returned by server",
         12 => "CONNECTION DATA EXISTS",
+        13 => "CONNECTION DATA DOES NOT EXIST",
         14 => "NOT STORED",
+        15 => "STORED",
         16 => "NOT FOUND",
         17 => "MEMORY ALLOCATION FAILURE",
+        18 => "PARTIAL READ",
         19 => "SOME ERRORS WERE REPORTED",
         20 => "NO SERVERS DEFINED",
+        21 => "SERVER END",
+        22 => "SERVER DELETE",
+        23 => "SERVER VALUE",
+        24 => "STAT VALUE",
+        25 => "ITEM VALUE",
+        26 => "SYSTEM ERROR",
+        27 => "COULD NOT OPEN UNIX SOCKET",
         28 => "ACTION NOT SUPPORTED",
+        29 => "A KEY LENGTH OF ZERO WAS PROVIDED",
+        30 => "FETCH WAS NOT COMPLETED",
         31 => "A TIMEOUT OCCURRED",
+        32 => "ACTION QUEUED",
         33 => "A BAD KEY WAS PROVIDED/CHARACTERS OUT OF RANGE",
+        34 => "THE HOST TRANSPORT PROTOCOL DOES NOT MATCH THAT OF THE CLIENT",
+        35 => "SERVER IS MARKED DEAD",
+        36 => "ENCOUNTERED AN UNKNOWN STAT KEY",
         37 => "ITEM TOO BIG",
         38 => "INVALID ARGUMENTS",
+        39 => "KEY RETURNED FROM SERVER WAS TOO LARGE",
+        40 => "FAILED TO SEND AUTHENTICATION TO SERVER",
         41 => "AUTHENTICATION FAILURE",
         42 => "CONTINUE AUTHENTICATION",
+        43 => "ERROR OCCURED WHILE PARSING",
+        44 => "USER INITIATED ERROR OCCURED WHILE PARSING",
+        45 => "DEPRECATED",
+        46 => "OPERATION IN PROCESS",
         47 => "SERVER HAS FAILED AND IS DISABLED UNTIL TIMED RETRY",
         48 => "SERVER FAILED TO ALLOCATE OBJECT",
         _ => "INVALID memcached_return_t",
@@ -443,32 +466,7 @@ pub struct FetchItem {
     pub flags: u32,
 }
 
-/// a reply of memcached_mget() not fetched yet
-#[derive(Clone, Debug)]
-enum Pending {
-    Item { server: usize, key: Vec<u8>, flags: u32, payload: Vec<u8>, cas: u64 },
-    /// a value hashkit_decrypt() refused (the text protocol with an encoding key)
-    DecryptFailed { server: usize },
-}
-
-impl Pending {
-    fn server(&self) -> usize {
-        match self {
-            Pending::Item { server, .. } | Pending::DecryptFailed { server } => *server,
-        }
-    }
-}
-
-/// what the next pending reply gave
-enum Next {
-    Item(FetchItem),
-    /// s_memcached_result_to_zval() failed
-    PayloadFailed,
-    DecryptFailed,
-    End,
-}
-
-/// libmemcached's last error (memcached_last_error*()): the first of the error list
+/// libmemcached's last error (memcached_last_error*()): the newest of the error list
 #[derive(Clone, Debug, PartialEq)]
 struct LastError {
     rc: i32,
@@ -479,32 +477,93 @@ struct LastError {
 /// where the reference libmemcached was built: its MEMCACHED_AT locations in the error messages
 const SOURCE_DIR: &str = "/Users/mamp/Desktop/build-Ordner/libmemcached-1.1.4/src/libmemcached/";
 
-/// the configuration of the persistent instances (new Memcached($persistent_id)) by id
-fn persistent() -> &'static Mutex<HashMap<String, Memcached>> {
-    static P: OnceLock<Mutex<HashMap<String, Memcached>>> = OnceLock::new();
+const MEMCACHED_STORED: i32 = 15;
+const MEMCACHED_PARTIAL_READ: i32 = 18;
+const MEMCACHED_DELETED: i32 = 22;
+const MEMCACHED_VALUE: i32 = 23;
+const MEMCACHED_STAT: i32 = 24;
+const MEMCACHED_ITEM: i32 = 25;
+const MEMCACHED_ERRNO: i32 = 26;
+const MEMCACHED_FETCH_NOTFINISHED: i32 = 30;
+const MEMCACHED_BUFFERED: i32 = 32;
+const MEMCACHED_IN_PROGRESS: i32 = 46;
+const MEMCACHED_MAXIMUM_RETURN: i32 = 49;
+
+/// the libmemcached behaviors without a `\Memcached::OPT_*` constant of their own here
+const BEHAVIOR_NO_BLOCK: i64 = 0;
+const BEHAVIOR_TCP_NODELAY: i64 = 1;
+const BEHAVIOR_SOCKET_SEND_SIZE: i64 = 4;
+const BEHAVIOR_SOCKET_RECV_SIZE: i64 = 5;
+const BEHAVIOR_BUFFER_REQUESTS: i64 = 10;
+const BEHAVIOR_BINARY_PROTOCOL: i64 = 18;
+const BEHAVIOR_IO_MSG_WATERMARK: i64 = 22;
+const BEHAVIOR_IO_BYTES_WATERMARK: i64 = 23;
+const BEHAVIOR_IO_KEY_PREFETCH: i64 = 24;
+const BEHAVIOR_NOREPLY: i64 = 26;
+const BEHAVIOR_USE_UDP: i64 = 27;
+const BEHAVIOR_TCP_KEEPALIVE: i64 = 32;
+const BEHAVIOR_TCP_KEEPIDLE: i64 = 33;
+
+/// MEMCACHED_MAX_BUFFER: the size of the read and of the write buffer of a server
+const MAX_BUFFER: usize = 8196;
+/// MEMCACHED_DEFAULT_COMMAND_SIZE
+const DEFAULT_COMMAND_SIZE: usize = 350;
+/// SMALL_STRING_LEN
+const SMALL_STRING_LEN: usize = 1024;
+
+/// memcached_success() of libmemcached-1.0/return.h
+fn success(rc: i32) -> bool {
+    matches!(rc, MEMCACHED_BUFFERED | MEMCACHED_DELETED | MEMCACHED_END | MEMCACHED_ITEM | MEMCACHED_STAT | MEMCACHED_STORED | MEMCACHED_SUCCESS | MEMCACHED_VALUE)
+}
+
+/// memcached_failed()
+fn failed(rc: i32) -> bool {
+    rc != MEMCACHED_AUTH_CONTINUE && !success(rc)
+}
+
+/// memcached_fatal()
+fn fatal(rc: i32) -> bool {
+    failed(rc)
+        && !matches!(
+            rc,
+            MEMCACHED_CLIENT_ERROR | MEMCACHED_DATA_EXISTS | MEMCACHED_E2BIG | MEMCACHED_ERROR | MEMCACHED_NOTFOUND | MEMCACHED_NOTSTORED | MEMCACHED_SERVER_MEMORY_ALLOCATION_FAILURE
+        )
+}
+
+/// s_memcached_return_is_error(status, strict = 0): SOME_ERRORS isn't an error either
+fn is_error_loose(rc: i32) -> bool {
+    rc != MEMCACHED_SOME_ERRORS && is_error(rc)
+}
+
+/// the instances of the persistent ids (new Memcached($persistent_id)): PHP keeps the whole
+/// memcached_st of a persistent id (servers, options, connections and their state) for every
+/// object of this process created with it
+type Shared = Arc<Mutex<Memc>>;
+
+fn persistent() -> &'static Mutex<HashMap<String, Shared>> {
+    static P: OnceLock<Mutex<HashMap<String, Shared>>> = OnceLock::new();
     P.get_or_init(|| Mutex::new(HashMap::new()))
-}
-
-thread_local! {
-    /// the last text reply line read (for the message of a CLIENT_ERROR)
-    static LAST_LINE: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
-}
-
-/// A server of the server list (addServer()).
-#[derive(Clone, Debug, PartialEq)]
-pub struct Server {
-    /// The host name, IP address or Unix socket path.
-    pub host: String,
-    /// The port (0 for a Unix socket).
-    pub port: u16,
-    /// The weight of the server in the distribution.
-    pub weight: u32,
-    next_retry: u64,
 }
 
 enum Stream {
     Tcp(TcpStream),
     Unix(UnixStream),
+}
+
+impl Stream {
+    fn fd(&self) -> RawFd {
+        match self {
+            Stream::Tcp(s) => s.as_raw_fd(),
+            Stream::Unix(s) => s.as_raw_fd(),
+        }
+    }
+
+    fn shutdown_write(&self) {
+        let _ = match self {
+            Stream::Tcp(s) => s.shutdown(Shutdown::Write),
+            Stream::Unix(s) => s.shutdown(Shutdown::Write),
+        };
+    }
 }
 
 impl Read for Stream {
@@ -531,14 +590,347 @@ impl Write for Stream {
     }
 }
 
+/// the socket of an instance with its read buffer (read_buffer_length bytes from read_ptr) and
+/// its write buffer (write_buffer_offset bytes)
+struct Conn {
+    stream: Stream,
+    rbuf: Vec<u8>,
+    rpos: usize,
+    rlen: usize,
+    wbuf: Vec<u8>,
+    /// options.is_shutting_down
+    shutting_down: bool,
+}
+
+impl Conn {
+    fn new(stream: Stream) -> Conn {
+        Conn { stream, rbuf: vec![0; MAX_BUFFER], rpos: 0, rlen: 0, wbuf: Vec::with_capacity(MAX_BUFFER), shutting_down: false }
+    }
+}
+
+/// A server of the server list (addServer()) with its instance state (memcached_instance_st).
+struct Server {
+    host: String,
+    port: u16,
+    weight: u32,
+    next_retry: u64,
+    /// the socket (fd), None is INVALID_SOCKET
+    conn: Option<Conn>,
+    /// cursor_active_: the replies the server owes
+    cursor: u32,
+    io_bytes_sent: u32,
+    /// major, minor and micro version (UINT8_MAX where it isn't known)
+    version: (u8, u8, u8),
+}
+
+/// memcached_result_st
+#[derive(Clone, Debug)]
+struct McResult {
+    key: Vec<u8>,
+    value: Vec<u8>,
+    flags: u32,
+    cas: u64,
+    numeric: u64,
+    /// the results memcached_fetch_result() returned into it
+    count: u32,
+}
+
+impl McResult {
+    fn new() -> McResult {
+        McResult { key: vec![], value: vec![], flags: 0, cas: 0, numeric: u64::MAX, count: 0 }
+    }
+
+    /// memcached_result_reset()
+    fn reset(&mut self) {
+        self.key.clear();
+        self.value.clear();
+        self.flags = 0;
+        self.cas = 0;
+        self.numeric = u64::MAX;
+    }
+}
+
+/// what one turn of php_memc_result_apply() gave
+enum Step {
+    Item(FetchItem),
+    /// s_memcached_result_to_zval() failed: SOME_ERRORS, on with the next result
+    Skip,
+    /// memcached_fetch_result() returned nothing
+    Done,
+}
+
 fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs()
 }
 
-/// \Memcached
+/// \Memcached: the object (its result code and isPristine()) over the memcached_st, which the
+/// objects of a persistent id share
 pub struct Memcached {
+    memc: Shared,
+    result_code: i32,
+    pristine: bool,
+}
+
+impl Default for Memcached {
+    fn default() -> Self {
+        Memcached::new(None)
+    }
+}
+
+/// the methods that run on the memcached_st with the object's result code
+macro_rules! delegate {
+    ($( $(#[$m:meta])* fn $name:ident(&mut self $(, $a:ident: $t:ty)*) -> $r:ty; )*) => {
+        $(
+            $(#[$m])*
+            pub fn $name(&mut self $(, $a: $t)*) -> $r {
+                self.with(|m| m.$name($($a),*))
+            }
+        )*
+    };
+}
+
+impl Memcached {
+    /// new Memcached($persistent_id): the ini defaults of the reference install (memcached.serializer
+    /// igbinary, compression_type fastlz, level 3, threshold 2000, factor 1.3); a persistent id
+    /// seen before in this process shares the memcached_st it was left with (servers, options,
+    /// connections, the last error and the results not fetched yet), and isPristine() is false; an
+    /// empty id isn't persistent
+    pub fn new(persistent_id: Option<&str>) -> Memcached {
+        match persistent_id.filter(|id| !id.is_empty()) {
+            Some(id) => {
+                let mut registry = persistent().lock().unwrap_or_else(|e| e.into_inner());
+                if let Some(m) = registry.get(id) {
+                    return Memcached { memc: m.clone(), result_code: MEMCACHED_SUCCESS, pristine: false };
+                }
+                let m = Arc::new(Mutex::new(Memc::new(Some(id))));
+                registry.insert(id.to_string(), m.clone());
+                Memcached { memc: m, result_code: MEMCACHED_SUCCESS, pristine: true }
+            }
+            None => Memcached { memc: Arc::new(Mutex::new(Memc::new(None))), result_code: MEMCACHED_SUCCESS, pristine: true },
+        }
+    }
+
+    fn lock(&self) -> MutexGuard<'_, Memc> {
+        self.memc.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// a call on the memcached_st with this object's result code (intern->rescode)
+    fn with<R>(&mut self, f: impl FnOnce(&mut Memc) -> R) -> R {
+        let memc = self.memc.clone();
+        let mut m = memc.lock().unwrap_or_else(|e| e.into_inner());
+        m.result_code = self.result_code;
+        let r = f(&mut m);
+        self.result_code = m.result_code;
+        r
+    }
+
+    /// isPersistent()
+    pub fn is_persistent(&self) -> bool {
+        self.lock().persistent_id.is_some()
+    }
+
+    /// isPristine(): false for a persistent id an earlier object of this process had
+    pub fn is_pristine(&self) -> bool {
+        self.pristine
+    }
+
+    /// getResultCode()
+    pub fn get_result_code(&self) -> i32 {
+        self.result_code
+    }
+
+    /// getResultMessage()
+    pub fn get_result_message(&self) -> String {
+        strerror(self.result_code).to_string()
+    }
+
+    /// getLastErrorCode(): memcached_last_error()
+    pub fn get_last_error_code(&self) -> i32 {
+        self.lock().get_last_error_code()
+    }
+
+    /// getLastErrorMessage(): memcached_last_error_message() (`(<memcached_st address>) <message>
+    /// -> <source>:<line>` as libmemcached formats it)
+    pub fn get_last_error_message(&self) -> String {
+        self.lock().get_last_error_message()
+    }
+
+    /// getLastErrorErrno(): memcached_last_error_errno()
+    pub fn get_last_error_errno(&self) -> i32 {
+        self.lock().get_last_error_errno()
+    }
+
+    /// getLastDisconnectedServer(): host and port of the last server that failed (None is false)
+    pub fn get_last_disconnected_server(&self) -> Option<(String, u16)> {
+        self.lock().last_disconnected.clone()
+    }
+
+    /// getOption($option)
+    pub fn get_option(&self, option: i64) -> OptValue {
+        self.lock().get_option(option)
+    }
+
+    /// getServerList()
+    pub fn get_server_list(&self) -> Vec<(String, u16, u32)> {
+        self.lock().get_server_list()
+    }
+
+    /// the server index of a key (for the comparisons with PHP)
+    #[doc(hidden)]
+    pub fn debug_server_index(&self, key: &str) -> usize {
+        self.lock().server_index(key.as_bytes())
+    }
+
+    /// the payload and flags of a string value (for the comparisons with PHP)
+    #[doc(hidden)]
+    pub fn debug_payload(&self, value: &[u8]) -> (Vec<u8>, u32) {
+        self.lock().payload(value)
+    }
+
+    delegate! {
+        /// flushBuffers(): memcached_flush_buffers(), the buffered requests (OPT_BUFFER_WRITES) sent
+        fn flush_buffers(&mut self) -> bool;
+        /// setOption($option, $value) (php_memc_set_option(): only a failure, the libmemcached
+        /// behaviors and KETAMA_WEIGHTED touch the result code)
+        fn set_option(&mut self, option: i64, value: OptValue) -> bool;
+        /// setOptions($options): false when one of them fails
+        fn set_options(&mut self, options: &[(i64, OptValue)]) -> bool;
+        /// addServer($host, $port, $weight)
+        fn add_server(&mut self, host: &str, port: u16, weight: u32) -> bool;
+        /// addServers($servers) (memcached_server_add_with_weight / _unix_socket_with_weight)
+        fn add_servers(&mut self, servers: &[(String, u16, u32)]) -> bool;
+        /// resetServerList() (memcached_servers_reset(): every connection quits)
+        fn reset_server_list(&mut self) -> bool;
+        /// setSaslAuthData($username, $password): only over the binary protocol
+        fn set_sasl_auth_data(&mut self, username: &str, password: &str) -> bool;
+        /// setEncodingKey($key): the values are encrypted with AES (hashkit_key())
+        fn set_encoding_key(&mut self, key: &[u8]) -> bool;
+        /// setBucket($host_map, $forward_map, $replicas): the virtual buckets
+        fn set_bucket(&mut self, host_map: &[i64], forward_map: Option<&[i64]>, replicas: i64) -> bool;
+        /// get($key)
+        fn get(&mut self, key: &str) -> Option<Value>;
+        /// get($key, null, Memcached::GET_EXTENDED): the value with its CAS token and user flags
+        fn get_extended(&mut self, key: &str) -> Option<Extended>;
+        /// getByKey($server_key, $key)
+        fn get_by_key(&mut self, server_key: &str, key: &str) -> Option<Value>;
+        /// getByKey($server_key, $key, null, Memcached::GET_EXTENDED)
+        fn get_by_key_extended(&mut self, server_key: &str, key: &str) -> Option<Extended>;
+        /// getMulti($keys): the items found (None: false), in the order the servers send them
+        fn get_multi(&mut self, keys: &[String]) -> Option<Vec<(String, Value)>>;
+        /// getMulti($keys, Memcached::GET_EXTENDED)
+        fn get_multi_extended(&mut self, keys: &[String]) -> Option<Vec<(String, Extended)>>;
+        /// getMultiByKey($server_key, $keys)
+        fn get_multi_by_key(&mut self, server_key: &str, keys: &[String]) -> Option<Vec<(String, Value)>>;
+        /// getMultiByKey($server_key, $keys, Memcached::GET_EXTENDED)
+        fn get_multi_by_key_extended(&mut self, server_key: &str, keys: &[String]) -> Option<Vec<(String, Extended)>>;
+        /// getDelayed($keys, $with_cas): the request is sent, fetch()/fetchAll() take the results
+        fn get_delayed(&mut self, keys: &[String], with_cas: bool) -> bool;
+        /// getDelayedByKey($server_key, $keys, $with_cas)
+        fn get_delayed_by_key(&mut self, server_key: &str, keys: &[String], with_cas: bool) -> bool;
+        /// fetch(): the next result of getDelayed() (None: false, NOTFOUND at the end)
+        fn fetch(&mut self) -> Option<FetchItem>;
+        /// fetchAll(): the results of getDelayed() left (None: false; nothing left is NOTFOUND)
+        fn fetch_all(&mut self) -> Option<Vec<FetchItem>>;
+        /// setMulti($items, $expiration) of string values
+        fn set_multi(&mut self, items: &[(String, Vec<u8>)], expiration: i64) -> bool;
+        /// setMulti($items, $expiration): every item is written; the result is the last item's
+        fn set_multi_values(&mut self, items: &[(String, Zval)], expiration: i64) -> bool;
+        /// setMultiByKey($server_key, $items, $expiration)
+        fn set_multi_by_key(&mut self, server_key: &str, items: &[(String, Zval)], expiration: i64) -> bool;
+        /// set($key, $value, $expiration) of a string value
+        fn set(&mut self, key: &str, value: &[u8], expiration: i64) -> bool;
+        /// set($key, $value, $expiration)
+        fn set_value(&mut self, key: &str, value: Zval, expiration: i64) -> bool;
+        /// setByKey($server_key, $key, $value, $expiration)
+        fn set_by_key(&mut self, server_key: &str, key: &str, value: Zval, expiration: i64) -> bool;
+        /// add($key, $value, $expiration)
+        fn add(&mut self, key: &str, value: Zval, expiration: i64) -> bool;
+        /// addByKey($server_key, $key, $value, $expiration)
+        fn add_by_key(&mut self, server_key: &str, key: &str, value: Zval, expiration: i64) -> bool;
+        /// replace($key, $value, $expiration)
+        fn replace(&mut self, key: &str, value: Zval, expiration: i64) -> bool;
+        /// replaceByKey($server_key, $key, $value, $expiration)
+        fn replace_by_key(&mut self, server_key: &str, key: &str, value: Zval, expiration: i64) -> bool;
+        /// append($key, $value): None is null (with compression on)
+        fn append(&mut self, key: &str, value: &[u8]) -> Option<bool>;
+        /// appendByKey($server_key, $key, $value)
+        fn append_by_key(&mut self, server_key: &str, key: &str, value: &[u8]) -> Option<bool>;
+        /// prepend($key, $value): None is null (with compression on)
+        fn prepend(&mut self, key: &str, value: &[u8]) -> Option<bool>;
+        /// prependByKey($server_key, $key, $value)
+        fn prepend_by_key(&mut self, server_key: &str, key: &str, value: &[u8]) -> Option<bool>;
+        /// touch($key, $expiration)
+        fn touch(&mut self, key: &str, expiration: i64) -> bool;
+        /// touchByKey($server_key, $key, $expiration)
+        fn touch_by_key(&mut self, server_key: &str, key: &str, expiration: i64) -> bool;
+        /// cas($cas_token, $key, $value, $expiration) (the token as s_zval_to_uint64() reads it)
+        fn cas(&mut self, cas_token: u64, key: &str, value: Zval, expiration: i64) -> bool;
+        /// casByKey($cas_token, $server_key, $key, $value, $expiration)
+        fn cas_by_key(&mut self, cas_token: u64, server_key: &str, key: &str, value: Zval, expiration: i64) -> bool;
+        /// increment($key, $offset, $initial_value, $expiry): None is false; `initial` None leaves
+        /// the arguments out (the item isn't created)
+        fn increment(&mut self, key: &str, offset: i64, initial: Option<i64>, expiry: i64) -> Option<i64>;
+        /// decrement($key, $offset, $initial_value, $expiry)
+        fn decrement(&mut self, key: &str, offset: i64, initial: Option<i64>, expiry: i64) -> Option<i64>;
+        /// incrementByKey($server_key, $key, $offset, $initial_value, $expiry)
+        fn increment_by_key(&mut self, server_key: &str, key: &str, offset: i64, initial: Option<i64>, expiry: i64) -> Option<i64>;
+        /// decrementByKey($server_key, $key, $offset, $initial_value, $expiry)
+        fn decrement_by_key(&mut self, server_key: &str, key: &str, offset: i64, initial: Option<i64>, expiry: i64) -> Option<i64>;
+        /// getStats($type): the stats of every server that answers, as "host:port" => [name =>
+        /// value] (None: false)
+        fn get_stats(&mut self, args: Option<&str>) -> Option<Vec<(String, Vec<(String, StatValue)>)>>;
+        /// deleteMulti($keys): the result of every key that isn't empty (true or the result code)
+        fn delete_multi(&mut self, keys: &[String]) -> Vec<(String, DeleteResult)>;
+        /// deleteMulti($keys, $time)
+        fn delete_multi_time(&mut self, keys: &[String], time: i64) -> Vec<(String, DeleteResult)>;
+        /// deleteMultiByKey($server_key, $keys, $time)
+        fn delete_multi_by_key(&mut self, server_key: &str, keys: &[String], time: i64) -> Vec<(String, DeleteResult)>;
+        /// delete($key)
+        fn delete(&mut self, key: &str) -> bool;
+        /// delete($key, $time) (a time is refused by libmemcached: INVALID_ARGUMENTS)
+        fn delete_time(&mut self, key: &str, time: i64) -> bool;
+        /// deleteByKey($server_key, $key, $time)
+        fn delete_by_key(&mut self, server_key: &str, key: &str, time: i64) -> bool;
+        /// checkKey($key)
+        fn check_key_valid(&mut self, key: &str) -> bool;
+        /// getServerByKey($server_key): host, port and weight (always 0); None is false
+        fn get_server_by_key(&mut self, server_key: &str) -> Option<(String, u16, u32)>;
+        /// getVersion(): "host:port" => "major.minor.micro" of every server (None is false)
+        fn get_version(&mut self) -> Option<Vec<(String, String)>>;
+        /// getAllKeys(): the keys "stats cachedump" lists on every server (None is false)
+        fn get_all_keys(&mut self) -> Option<Vec<String>>;
+        /// quit(): memcached_quit(), QUIT on every connection, then they are closed
+        fn quit(&mut self) -> bool;
+        /// flush($delay): every server
+        fn flush(&mut self, delay: u32) -> bool;
+    }
+
+    /// getDelayed($keys, $with_cas, $value_cb) / getDelayedByKey(): the callback gets every result
+    /// (as PHP calls it with the object and the result array; its return value is ignored); false
+    /// where an error stopped the results or none was found
+    pub fn get_delayed_with<F: FnMut(&mut Memcached, FetchItem)>(&mut self, server_key: Option<&str>, keys: &[String], with_cas: bool, mut callback: F) -> bool {
+        if !self.with(|m| m.mget_request(server_key, keys, with_cas)) {
+            return false;
+        }
+        // php_memc_result_apply() with s_result_callback_apply(): the memcached_st isn't held while
+        // the callback runs
+        let mut status = MEMCACHED_SUCCESS;
+        let mut result = McResult::new();
+        loop {
+            match self.with(|m| m.apply_step(&mut result, &mut status)) {
+                Step::Done => break,
+                Step::Skip => continue,
+                Step::Item(item) => callback(self, item),
+            }
+        }
+        self.result_code = status;
+        !is_error(status)
+    }
+}
+
+/// memcached_st with the php_memc_user_data_t of the extension
+struct Memc {
     servers: Vec<Server>,
-    conns: HashMap<usize, BufReader<Stream>>,
     behaviors: HashMap<i64, i64>,
     distribution: i64,
     weighted_ketama: bool,
@@ -554,58 +946,38 @@ pub struct Memcached {
     store_retry_count: i64,
     item_size_limit: i64,
     sasl: Option<(String, String)>,
+    /// the result code of the object calling (copied in and out by Memcached::with())
     result_code: i32,
     /// php.ini memcached.compression_threshold / compression_factor
-    pub compression_threshold: usize,
-    /// php.ini `memcached.compression_factor`.
-    pub compression_factor: f64,
+    compression_threshold: usize,
+    compression_factor: f64,
     persistent_id: Option<String>,
-    pristine: bool,
     last_error: Option<LastError>,
-    /// the replies of the last mget not fetched yet
-    pending: VecDeque<Pending>,
-    /// the server of the last value s_memcached_result_to_zval() refused
-    pending_after_failure: Option<usize>,
     /// setEncodingKey(): the key and its expansion
     encoding_key: Option<(Vec<u8>, aes::Key)>,
     /// setBucket(): the master and forward server of every bucket, and the replicas
     bucket: Option<(Vec<u32>, Vec<u32>, u32)>,
     /// getLastDisconnectedServer()
     last_disconnected: Option<(String, u16)>,
-    /// the version of every connected server (memcached_version() asks once per connection)
-    versions: HashMap<usize, (u8, u8, u8)>,
+    /// the result of the memcached_st (memcached_response() without one)
+    result: McResult,
+    /// the buffer memcached_response() reads a text line or a binary stat into
+    buffer: Vec<u8>,
+    /// memcached_is_purging()
+    purging: bool,
 }
 
-impl Default for Memcached {
-    fn default() -> Self {
-        Memcached::new(None)
-    }
-}
-
-impl Memcached {
-    /// new Memcached($persistent_id): the ini defaults of the reference install (memcached.serializer
-    /// igbinary, compression_type fastlz, level 3, threshold 2000, factor 1.3); a persistent id
-    /// seen before in this process gets the configuration (servers and options) it was left with,
-    /// and isPristine() is false (the connections aren't shared)
-    pub fn new(persistent_id: Option<&str>) -> Memcached {
-        if let Some(id) = persistent_id {
-            let registry = persistent().lock().unwrap_or_else(|e| e.into_inner());
-            if let Some(m) = registry.get(id) {
-                let mut m = m.snapshot();
-                m.pristine = false;
-                return m;
-            }
-        }
-        let m = Memcached::fresh(persistent_id);
-        m.persist();
-        m
-    }
-
-    fn fresh(persistent_id: Option<&str>) -> Memcached {
-        Memcached {
+impl Memc {
+    fn new(persistent_id: Option<&str>) -> Memc {
+        Memc {
             servers: vec![],
-            conns: HashMap::new(),
-            behaviors: HashMap::from([(OPT_RETRY_TIMEOUT, 2), (OPT_CONNECT_TIMEOUT, 4000), (OPT_POLL_TIMEOUT, 5000)]),
+            behaviors: HashMap::from([
+                (OPT_RETRY_TIMEOUT, 2),
+                (OPT_CONNECT_TIMEOUT, 4000),
+                (OPT_POLL_TIMEOUT, 5000),
+                (BEHAVIOR_IO_MSG_WATERMARK, 500),
+                (BEHAVIOR_IO_BYTES_WATERMARK, 65 * 1024),
+            ]),
             distribution: DISTRIBUTION_MODULA,
             weighted_ketama: false,
             key_hash: 0,
@@ -624,58 +996,925 @@ impl Memcached {
             compression_threshold: 2000,
             compression_factor: 1.3,
             persistent_id: persistent_id.map(str::to_string),
-            pristine: true,
             last_error: None,
-            pending: VecDeque::new(),
-            pending_after_failure: None,
             encoding_key: None,
             bucket: None,
             last_disconnected: None,
-            versions: HashMap::new(),
+            result: McResult::new(),
+            buffer: vec![],
+            purging: false,
         }
     }
 
-    /// the configuration without the connections, the results and the errors
-    fn snapshot(&self) -> Memcached {
-        let mut m = Memcached::fresh(self.persistent_id.as_deref());
-        m.servers = self.servers.iter().map(|s| Server { next_retry: 0, ..s.clone() }).collect();
-        m.behaviors = self.behaviors.clone();
-        m.distribution = self.distribution;
-        m.weighted_ketama = self.weighted_ketama;
-        m.key_hash = self.key_hash;
-        m.distribution_hash = self.distribution_hash;
-        m.continuum = self.continuum.clone();
-        m.prefix_key = self.prefix_key.clone();
-        m.serializer = self.serializer;
-        m.compression = self.compression;
-        m.compression_type = self.compression_type;
-        m.compression_level = self.compression_level;
-        m.user_flags = self.user_flags;
-        m.store_retry_count = self.store_retry_count;
-        m.item_size_limit = self.item_size_limit;
-        m.sasl = self.sasl.clone();
-        m.compression_threshold = self.compression_threshold;
-        m.compression_factor = self.compression_factor;
-        m.encoding_key = self.encoding_key.clone();
-        m.bucket = self.bucket.clone();
-        m
+    fn flag(&self, behavior: i64) -> bool {
+        self.behavior(behavior) != 0
     }
 
-    /// a persistent instance keeps its configuration for the next one with its id
-    fn persist(&self) {
-        if let Some(id) = &self.persistent_id {
-            persistent().lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), self.snapshot());
+    /// memcached_is_replying(): not OPT_NOREPLY
+    fn replying(&self) -> bool {
+        !self.flag(BEHAVIOR_NOREPLY)
+    }
+
+    /// memcached_is_buffering(): OPT_BUFFER_WRITES
+    fn buffering(&self) -> bool {
+        self.flag(BEHAVIOR_BUFFER_REQUESTS)
+    }
+
+    /// memcached_connect() (connect.cc): a server without a socket is connected (and authenticated
+    /// with SASL); one that failed isn't tried again before the retry timeout
+    fn connect(&mut self, index: usize) -> i32 {
+        if self.servers[index].conn.is_some() {
+            return MEMCACHED_SUCCESS;
+        }
+        // SASL needs the binary protocol
+        if self.sasl.is_some() && !self.binary() {
+            return MEMCACHED_INVALID_ARGUMENTS;
+        }
+        let server = &self.servers[index];
+        if server.next_retry > now() {
+            return self.set_error(MEMCACHED_SERVER_TEMPORARILY_DISABLED, 0, None, Some(index), "connect.cc:509");
+        }
+        let timeout = Duration::from_millis(self.behavior(OPT_CONNECT_TIMEOUT).max(1) as u64);
+        let poll = Duration::from_millis(self.behavior(OPT_POLL_TIMEOUT).max(1) as u64);
+        let stream = if server.host.starts_with('/') {
+            UnixStream::connect(&server.host).map(|s| {
+                let _ = s.set_read_timeout(Some(poll));
+                Stream::Unix(s)
+            })
+        } else {
+            let addrs: Vec<_> = match (server.host.as_str(), server.port).to_socket_addrs() {
+                Ok(a) => a.collect(),
+                Err(_) => return self.fail(index, MEMCACHED_HOST_LOOKUP_FAILURE),
+            };
+            let mut last = Err(std::io::Error::other("no address"));
+            for a in addrs {
+                last = TcpStream::connect_timeout(&a, timeout);
+                if last.is_ok() {
+                    break;
+                }
+            }
+            last.map(|s| {
+                let _ = s.set_nodelay(self.flag(BEHAVIOR_TCP_NODELAY));
+                let _ = s.set_read_timeout(Some(poll));
+                Stream::Tcp(s)
+            })
+        };
+        let stream = match stream {
+            Ok(s) => s,
+            Err(e) => {
+                self.set_error(MEMCACHED_CONNECTION_FAILURE, e.raw_os_error().unwrap_or(0), None, Some(index), "io.cc:145");
+                return self.fail(index, MEMCACHED_CONNECTION_FAILURE);
+            }
+        };
+        self.servers[index].conn = Some(Conn::new(stream));
+        if let Some((user, pass)) = self.sasl.clone() {
+            // cyrus-sasl: LIST MECHS, then AUTH PLAIN "user\0user\0pass" (the user as authzid)
+            let mut v = user.as_bytes().to_vec();
+            v.push(0);
+            v.extend_from_slice(user.as_bytes());
+            v.push(0);
+            v.extend_from_slice(pass.as_bytes());
+            let mut status = self.sasl_step(index, &bin_header(0x20, 0, 0, 0, 0), b"", b"");
+            if status == Ok(0) {
+                status = self.sasl_step(index, &bin_header(0x21, 5, 0, 5 + v.len() as u32, 0), b"PLAIN", &v);
+            }
+            match status {
+                Ok(0) => {}
+                Ok(_) => {
+                    self.set_error(MEMCACHED_AUTH_FAILURE, 0, None, Some(index), "sasl.cc:257");
+                    return self.fail(index, MEMCACHED_AUTH_FAILURE);
+                }
+                Err(rc) => return self.fail(index, rc),
+            }
+        }
+        MEMCACHED_SUCCESS
+    }
+
+    /// a SASL request on a new connection, and the status of its reply
+    fn sasl_step(&mut self, index: usize, header: &[u8], key: &[u8], value: &[u8]) -> Result<u16, i32> {
+        if !self.io_writev(index, &[header, key, value], true) {
+            return Err(MEMCACHED_WRITE_FAILURE);
+        }
+        let h = self.safe_read(index, 24)?;
+        let bodylen = u32::from_be_bytes([h[8], h[9], h[10], h[11]]) as usize;
+        self.safe_read(index, bodylen)?;
+        Ok(u16::from_be_bytes([h[6], h[7]]))
+    }
+
+    /// a server that failed to connect: the socket is closed and it isn't tried before the retry
+    /// timeout (memcached_mark_server_for_timeout(), set_last_disconnected_host())
+    fn fail(&mut self, index: usize, rc: i32) -> i32 {
+        self.close_socket(index);
+        if matches!(rc, MEMCACHED_CONNECTION_FAILURE | MEMCACHED_HOST_LOOKUP_FAILURE | MEMCACHED_WRITE_FAILURE | MEMCACHED_READ_FAILURE | MEMCACHED_UNKNOWN_READ_FAILURE | MEMCACHED_TIMEOUT | MEMCACHED_AUTH_FAILURE) {
+            self.servers[index].next_retry = now() + self.behavior(OPT_RETRY_TIMEOUT).max(0) as u64;
+            let s = &self.servers[index];
+            self.last_disconnected = Some((s.host.clone(), s.port));
+        }
+        rc
+    }
+
+    /// memcached_instance_st::close_socket(): the socket closed, the buffers, the replies owed and
+    /// the version forgotten
+    fn close_socket(&mut self, index: usize) {
+        let s = &mut self.servers[index];
+        s.conn = None;
+        s.cursor = 0;
+        s.io_bytes_sent = 0;
+        s.version = (u8::MAX, u8::MAX, u8::MAX);
+    }
+
+    /// memcached_quit_server(): QUIT on a live socket unless it died (io_death), then it is closed
+    /// (memcached_io_reset() is the io_death case)
+    fn quit_server(&mut self, index: usize, io_death: bool) {
+        let shutting_down = match &self.servers[index].conn {
+            Some(c) => c.shutting_down,
+            None => return self.close_socket(index),
+        };
+        if !io_death && !shutting_down {
+            // send_quit_message()
+            if self.binary() {
+                self.vdo(index, &[&bin_header(0x07, 0, 0, 0, 0)], true);
+            } else {
+                self.vdo(index, &[b"quit\r\n"], true);
+            }
+            // start_close_socket()
+            if let Some(c) = &mut self.servers[index].conn {
+                c.stream.shutdown_write();
+                c.shutting_down = true;
+            }
+            // drain_instance(): what the server still sends is read away when requests were buffered
+            if self.buffering() {
+                while self.io_slurp(index) == MEMCACHED_IN_PROGRESS {}
+            }
+        }
+        self.close_socket(index);
+    }
+
+    /// send_quit(): every server quits
+    fn send_quit(&mut self) {
+        for index in 0..self.servers.len() {
+            self.quit_server(index, false);
         }
     }
 
-    /// isPersistent()
-    pub fn is_persistent(&self) -> bool {
-        self.persistent_id.is_some()
+    /// memcached_quit()
+    fn memcached_quit(&mut self) {
+        if self.initialize_query() != MEMCACHED_SUCCESS {
+            return;
+        }
+        self.send_quit();
     }
 
-    /// isPristine(): false for a persistent id an earlier instance of this process had
-    pub fn is_pristine(&self) -> bool {
-        self.pristine
+    /// memcached_io_slurp(): what the server sent is read away. In the C the `continue` after a
+    /// successful io_wait() sits in a `do { } while (data_read > 0)` loop: it leaves the loop, so only
+    /// what is there is read, then poll() waits once until more comes (which stays unread). IN_PROGRESS
+    /// (io_wait() failed) makes drain_instance() call it again; CONNECTION_FAILURE ends it.
+    fn io_slurp(&mut self, index: usize) -> i32 {
+        let Some(fd) = self.servers[index].conn.as_ref().map(|c| c.stream.fd()) else {
+            return MEMCACHED_CONNECTION_FAILURE;
+        };
+        let mut buf = [0u8; MAX_BUFFER];
+        loop {
+            // the C socket is non-blocking
+            // SAFETY: buf is a valid writable buffer of buf.len() bytes
+            let n = unsafe { libc::recv(fd, buf.as_mut_ptr() as *mut libc::c_void, buf.len(), libc::MSG_DONTWAIT) };
+            if n > 0 {
+                continue;
+            }
+            if n == 0 {
+                return MEMCACHED_CONNECTION_FAILURE;
+            }
+            let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
+            return match errno {
+                // `continue`: the loop condition ends it
+                libc::EINTR => MEMCACHED_CONNECTION_FAILURE,
+                libc::ETIMEDOUT | libc::EAGAIN => {
+                    if success(self.io_poll_in(index)) {
+                        MEMCACHED_CONNECTION_FAILURE
+                    } else {
+                        MEMCACHED_IN_PROGRESS
+                    }
+                }
+                _ => MEMCACHED_CONNECTION_FAILURE,
+            };
+        }
+    }
+
+    /// memcached_io_poll() with POLLIN (io_wait()): SUCCESS once the socket is readable, else the
+    /// error recorded
+    fn io_poll_in(&mut self, index: usize) -> i32 {
+        let Some(fd) = self.servers[index].conn.as_ref().map(|c| c.stream.fd()) else {
+            return MEMCACHED_CONNECTION_FAILURE;
+        };
+        let timeout = self.behavior(OPT_POLL_TIMEOUT) as libc::c_int;
+        if timeout == 0 {
+            return self.set_error(MEMCACHED_TIMEOUT, 0, Some("timeout was set to zero"), Some(index), "io.cc:163");
+        }
+        loop {
+            let mut pfd = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
+            // SAFETY: pfd is one valid pollfd
+            let active = unsafe { libc::poll(&mut pfd, 1, timeout) };
+            if active == -1 {
+                let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
+                if errno == libc::EINTR {
+                    continue;
+                }
+                return self.set_errno_detail(errno, Some("poll()"), Some(index), "io.cc:208");
+            }
+            if active == 0 {
+                let rc = self.io_sock_err(index, fd, "getsockopt() after poll() timed out");
+                if rc != MEMCACHED_SUCCESS {
+                    return rc;
+                }
+                return self.set_error(MEMCACHED_TIMEOUT, 0, Some("time out"), Some(index), "io.cc:220");
+            }
+            if pfd.revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL) != 0 {
+                let rc = self.io_sock_err(index, fd, "poll(POLLERR|POLLHUP|POLLNVAL)");
+                if rc != MEMCACHED_SUCCESS {
+                    self.quit_server(index, true);
+                    return rc;
+                }
+            }
+            if pfd.revents & libc::POLLIN != 0 {
+                return MEMCACHED_SUCCESS;
+            }
+        }
+    }
+
+    /// io_sock_err(): the socket's pending error (SO_ERROR) recorded, if any
+    fn io_sock_err(&mut self, index: usize, fd: RawFd, msg: &str) -> i32 {
+        let mut err: libc::c_int = 0;
+        let mut len = std::mem::size_of::<libc::c_int>() as libc::socklen_t;
+        // SAFETY: err and len are valid for getsockopt(SO_ERROR)
+        let r = unsafe { libc::getsockopt(fd, libc::SOL_SOCKET, libc::SO_ERROR, &mut err as *mut libc::c_int as *mut libc::c_void, &mut len) };
+        if r == -1 {
+            let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
+            return self.set_errno_detail(errno, Some("getsockopt()"), Some(index), "io.cc:140");
+        }
+        if err != 0 {
+            return self.set_errno_detail(err, Some(msg), Some(index), "io.cc:145");
+        }
+        MEMCACHED_SUCCESS
+    }
+
+    /// memcached_vdo(): the request written (sent with `with_flush`, else left in the write buffer),
+    /// one more reply owed where the server replies
+    fn vdo(&mut self, index: usize, parts: &[&[u8]], with_flush: bool) -> i32 {
+        let rc = self.connect(index);
+        if failed(rc) {
+            return rc;
+        }
+        if !self.io_writev(index, parts, with_flush) {
+            // the write recorded its error (a failed purge didn't: the C records a WRITE_FAILURE)
+            let rc = match self.get_last_error_code() {
+                MEMCACHED_SUCCESS => MEMCACHED_WRITE_FAILURE,
+                rc => rc,
+            };
+            self.quit_server(index, true);
+            return rc;
+        }
+        if self.replying() {
+            self.servers[index].cursor += 1;
+        }
+        rc
+    }
+
+    /// memcached_io_writev()
+    fn io_writev(&mut self, index: usize, parts: &[&[u8]], with_flush: bool) -> bool {
+        for part in parts {
+            if !part.is_empty() && !self.io_write(index, part, false) {
+                return false;
+            }
+        }
+        if with_flush && !self.io_write(index, b"", true) {
+            return false;
+        }
+        true
+    }
+
+    /// _io_write(): into the write buffer, which is sent when it is full (and at the end with
+    /// `with_flush`); memcached_io_write(instance) is an empty write with `with_flush`
+    fn io_write(&mut self, index: usize, mut data: &[u8], with_flush: bool) -> bool {
+        while !data.is_empty() {
+            let Some(c) = &mut self.servers[index].conn else {
+                return false;
+            };
+            let n = (MAX_BUFFER - c.wbuf.len()).min(data.len());
+            c.wbuf.extend_from_slice(&data[..n]);
+            data = &data[n..];
+            if c.wbuf.len() == MAX_BUFFER && !self.io_flush(index) {
+                return false;
+            }
+        }
+        if with_flush && !self.io_flush(index) {
+            return false;
+        }
+        true
+    }
+
+    /// io_flush(): the replies purged where too many are owed, then the write buffer sent
+    fn io_flush(&mut self, index: usize) -> bool {
+        if !self.purge(index) {
+            return false;
+        }
+        let Some(c) = &mut self.servers[index].conn else {
+            return false;
+        };
+        let data = std::mem::take(&mut c.wbuf);
+        let sent = data.len() as u32;
+        let res = c.stream.write_all(&data);
+        c.wbuf = data;
+        c.wbuf.clear();
+        match res {
+            Ok(()) => {
+                let s = &mut self.servers[index];
+                s.io_bytes_sent = s.io_bytes_sent.wrapping_add(sent);
+                true
+            }
+            Err(e) => {
+                self.quit_server(index, true);
+                self.set_errno(e.raw_os_error().unwrap_or(0), Some(index), "io.cc:346");
+                false
+            }
+        }
+    }
+
+    /// memcached_purge(): with at least IO_MSG_WATERMARK replies owed (or IO_BYTES_WATERMARK bytes
+    /// sent since the last read and two replies owed) the write buffer is sent and all the replies
+    /// but the last read away
+    fn purge(&mut self, index: usize) -> bool {
+        let msg_watermark = self.behavior(BEHAVIOR_IO_MSG_WATERMARK) as u32;
+        let bytes_watermark = self.behavior(BEHAVIOR_IO_BYTES_WATERMARK) as u32;
+        let s = &self.servers[index];
+        if self.purging || (s.cursor < msg_watermark && s.io_bytes_sent < bytes_watermark) || (s.io_bytes_sent >= bytes_watermark && s.cursor < 2) {
+            return true;
+        }
+        self.purging = true;
+        if !self.io_write(index, b"", true) {
+            self.purging = false;
+            return false;
+        }
+        let mut is_successful = true;
+        let no_msg = self.servers[index].cursor;
+        if no_msg > 1 {
+            let mut result = McResult::new();
+            for _ in 0..no_msg - 1 {
+                result.reset();
+                let rc = self.read_one_response(index, &mut result, SMALL_STRING_LEN);
+                if matches!(rc, MEMCACHED_PROTOCOL_ERROR | MEMCACHED_UNKNOWN_READ_FAILURE | MEMCACHED_READ_FAILURE) {
+                    is_successful = false;
+                }
+                if rc == MEMCACHED_TIMEOUT {
+                    break;
+                }
+            }
+        }
+        self.purging = false;
+        is_successful
+    }
+
+    /// _io_fill(): the read buffer filled with what the server sent (it was empty)
+    fn io_fill(&mut self, index: usize) -> i32 {
+        loop {
+            let Some(c) = &mut self.servers[index].conn else {
+                return MEMCACHED_CONNECTION_FAILURE;
+            };
+            match c.stream.read(&mut c.rbuf) {
+                Ok(0) => {
+                    self.quit_server(index, true);
+                    return self.set_error(MEMCACHED_CONNECTION_FAILURE, 0, Some("::rec() returned zero, server has disconnected"), Some(index), "io.cc:433");
+                }
+                Ok(n) => {
+                    c.rpos = 0;
+                    c.rlen = n;
+                    self.servers[index].io_bytes_sent = 0;
+                    return MEMCACHED_SUCCESS;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                // the poll timeout (io_wait())
+                Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {
+                    return self.set_error(MEMCACHED_TIMEOUT, 0, Some("time out"), Some(index), "io.cc:220");
+                }
+                Err(e) => {
+                    self.quit_server(index, true);
+                    return self.set_errno(e.raw_os_error().unwrap_or(0), Some(index), "io.cc:416");
+                }
+            }
+        }
+    }
+
+    /// memcached_safe_read(): `n` bytes from the read buffer, filled as needed
+    fn safe_read(&mut self, index: usize, n: usize) -> Result<Vec<u8>, i32> {
+        let mut out = Vec::with_capacity(n);
+        while out.len() < n {
+            match &self.servers[index].conn {
+                None => return Err(MEMCACHED_CONNECTION_FAILURE),
+                Some(c) if c.rlen == 0 => {
+                    let rc = self.io_fill(index);
+                    if fatal(rc) {
+                        return Err(rc);
+                    }
+                }
+                Some(_) => {}
+            }
+            let Some(c) = &mut self.servers[index].conn else {
+                return Err(MEMCACHED_CONNECTION_FAILURE);
+            };
+            let take = (n - out.len()).min(c.rlen);
+            out.extend_from_slice(&c.rbuf[c.rpos..c.rpos + take]);
+            c.rpos += take;
+            c.rlen -= take;
+        }
+        Ok(out)
+    }
+
+    /// memcached_io_readline(): a line with its "\n" (PROTOCOL_ERROR at `size` bytes without one)
+    fn io_readline(&mut self, index: usize, size: usize) -> Result<Vec<u8>, i32> {
+        let mut line = vec![];
+        loop {
+            match &self.servers[index].conn {
+                None => return Err(MEMCACHED_CONNECTION_FAILURE),
+                Some(c) if c.rlen == 0 => {
+                    let rc = self.io_fill(index);
+                    if failed(rc) {
+                        return Err(rc);
+                    }
+                }
+                Some(_) => {}
+            }
+            let Some(c) = &mut self.servers[index].conn else {
+                return Err(MEMCACHED_CONNECTION_FAILURE);
+            };
+            while c.rlen > 0 && line.len() < size {
+                let b = c.rbuf[c.rpos];
+                c.rpos += 1;
+                c.rlen -= 1;
+                line.push(b);
+                if b == b'\n' {
+                    return Ok(line);
+                }
+            }
+            if line.len() == size {
+                return Err(MEMCACHED_PROTOCOL_ERROR);
+            }
+        }
+    }
+
+    /// memcached_response() with the result of the memcached_st
+    fn response_root(&mut self, index: usize, buffer_length: usize) -> i32 {
+        let mut result = std::mem::replace(&mut self.result, McResult::new());
+        let rc = self.response(index, &mut result, buffer_length);
+        self.result = result;
+        rc
+    }
+
+    /// memcached_response(): the write buffer sent first in no-block mode; over the text protocol
+    /// the replies owed before the last are read away, over the binary protocol the next reply is
+    /// read, whatever request it answers
+    fn response(&mut self, index: usize, result: &mut McResult, buffer_length: usize) -> i32 {
+        if self.flag(BEHAVIOR_NO_BLOCK) {
+            self.io_write(index, b"", true);
+        }
+        if !self.binary() && self.servers[index].cursor > 1 {
+            let mut junked = McResult::new();
+            while self.servers[index].cursor > 1 {
+                let rc = self.read_one_response(index, &mut junked, buffer_length);
+                if fatal(rc) {
+                    return rc;
+                }
+            }
+        }
+        self.read_one_response(index, result, buffer_length)
+    }
+
+    /// _read_one_response(): one reply owed less; a fatal error resets the connection
+    fn read_one_response(&mut self, index: usize, result: &mut McResult, buffer_length: usize) -> i32 {
+        let s = &mut self.servers[index];
+        s.cursor = s.cursor.saturating_sub(1);
+        let rc = if self.binary() {
+            loop {
+                let rc = self.binary_read_one_response(index, result, buffer_length);
+                if rc != MEMCACHED_FETCH_NOTFINISHED {
+                    break rc;
+                }
+            }
+        } else {
+            self.textual_read_one_response(index, result, buffer_length)
+        };
+        if fatal(rc) {
+            self.quit_server(index, true);
+        }
+        rc
+    }
+
+    /// the major, minor and micro version a VERSION reply gives (the strtol()s of the response
+    /// readers; macOS sets EINVAL where there are no digits)
+    fn read_version(&mut self, index: usize, v: &[u8], at: [&str; 3]) -> i32 {
+        let fail = |m: &mut Memc, what: &str, at: &str| {
+            m.servers[index].version = (u8::MAX, u8::MAX, u8::MAX);
+            m.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, Some(&format!("strtol() failed to parse {what} version")), Some(index), at)
+        };
+        let (major, end, err) = c_strtol(v);
+        if err || major == i64::MIN || major == i64::MAX || major > 255 || major == 0 {
+            return fail(self, "major", at[0]);
+        }
+        let mut p = end + 1;
+        let (minor, end, err) = c_strtol(v.get(p..).unwrap_or_default());
+        if err || minor == i64::MIN || minor == i64::MAX || minor > 255 {
+            return fail(self, "minor", at[1]);
+        }
+        p += end + 1;
+        let (micro, _, err) = c_strtol(v.get(p..).unwrap_or_default());
+        if err || micro == i64::MIN || micro == i64::MAX || micro > 255 {
+            return fail(self, "micro", at[2]);
+        }
+        self.servers[index].version = (major as u8, minor as u8, micro as u8);
+        MEMCACHED_SUCCESS
+    }
+
+    /// textual_read_one_response()
+    fn textual_read_one_response(&mut self, index: usize, result: &mut McResult, buffer_length: usize) -> i32 {
+        let line = match self.io_readline(index, buffer_length) {
+            Ok(l) => l,
+            Err(rc) => return rc,
+        };
+        self.buffer.clone_from(&line);
+        // the message after the error word, to the end of the line
+        let message = |word: &str| {
+            let rest = &line[word.len()..];
+            let rest = rest.strip_prefix(b" ").unwrap_or(rest);
+            let end = rest.iter().position(|c| *c == b'\r' || *c == b'\n').unwrap_or(rest.len());
+            String::from_utf8_lossy(&rest[..end]).into_owned()
+        };
+        match line[0] {
+            b'V' if line.starts_with(b"VALUE") => {
+                self.servers[index].cursor += 1;
+                return self.textual_value_fetch(index, &line, result);
+            }
+            b'V' if line.starts_with(b"VERSION") => {
+                let sp = line.iter().position(|c| *c == b' ').unwrap_or(line.len());
+                return self.read_version(index, &line[sp..], ["response.cc:208", "response.cc:219", "response.cc:230"]);
+            }
+            b'O' if line.starts_with(b"OK") => return MEMCACHED_SUCCESS,
+            b'S' if line.starts_with(b"STAT") => {
+                self.servers[index].cursor += 1;
+                return MEMCACHED_STAT;
+            }
+            b'S' if line.starts_with(b"SERVER_ERROR") => {
+                if line.len() == "SERVER_ERROR".len() {
+                    return MEMCACHED_SERVER_ERROR;
+                }
+                if line.starts_with(b"SERVER_ERROR object too large for cache") {
+                    return MEMCACHED_E2BIG;
+                }
+                if line.starts_with(b"SERVER_ERROR out of memory") || line.starts_with(b"SERVER_ERROR Out of memory") {
+                    return MEMCACHED_SERVER_MEMORY_ALLOCATION_FAILURE;
+                }
+                let m = message("SERVER_ERROR");
+                return self.set_error(MEMCACHED_SERVER_ERROR, 0, Some(&m), Some(index), "response.cc:285");
+            }
+            b'S' if line.starts_with(b"STOR") => return MEMCACHED_STORED,
+            b'D' if line.starts_with(b"DELETED") => return MEMCACHED_DELETED,
+            b'N' if line.starts_with(b"NOT_FOUND") => return MEMCACHED_NOTFOUND,
+            b'N' if line.starts_with(b"NOT_STORED") => return MEMCACHED_NOTSTORED,
+            b'E' if line.starts_with(b"END") => return MEMCACHED_END,
+            b'E' if line.starts_with(b"ERROR") => return MEMCACHED_ERROR,
+            b'E' if line.starts_with(b"EXISTS") => return MEMCACHED_DATA_EXISTS,
+            b'T' if line.starts_with(b"TOUCHED") => return MEMCACHED_SUCCESS,
+            b'I' if line.starts_with(b"ITEM") => {
+                self.servers[index].cursor += 1;
+                return MEMCACHED_ITEM;
+            }
+            b'C' if line.starts_with(b"CLIENT_ERROR") => {
+                let m = message("CLIENT_ERROR");
+                return self.set_error(MEMCACHED_CLIENT_ERROR, 0, Some(&m), Some(index), "response.cc:385");
+            }
+            b'0'..=b'9' => {
+                // strtoull()
+                let mut v: u64 = 0;
+                let mut overflow = false;
+                for c in line.iter().take_while(|c| c.is_ascii_digit()) {
+                    match v.checked_mul(10).and_then(|v| v.checked_add((c - b'0') as u64)) {
+                        Some(n) => v = n,
+                        None => overflow = true,
+                    }
+                }
+                if overflow {
+                    result.numeric = u64::MAX;
+                    return self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, Some("Numeric response was out of range"), Some(index), "response.cc:406");
+                }
+                result.numeric = v;
+                return MEMCACHED_SUCCESS;
+            }
+            _ => {}
+        }
+        let text = String::from_utf8_lossy(&line).into_owned();
+        self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, Some(&text), Some(index), "response.cc:437")
+    }
+
+    /// textual_value_fetch(): "VALUE key flags length[ cas]", then the value (decrypted with an
+    /// encoding key); the key without the prefix
+    fn textual_value_fetch(&mut self, index: usize, line: &[u8], result: &mut McResult) -> i32 {
+        result.reset();
+        let at = |p: usize| line.get(p).copied().unwrap_or(0);
+        let mut p = 6;
+        let mut prefix_length = self.prefix_key.len();
+        while !(at(p).is_ascii_control() || at(p) == b' ') {
+            if prefix_length == 0 {
+                result.key.push(at(p));
+            } else {
+                prefix_length -= 1;
+            }
+            p += 1;
+        }
+        // strtoul()/strtoull() of the digits (EINVAL without one, ERANGE past the type)
+        let number = |p: &mut usize| -> Option<u64> {
+            let start = *p;
+            let mut v: u64 = 0;
+            while at(*p).is_ascii_digit() {
+                v = v.checked_mul(10)?.checked_add((at(*p) - b'0') as u64)?;
+                *p += 1;
+            }
+            (*p > start).then_some(v)
+        };
+        p += 1;
+        let Some(flags) = number(&mut p) else {
+            return self.read_error(index);
+        };
+        result.flags = flags as u32;
+        p += 1;
+        let Some(length) = number(&mut p) else {
+            return self.read_error(index);
+        };
+        if at(p) != b'\r' {
+            p += 1;
+            result.cas = number(&mut p).unwrap_or(0);
+        }
+        let mut value = match self.safe_read(index, length as usize + 2) {
+            Ok(v) => v,
+            Err(rc) => return rc,
+        };
+        value.truncate(length as usize);
+        if !value.is_empty() {
+            if let Some((_, k)) = &self.encoding_key {
+                match k.decrypt(&value) {
+                    Some(v) => value = v,
+                    None => {
+                        let rc = self.set_error(MEMCACHED_FAILURE, 0, Some("hashkit_decrypt() failed"), None, "response.cc:149");
+                        result.reset();
+                        return rc;
+                    }
+                }
+            }
+        }
+        result.value = value;
+        MEMCACHED_SUCCESS
+    }
+
+    /// read_error of textual_value_fetch(): memcached_io_reset()
+    fn read_error(&mut self, index: usize) -> i32 {
+        self.quit_server(index, true);
+        MEMCACHED_PARTIAL_READ
+    }
+
+    /// binary_read_one_response(): the reply is read by its opcode; an error of a quiet storage
+    /// command is skipped (FETCH_NOTFINISHED)
+    fn binary_read_one_response(&mut self, index: usize, result: &mut McResult, buffer_length: usize) -> i32 {
+        let h = match self.safe_read(index, 24) {
+            Ok(h) => h,
+            Err(rc) => return rc,
+        };
+        if h[0] != 0x81 {
+            return self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, None, Some(index), "response.cc:456");
+        }
+        let opcode = h[1];
+        let keylen = u16::from_be_bytes([h[2], h[3]]) as usize;
+        let extlen = h[4] as usize;
+        let status = u16::from_be_bytes([h[6], h[7]]);
+        let mut bodylen = u32::from_be_bytes([h[8], h[9], h[10], h[11]]) as usize;
+        let cas = u64::from_be_bytes([h[16], h[17], h[18], h[19], h[20], h[21], h[22], h[23]]);
+        if status == 0x00 || status == 0x21 {
+            match opcode {
+                // GETKQ, GETK
+                0x0d | 0x0c => {
+                    // the reply of a GETKQ is owed besides the NOOP's
+                    if opcode == 0x0d {
+                        self.servers[index].cursor += 1;
+                    }
+                    result.reset();
+                    result.cas = cas;
+                    let Ok(f) = self.safe_read(index, 4) else {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    };
+                    result.flags = u32::from_be_bytes([f[0], f[1], f[2], f[3]]);
+                    bodylen = bodylen.wrapping_sub(extlen);
+                    let Ok(mut key) = self.safe_read(index, keylen) else {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    };
+                    if !key.is_empty() {
+                        let ns = self.prefix_key.len();
+                        if ns > 0 && ns >= key.len() {
+                            return self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, None, Some(index), "response.cc:505");
+                        }
+                        key.drain(..ns);
+                    }
+                    result.key = key;
+                    bodylen = bodylen.wrapping_sub(keylen);
+                    let Ok(value) = self.safe_read(index, bodylen) else {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    };
+                    result.value = value;
+                }
+                // INCREMENT, DECREMENT
+                0x05 | 0x06 => {
+                    if bodylen != 8 {
+                        result.numeric = u64::MAX;
+                        return self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, None, Some(index), "response.cc:534");
+                    }
+                    let Ok(v) = self.safe_read(index, 8) else {
+                        result.numeric = u64::MAX;
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    };
+                    result.numeric = u64::from_be_bytes([v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]]);
+                }
+                // SASL_LIST_MECHS
+                0x20 => {
+                    if keylen != 0 || bodylen + 1 > buffer_length {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    }
+                    match self.safe_read(index, bodylen) {
+                        Ok(b) => self.buffer = b,
+                        Err(_) => return MEMCACHED_UNKNOWN_READ_FAILURE,
+                    }
+                }
+                // VERSION
+                0x0b => {
+                    let Ok(v) = self.safe_read(index, bodylen) else {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    };
+                    let rc = self.read_version(index, &v, ["response.cc:570", "response.cc:581", "response.cc:592"]);
+                    if rc != MEMCACHED_SUCCESS {
+                        return rc;
+                    }
+                }
+                // TOUCH
+                0x1c => {
+                    let mut rc = MEMCACHED_SUCCESS;
+                    if bodylen == 4 {
+                        if let Err(e) = self.safe_read(index, 4) {
+                            rc = e;
+                        }
+                    }
+                    return self.set_error(rc, 0, None, Some(index), "response.cc:614");
+                }
+                // FLUSH, QUIT, SET, ADD, REPLACE, APPEND, PREPEND, DELETE
+                0x08 | 0x07 | 0x01 | 0x02 | 0x03 | 0x0e | 0x0f | 0x04 => return MEMCACHED_SUCCESS,
+                // NOOP
+                0x0a => return MEMCACHED_END,
+                // STAT: the key and the value into the buffer ("key\0value")
+                0x10 => {
+                    if bodylen == 0 {
+                        return MEMCACHED_END;
+                    }
+                    if bodylen + 1 > buffer_length {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    }
+                    let Ok(mut b) = self.safe_read(index, keylen) else {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    };
+                    let Ok(v) = self.safe_read(index, bodylen.wrapping_sub(keylen)) else {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    };
+                    b.push(0);
+                    b.extend_from_slice(&v);
+                    self.buffer = b;
+                }
+                // SASL_AUTH, SASL_STEP
+                0x21 | 0x22 => {
+                    result.reset();
+                    result.cas = cas;
+                    let Ok(v) = self.safe_read(index, bodylen) else {
+                        return MEMCACHED_UNKNOWN_READ_FAILURE;
+                    };
+                    result.value = v;
+                }
+                _ => return self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, None, Some(index), "response.cc:671"),
+            }
+        } else if bodylen > 0 {
+            // the error message is thrown away
+            while bodylen > 0 {
+                let nr = bodylen.min(SMALL_STRING_LEN);
+                if self.safe_read(index, nr).is_err() {
+                    return self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, None, Some(index), "response.cc:681");
+                }
+                bodylen -= nr;
+            }
+            // SETQ, ADDQ, REPLACEQ, APPENDQ, PREPENDQ
+            if matches!(opcode, 0x11 | 0x12 | 0x13 | 0x19 | 0x1a) {
+                return MEMCACHED_FETCH_NOTFINISHED;
+            }
+        }
+        match status {
+            0x00 => MEMCACHED_SUCCESS,
+            0x01 => MEMCACHED_NOTFOUND,
+            0x02 => MEMCACHED_DATA_EXISTS,
+            0x05 => MEMCACHED_NOTSTORED,
+            0x03 => MEMCACHED_E2BIG,
+            0x82 => MEMCACHED_MEMORY_ALLOCATION_FAILURE,
+            0x21 => MEMCACHED_AUTH_CONTINUE,
+            0x20 => MEMCACHED_AUTH_FAILURE,
+            // EINVAL, UNKNOWN_COMMAND, a non-numeric value of incr/decr …
+            _ => self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, None, Some(index), "response.cc:737"),
+        }
+    }
+
+    /// memcached_io_get_readable_server(): the first server with data in its read buffer, else
+    /// the first that owes replies when at most one does, else the first in the list poll() finds
+    /// readable
+    fn get_readable_server(&mut self) -> Option<usize> {
+        let mut fds = vec![];
+        for (x, s) in self.servers.iter().enumerate() {
+            if s.conn.as_ref().is_some_and(|c| c.rlen > 0) {
+                return Some(x);
+            }
+            if s.cursor > 0 {
+                fds.push(libc::pollfd { fd: s.conn.as_ref().map_or(-1, |c| c.stream.fd()), events: libc::POLLIN, revents: 0 });
+            }
+        }
+        if fds.len() < 2 {
+            return self.servers.iter().position(|s| s.cursor > 0);
+        }
+        let timeout = self.behavior(OPT_POLL_TIMEOUT) as libc::c_int;
+        // SAFETY: fds is a valid array of fds.len() pollfd structures
+        let active = unsafe { libc::poll(fds.as_mut_ptr(), fds.len() as libc::nfds_t, timeout) };
+        if active == -1 {
+            let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
+            self.set_errno(errno, None, "io.cc:715");
+            return None;
+        }
+        if active == 0 {
+            return None;
+        }
+        let fd = fds.iter().find(|f| f.revents & libc::POLLIN != 0)?.fd;
+        self.servers.iter().position(|s| s.conn.as_ref().is_some_and(|c| c.stream.fd() == fd))
+    }
+
+    /// memcached_fetch_result(): the next result of an mget from the servers that owe replies (true),
+    /// or none with the end status (END, NOTFOUND, CONNECTION_FAILURE or the error)
+    fn fetch_result(&mut self, result: &mut McResult) -> (bool, i32) {
+        // MAXIMUM_RETURN: the loop never ran
+        let mut error = MEMCACHED_MAXIMUM_RETURN;
+        let mut connection_failures = false;
+        while let Some(server) = self.get_readable_server() {
+            error = self.response(server, result, DEFAULT_COMMAND_SIZE);
+            match error {
+                MEMCACHED_IN_PROGRESS => continue,
+                MEMCACHED_CONNECTION_FAILURE => {
+                    connection_failures = true;
+                    continue;
+                }
+                MEMCACHED_SUCCESS => {
+                    result.count += 1;
+                    return (true, error);
+                }
+                MEMCACHED_END => self.servers[server].cursor = 0,
+                MEMCACHED_NOTFOUND => {}
+                _ => break,
+            }
+        }
+        if error == MEMCACHED_NOTFOUND && result.count > 0 {
+            error = MEMCACHED_END;
+        } else if error == MEMCACHED_MAXIMUM_RETURN && result.count > 0 {
+            error = MEMCACHED_END;
+        } else if error == MEMCACHED_MAXIMUM_RETURN {
+            error = MEMCACHED_NOTFOUND;
+        } else if connection_failures {
+            error = MEMCACHED_CONNECTION_FAILURE;
+        } else if error == MEMCACHED_SUCCESS {
+            error = MEMCACHED_END;
+        } else if result.count == 0 {
+            error = MEMCACHED_NOTFOUND;
+        }
+        // we have completed reading data
+        result.count = 0;
+        result.value.clear();
+        (false, error)
+    }
+
+    /// memcached_flush_buffers(): the write buffer of every server sent
+    fn memcached_flush_buffers(&mut self) -> i32 {
+        let mut ret = MEMCACHED_SUCCESS;
+        for x in 0..self.servers.len() {
+            if self.servers[x].conn.as_ref().is_some_and(|c| !c.wbuf.is_empty()) && !self.io_write(x, b"", true) {
+                ret = MEMCACHED_SOME_ERRORS;
+            }
+        }
+        ret
+    }
+
+    /// flushBuffers()
+    pub fn flush_buffers(&mut self) -> bool {
+        self.memcached_flush_buffers() == MEMCACHED_SUCCESS
     }
 
     /// getLastErrorCode(): memcached_last_error()
@@ -698,19 +1937,13 @@ impl Memcached {
         self.last_error.as_ref().map_or(0, |e| e.errno)
     }
 
-    /// getLastDisconnectedServer(): host and port of the last server that failed (None is false)
-    pub fn get_last_disconnected_server(&self) -> Option<(String, u16)> {
-        self.last_disconnected.clone()
-    }
-
-    /// flushBuffers(): nothing is buffered here (every request is written at once)
-    pub fn flush_buffers(&mut self) -> bool {
-        true
-    }
-
     /// _set() of libmemcached/error.cc: the error a query records; `host` is the server of an
     /// instance error (" host: <host>:<port>" after the detail)
-    fn set_error(&mut self, rc: i32, errno: i32, detail: Option<&str>, host: Option<usize>, at: &str) {
+    fn set_error(&mut self, rc: i32, errno: i32, detail: Option<&str>, host: Option<usize>, at: &str) -> i32 {
+        // only a fatal code is recorded (and a CLIENT_ERROR of a server)
+        if !fatal(rc) && !(host.is_some() && rc == MEMCACHED_CLIENT_ERROR) {
+            return rc;
+        }
         let mut text = detail.unwrap_or_default().to_string();
         if let Some(i) = host {
             if !text.is_empty() {
@@ -723,7 +1956,7 @@ impl Memcached {
                 text.push_str(&format!(" host: {}:{}", s.host, s.port));
             }
         }
-        let ptr = format!("{:p}", self as *const Memcached);
+        let ptr = format!("{:p}", self as *const Memc);
         let at = format!("{SOURCE_DIR}{at}");
         let message = if rc == MEMCACHED_CLIENT_ERROR && !text.is_empty() {
             format!("({ptr}) {text}")
@@ -741,39 +1974,40 @@ impl Memcached {
             format!("({ptr}) {}, {text} -> {at}", strerror(rc))
         };
         self.last_error = Some(LastError { rc, errno, message });
+        rc
     }
 
-    /// initialize_query(): the last error cleared; NO_SERVERS without servers
-    fn begin_query(&mut self) -> Result<(), i32> {
+    /// memcached_set_errno(): MEMCACHED_ERRNO, or the code a few errnos stand for
+    fn set_errno(&mut self, errno: i32, host: Option<usize>, at: &str) -> i32 {
+        self.set_errno_detail(errno, None, host, at)
+    }
+
+    /// memcached_set_errno() with a message
+    fn set_errno_detail(&mut self, errno: i32, detail: Option<&str>, host: Option<usize>, at: &str) -> i32 {
+        let rc = match errno {
+            libc::ENOTCONN | libc::ECONNRESET | libc::ECONNREFUSED => MEMCACHED_CONNECTION_FAILURE,
+            libc::EINVAL => MEMCACHED_INVALID_ARGUMENTS,
+            _ => MEMCACHED_ERRNO,
+        };
+        self.set_error(rc, errno, detail, host, at)
+    }
+
+    /// initialize_query(): NO_SERVERS without servers, else the last error and the result of the
+    /// memcached_st cleared
+    fn initialize_query(&mut self) -> i32 {
         if self.servers.is_empty() {
-            self.set_error(MEMCACHED_NO_SERVERS, 0, None, None, "initialize_query.cc:32");
-            return Err(MEMCACHED_NO_SERVERS);
+            return self.set_error(MEMCACHED_NO_SERVERS, 0, None, None, "initialize_query.cc:32");
         }
         self.last_error = None;
-        Ok(())
+        self.result.reset();
+        MEMCACHED_SUCCESS
     }
 
-    /// the error of a reply: a CLIENT_ERROR line of the text protocol, a binary status libmemcached
-    /// doesn't know (UNKNOWN_READ_FAILURE)
-    fn note_reply(&mut self, index: usize, rc: i32) {
-        if !self.binary() && rc == MEMCACHED_CLIENT_ERROR {
-            let line = LAST_LINE.with(|l| l.borrow().clone());
-            let msg = line.strip_prefix(b"CLIENT_ERROR").unwrap_or(&line);
-            let msg = msg.strip_prefix(b" ").unwrap_or(msg);
-            self.set_error(MEMCACHED_CLIENT_ERROR, 0, Some(&String::from_utf8_lossy(msg)), Some(index), "");
-        } else if self.binary() && rc == MEMCACHED_UNKNOWN_READ_FAILURE {
-            self.set_error(MEMCACHED_UNKNOWN_READ_FAILURE, 0, None, Some(index), "response.cc:737");
+    fn begin_query(&mut self) -> Result<(), i32> {
+        match self.initialize_query() {
+            MEMCACHED_SUCCESS => Ok(()),
+            rc => Err(rc),
         }
-    }
-
-    /// getResultCode()
-    pub fn get_result_code(&self) -> i32 {
-        self.result_code
-    }
-
-    /// getResultMessage()
-    pub fn get_result_message(&self) -> String {
-        strerror(self.result_code).to_string()
     }
 
     fn behavior(&self, opt: i64) -> i64 {
@@ -802,9 +2036,7 @@ impl Memcached {
     /// setOption($option, $value) (php_memc_set_option(): only a failure, the libmemcached behaviors
     /// and KETAMA_WEIGHTED touch the result code)
     pub fn set_option(&mut self, option: i64, value: OptValue) -> bool {
-        let r = self.set_option_impl(option, value);
-        self.persist();
-        r
+        self.set_option_impl(option, value)
     }
 
     fn set_option_impl(&mut self, option: i64, value: OptValue) -> bool {
@@ -917,11 +2149,7 @@ impl Memcached {
                         MEMCACHED_SUCCESS
                     }
                     _ => {
-                        // the connections are closed to talk the other protocol (send_quit())
-                        if option == OPT_BINARY_PROTOCOL {
-                            self.quit_all();
-                        }
-                        self.behaviors.insert(option, v);
+                        self.behavior_set(option, v);
                         if option == OPT_SORT_HOSTS {
                             self.run_distribution();
                         }
@@ -936,6 +2164,21 @@ impl Memcached {
             }
         }
         true
+    }
+
+    /// memcached_behavior_set() of a flag or a number: the behaviors the connections depend on
+    /// close them (send_quit()), the binary protocol before it changes
+    fn behavior_set(&mut self, option: i64, v: i64) {
+        if option == BEHAVIOR_BINARY_PROTOCOL || option == BEHAVIOR_USE_UDP {
+            self.send_quit();
+            if option == BEHAVIOR_BINARY_PROTOCOL && v != 0 {
+                self.behaviors.insert(OPT_VERIFY_KEY, 0);
+            }
+        }
+        self.behaviors.insert(option, v);
+        if matches!(option, BEHAVIOR_NO_BLOCK | BEHAVIOR_BUFFER_REQUESTS | BEHAVIOR_TCP_NODELAY | BEHAVIOR_TCP_KEEPALIVE | BEHAVIOR_SOCKET_SEND_SIZE | BEHAVIOR_SOCKET_RECV_SIZE | BEHAVIOR_TCP_KEEPIDLE) {
+            self.send_quit();
+        }
     }
 
     /// memcached_behavior_get() of the behaviors kept apart
@@ -979,16 +2222,17 @@ impl Memcached {
 
     /// addServers($servers) (memcached_server_add_with_weight / _unix_socket_with_weight)
     pub fn add_servers(&mut self, servers: &[(String, u16, u32)]) -> bool {
+        // s_memc_set_status(intern, MEMCACHED_SUCCESS, 0)
+        self.result_code = MEMCACHED_SUCCESS;
         for (host, port, weight) in servers {
             let host = if host.is_empty() { "localhost".to_string() } else { host.clone() };
             let port = if host.starts_with('/') { 0 } else if *port == 0 { DEFAULT_PORT } else { *port };
-            self.servers.push(Server { host, port, weight: if *weight == 0 { 1 } else { *weight }, next_retry: 0 });
+            self.servers.push(Server { host, port, weight: if *weight == 0 { 1 } else { *weight }, next_retry: 0, conn: None, cursor: 0, io_bytes_sent: 0, version: (u8::MAX, u8::MAX, u8::MAX) });
             if *weight > 1 && self.is_consistent() {
                 self.weighted_ketama = true;
             }
         }
         self.run_distribution();
-        self.persist();
         true
     }
 
@@ -999,11 +2243,10 @@ impl Memcached {
 
     /// resetServerList() (memcached_servers_reset(): every connection quits)
     pub fn reset_server_list(&mut self) -> bool {
-        self.quit_all();
+        self.send_quit();
         self.servers.clear();
         self.continuum.clear();
         self.last_disconnected = None;
-        self.persist();
         true
     }
 
@@ -1014,13 +2257,12 @@ impl Memcached {
         if !self.binary() {
             return false;
         }
-        self.quit_all();
+        self.send_quit();
         for s in &mut self.servers {
             s.next_retry = 0;
         }
         self.sasl = Some((username.into(), password.into()));
         self.result_code = MEMCACHED_SUCCESS;
-        self.persist();
         true
     }
 
@@ -1029,7 +2271,6 @@ impl Memcached {
     pub fn set_encoding_key(&mut self, key: &[u8]) -> bool {
         self.encoding_key = Some((key.to_vec(), aes::Key::new(key)));
         self.result_code = MEMCACHED_SUCCESS;
-        self.persist();
         true
     }
 
@@ -1051,7 +2292,6 @@ impl Memcached {
         };
         self.bucket = Some((masters, forwards, replicas as u32));
         self.result_code = MEMCACHED_SUCCESS;
-        self.persist();
         true
     }
 
@@ -1105,17 +2345,6 @@ impl Memcached {
         self.continuum.sort();
     }
 
-    /// the server index and the payload of a key and value (for the comparisons with PHP)
-    #[doc(hidden)]
-    pub fn debug_server_index(&self, key: &str) -> usize {
-        self.server_index(key.as_bytes())
-    }
-
-    #[doc(hidden)]
-    pub fn debug_payload(&self, value: &[u8]) -> (Vec<u8>, u32) {
-        self.payload(value)
-    }
-
     /// memcached_generate_hash(): the index of the server of a key
     fn server_index(&self, key: &[u8]) -> usize {
         if self.servers.len() == 1 {
@@ -1150,114 +2379,6 @@ impl Memcached {
 
     fn binary(&self) -> bool {
         self.behavior(OPT_BINARY_PROTOCOL) != 0
-    }
-
-    /// the connection to a server (connecting, and authenticating with SASL, when there is none): Err is
-    /// the result code
-    fn conn(&mut self, index: usize) -> Result<&mut BufReader<Stream>, i32> {
-        // what was pending from this server is read away
-        if self.pending.iter().any(|p| p.server() == index) {
-            self.pending.retain(|p| p.server() != index);
-        }
-        if !self.conns.contains_key(&index) {
-            // SASL needs the binary protocol
-            if self.sasl.is_some() && !self.binary() {
-                return Err(MEMCACHED_INVALID_ARGUMENTS);
-            }
-            let server = &self.servers[index];
-            if server.next_retry > now() {
-                self.set_error(MEMCACHED_SERVER_TEMPORARILY_DISABLED, 0, None, Some(index), "connect.cc:509");
-                return Err(MEMCACHED_SERVER_TEMPORARILY_DISABLED);
-            }
-            let timeout = Duration::from_millis(self.behavior(OPT_CONNECT_TIMEOUT).max(1) as u64);
-            let poll = Duration::from_millis(self.behavior(OPT_POLL_TIMEOUT).max(1) as u64);
-            let stream = if server.host.starts_with('/') {
-                UnixStream::connect(&server.host).map(|s| {
-                    let _ = s.set_read_timeout(Some(poll));
-                    Stream::Unix(s)
-                })
-            } else {
-                let addrs: Vec<_> = match (server.host.as_str(), server.port).to_socket_addrs() {
-                    Ok(a) => a.collect(),
-                    Err(_) => return Err(self.fail(index, MEMCACHED_HOST_LOOKUP_FAILURE)),
-                };
-                let mut last = Err(std::io::Error::other("no address"));
-                for a in addrs {
-                    last = TcpStream::connect_timeout(&a, timeout);
-                    if last.is_ok() {
-                        break;
-                    }
-                }
-                last.map(|s| {
-                    let _ = s.set_nodelay(self.behavior(OPT_TCP_NODELAY) != 0);
-                    let _ = s.set_read_timeout(Some(poll));
-                    Stream::Tcp(s)
-                })
-            };
-            let stream = match stream {
-                Ok(s) => s,
-                Err(e) => {
-                    self.set_error(MEMCACHED_CONNECTION_FAILURE, e.raw_os_error().unwrap_or(0), None, Some(index), "io.cc:145");
-                    return Err(self.fail(index, MEMCACHED_CONNECTION_FAILURE));
-                }
-            };
-            let mut reader = BufReader::new(stream);
-            if let Some((user, pass)) = self.sasl.clone() {
-                // cyrus-sasl: LIST MECHS, then AUTH PLAIN "user\0user\0pass" (the user as authzid)
-                let mut v = user.as_bytes().to_vec();
-                v.push(0);
-                v.extend_from_slice(user.as_bytes());
-                v.push(0);
-                v.extend_from_slice(pass.as_bytes());
-                let status = bin_send(reader.get_mut(), 0x20, b"", b"", b"")
-                    .and_then(|_| bin_read(&mut reader))
-                    .and_then(|_| bin_send(reader.get_mut(), 0x21, b"PLAIN", b"", &v))
-                    .and_then(|_| bin_read(&mut reader))
-                    .map(|r| r.status);
-                match status {
-                    Ok(0) => {}
-                    Ok(_) => {
-                        self.set_error(MEMCACHED_AUTH_FAILURE, 0, None, Some(index), "sasl.cc:257");
-                        return Err(self.fail(index, MEMCACHED_AUTH_FAILURE));
-                    }
-                    Err(rc) => return Err(self.fail(index, rc)),
-                }
-            }
-            self.conns.insert(index, reader);
-        }
-        Ok(self.conns.get_mut(&index).unwrap())
-    }
-
-    /// a server that failed: its connection is dropped and it isn't tried before the retry timeout
-    fn fail(&mut self, index: usize, rc: i32) -> i32 {
-        self.drop_conn(index);
-        if matches!(rc, MEMCACHED_CONNECTION_FAILURE | MEMCACHED_HOST_LOOKUP_FAILURE | MEMCACHED_WRITE_FAILURE | MEMCACHED_READ_FAILURE | MEMCACHED_UNKNOWN_READ_FAILURE | MEMCACHED_TIMEOUT | MEMCACHED_AUTH_FAILURE) {
-            self.servers[index].next_retry = now() + self.behavior(OPT_RETRY_TIMEOUT).max(0) as u64;
-            let s = &self.servers[index];
-            self.last_disconnected = Some((s.host.clone(), s.port));
-        }
-        rc
-    }
-
-    /// the connection closed (with what was pending from it, and its version)
-    fn drop_conn(&mut self, index: usize) {
-        self.conns.remove(&index);
-        self.versions.remove(&index);
-        self.pending.retain(|p| p.server() != index);
-    }
-
-    /// memcached_quit(): QUIT on every open connection, then they are closed
-    fn quit_all(&mut self) {
-        let binary = self.binary();
-        let mut open: Vec<usize> = self.conns.keys().copied().collect();
-        open.sort();
-        for index in open {
-            if let Some(c) = self.conns.get_mut(&index) {
-                let _ = if binary { bin_send(c.get_mut(), 0x07, b"", b"", b"") } else { c.get_mut().write_all(b"quit\r\n").map_err(|_| MEMCACHED_WRITE_FAILURE) };
-            }
-            self.drop_conn(index);
-        }
-        self.pending.clear();
     }
 
     /// memcached_key_test() of one key, with the error it records
@@ -1377,13 +2498,6 @@ impl Memcached {
         })
     }
 
-    /// the wire key (with OPT_PREFIX_KEY)
-    fn wire_key(&self, key: &str) -> Vec<u8> {
-        let mut k = self.prefix_key.as_bytes().to_vec();
-        k.extend_from_slice(key.as_bytes());
-        k
-    }
-
     /// MEMC_CHECK_KEY: the result code BAD_KEY_PROVIDED for an invalid key
     fn check_key(&mut self, key: &str) -> bool {
         if !self.valid_key(key) {
@@ -1398,22 +2512,20 @@ impl Memcached {
         self.get_impl(None, key, false).map(|e| e.value)
     }
 
-    /// get($key, null, Memcached::GET_EXTENDED): the value with its CAS token and user flags
     pub fn get_extended(&mut self, key: &str) -> Option<Extended> {
         self.get_impl(None, key, true)
     }
 
-    /// getByKey($server_key, $key)
     pub fn get_by_key(&mut self, server_key: &str, key: &str) -> Option<Value> {
         self.get_impl(Some(server_key), key, false).map(|e| e.value)
     }
 
-    /// getByKey($server_key, $key, null, Memcached::GET_EXTENDED)
     pub fn get_by_key_extended(&mut self, server_key: &str, key: &str) -> Option<Extended> {
         self.get_impl(Some(server_key), key, true)
     }
 
-    /// php_memc_get_impl(): "gets" in the text protocol only for GET_EXTENDED
+    /// php_memc_get_impl(): "gets" in the text protocol only for GET_EXTENDED; the first result
+    /// (s_get_apply_fn() stops after one, the rest is fetched away)
     fn get_impl(&mut self, server_key: Option<&str>, key: &str, extended: bool) -> Option<Extended> {
         self.result_code = MEMCACHED_SUCCESS;
         if !self.check_key(key) {
@@ -1422,27 +2534,26 @@ impl Memcached {
         let mut found = None;
         self.mget_apply(server_key, &[key.to_string()], extended, |_, item| {
             found = Some(Extended { value: item.value, cas: item.cas, flags: item.flags });
-            true
+            false
         });
+        if is_error(self.result_code) {
+            return None;
+        }
         found
     }
 
-    /// getMulti($keys): the items found (None: false), in the order the servers send them
     pub fn get_multi(&mut self, keys: &[String]) -> Option<Vec<(String, Value)>> {
         self.get_multi_impl(None, keys, false).map(|items| items.into_iter().map(|(k, e)| (k, e.value)).collect())
     }
 
-    /// getMulti($keys, Memcached::GET_EXTENDED)
     pub fn get_multi_extended(&mut self, keys: &[String]) -> Option<Vec<(String, Extended)>> {
         self.get_multi_impl(None, keys, true)
     }
 
-    /// getMultiByKey($server_key, $keys)
     pub fn get_multi_by_key(&mut self, server_key: &str, keys: &[String]) -> Option<Vec<(String, Value)>> {
         self.get_multi_impl(Some(server_key), keys, false).map(|items| items.into_iter().map(|(k, e)| (k, e.value)).collect())
     }
 
-    /// getMultiByKey($server_key, $keys, Memcached::GET_EXTENDED)
     pub fn get_multi_by_key_extended(&mut self, server_key: &str, keys: &[String]) -> Option<Vec<(String, Extended)>> {
         self.get_multi_impl(Some(server_key), keys, true)
     }
@@ -1471,157 +2582,122 @@ impl Memcached {
         Some(out)
     }
 
-    /// getDelayed($keys, $with_cas): the request is sent, fetch()/fetchAll() take the results
     pub fn get_delayed(&mut self, keys: &[String], with_cas: bool) -> bool {
-        self.get_delayed_impl(None, keys, with_cas)
+        self.mget_request(None, keys, with_cas)
     }
 
-    /// getDelayedByKey($server_key, $keys, $with_cas)
     pub fn get_delayed_by_key(&mut self, server_key: &str, keys: &[String], with_cas: bool) -> bool {
-        self.get_delayed_impl(Some(server_key), keys, with_cas)
+        self.mget_request(Some(server_key), keys, with_cas)
     }
 
-    /// getDelayed($keys, $with_cas, $value_cb) / getDelayedByKey(): the callback gets every result at
-    /// once (as PHP calls it with the instance and the result array; its return value is ignored);
-    /// false where an error stopped the results or none was found
-    pub fn get_delayed_with<F: FnMut(&mut Memcached, FetchItem)>(&mut self, server_key: Option<&str>, keys: &[String], with_cas: bool, mut callback: F) -> bool {
-        self.result_code = MEMCACHED_SUCCESS;
-        self.mget_apply(server_key, keys, with_cas, |m, item| {
-            callback(m, item);
-            true
-        })
-    }
-
-    /// php_memc_getDelayed_impl() without a callback
-    fn get_delayed_impl(&mut self, server_key: Option<&str>, keys: &[String], with_cas: bool) -> bool {
-        self.result_code = MEMCACHED_SUCCESS;
-        let keys: Vec<&String> = keys.iter().filter(|k| !k.is_empty() && k.len() < 251).collect();
-        if keys.is_empty() {
-            self.result_code = MEMCACHED_BAD_KEY_PROVIDED;
-            return false;
-        }
-        let gets = with_cas || self.behavior(OPT_SUPPORT_CAS) != 0;
-        let rc = self.mget_send(server_key, &keys, gets);
-        self.result_code = rc;
-        !is_error(rc)
-    }
-
-    /// fetch(): the next result of getDelayed() (None: false, NOTFOUND at the end)
+    /// fetch(): php_memc_result_apply() with fetch_delay, stopped after one result
     pub fn fetch(&mut self) -> Option<FetchItem> {
         self.result_code = MEMCACHED_SUCCESS;
-        match self.next_pending() {
-            Next::Item(item) => Some(item),
-            Next::PayloadFailed => {
-                self.drop_after_payload_failure();
-                self.result_code = MEMCACHED_SOME_ERRORS;
-                None
-            }
-            Next::DecryptFailed | Next::End => {
-                self.result_code = MEMCACHED_NOTFOUND;
-                None
-            }
+        let mut found = None;
+        let status = self.result_apply(true, |_, item| {
+            found = Some(item);
+            false
+        });
+        self.result_code = status;
+        if is_error(status) {
+            return None;
         }
+        found
     }
 
-    /// fetchAll(): the results of getDelayed() left (None: false; nothing left is NOTFOUND)
+    /// fetchAll(): every result left
     pub fn fetch_all(&mut self) -> Option<Vec<FetchItem>> {
         self.result_code = MEMCACHED_SUCCESS;
         let mut items = vec![];
-        let status = loop {
-            match self.next_pending() {
-                Next::Item(item) => items.push(item),
-                Next::PayloadFailed => {
-                    self.drop_after_payload_failure();
-                    self.result_code = MEMCACHED_SOME_ERRORS;
-                    return None;
-                }
-                Next::DecryptFailed => break if items.is_empty() { MEMCACHED_NOTFOUND } else { MEMCACHED_FAILURE },
-                Next::End => break if items.is_empty() { MEMCACHED_NOTFOUND } else { MEMCACHED_END },
-            }
-        };
-        if status != MEMCACHED_END {
-            self.result_code = status;
+        let status = self.result_apply(false, |_, item| {
+            items.push(item);
+            true
+        });
+        self.result_code = status;
+        if is_error(status) {
             return None;
         }
         Some(items)
     }
 
-    /// the rest of the reply of the server whose value fetch() couldn't read is lost
-    fn drop_after_payload_failure(&mut self) {
-        if let Some(server) = self.pending_after_failure.take() {
-            self.pending.retain(|p| p.server() != server);
-        }
-    }
-
-    /// memcached_fetch_result() of a pending reply
-    fn next_pending(&mut self) -> Next {
-        match self.pending.pop_front() {
-            None => Next::End,
-            Some(Pending::Item { server, key, flags, payload, cas }) => match Self::result_to_value(&payload, flags) {
-                Some(value) => {
-                    let key = String::from_utf8_lossy(&key[self.prefix_key.len().min(key.len())..]).into_owned();
-                    Next::Item(FetchItem { key, value, cas, flags: (flags & MEMC_MASK_USER) >> 16 })
-                }
-                None => {
-                    // fetch() and fetchAll() lose the rest of that server's reply
-                    self.pending_after_failure = Some(server);
-                    Next::PayloadFailed
-                }
-            },
-            Some(Pending::DecryptFailed { server }) => {
-                self.set_error(MEMCACHED_FAILURE, 0, Some("hashkit_decrypt() failed"), None, "response.cc:149");
-                // the rest of that server's reply is lost
-                self.pending.retain(|p| p.server() != server);
-                Next::DecryptFailed
-            }
-        }
-    }
-
-    /// php_memc_mget_apply(): memcached_mget(), then every result through `apply` (false: stop); the
-    /// status is the result code, false for an error or nothing found
-    fn mget_apply(&mut self, server_key: Option<&str>, keys: &[String], with_cas: bool, mut apply: impl FnMut(&mut Memcached, FetchItem) -> bool) -> bool {
+    /// php_memc_mget_apply() up to the results: memcached_mget(_by_key)() of the valid keys (with
+    /// SUPPORT_CAS for `with_cas`); false where it failed
+    fn mget_request(&mut self, server_key: Option<&str>, keys: &[String], with_cas: bool) -> bool {
+        self.result_code = MEMCACHED_SUCCESS;
         // s_hash_to_keys(): only the length is checked
         let keys: Vec<&String> = keys.iter().filter(|k| !k.is_empty() && k.len() < 251).collect();
         if keys.is_empty() {
             self.result_code = MEMCACHED_BAD_KEY_PROVIDED;
             return false;
         }
-        let gets = with_cas || self.behavior(OPT_SUPPORT_CAS) != 0;
-        let rc = self.mget_send(server_key, &keys, gets);
-        self.result_code = rc;
-        if is_error(rc) {
-            return false;
-        }
-        let mut count = 0;
-        let mut payload_failed = false;
-        let status = loop {
-            match self.next_pending() {
-                Next::Item(item) => {
-                    count += 1;
-                    if !apply(self, item) {
-                        break MEMCACHED_SUCCESS;
-                    }
-                }
-                Next::PayloadFailed => {
-                    count += 1;
-                    payload_failed = true;
-                }
-                Next::DecryptFailed => break if count == 0 { MEMCACHED_NOTFOUND } else { MEMCACHED_FAILURE },
-                Next::End => break if count == 0 { MEMCACHED_NOTFOUND } else { MEMCACHED_SUCCESS },
-            }
-        };
-        let status = if payload_failed && status == MEMCACHED_SUCCESS { MEMCACHED_SOME_ERRORS } else { status };
+        let support_cas = with_cas || self.flag(OPT_SUPPORT_CAS);
+        let status = self.mget(server_key, &keys, support_cas);
         self.result_code = status;
         !is_error(status)
     }
 
-    /// memcached_mget(_by_key)(): the requests (all keys on the server of the server key), and the
-    /// replies read into the pending results; a server is connected for the first key it gets (and
-    /// for every key while it can't be). The result code: the binary protocol has the one of the
-    /// last connection tried, the text protocol SUCCESS where a server took the request
-    fn mget_send(&mut self, server_key: Option<&str>, keys: &[&String], gets: bool) -> i32 {
-        if let Err(rc) = self.begin_query() {
+    /// php_memc_mget_apply(): the request, then every result through `apply` (false: stop, the
+    /// rest fetched away)
+    fn mget_apply(&mut self, server_key: Option<&str>, keys: &[String], with_cas: bool, apply: impl FnMut(&mut Memc, FetchItem) -> bool) -> bool {
+        if !self.mget_request(server_key, keys, with_cas) {
+            return false;
+        }
+        let status = self.result_apply(false, apply);
+        self.result_code = status;
+        !is_error(status)
+    }
+
+    /// a turn of php_memc_result_apply(): memcached_fetch_result(), then s_memcached_result_to_zval()
+    fn apply_step(&mut self, result: &mut McResult, status: &mut i32) -> Step {
+        let (found, rc) = self.fetch_result(result);
+        if is_error_loose(rc) {
+            *status = rc;
+        }
+        if !found {
+            return Step::Done;
+        }
+        match Self::result_to_value(&result.value, result.flags) {
+            None => {
+                *status = MEMCACHED_SOME_ERRORS;
+                Step::Skip
+            }
+            Some(value) => Step::Item(FetchItem { key: String::from_utf8_lossy(&result.key).into_owned(), value, cas: result.cas, flags: (result.flags & MEMC_MASK_USER) >> 16 }),
+        }
+    }
+
+    /// php_memc_result_apply(): the status (the error of memcached_fetch_result(), SOME_ERRORS for
+    /// a value PHP couldn't read)
+    fn result_apply(&mut self, fetch_delay: bool, mut apply: impl FnMut(&mut Memc, FetchItem) -> bool) -> i32 {
+        let mut status = MEMCACHED_SUCCESS;
+        let mut result = McResult::new();
+        loop {
+            match self.apply_step(&mut result, &mut status) {
+                Step::Done => break,
+                Step::Skip => continue,
+                Step::Item(item) => {
+                    if !apply(self, item) {
+                        if !fetch_delay {
+                            // make sure we clear our results
+                            while self.fetch_result(&mut result).0 {}
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        status
+    }
+
+    /// mget_by_key_real(): the replies still owed are read away, then the requests: over the text
+    /// protocol "get(s) k1 k2 …" to every server of a key (connected for its first key), over the
+    /// binary protocol GETKQ for every key and a NOOP to every server that got one
+    fn mget(&mut self, group_key: Option<&str>, keys: &[&String], support_cas: bool) -> i32 {
+        let rc = self.initialize_query();
+        if failed(rc) {
             return rc;
+        }
+        if keys.is_empty() {
+            return self.set_error(MEMCACHED_INVALID_ARGUMENTS, 0, Some("Numbers of keys provided was zero"), None, "get.cc:157");
         }
         // memcached_key_test() of every key
         for k in keys {
@@ -1629,78 +2705,120 @@ impl Memcached {
                 return MEMCACHED_BAD_KEY_PROVIDED;
             }
         }
-        self.pending.clear();
-        let binary = self.binary();
-        let master = server_key.map(|g| self.server_index(g.as_bytes()));
-        let mut batches: Vec<(usize, Vec<Vec<u8>>)> = vec![];
+        let master = group_key.filter(|g| !g.is_empty()).map(|g| self.server_index(g.as_bytes()));
+        // the non-block API pays here: the replies still owed are read away
+        for x in 0..self.servers.len() {
+            if self.servers[x].cursor > 0 {
+                if self.flag(BEHAVIOR_NO_BLOCK) || self.buffering() {
+                    self.io_write(x, b"", true);
+                }
+                while self.servers[x].cursor > 0 {
+                    self.response_root(x, DEFAULT_COMMAND_SIZE);
+                }
+            }
+        }
+        if self.binary() {
+            return self.simple_binary_mget(master, keys);
+        }
+        let get_command: &[u8] = if support_cas { b"gets" } else { b"get" };
+        let prefix = self.prefix_key.clone();
         let mut rc = MEMCACHED_SUCCESS;
+        let mut failures_occured_in_sending = false;
+        let mut hosts_connected = 0;
         for key in keys {
-            let i = master.unwrap_or_else(|| self.server_index(key.as_bytes()));
-            let wire = self.wire_key(key);
-            if let Some((_, b)) = batches.iter_mut().find(|(s, _)| *s == i) {
-                b.push(wire);
+            let x = master.unwrap_or_else(|| self.server_index(key.as_bytes()));
+            if self.servers[x].cursor == 0 {
+                rc = self.connect(x);
+                if failed(rc) {
+                    self.set_error(rc, 0, None, Some(x), "get.cc:233");
+                    continue;
+                }
+                hosts_connected += 1;
+                if !self.io_writev(x, &[get_command], false) {
+                    failures_occured_in_sending = true;
+                    continue;
+                }
+                self.servers[x].cursor += 1;
+            }
+            if !self.io_writev(x, &[b" ", prefix.as_bytes(), key.as_bytes()], false) {
+                self.servers[x].cursor = 0;
+                failures_occured_in_sending = true;
                 continue;
             }
-            match self.conn(i) {
-                Ok(_) => {
-                    rc = MEMCACHED_SUCCESS;
-                    batches.push((i, vec![wire]));
-                }
-                Err(e) => {
-                    if !binary {
-                        self.set_error(e, 0, None, Some(i), "get.cc:233");
-                    }
-                    rc = e;
+        }
+        if hosts_connected == 0 {
+            if failed(rc) {
+                return rc;
+            }
+            return self.set_error(MEMCACHED_NO_SERVERS, 0, None, None, "get.cc:263");
+        }
+        let mut success_happened = false;
+        for x in 0..self.servers.len() {
+            if self.servers[x].cursor > 0 {
+                if self.io_write(x, b"\r\n", true) {
+                    success_happened = true;
+                } else {
+                    failures_occured_in_sending = true;
                 }
             }
         }
-        if !binary && !batches.is_empty() {
-            rc = MEMCACHED_SUCCESS;
+        if failures_occured_in_sending && success_happened {
+            return MEMCACHED_SOME_ERRORS;
         }
-        // the replies are taken by server (memcached_io_get_readable_server(): the first server in
-        // order that has data)
-        batches.sort_by_key(|(i, _)| *i);
-        let decrypt = if binary { None } else { self.encoding_key.as_ref().map(|(_, k)| k.clone()) };
-        for (index, wire) in batches {
-            let c = self.conns.get_mut(&index).expect("connected");
-            let res = if binary { bin_mget(c, &wire) } else { text_mget(c, &wire, gets) };
-            match res {
-                Ok(items) => {
-                    for (key, flags, payload, cas) in items {
-                        let payload = match &decrypt {
-                            Some(k) if !payload.is_empty() => match k.decrypt(&payload) {
-                                Some(p) => p,
-                                None => {
-                                    self.pending.push_back(Pending::DecryptFailed { server: index });
-                                    continue;
-                                }
-                            },
-                            _ => payload,
-                        };
-                        self.pending.push_back(Pending::Item { server: index, key, flags, payload, cas });
-                    }
+        if success_happened {
+            return MEMCACHED_SUCCESS;
+        }
+        MEMCACHED_FAILURE
+    }
+
+    /// simple_binary_mget(): one reply owed by every server that got a key (the NOOP's); a single
+    /// key is sent at once
+    fn simple_binary_mget(&mut self, master: Option<usize>, keys: &[&String]) -> i32 {
+        let mut rc = MEMCACHED_SUCCESS;
+        let flush = keys.len() == 1;
+        let prefix = self.prefix_key.clone();
+        let prefetch = self.behavior(BEHAVIOR_IO_KEY_PREFETCH);
+        for (x, key) in keys.iter().enumerate() {
+            let i = master.unwrap_or_else(|| self.server_index(key.as_bytes()));
+            if self.servers[i].cursor == 0 {
+                rc = self.connect(i);
+                if failed(rc) {
+                    continue;
                 }
-                Err(e) => {
-                    self.fail(index, e);
-                }
+            }
+            let keylen = (prefix.len() + key.len()) as u16;
+            let header = bin_header(0x0d, keylen, 0, keylen as u32, 0);
+            if !self.io_writev(i, &[&header, prefix.as_bytes(), key.as_bytes()], flush) {
+                self.servers[i].cursor = 0;
+                rc = MEMCACHED_SOME_ERRORS;
+                continue;
+            }
+            // we just want one pending response per server
+            self.servers[i].cursor = 1;
+            if x > 0 && x as i64 == prefetch && self.memcached_flush_buffers() != MEMCACHED_SUCCESS {
+                rc = MEMCACHED_SOME_ERRORS;
+            }
+        }
+        // a noop command to flush the buffers
+        for x in 0..self.servers.len() {
+            if self.servers[x].cursor > 0 && (!self.io_write(x, b"", true) || !self.io_write(x, &bin_header(0x0a, 0, 0, 0, 0), true)) {
+                self.servers[x].cursor = 0;
+                self.quit_server(x, true);
+                rc = MEMCACHED_SOME_ERRORS;
             }
         }
         rc
     }
 
-    /// setMulti($items, $expiration) of string values
     pub fn set_multi(&mut self, items: &[(String, Vec<u8>)], expiration: i64) -> bool {
         let items: Vec<(String, Zval)> = items.iter().map(|(k, v)| (k.clone(), Zval::Str(v))).collect();
         self.set_multi_values(&items, expiration)
     }
 
-    /// setMulti($items, $expiration): every item is written (no key check but libmemcached's); the
-    /// result is the last item's
     pub fn set_multi_values(&mut self, items: &[(String, Zval)], expiration: i64) -> bool {
         self.set_multi_impl(None, items, expiration)
     }
 
-    /// setMultiByKey($server_key, $items, $expiration)
     pub fn set_multi_by_key(&mut self, server_key: &str, items: &[(String, Zval)], expiration: i64) -> bool {
         self.set_multi_impl(Some(server_key), items, expiration)
     }
@@ -1713,67 +2831,54 @@ impl Memcached {
         !is_error(self.result_code)
     }
 
-    /// set($key, $value, $expiration) of a string value
     pub fn set(&mut self, key: &str, value: &[u8], expiration: i64) -> bool {
         self.set_value(key, Zval::Str(value), expiration)
     }
 
-    /// set($key, $value, $expiration)
     pub fn set_value(&mut self, key: &str, value: Zval, expiration: i64) -> bool {
         self.store_impl(None, StoreOp::Set, key, Some(value), expiration).unwrap_or(false)
     }
 
-    /// setByKey($server_key, $key, $value, $expiration)
     pub fn set_by_key(&mut self, server_key: &str, key: &str, value: Zval, expiration: i64) -> bool {
         self.store_impl(Some(server_key), StoreOp::Set, key, Some(value), expiration).unwrap_or(false)
     }
 
-    /// add($key, $value, $expiration)
     pub fn add(&mut self, key: &str, value: Zval, expiration: i64) -> bool {
         self.store_impl(None, StoreOp::Add, key, Some(value), expiration).unwrap_or(false)
     }
 
-    /// addByKey($server_key, $key, $value, $expiration)
     pub fn add_by_key(&mut self, server_key: &str, key: &str, value: Zval, expiration: i64) -> bool {
         self.store_impl(Some(server_key), StoreOp::Add, key, Some(value), expiration).unwrap_or(false)
     }
 
-    /// replace($key, $value, $expiration)
     pub fn replace(&mut self, key: &str, value: Zval, expiration: i64) -> bool {
         self.store_impl(None, StoreOp::Replace, key, Some(value), expiration).unwrap_or(false)
     }
 
-    /// replaceByKey($server_key, $key, $value, $expiration)
     pub fn replace_by_key(&mut self, server_key: &str, key: &str, value: Zval, expiration: i64) -> bool {
         self.store_impl(Some(server_key), StoreOp::Replace, key, Some(value), expiration).unwrap_or(false)
     }
 
-    /// append($key, $value): None is null (with compression on)
     pub fn append(&mut self, key: &str, value: &[u8]) -> Option<bool> {
         self.store_impl(None, StoreOp::Append, key, Some(Zval::Str(value)), 0)
     }
 
-    /// appendByKey($server_key, $key, $value)
     pub fn append_by_key(&mut self, server_key: &str, key: &str, value: &[u8]) -> Option<bool> {
         self.store_impl(Some(server_key), StoreOp::Append, key, Some(Zval::Str(value)), 0)
     }
 
-    /// prepend($key, $value): None is null (with compression on)
     pub fn prepend(&mut self, key: &str, value: &[u8]) -> Option<bool> {
         self.store_impl(None, StoreOp::Prepend, key, Some(Zval::Str(value)), 0)
     }
 
-    /// prependByKey($server_key, $key, $value)
     pub fn prepend_by_key(&mut self, server_key: &str, key: &str, value: &[u8]) -> Option<bool> {
         self.store_impl(Some(server_key), StoreOp::Prepend, key, Some(Zval::Str(value)), 0)
     }
 
-    /// touch($key, $expiration)
     pub fn touch(&mut self, key: &str, expiration: i64) -> bool {
         self.store_impl(None, StoreOp::Touch, key, None, expiration).unwrap_or(false)
     }
 
-    /// touchByKey($server_key, $key, $expiration)
     pub fn touch_by_key(&mut self, server_key: &str, key: &str, expiration: i64) -> bool {
         self.store_impl(Some(server_key), StoreOp::Touch, key, None, expiration).unwrap_or(false)
     }
@@ -1791,12 +2896,10 @@ impl Memcached {
         Some(self.write(server_key, op, key, value, expiration))
     }
 
-    /// cas($cas_token, $key, $value, $expiration) (the token as s_zval_to_uint64() reads it)
     pub fn cas(&mut self, cas_token: u64, key: &str, value: Zval, expiration: i64) -> bool {
         self.cas_impl(None, cas_token, key, value, expiration)
     }
 
-    /// casByKey($cas_token, $server_key, $key, $value, $expiration)
     pub fn cas_by_key(&mut self, cas_token: u64, server_key: &str, key: &str, value: Zval, expiration: i64) -> bool {
         self.cas_impl(Some(server_key), cas_token, key, value, expiration)
     }
@@ -1821,7 +2924,7 @@ impl Memcached {
     }
 
     /// s_memc_write_zval(): the payload, then the store with the retries (a retry of a write by
-    /// server key goes by the key itself, as the C does); the result code is the store's
+    /// server key goes by the key itself, as the C does); END is SUCCESS
     fn write(&mut self, server_key: Option<&str>, op: StoreOp, key: &str, value: Option<Zval>, expiration: i64) -> bool {
         let payload = match value {
             Some(v) => {
@@ -1839,78 +2942,159 @@ impl Memcached {
             None => None,
         };
         let mut retries = self.store_retry_count;
-        let mut rc = self.store(server_key, op, key, payload.as_ref(), expiration);
-        // s_should_retry_write()
-        while is_error(rc) && !self.servers.is_empty() && retries > 0 {
-            retries -= 1;
-            rc = self.store(None, op, key, payload.as_ref(), expiration);
-        }
+        let mut server_key = server_key;
+        let rc = loop {
+            let mut rc = self.store(server_key, op, key, payload.as_ref(), expiration);
+            if rc == MEMCACHED_END {
+                rc = MEMCACHED_SUCCESS;
+            }
+            // s_should_retry_write()
+            if is_error(rc) && !self.servers.is_empty() && retries > 0 {
+                retries -= 1;
+                server_key = None;
+                continue;
+            }
+            break rc;
+        };
         self.result_code = rc;
         !is_error(rc)
     }
 
     /// memcached_send() (set/add/replace/append/prepend/cas, by server key) and memcached_touch()
     fn store(&mut self, server_key: Option<&str>, op: StoreOp, key: &str, payload: Option<&(Vec<u8>, u32)>, expiration: i64) -> i32 {
-        if let Err(rc) = self.begin_query() {
+        let rc = self.initialize_query();
+        if failed(rc) {
             return rc;
         }
         if !self.key_test_set(key.as_bytes()) {
             return MEMCACHED_BAD_KEY_PROVIDED;
         }
-        if self.encoding_key.is_some() && matches!(op, StoreOp::Append | StoreOp::Prepend) {
-            self.set_error(MEMCACHED_NOT_SUPPORTED, 0, Some("Operation not allowed while encyrption is enabled"), None, "storage.cc:301");
-            return MEMCACHED_NOT_SUPPORTED;
-        }
         let index = self.server_index(server_key.unwrap_or(key).as_bytes());
-        let wire = self.wire_key(key);
-        let binary = self.binary();
+        let Some((value, flags)) = payload else {
+            return self.memcached_touch(index, key, expiration);
+        };
+        let flush = !(self.buffering() && op == StoreOp::Set);
+        let reply = self.replying();
         // hashkit_encrypt() of the value, the flags as they are
-        let encrypted = match (payload, &self.encoding_key) {
-            (Some((value, flags)), Some((_, k))) => Some((k.encrypt(value), *flags)),
-            _ => None,
-        };
-        let payload = encrypted.as_ref().or(payload);
-        if let Err(e) = self.conn(index) {
-            if op == StoreOp::Touch {
-                // memcached_touch_by_key(): a failed write
-                self.set_error(MEMCACHED_WRITE_FAILURE, 0, Some("Error occcured while writing touch command to server"), Some(index), "touch.cc:109");
-                return MEMCACHED_WRITE_FAILURE;
+        let encrypted;
+        let value = match &self.encoding_key {
+            Some((_, k)) => {
+                if matches!(op, StoreOp::Append | StoreOp::Prepend) {
+                    return self.set_error(MEMCACHED_NOT_SUPPORTED, 0, Some("Operation not allowed while encyrption is enabled"), None, "storage.cc:301");
+                }
+                encrypted = k.encrypt(value);
+                &encrypted
             }
-            return e;
-        }
-        let c = self.conns.get_mut(&index).expect("connected");
-        let res = match (payload, binary) {
-            (Some((value, flags)), true) => bin_store(c, op, &wire, value, *flags, expiration as u32),
-            (Some((value, flags)), false) => text_store(c, op, &wire, value, *flags, expiration),
-            (None, true) => bin_simple(c, 0x1c, &wire, &(expiration as u32).to_be_bytes()),
-            (None, false) => text_simple(c, &[b"touch ".as_slice(), &wire, format!(" {expiration}").as_bytes()].concat()),
+            None => value,
         };
-        match res {
-            Ok(rc) => {
-                self.note_reply(index, rc);
-                rc
+        let prefix = self.prefix_key.clone();
+        if self.binary() {
+            // memcached_send_binary()
+            let opcode = match (op, reply) {
+                (StoreOp::Set, false) => 0x11,
+                (StoreOp::Add, false) => 0x12,
+                (StoreOp::Replace | StoreOp::Cas(_), false) => 0x13,
+                (StoreOp::Append, false) => 0x19,
+                (StoreOp::Prepend, false) => 0x1a,
+                (StoreOp::Set, true) => 0x01,
+                (StoreOp::Add, true) => 0x02,
+                (StoreOp::Replace | StoreOp::Cas(_), true) => 0x03,
+                (StoreOp::Append, true) => 0x0e,
+                (StoreOp::Prepend, true) => 0x0f,
+                (StoreOp::Touch, _) => unreachable!("touch has no value"),
+            };
+            let mut extras = vec![];
+            if !matches!(op, StoreOp::Append | StoreOp::Prepend) {
+                extras.extend_from_slice(&flags.to_be_bytes());
+                extras.extend_from_slice(&(expiration as u32).to_be_bytes());
             }
-            Err(e) => self.fail(index, e),
+            let cas = if let StoreOp::Cas(cas) = op { cas } else { 0 };
+            let keylen = (prefix.len() + key.len()) as u16;
+            let header = bin_header(opcode, keylen, extras.len() as u8, (keylen as usize + value.len() + extras.len()) as u32, cas);
+            if self.vdo(index, &[&header, &extras, prefix.as_bytes(), key.as_bytes(), value], flush) != MEMCACHED_SUCCESS {
+                return self.get_last_error_code();
+            }
+            if !flush {
+                return MEMCACHED_BUFFERED;
+            }
+            // no reply always assumes success
+            if !reply {
+                return MEMCACHED_SUCCESS;
+            }
+            return self.response_root(index, 0);
         }
+        // memcached_send_ascii()
+        let verb: &[u8] = match op {
+            StoreOp::Set => b"set ",
+            StoreOp::Add => b"add ",
+            StoreOp::Replace => b"replace ",
+            StoreOp::Append => b"append ",
+            StoreOp::Prepend => b"prepend ",
+            StoreOp::Cas(_) => b"cas ",
+            StoreOp::Touch => unreachable!("touch has no value"),
+        };
+        let cas = match op {
+            StoreOp::Cas(cas) if cas != 0 => format!(" {cas}"),
+            _ => String::new(),
+        };
+        let numbers = format!(" {flags} {expiration} {}", value.len());
+        let noreply: &[u8] = if reply { b"" } else { b" noreply" };
+        let rc = self.vdo(index, &[verb, prefix.as_bytes(), key.as_bytes(), numbers.as_bytes(), cas.as_bytes(), noreply, b"\r\n", value, b"\r\n"], flush);
+        if !reply {
+            return if success(rc) { MEMCACHED_SUCCESS } else { rc };
+        }
+        if !flush {
+            return if success(rc) { MEMCACHED_BUFFERED } else { rc };
+        }
+        if rc == MEMCACHED_SUCCESS {
+            let rc = self.response_root(index, DEFAULT_COMMAND_SIZE);
+            if rc == MEMCACHED_STORED {
+                return MEMCACHED_SUCCESS;
+            }
+            return rc;
+        }
+        rc
     }
 
-    /// increment($key, $offset, $initial_value, $expiry): None is false; `initial` None leaves the
-    /// arguments out (the item isn't created)
+    /// memcached_touch_by_key() after the key test
+    fn memcached_touch(&mut self, index: usize, key: &str, expiration: i64) -> i32 {
+        let prefix = self.prefix_key.clone();
+        let rc = if self.binary() {
+            let keylen = (prefix.len() + key.len()) as u16;
+            let header = bin_header(0x1c, keylen, 4, keylen as u32 + 4, 0);
+            match self.vdo(index, &[&header, &(expiration as u32).to_be_bytes(), prefix.as_bytes(), key.as_bytes()], true) {
+                rc if failed(rc) => self.set_error(MEMCACHED_WRITE_FAILURE, 0, None, Some(index), "touch.cc:71"),
+                rc => rc,
+            }
+        } else {
+            let expiration = format!(" {expiration}");
+            match self.vdo(index, &[b"touch ", prefix.as_bytes(), key.as_bytes(), expiration.as_bytes(), b"\r\n"], true) {
+                rc if failed(rc) => self.set_error(MEMCACHED_WRITE_FAILURE, 0, None, Some(index), "touch.cc:41"),
+                rc => rc,
+            }
+        };
+        if failed(rc) {
+            return self.set_error(rc, 0, Some("Error occcured while writing touch command to server"), Some(index), "touch.cc:109");
+        }
+        let rc = self.response_root(index, DEFAULT_COMMAND_SIZE);
+        if rc == MEMCACHED_SUCCESS || rc == MEMCACHED_NOTFOUND {
+            return rc;
+        }
+        self.set_error(rc, 0, Some("Error occcured while reading response"), Some(index), "touch.cc:120")
+    }
+
     pub fn increment(&mut self, key: &str, offset: i64, initial: Option<i64>, expiry: i64) -> Option<i64> {
         self.incr_decr(None, key, offset, initial, expiry, true)
     }
 
-    /// decrement($key, $offset, $initial_value, $expiry)
     pub fn decrement(&mut self, key: &str, offset: i64, initial: Option<i64>, expiry: i64) -> Option<i64> {
         self.incr_decr(None, key, offset, initial, expiry, false)
     }
 
-    /// incrementByKey($server_key, $key, $offset, $initial_value, $expiry)
     pub fn increment_by_key(&mut self, server_key: &str, key: &str, offset: i64, initial: Option<i64>, expiry: i64) -> Option<i64> {
         self.incr_decr(Some(server_key), key, offset, initial, expiry, true)
     }
 
-    /// decrementByKey($server_key, $key, $offset, $initial_value, $expiry)
     pub fn decrement_by_key(&mut self, server_key: &str, key: &str, offset: i64, initial: Option<i64>, expiry: i64) -> Option<i64> {
         self.incr_decr(Some(server_key), key, offset, initial, expiry, false)
     }
@@ -1950,95 +3134,176 @@ impl Memcached {
         Some(value as i64)
     }
 
-    /// increment_decrement_by_key() / _with_initial_by_key(): the result code and the value
-    /// (UINT64_MAX without one)
+    /// increment_decrement_by_key() / _with_initial_by_key() with auto_response(): the result code
+    /// and the value (UINT64_MAX without one: no reply, an error, or a reply that isn't a number)
     fn auto(&mut self, server_key: Option<&str>, key: &str, offset: u64, initial: Option<(u64, u32)>, incr: bool) -> (i32, u64) {
-        if let Err(rc) = self.begin_query() {
+        let rc = self.initialize_query();
+        if failed(rc) {
+            return (rc, u64::MAX);
+        }
+        if self.encoding_key.is_some() {
+            let rc = match initial {
+                None => self.set_error(MEMCACHED_NOT_SUPPORTED, 0, Some("Operation not allowed while encyrption is enabled"), None, "auto.cc:131"),
+                Some(_) => self.set_error(MEMCACHED_NOT_SUPPORTED, 0, Some("Operation not allowed while encryption is enabled"), None, "auto.cc:175"),
+            };
             return (rc, u64::MAX);
         }
         if !self.key_test_set(key.as_bytes()) {
             return (MEMCACHED_BAD_KEY_PROVIDED, u64::MAX);
         }
-        if self.encoding_key.is_some() {
-            match initial {
-                None => self.set_error(MEMCACHED_NOT_SUPPORTED, 0, Some("Operation not allowed while encyrption is enabled"), None, "auto.cc:131"),
-                Some(_) => self.set_error(MEMCACHED_NOT_SUPPORTED, 0, Some("Operation not allowed while encryption is enabled"), None, "auto.cc:175"),
-            }
-            return (MEMCACHED_NOT_SUPPORTED, u64::MAX);
-        }
         let index = self.server_index(server_key.unwrap_or(key).as_bytes());
-        let wire = self.wire_key(key);
-        let binary = self.binary();
-        let res = self.conn(index).and_then(|c| {
-            if binary {
-                // MEMCACHED_EXPIRATION_NOT_ADD without an initial value
-                let (initial, expiration) = initial.unwrap_or((0, 0xffff_ffff));
-                bin_incr_decr(c, if incr { 0x05 } else { 0x06 }, &wire, offset, initial, expiration)
-            } else {
-                text_incr_decr(c, incr, &wire, offset)
+        let reply = self.replying();
+        let prefix = self.prefix_key.clone();
+        let mut rc = if self.binary() {
+            // binary_incr_decr(): MEMCACHED_EXPIRATION_NOT_ADD without an initial value
+            let (initial, expiration) = initial.unwrap_or((0, 0xffff_ffff));
+            let opcode = match (incr, reply) {
+                (true, true) => 0x05,
+                (false, true) => 0x06,
+                (true, false) => 0x15,
+                (false, false) => 0x16,
+            };
+            let mut extras = offset.to_be_bytes().to_vec();
+            extras.extend_from_slice(&initial.to_be_bytes());
+            extras.extend_from_slice(&expiration.to_be_bytes());
+            let keylen = (prefix.len() + key.len()) as u16;
+            let header = bin_header(opcode, keylen, 20, keylen as u32 + 20, 0);
+            self.vdo(index, &[&header, &extras, prefix.as_bytes(), key.as_bytes()], true)
+        } else {
+            // text_incr_decr() (PHP takes an initial value only over the binary protocol)
+            let verb: &[u8] = if incr { b"incr " } else { b"decr " };
+            let offset = format!(" {offset}");
+            let noreply: &[u8] = if reply { b"" } else { b" noreply" };
+            self.vdo(index, &[verb, prefix.as_bytes(), key.as_bytes(), offset.as_bytes(), noreply, b"\r\n"], true)
+        };
+        // auto_response()
+        if success(rc) {
+            if !reply {
+                return (rc, u64::MAX);
             }
-        });
-        match res {
-            Ok(r) => {
-                self.note_reply(index, r.0);
-                r
-            }
-            Err(e) => (self.fail(index, e), u64::MAX),
+            rc = self.response_root(index, SMALL_STRING_LEN);
         }
+        if failed(rc) {
+            return (rc, u64::MAX);
+        }
+        (rc, self.result.numeric)
     }
 
-    /// getStats($type): the stats of every server that answers, as "host:port" => [name => value]
-    /// (None: false)
+    /// getStats($type) (NO_BLOCK is turned off around it over the binary protocol)
     pub fn get_stats(&mut self, args: Option<&str>) -> Option<Vec<(String, Vec<(String, StatValue)>)>> {
-        // memcached_stat_execute(): memcached_version() first, a failure is the last error's code
-        if let Err(rc) = self.begin_query() {
-            self.result_code = rc;
-            return None;
+        let orig_no_block = self.behavior(BEHAVIOR_NO_BLOCK);
+        let orig_protocol = self.binary();
+        if orig_no_block != 0 && orig_protocol {
+            self.behavior_set(BEHAVIOR_NO_BLOCK, 0);
         }
-        if self.ensure_versions() != MEMCACHED_SUCCESS {
-            self.result_code = self.get_last_error_code();
-            return None;
-        }
-        let args = args.unwrap_or("");
         let mut out: Vec<(String, Vec<(String, StatValue)>)> = vec![];
-        let binary = self.binary();
-        for index in 0..self.servers.len() {
-            let res = self.conn(index).and_then(|c| if binary { bin_stats(c, args.as_bytes()) } else { text_stats(c, args.as_bytes()) });
-            match res {
-                Ok(stats) => {
-                    if stats.is_empty() {
-                        continue;
-                    }
-                    let server = &self.servers[index];
-                    let name = format!("{}:{}", server.host, server.port);
-                    let values = stats.into_iter().map(|(k, v)| (k, stat_value(&v))).collect();
-                    out.push((name, values));
-                }
-                Err(MEMCACHED_INVALID_ARGUMENTS) => {
-                    self.result_code = MEMCACHED_INVALID_ARGUMENTS;
-                    return None;
-                }
-                Err(e) => {
-                    self.fail(index, e);
-                }
-            }
+        let status = self.stat_execute(args.unwrap_or(""), &mut out);
+        if orig_no_block != 0 && orig_protocol {
+            self.behavior_set(BEHAVIOR_NO_BLOCK, orig_no_block);
         }
-        self.result_code = MEMCACHED_SUCCESS;
+        self.result_code = status;
+        if is_error(status) {
+            return None;
+        }
         Some(out)
     }
 
-    /// deleteMulti($keys, $time): the result of every key that isn't empty (true or the result
-    /// code), the last one is the result code
+    /// s_stat_execute_cb(): a stat of a server into its array
+    fn stat_cb(&self, index: usize, key: &[u8], value: &[u8], out: &mut Vec<(String, Vec<(String, StatValue)>)>) {
+        let s = &self.servers[index];
+        let name = format!("{}:{}", s.host, s.port);
+        let pos = match out.iter().position(|(n, _)| *n == name) {
+            Some(p) => p,
+            None => {
+                out.push((name, vec![]));
+                out.len() - 1
+            }
+        };
+        let key = String::from_utf8_lossy(key).into_owned();
+        let value = stat_value(value);
+        let stats = &mut out[pos].1;
+        match stats.iter_mut().find(|(k, _)| *k == key) {
+            Some(e) => e.1 = value,
+            None => stats.push((key, value)),
+        }
+    }
+
+    /// memcached_stat_execute(): memcached_version() first (a failure is the last error's code),
+    /// then the stats of every server (memcached_server_execute(): only INVALID_ARGUMENTS stops)
+    fn stat_execute(&mut self, args: &str, out: &mut Vec<(String, Vec<(String, StatValue)>)>) -> i32 {
+        if fatal(self.version()) {
+            return self.get_last_error_code();
+        }
+        for x in 0..self.servers.len() {
+            let rc = if self.binary() { self.binary_stats_fetch(x, args.as_bytes(), out) } else { self.ascii_stats_fetch(x, args.as_bytes(), out) };
+            if rc == MEMCACHED_INVALID_ARGUMENTS {
+                return rc;
+            }
+        }
+        MEMCACHED_SUCCESS
+    }
+
+    /// binary_stats_fetch(): STAT, then the key/value replies up to the empty one
+    fn binary_stats_fetch(&mut self, x: usize, args: &[u8], out: &mut Vec<(String, Vec<(String, StatValue)>)>) -> i32 {
+        let header = bin_header(0x10, args.len() as u16, 0, args.len() as u32, 0);
+        let rc = self.vdo(x, &[&header, args], true);
+        if failed(rc) {
+            return rc;
+        }
+        self.servers[x].cursor = self.servers[x].cursor.saturating_sub(1);
+        loop {
+            let rc = self.response_root(x, DEFAULT_COMMAND_SIZE);
+            if rc == MEMCACHED_END {
+                break;
+            }
+            if rc != MEMCACHED_SUCCESS {
+                return rc;
+            }
+            // the C strings of the key and the value
+            let buffer = std::mem::take(&mut self.buffer);
+            let mut parts = buffer.splitn(2, |c| *c == 0);
+            let key = parts.next().unwrap_or_default();
+            let value = parts.next().unwrap_or_default();
+            let value = value.split(|c| *c == 0).next().unwrap_or_default();
+            self.stat_cb(x, key, value, out);
+            self.buffer = buffer;
+        }
+        // memcached_response() decremented the counter
+        self.servers[x].cursor = 0;
+        MEMCACHED_SUCCESS
+    }
+
+    /// ascii_stats_fetch(): "stats <args>", the STAT lines up to END ("ERROR" is INVALID_ARGUMENTS)
+    fn ascii_stats_fetch(&mut self, x: usize, args: &[u8], out: &mut Vec<(String, Vec<(String, StatValue)>)>) -> i32 {
+        let mut rc = self.vdo(x, &[b"stats ", args, b"\r\n"], true);
+        if success(rc) {
+            loop {
+                rc = self.response_root(x, DEFAULT_COMMAND_SIZE);
+                if rc != MEMCACHED_STAT {
+                    break;
+                }
+                let line = self.buffer.clone();
+                let rest = &line[5.min(line.len())..];
+                let key: Vec<u8> = rest.iter().take_while(|c| c.is_ascii_graphic()).copied().collect();
+                let value: Vec<u8> = rest.get(key.len() + 1..).unwrap_or_default().iter().take_while(|c| !c.is_ascii_whitespace()).copied().collect();
+                self.stat_cb(x, &key, &value, out);
+            }
+        }
+        match rc {
+            MEMCACHED_ERROR => MEMCACHED_INVALID_ARGUMENTS,
+            MEMCACHED_END => MEMCACHED_SUCCESS,
+            rc => rc,
+        }
+    }
+
     pub fn delete_multi(&mut self, keys: &[String]) -> Vec<(String, DeleteResult)> {
         self.delete_multi_impl(None, keys, 0)
     }
 
-    /// deleteMulti($keys, $time)
     pub fn delete_multi_time(&mut self, keys: &[String], time: i64) -> Vec<(String, DeleteResult)> {
         self.delete_multi_impl(None, keys, time)
     }
 
-    /// deleteMultiByKey($server_key, $keys, $time)
     pub fn delete_multi_by_key(&mut self, server_key: &str, keys: &[String], time: i64) -> Vec<(String, DeleteResult)> {
         self.delete_multi_impl(Some(server_key), keys, time)
     }
@@ -2062,17 +3327,14 @@ impl Memcached {
         out
     }
 
-    /// delete($key)
     pub fn delete(&mut self, key: &str) -> bool {
         self.delete_impl(None, key, 0)
     }
 
-    /// delete($key, $time) (a time is refused by libmemcached: INVALID_ARGUMENTS)
     pub fn delete_time(&mut self, key: &str, time: i64) -> bool {
         self.delete_impl(None, key, time)
     }
 
-    /// deleteByKey($server_key, $key, $time)
     pub fn delete_by_key(&mut self, server_key: &str, key: &str, time: i64) -> bool {
         self.delete_impl(Some(server_key), key, time)
     }
@@ -2087,28 +3349,41 @@ impl Memcached {
         !is_error(self.result_code)
     }
 
-    /// memcached_delete_by_key()
+    /// memcached_delete_by_key(): BUFFERED while buffering, no reply read with OPT_NOREPLY
     fn delete_one(&mut self, server_key: Option<&str>, key: &str, time: i64) -> i32 {
-        if let Err(rc) = self.begin_query() {
+        let rc = self.initialize_query();
+        if fatal(rc) {
             return rc;
         }
         if !self.key_test_set(key.as_bytes()) {
             return MEMCACHED_BAD_KEY_PROVIDED;
         }
         if time != 0 {
-            self.set_error(MEMCACHED_INVALID_ARGUMENTS, 0, Some("Memcached server version does not allow expiration of deleted items"), None, "delete.cc:105");
-            return MEMCACHED_INVALID_ARGUMENTS;
+            return self.set_error(MEMCACHED_INVALID_ARGUMENTS, 0, Some("Memcached server version does not allow expiration of deleted items"), None, "delete.cc:105");
         }
         let index = self.server_index(server_key.unwrap_or(key).as_bytes());
-        let wire = self.wire_key(key);
-        let binary = self.binary();
-        match self.conn(index).and_then(|c| if binary { bin_simple(c, 0x04, &wire, b"") } else { text_simple(c, &[b"delete ".as_slice(), &wire].concat()) }) {
-            Ok(rc) => {
-                self.note_reply(index, rc);
-                rc
+        let buffering = self.buffering();
+        let reply = self.replying();
+        let prefix = self.prefix_key.clone();
+        let mut rc = if self.binary() {
+            let keylen = (prefix.len() + key.len()) as u16;
+            let header = bin_header(if reply { 0x04 } else { 0x14 }, keylen, 0, keylen as u32, 0);
+            self.vdo(index, &[&header, prefix.as_bytes(), key.as_bytes()], !buffering)
+        } else {
+            let noreply: &[u8] = if reply { b"" } else { b" noreply" };
+            self.vdo(index, &[b"delete ", prefix.as_bytes(), key.as_bytes(), noreply, b"\r\n"], !buffering)
+        };
+        if rc == MEMCACHED_SUCCESS {
+            if buffering {
+                rc = MEMCACHED_BUFFERED;
+            } else if reply {
+                rc = self.response_root(index, DEFAULT_COMMAND_SIZE);
+                if rc == MEMCACHED_DELETED {
+                    rc = MEMCACHED_SUCCESS;
+                }
             }
-            Err(e) => self.fail(index, e),
         }
+        rc
     }
 
     /// checkKey($key)
@@ -2132,62 +3407,60 @@ impl Memcached {
         Some((s.host.clone(), s.port, 0))
     }
 
-    /// getVersion(): "host:port" => "major.minor.micro" of every server (255.255.255 where it
-    /// isn't known); None is false (a server that fails: MEMCACHED_SOME_ERRORS)
+    /// getVersion(): memcached_version(), then "host:port" => "major.minor.micro" of every server
+    /// (255.255.255 where it isn't known)
     pub fn get_version(&mut self) -> Option<Vec<(String, String)>> {
-        if let Err(rc) = self.begin_query() {
-            self.result_code = rc;
-            return None;
-        }
-        let rc = self.ensure_versions();
+        let rc = self.version();
         self.result_code = rc;
-        if rc != MEMCACHED_SUCCESS {
+        if is_error(rc) {
             return None;
         }
-        let mut out = vec![];
-        for (index, s) in self.servers.iter().enumerate() {
-            let v = self.versions.get(&index).copied().unwrap_or((255, 255, 255));
-            out.push((format!("{}:{}", s.host, s.port), format!("{}.{}.{}", v.0, v.1, v.2)));
-        }
+        let out = self.servers.iter().map(|s| (format!("{}:{}", s.host, s.port), format!("{}.{}.{}", s.version.0, s.version.1, s.version.2))).collect();
         Some(out)
     }
 
-    /// memcached_version(): the version of every server not asked yet on its connection
-    /// (SOME_ERRORS where one fails)
-    fn ensure_versions(&mut self) -> i32 {
+    /// memcached_version(): VERSION to every server whose version isn't known, then the replies
+    /// of every server that owes some (SOME_ERRORS where one fails)
+    fn version(&mut self) -> i32 {
+        let rc = self.initialize_query();
+        if failed(rc) {
+            return rc;
+        }
         let binary = self.binary();
-        let mut errors = false;
-        for index in 0..self.servers.len() {
-            if self.versions.contains_key(&index) && self.conns.contains_key(&index) {
+        let mut success_count = 0;
+        let mut errors_happened = false;
+        for x in 0..self.servers.len() {
+            // we only fetch the version once
+            if self.servers[x].version.0 != u8::MAX {
                 continue;
             }
-            if let Err(e) = self.conn(index) {
+            let rrc = if binary { self.vdo(x, &[&bin_header(0x0b, 0, 0, 0, 0)], true) } else { self.vdo(x, &[b"version\r\n"], true) };
+            if failed(rrc) {
+                errors_happened = true;
                 if !binary {
-                    self.set_error(e, 0, None, Some(index), "version.cc:40");
+                    self.set_error(rrc, 0, None, Some(x), "version.cc:40");
                 }
-                errors = true;
                 continue;
             }
-            let c = self.conns.get_mut(&index).expect("connected");
-            match if binary { bin_version(c) } else { text_version(c) } {
-                Ok(Some(v)) => {
-                    self.versions.insert(index, v);
-                }
-                Ok(None) => errors = true,
-                Err(e) => {
-                    self.fail(index, e);
-                    errors = true;
+            success_count += 1;
+        }
+        if success_count > 0 {
+            // collect the returned items
+            while let Some(x) = self.get_readable_server() {
+                let rrc = self.response_root(x, if binary { 32 } else { SMALL_STRING_LEN });
+                if failed(rrc) {
+                    errors_happened = true;
                 }
             }
         }
-        if errors {
+        if errors_happened {
             MEMCACHED_SOME_ERRORS
         } else {
             MEMCACHED_SUCCESS
         }
     }
 
-    /// getAllKeys(): the keys "stats cachedump" lists on every server (memcached_dump(), the text
+    /// getAllKeys(): memcached_dump(), the keys "stats cachedump" lists on every server (the text
     /// protocol only: 64 slab classes from a first server of memcached 1.4.23 on, 200 before; the
     /// keys as stored, with the prefix); None is false
     pub fn get_all_keys(&mut self) -> Option<Vec<String>> {
@@ -2200,107 +3473,116 @@ impl Memcached {
             self.result_code = MEMCACHED_NOT_SUPPORTED;
             return None;
         }
-        self.ensure_versions();
+        self.version();
         // the slab classes of every server
-        let slabs: Vec<u32> = (0..self.servers.len())
-            .map(|i| match self.versions.get(&i) {
-                Some(v) if *v >= (1, 4, 23) => 64,
-                _ => 200,
-            })
-            .collect();
+        let slabs: Vec<u32> = self.servers.iter().map(|s| if s.version != (u8::MAX, u8::MAX, u8::MAX) && s.version >= (1, 4, 23) { 64 } else { 200 }).collect();
         let mut keys = vec![];
-        let mut rc = MEMCACHED_SUCCESS;
-        'slabs: for x in 0..slabs.iter().copied().max().unwrap_or(0) {
-            // the request to every server, then the replies
-            let request = format!("stats cachedump {x} 0\r\n");
-            let mut sent = vec![];
-            for index in (0..self.servers.len()).filter(|i| x < slabs[*i]) {
-                let res = self.conn(index).and_then(|c| c.get_mut().write_all(request.as_bytes()).map_err(|_| MEMCACHED_WRITE_FAILURE));
-                match res {
-                    Ok(()) => sent.push(index),
-                    Err(e) => {
-                        rc = e;
-                        break;
+        let rc = 'dump: {
+            for x in 0..slabs.iter().copied().max().unwrap_or(0) {
+                // the request to every server, then the replies
+                let request = format!("stats cachedump {x} 0\r\n");
+                for index in (0..self.servers.len()).filter(|i| x < slabs[*i]) {
+                    let rc = self.vdo(index, &[request.as_bytes()], true);
+                    if failed(rc) {
+                        break 'dump rc;
                     }
                 }
-            }
-            for index in sent {
-                loop {
-                    let line = match self.conns.get_mut(&index).map(text_line) {
-                        Some(Ok(l)) => l,
-                        Some(Err(e)) => {
-                            self.fail(index, e);
-                            if rc == MEMCACHED_SUCCESS {
-                                rc = e;
-                            }
-                            break;
+                while let Some(index) = self.get_readable_server() {
+                    match self.response_root(index, DEFAULT_COMMAND_SIZE) {
+                        MEMCACHED_ITEM => {
+                            let rest = &self.buffer[5.min(self.buffer.len())..];
+                            let key: Vec<u8> = rest.iter().take_while(|c| c.is_ascii_graphic()).copied().collect();
+                            keys.push(String::from_utf8_lossy(&key).into_owned());
                         }
-                        None => break,
-                    };
-                    if let Some(rest) = line.strip_prefix(b"ITEM ") {
-                        let key: Vec<u8> = rest.iter().take_while(|c| c.is_ascii_graphic()).copied().collect();
-                        keys.push(String::from_utf8_lossy(&key).into_owned());
-                        continue;
+                        MEMCACHED_END => {}
+                        // a slab class past the server's
+                        MEMCACHED_CLIENT_ERROR if self.buffer.starts_with(b"CLIENT_ERROR Illegal slab id") => self.last_error = None,
+                        rc => break 'dump rc,
                     }
-                    if line == b"END" {
-                        break;
-                    }
-                    let status = text_status(&line);
-                    // a slab class past the server's (CLIENT_ERROR) is skipped
-                    if status != MEMCACHED_CLIENT_ERROR && rc == MEMCACHED_SUCCESS {
-                        rc = status;
-                    }
-                    break;
                 }
             }
-            if rc != MEMCACHED_SUCCESS {
-                break 'slabs;
-            }
-        }
-        // PHP ignores SERVER_ERROR (and CLIENT_ERROR): the keys so far
-        if rc == MEMCACHED_SERVER_ERROR {
+            MEMCACHED_SUCCESS
+        };
+        // PHP ignores SERVER_ERROR and CLIENT_ERROR: the keys so far
+        if rc == MEMCACHED_SERVER_ERROR || rc == MEMCACHED_CLIENT_ERROR {
             return Some(keys);
         }
         self.result_code = rc;
-        if rc != MEMCACHED_SUCCESS {
+        if is_error(rc) {
             return None;
         }
         Some(keys)
     }
 
-    /// quit(): QUIT on every connection, then they are closed
+    /// quit(): memcached_quit()
     pub fn quit(&mut self) -> bool {
-        self.quit_all();
+        self.memcached_quit();
         true
     }
 
-    /// flush($delay): every server
+    /// flush($delay): memcached_flush() of every server
     pub fn flush(&mut self, delay: u32) -> bool {
         self.result_code = MEMCACHED_SUCCESS;
-        if let Err(rc) = self.begin_query() {
-            self.result_code = rc;
-            return false;
-        }
-        let binary = self.binary();
-        for index in 0..self.servers.len() {
-            let res = self.conn(index).and_then(|c| {
-                if binary {
-                    bin_simple(c, 0x08, b"", &delay.to_be_bytes())
-                } else if delay > 0 {
-                    text_simple(c, format!("flush_all {delay}").as_bytes())
-                } else {
-                    text_simple(c, b"flush_all")
-                }
-            });
-            let rc = match res {
-                Ok(rc) => rc,
-                Err(e) => self.fail(index, e),
-            };
-            if rc != MEMCACHED_SUCCESS {
-                self.result_code = MEMCACHED_SOME_ERRORS;
+        let rc = self.initialize_query();
+        let rc = if failed(rc) {
+            rc
+        } else if self.binary() {
+            self.flush_binary(delay)
+        } else {
+            self.flush_textual(delay)
+        };
+        self.result_code = rc;
+        !is_error(rc)
+    }
+
+    /// memcached_flush_binary(): FLUSH (FLUSHQ without replies) to every server, then the replies
+    fn flush_binary(&mut self, delay: u32) -> i32 {
+        let reply = self.replying();
+        let mut rc = MEMCACHED_SUCCESS;
+        for x in 0..self.servers.len() {
+            let header = bin_header(if reply { 0x08 } else { 0x18 }, 0, 4, 4, 0);
+            let rrc = self.vdo(x, &[&header, &delay.to_be_bytes()], true);
+            if failed(rrc) {
+                // (the C records rrc where no error was recorded: vdo() always records one)
+                self.quit_server(x, true);
+                rc = MEMCACHED_SOME_ERRORS;
             }
         }
-        self.result_code == MEMCACHED_SUCCESS
+        for x in 0..self.servers.len() {
+            if self.servers[x].cursor > 0 {
+                self.response_root(x, 0);
+            }
+        }
+        rc
+    }
+
+    /// memcached_flush_textual(): "flush_all [delay][ noreply]" to every server, one after the other
+    fn flush_textual(&mut self, delay: u32) -> i32 {
+        let reply = self.replying();
+        let mut rc = MEMCACHED_SUCCESS;
+        // "flush_all " and the expiration (nothing without one), then " noreply"
+        let command = if delay > 0 { format!("flush_all {delay}") } else { "flush_all ".to_string() };
+        for x in 0..self.servers.len() {
+            let noreply: &[u8] = if reply { b"" } else { b" noreply" };
+            let mut rrc = self.vdo(x, &[command.as_bytes(), noreply, b"\r\n"], true);
+            if success(rrc) && reply {
+                rrc = self.response_root(x, DEFAULT_COMMAND_SIZE);
+            }
+            if failed(rrc) {
+                // (the C records rrc where no error was recorded: the failures here record theirs)
+                rc = MEMCACHED_SOME_ERRORS;
+            }
+        }
+        rc
+    }
+}
+
+impl Drop for Memc {
+    /// memcached_free() of an instance that isn't persistent: memcached_quit()
+    fn drop(&mut self) {
+        if self.persistent_id.is_none() {
+            self.memcached_quit();
+        }
     }
 }
 
@@ -2563,366 +3845,49 @@ fn murmur(key: &[u8]) -> u32 {
     h
 }
 
-// ---- the binary protocol ----
+// ---- the protocols ----
 
-struct BinResponse {
-    opcode: u8,
-    status: u16,
-    cas: u64,
-    extras: Vec<u8>,
-    key: Vec<u8>,
-    value: Vec<u8>,
-}
-
-fn io_rc(e: std::io::Error) -> i32 {
-    match e.kind() {
-        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut => MEMCACHED_TIMEOUT,
-        std::io::ErrorKind::UnexpectedEof => MEMCACHED_UNKNOWN_READ_FAILURE,
-        _ => MEMCACHED_READ_FAILURE,
-    }
-}
-
-fn bin_packet(opcode: u8, key: &[u8], extras: &[u8], value: &[u8]) -> Vec<u8> {
-    let mut p = vec![0x80, opcode];
-    p.extend_from_slice(&(key.len() as u16).to_be_bytes());
-    p.push(extras.len() as u8);
-    p.push(0);
-    p.extend_from_slice(&[0, 0]);
-    p.extend_from_slice(&((extras.len() + key.len() + value.len()) as u32).to_be_bytes());
-    p.extend_from_slice(&[0; 12]);
-    p.extend_from_slice(extras);
-    p.extend_from_slice(key);
-    p.extend_from_slice(value);
-    p
-}
-
-fn bin_send(s: &mut Stream, opcode: u8, key: &[u8], extras: &[u8], value: &[u8]) -> Result<(), i32> {
-    s.write_all(&bin_packet(opcode, key, extras, value)).map_err(|_| MEMCACHED_WRITE_FAILURE)
-}
-
-fn bin_read(r: &mut BufReader<Stream>) -> Result<BinResponse, i32> {
+/// a binary request header (protocol_binary_request_header): magic, opcode, key length, extras
+/// length, the total body length and the CAS
+fn bin_header(opcode: u8, keylen: u16, extlen: u8, bodylen: u32, cas: u64) -> [u8; 24] {
     let mut h = [0u8; 24];
-    r.read_exact(&mut h).map_err(io_rc)?;
-    if h[0] != 0x81 {
-        return Err(MEMCACHED_PROTOCOL_ERROR);
-    }
-    let klen = u16::from_be_bytes([h[2], h[3]]) as usize;
-    let elen = h[4] as usize;
-    let status = u16::from_be_bytes([h[6], h[7]]);
-    let blen = u32::from_be_bytes([h[8], h[9], h[10], h[11]]) as usize;
-    let cas = u64::from_be_bytes([h[16], h[17], h[18], h[19], h[20], h[21], h[22], h[23]]);
-    let mut body = vec![0u8; blen];
-    r.read_exact(&mut body).map_err(io_rc)?;
-    if elen + klen > blen {
-        return Err(MEMCACHED_PROTOCOL_ERROR);
-    }
-    let value = body.split_off(elen + klen);
-    let key = body.split_off(elen);
-    Ok(BinResponse { opcode: h[1], status, cas, extras: body, key, value })
+    h[0] = 0x80;
+    h[1] = opcode;
+    h[2..4].copy_from_slice(&keylen.to_be_bytes());
+    h[4] = extlen;
+    h[8..12].copy_from_slice(&bodylen.to_be_bytes());
+    h[16..24].copy_from_slice(&cas.to_be_bytes());
+    h
 }
 
-/// a binary response status as a memcached_return_t (binary_read_one_response())
-fn bin_status(status: u16) -> i32 {
-    match status {
-        0x00 => MEMCACHED_SUCCESS,
-        0x01 => MEMCACHED_NOTFOUND,
-        0x02 => MEMCACHED_DATA_EXISTS,
-        0x03 => MEMCACHED_E2BIG,
-        0x05 => MEMCACHED_NOTSTORED,
-        0x20 => MEMCACHED_AUTH_FAILURE,
-        0x21 => MEMCACHED_AUTH_CONTINUE,
-        0x82 => MEMCACHED_MEMORY_ALLOCATION_FAILURE,
-        // EINVAL, UNKNOWN_COMMAND, a non-numeric value of incr/decr …
-        _ => MEMCACHED_UNKNOWN_READ_FAILURE,
+/// strtol(): leading spaces, a sign, the digits; the value, the offset of the end (0 without
+/// digits) and whether errno is set (ERANGE, or EINVAL without digits as on macOS)
+fn c_strtol(v: &[u8]) -> (i64, usize, bool) {
+    let mut i = 0;
+    while i < v.len() && matches!(v[i], b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') {
+        i += 1;
     }
-}
-
-/// GETKQ for every key, then NOOP
-fn bin_mget(r: &mut BufReader<Stream>, keys: &[Vec<u8>]) -> Result<Vec<(Vec<u8>, u32, Vec<u8>, u64)>, i32> {
-    let mut req = vec![];
-    for k in keys {
-        req.extend_from_slice(&bin_packet(0x0d, k, b"", b""));
+    let neg = i < v.len() && v[i] == b'-';
+    if i < v.len() && (v[i] == b'-' || v[i] == b'+') {
+        i += 1;
     }
-    req.extend_from_slice(&bin_packet(0x0a, b"", b"", b""));
-    r.get_mut().write_all(&req).map_err(|_| MEMCACHED_WRITE_FAILURE)?;
-    let mut out = vec![];
-    loop {
-        let res = bin_read(r)?;
-        if res.opcode == 0x0a {
-            return Ok(out);
+    let start = i;
+    let mut n: i64 = 0;
+    let mut range = false;
+    while i < v.len() && v[i].is_ascii_digit() {
+        match n.checked_mul(10).and_then(|n| n.checked_add((v[i] - b'0') as i64)) {
+            Some(m) => n = m,
+            None => range = true,
         }
-        if res.status == 0 && res.extras.len() >= 4 {
-            let flags = u32::from_be_bytes([res.extras[0], res.extras[1], res.extras[2], res.extras[3]]);
-            out.push((res.key, flags, res.value, res.cas));
-        }
+        i += 1;
     }
-}
-
-/// memcached_send_binary(): SET/ADD/REPLACE (flags and expiration as extras), APPEND/PREPEND
-/// (no extras); a CAS is a REPLACE with the token
-fn bin_store(r: &mut BufReader<Stream>, op: StoreOp, key: &[u8], value: &[u8], flags: u32, expiration: u32) -> Result<i32, i32> {
-    let (opcode, cas) = match op {
-        StoreOp::Set => (0x01, 0),
-        StoreOp::Add => (0x02, 0),
-        StoreOp::Replace => (0x03, 0),
-        StoreOp::Cas(cas) => (0x03, cas),
-        StoreOp::Append => (0x0e, 0),
-        StoreOp::Prepend => (0x0f, 0),
-        StoreOp::Touch => unreachable!("touch has no value"),
-    };
-    let mut extras = vec![];
-    if !matches!(op, StoreOp::Append | StoreOp::Prepend) {
-        extras.extend_from_slice(&flags.to_be_bytes());
-        extras.extend_from_slice(&expiration.to_be_bytes());
+    if i == start {
+        return (0, 0, true);
     }
-    let mut packet = bin_packet(opcode, key, &extras, value);
-    packet[16..24].copy_from_slice(&cas.to_be_bytes());
-    r.get_mut().write_all(&packet).map_err(|_| MEMCACHED_WRITE_FAILURE)?;
-    Ok(bin_status(bin_read(r)?.status))
-}
-
-/// VERSION: (major, minor, micro), None where it doesn't parse
-fn bin_version(r: &mut BufReader<Stream>) -> Result<Option<(u8, u8, u8)>, i32> {
-    bin_send(r.get_mut(), 0x0b, b"", b"", b"")?;
-    let res = bin_read(r)?;
-    if bin_status(res.status) != MEMCACHED_SUCCESS {
-        return Ok(None);
+    if range {
+        return (if neg { i64::MIN } else { i64::MAX }, i, true);
     }
-    Ok(parse_version(&res.value))
-}
-
-/// "version": "VERSION x.y.z"
-fn text_version(r: &mut BufReader<Stream>) -> Result<Option<(u8, u8, u8)>, i32> {
-    r.get_mut().write_all(b"version\r\n").map_err(|_| MEMCACHED_WRITE_FAILURE)?;
-    let line = text_line(r)?;
-    match line.strip_prefix(b"VERSION ") {
-        Some(v) => Ok(parse_version(v)),
-        None => Ok(None),
-    }
-}
-
-/// the strtol()s of memcached_response(): major (not 0), '.', minor, '.', micro, each at most 255
-fn parse_version(v: &[u8]) -> Option<(u8, u8, u8)> {
-    // strtol(): leading spaces, a sign, the digits
-    fn strtol(v: &[u8]) -> (i64, usize) {
-        let mut i = 0;
-        while i < v.len() && v[i].is_ascii_whitespace() {
-            i += 1;
-        }
-        let neg = i < v.len() && v[i] == b'-';
-        if i < v.len() && (v[i] == b'-' || v[i] == b'+') {
-            i += 1;
-        }
-        let start = i;
-        let mut n: i64 = 0;
-        while i < v.len() && v[i].is_ascii_digit() {
-            n = n.saturating_mul(10).saturating_add((v[i] - b'0') as i64);
-            i += 1;
-        }
-        if i == start {
-            return (0, 0);
-        }
-        (if neg { -n } else { n }, i)
-    }
-    let (major, mut end) = strtol(v);
-    if major == 0 || !(0..=255).contains(&major) {
-        return None;
-    }
-    end += 1;
-    let (minor, e) = strtol(v.get(end..).unwrap_or_default());
-    if !(0..=255).contains(&minor) {
-        return None;
-    }
-    end += e + 1;
-    let (micro, _) = strtol(v.get(end..).unwrap_or_default());
-    if !(0..=255).contains(&micro) {
-        return None;
-    }
-    Some((major as u8, minor as u8, micro as u8))
-}
-
-/// INCREMENT / DECREMENT: the result code and the new value (UINT64_MAX without one)
-fn bin_incr_decr(r: &mut BufReader<Stream>, opcode: u8, key: &[u8], delta: u64, initial: u64, expiration: u32) -> Result<(i32, u64), i32> {
-    let mut extras = delta.to_be_bytes().to_vec();
-    extras.extend_from_slice(&initial.to_be_bytes());
-    extras.extend_from_slice(&expiration.to_be_bytes());
-    bin_send(r.get_mut(), opcode, key, &extras, b"")?;
-    let res = bin_read(r)?;
-    let rc = bin_status(res.status);
-    if rc != MEMCACHED_SUCCESS {
-        return Ok((rc, u64::MAX));
-    }
-    if res.value.len() != 8 {
-        return Ok((MEMCACHED_UNKNOWN_READ_FAILURE, u64::MAX));
-    }
-    let mut v = [0u8; 8];
-    v.copy_from_slice(&res.value);
-    Ok((MEMCACHED_SUCCESS, u64::from_be_bytes(v)))
-}
-
-/// STAT: the key/value responses up to the empty one
-fn bin_stats(r: &mut BufReader<Stream>, args: &[u8]) -> Result<Vec<(String, Vec<u8>)>, i32> {
-    bin_send(r.get_mut(), 0x10, args, b"", b"")?;
-    let mut out = vec![];
-    loop {
-        let res = bin_read(r)?;
-        let rc = bin_status(res.status);
-        if rc != MEMCACHED_SUCCESS {
-            // the server's stats are left out
-            return Ok(vec![]);
-        }
-        if res.key.is_empty() && res.value.is_empty() {
-            return Ok(out);
-        }
-        // the C strings of the key and the value
-        let key = res.key.split(|c| *c == 0).next().unwrap_or_default();
-        let value = res.value.split(|c| *c == 0).next().unwrap_or_default();
-        out.push((String::from_utf8_lossy(key).into_owned(), value.to_vec()));
-    }
-}
-
-fn bin_simple(r: &mut BufReader<Stream>, opcode: u8, key: &[u8], extras: &[u8]) -> Result<i32, i32> {
-    bin_send(r.get_mut(), opcode, key, extras, b"")?;
-    Ok(bin_status(bin_read(r)?.status))
-}
-
-// ---- the text protocol ----
-
-fn text_line(r: &mut BufReader<Stream>) -> Result<Vec<u8>, i32> {
-    let mut line = vec![];
-    let n = r.read_until(b'\n', &mut line).map_err(io_rc)?;
-    if n == 0 {
-        return Err(MEMCACHED_UNKNOWN_READ_FAILURE);
-    }
-    while matches!(line.last(), Some(b'\n' | b'\r')) {
-        line.pop();
-    }
-    LAST_LINE.with(|l| l.borrow_mut().clone_from(&line));
-    Ok(line)
-}
-
-/// a text reply line as a memcached_return_t
-fn text_status(line: &[u8]) -> i32 {
-    match line {
-        b"STORED" | b"DELETED" | b"OK" | b"TOUCHED" => MEMCACHED_SUCCESS,
-        b"ERROR" => MEMCACHED_ERROR,
-        b"NOT_FOUND" => MEMCACHED_NOTFOUND,
-        b"NOT_STORED" => MEMCACHED_NOTSTORED,
-        b"EXISTS" => MEMCACHED_DATA_EXISTS,
-        b"SERVER_ERROR object too large for cache" => MEMCACHED_E2BIG,
-        b"SERVER_ERROR out of memory storing object" => MEMCACHED_SERVER_MEMORY_ALLOCATION_FAILURE,
-        l if l.starts_with(b"SERVER_ERROR") => MEMCACHED_SERVER_ERROR,
-        l if l.starts_with(b"CLIENT_ERROR") => MEMCACHED_CLIENT_ERROR,
-        _ => MEMCACHED_PROTOCOL_ERROR,
-    }
-}
-
-fn text_mget(r: &mut BufReader<Stream>, keys: &[Vec<u8>], gets: bool) -> Result<Vec<(Vec<u8>, u32, Vec<u8>, u64)>, i32> {
-    let mut req = if gets { b"gets".to_vec() } else { b"get".to_vec() };
-    for k in keys {
-        req.push(b' ');
-        req.extend_from_slice(k);
-    }
-    req.extend_from_slice(b"\r\n");
-    r.get_mut().write_all(&req).map_err(|_| MEMCACHED_WRITE_FAILURE)?;
-    let mut out = vec![];
-    loop {
-        let line = text_line(r)?;
-        if line == b"END" {
-            return Ok(out);
-        }
-        let parts: Vec<&[u8]> = line.split(|c| *c == b' ').collect();
-        if parts.len() < 4 || parts[0] != b"VALUE" {
-            return Err(MEMCACHED_PROTOCOL_ERROR);
-        }
-        let flags: u32 = std::str::from_utf8(parts[2]).ok().and_then(|s| s.parse().ok()).ok_or(MEMCACHED_PROTOCOL_ERROR)?;
-        let len: usize = std::str::from_utf8(parts[3]).ok().and_then(|s| s.parse().ok()).ok_or(MEMCACHED_PROTOCOL_ERROR)?;
-        let cas: u64 = parts.get(4).and_then(|c| std::str::from_utf8(c).ok()).and_then(|s| s.parse().ok()).unwrap_or(0);
-        let mut data = vec![0u8; len + 2];
-        r.read_exact(&mut data).map_err(io_rc)?;
-        data.truncate(len);
-        out.push((parts[1].to_vec(), flags, data, cas));
-    }
-}
-
-/// memcached_send_ascii(): "<verb> key flags exp len[ cas]" (a CAS token of 0 is left out: the
-/// server then answers ERROR)
-fn text_store(r: &mut BufReader<Stream>, op: StoreOp, key: &[u8], value: &[u8], flags: u32, expiration: i64) -> Result<i32, i32> {
-    let verb: &[u8] = match op {
-        StoreOp::Set => b"set ",
-        StoreOp::Add => b"add ",
-        StoreOp::Replace => b"replace ",
-        StoreOp::Append => b"append ",
-        StoreOp::Prepend => b"prepend ",
-        StoreOp::Cas(_) => b"cas ",
-        StoreOp::Touch => unreachable!("touch has no value"),
-    };
-    let mut req = verb.to_vec();
-    req.extend_from_slice(key);
-    req.extend_from_slice(format!(" {flags} {expiration} {}", value.len()).as_bytes());
-    if let StoreOp::Cas(cas) = op {
-        if cas != 0 {
-            req.extend_from_slice(format!(" {cas}").as_bytes());
-        }
-    }
-    req.extend_from_slice(b"\r\n");
-    req.extend_from_slice(value);
-    req.extend_from_slice(b"\r\n");
-    r.get_mut().write_all(&req).map_err(|_| MEMCACHED_WRITE_FAILURE)?;
-    Ok(text_status(&text_line(r)?))
-}
-
-/// "incr" / "decr": the number, NOT_FOUND or an error
-fn text_incr_decr(r: &mut BufReader<Stream>, incr: bool, key: &[u8], delta: u64) -> Result<(i32, u64), i32> {
-    let mut req = if incr { b"incr ".to_vec() } else { b"decr ".to_vec() };
-    req.extend_from_slice(key);
-    req.extend_from_slice(format!(" {delta}\r\n").as_bytes());
-    r.get_mut().write_all(&req).map_err(|_| MEMCACHED_WRITE_FAILURE)?;
-    let line = text_line(r)?;
-    if line.first().is_some_and(u8::is_ascii_digit) {
-        // strtoull()
-        let digits: String = line.iter().take_while(|c| c.is_ascii_digit()).map(|c| *c as char).collect();
-        return Ok(match digits.parse::<u64>() {
-            Ok(v) => (MEMCACHED_SUCCESS, v),
-            Err(_) => (MEMCACHED_UNKNOWN_READ_FAILURE, u64::MAX),
-        });
-    }
-    Ok((text_status(&line), u64::MAX))
-}
-
-/// "stats <args>": the STAT lines up to END ("ERROR" is INVALID_ARGUMENTS)
-fn text_stats(r: &mut BufReader<Stream>, args: &[u8]) -> Result<Vec<(String, Vec<u8>)>, i32> {
-    r.get_mut().write_all(&[b"stats ".as_slice(), args, b"\r\n"].concat()).map_err(|_| MEMCACHED_WRITE_FAILURE)?;
-    let mut out = vec![];
-    loop {
-        let line = text_line(r)?;
-        if let Some(rest) = line.strip_prefix(b"STAT ") {
-            let key: Vec<u8> = rest.iter().take_while(|c| c.is_ascii_graphic()).copied().collect();
-            let value: Vec<u8> = rest.get(key.len() + 1..).unwrap_or_default().iter().take_while(|c| !c.is_ascii_whitespace()).copied().collect();
-            out.push((String::from_utf8_lossy(&key).into_owned(), value));
-            continue;
-        }
-        return match text_status(&line) {
-            _ if line == b"END" => Ok(out),
-            MEMCACHED_ERROR => Err(MEMCACHED_INVALID_ARGUMENTS),
-            // the server's stats are left out
-            _ => Ok(vec![]),
-        };
-    }
-}
-
-fn text_simple(r: &mut BufReader<Stream>, command: &[u8]) -> Result<i32, i32> {
-    r.get_mut().write_all(&[command, b"\r\n"].concat()).map_err(|_| MEMCACHED_WRITE_FAILURE)?;
-    Ok(text_status(&text_line(r)?))
-}
-
-impl Drop for Memcached {
-    /// the destructor of a non persistent instance: memcached_free() quits every connection
-    fn drop(&mut self) {
-        if self.persistent_id.is_none() {
-            self.quit_all();
-        }
-    }
+    (if neg { -n } else { n }, i, false)
 }
 
 #[cfg(test)]
@@ -2934,8 +3899,9 @@ mod tests {
         let mut m = Memcached::new(None);
         m.set_option(OPT_LIBKETAMA_COMPATIBLE, OptValue::Bool(true));
         m.add_servers(&[("10.0.0.1".into(), 11211, 0), ("10.0.0.2".into(), 11212, 0)]);
-        assert_eq!(m.continuum.len(), 320);
-        assert!(m.continuum.windows(2).all(|w| w[0] <= w[1]));
+        let continuum = m.lock().continuum.clone();
+        assert_eq!(continuum.len(), 320);
+        assert!(continuum.windows(2).all(|w| w[0] <= w[1]));
         assert_eq!(m.get_option(OPT_DISTRIBUTION), OptValue::Int(5));
         assert_eq!(m.get_option(OPT_HASH), OptValue::Int(1));
     }
@@ -2943,13 +3909,13 @@ mod tests {
     #[test]
     fn payload_flags() {
         let m = Memcached::new(None);
-        assert_eq!(m.payload(b"abc"), (b"abc".to_vec(), 0));
+        assert_eq!(m.debug_payload(b"abc"), (b"abc".to_vec(), 0));
         let big = b"abcdefgh".repeat(400);
-        let (p, flags) = m.payload(&big);
+        let (p, flags) = m.debug_payload(&big);
         assert_eq!(flags, (MEMC_VAL_COMPRESSED | MEMC_VAL_COMPRESSION_FASTLZ) << 4);
-        assert_eq!(Memcached::result_to_value(&p, flags), Some(Value::Str(big)));
-        assert_eq!(Memcached::result_to_value(b"1.5", 2), Some(Value::Double(1.5)));
-        assert_eq!(Memcached::result_to_value(b"", 3), Some(Value::Bool(false)));
+        assert_eq!(Memc::result_to_value(&p, flags), Some(Value::Str(big)));
+        assert_eq!(Memc::result_to_value(b"1.5", 2), Some(Value::Double(1.5)));
+        assert_eq!(Memc::result_to_value(b"", 3), Some(Value::Bool(false)));
     }
 
     #[test]
@@ -2960,5 +3926,15 @@ mod tests {
         assert_eq!(m.get_result_code(), 3);
         assert!(!m.set_multi(&[("a".into(), b"b".to_vec())], 0));
         assert_eq!(m.get_result_message(), "SERVER HAS FAILED AND IS DISABLED UNTIL TIMED RETRY");
+    }
+
+    #[test]
+    fn persistent_shares_the_instance() {
+        let mut a = Memcached::new(Some("rust-unit-shared"));
+        a.add_server("127.0.0.1", 1, 0);
+        let b = Memcached::new(Some("rust-unit-shared"));
+        assert!(a.is_pristine() && !b.is_pristine());
+        assert_eq!(b.get_server_list().len(), 1);
+        assert!(!Memcached::new(Some("")).is_persistent());
     }
 }

@@ -197,12 +197,14 @@ pub struct GridFieldDetailFormItemRequest {
     pub record: Rc<dyn DetailRecord>,
     /// What the item request takes from its controllers.
     pub ctx: ItemRequestContext,
+    /// `$cachedGridFieldItemAdjacencies`: the IDs around the current page by the GridField state
+    cached_adjacencies: std::cell::RefCell<Vec<(String, Vec<i64>)>>,
 }
 
 impl GridFieldDetailFormItemRequest {
     /// `GridFieldDetailForm_ItemRequest::__construct()` (the PHP component, popup controller and name come through `grid_field` and `ctx`).
     pub fn new(grid_field: Rc<GridField>, record: Rc<dyn DetailRecord>, ctx: ItemRequestContext) -> GridFieldDetailFormItemRequest {
-        GridFieldDetailFormItemRequest { grid_field, record, ctx }
+        GridFieldDetailFormItemRequest { grid_field, record, ctx, cached_adjacencies: Default::default() }
     }
 
     fn member(&self) -> Option<&Member> {
@@ -362,6 +364,7 @@ impl GridFieldDetailFormItemRequest {
                 restore_result: RefCell::new(self.ctx.restore_result.borrow().clone()),
                 list_relation: self.ctx.list_relation.clone(),
             },
+            cached_adjacencies: Default::default(),
         }
     }
 
@@ -386,7 +389,10 @@ impl GridFieldDetailFormItemRequest {
 
         if let (Some(component), true) = (detail_form, has_paginator) {
             if component.get_show_pagination() {
+                // getPreviousRecordID() / getNextRecordID(): each resets the adjacencies cache
+                self.cached_adjacencies.borrow_mut().clear();
                 let previous_is_disabled = self.get_adjacent_record_id(-1, r).is_none();
+                self.cached_adjacencies.borrow_mut().clear();
                 let next_is_disabled = self.get_adjacent_record_id(1, r).is_none();
                 let previous_title = e.translate(&format!("{CLASS}.PREVIOUS"), "Go to previous record");
                 let next_title = e.translate(&format!("{CLASS}.NEXT"), "Go to next record");
@@ -541,7 +547,7 @@ impl GridFieldDetailFormItemRequest {
         let obj = self.save_form_into_record(data, form, e, ds)?;
         let id = obj.id();
         let record = self.record.saved(ds, &obj).ok_or_else(|| ActionError::Http(404, String::new()))?;
-        let saved = Rc::new(GridFieldDetailFormItemRequest { grid_field: self.grid_field.clone(), record, ctx: self.shallow_clone().ctx });
+        let saved = Rc::new(GridFieldDetailFormItemRequest { grid_field: self.grid_field.clone(), record, ctx: self.shallow_clone().ctx, cached_adjacencies: Default::default() });
 
         let title = saved.record.title().unwrap_or_default();
         let link = format!("<a href=\"{}\">\"{}\"</a>", saved.link("edit"), crate::view::dbfield::raw2xml(&title));
@@ -713,11 +719,18 @@ impl GridFieldDetailFormItemRequest {
     }
 
     /// getGridFieldItemAdjacencies(): the IDs around the current page
+    /// (`getManipulatedList()->limit($limit, $limitOffset)->column('ID')`), cached by the GridField state
     fn get_grid_field_item_adjacencies(&self, r: &Renderer) -> Vec<i64> {
         let Some((current_page, items_per_page)) = self.paginator_state() else { return vec![] };
+        let key = Json::Map(self.grid_field.with_state(|s| s.to_array())).encode();
+        if let Some((_, ids)) = self.cached_adjacencies.borrow().iter().find(|(k, _)| *k == key) {
+            return ids.clone();
+        }
         let limit = items_per_page + 2;
         let limit_offset = (items_per_page * (current_page - 1) - 1).max(0);
-        self.grid_field.unpaginated_list(r).iter().map(|x| x.id()).collect::<Vec<i64>>().into_iter().skip(limit_offset as usize).take(limit.max(0) as usize).collect()
+        let ids = self.grid_field.manipulated_list(r).limit(Some(limit), limit_offset).ids();
+        self.cached_adjacencies.borrow_mut().push((key, ids.clone()));
+        ids
     }
 
     /// getGridStateForAdjacentRecord()
@@ -765,17 +778,19 @@ impl GridFieldDetailFormItemRequest {
         map.get(position as usize).copied()
     }
 
-    /// getNumPages()
+    /// getNumPages(): `NumPages` of GridFieldPaginator::getTemplateParameters() (the item count of its last
+    /// getManipulatedData())
     fn get_num_pages(&self, r: &Renderer) -> i64 {
-        let Some((_, per)) = self.paginator_state() else { return 1 };
-        let total = self.grid_field.unpaginated_list(r).iter().map(|x| x.id()).collect::<Vec<i64>>().len() as i64;
-        if total == 0 {
-            return 1;
-        }
-        if per <= 0 {
-            return 1;
-        }
-        ((total + per - 1) / per).max(1)
+        self.grid_field
+            .components()
+            .iter()
+            .find_map(|c| c.as_any().downcast_ref::<super::grid_field_paginator::GridFieldPaginator>().map(|p| p.template_parameters(&self.grid_field, r)))
+            .flatten()
+            .and_then(|d| match d.get_field("NumPages") {
+                Some(Value::Int(n)) => Some(*n),
+                _ => None,
+            })
+            .unwrap_or(1)
     }
 
     /// Breadcrumbs() as (Title, Link, Extra); empty when the popup controller has no Breadcrumbs()

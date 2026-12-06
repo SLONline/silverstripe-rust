@@ -16,7 +16,7 @@ use super::Member;
 use crate::forms::dropdown_field::DropdownField;
 use crate::forms::field_list::FieldList;
 use crate::forms::form_field::{rc, FieldRc, FormFieldTrait};
-use crate::forms::grid_field::grid_field::{ArrayRecord, GridFieldComponent, GridModel, GridRecord};
+use crate::forms::grid_field::grid_field::{ArrayRecord, GridFieldComponent, GridFieldList, GridModel, GridRecord};
 use crate::forms::grid_field::grid_field_add_existing_autocompleter::GridFieldAddExistingAutocompleter;
 use crate::forms::grid_field::grid_field_add_new_button::GridFieldAddNewButton;
 use crate::forms::grid_field::grid_field_edit_button::GridFieldEditButton;
@@ -467,18 +467,19 @@ impl Group {
 
     /// The Members GridField: `GridField::create('Members', false, $this->DirectMembers(), $config)`
     fn members_grid_field(&self, e: &Engine, ds: &DataStore, current: Option<&Member>) -> FieldRc {
-        let list: Vec<Rc<dyn GridRecord>> = rows(
-            ds,
-            "SELECT \"Member\".\"ID\", \"Member\".\"ClassName\", \"Member\".\"FirstName\", \"Member\".\"Surname\", \"Member\".\"Email\" FROM \"Member\" INNER JOIN \"Group_Members\" ON \"Group_Members\".\"MemberID\" = \"Member\".\"ID\" WHERE \"Group_Members\".\"GroupID\" = ? ORDER BY \"Member\".\"Surname\", \"Member\".\"FirstName\"",
-            &[PhpValue::Int(self.id)],
-        )
-        .iter()
-        .map(|r| {
-            let s = |i: usize| opt_str(col(r, i)).map(Value::varchar).unwrap_or(Value::Null);
-            let fields = vec![("FirstName".to_string(), s(2)), ("Surname".to_string(), s(3)), ("Email".to_string(), s(4))];
-            Rc::new(ArrayRecord::new(col(r, 0).to_int(), &col(r, 1).to_php_string(), fields)) as Rc<dyn GridRecord>
-        })
-        .collect();
+        // `$this->DirectMembers()`: the ManyManyList of Members (default sort Surname, FirstName); an unsaved
+        // group has an UnsavedRelationList
+        let list = match self.id {
+            0 => GridFieldList::ArrayList(vec![]),
+            id => {
+                let members = crate::orm::many_many_list::ManyManyList::new(MEMBER_CLASS, "Group_Members", "MemberID", "GroupID", vec![]).for_foreign_id(id);
+                GridFieldList::data_list(members.list(), |_ds, o, _r| {
+                    let s = |k: &str| opt_str(o.get_field(k)).map(Value::varchar).unwrap_or(Value::Null);
+                    let fields = vec![("FirstName".to_string(), s("FirstName")), ("Surname".to_string(), s("Surname")), ("Email".to_string(), s("Email"))];
+                    Rc::new(ArrayRecord::new(o.id(), o.class(), fields)) as Rc<dyn GridRecord>
+                })
+            }
+        };
         let names: Vec<String> = ["FirstName", "Surname", "Email"].iter().map(|s| s.to_string()).collect();
         let model = GridModel {
             class: MEMBER_CLASS.to_string(),

@@ -39,9 +39,11 @@ tools/orm-compare.sh tools/orm-cases-small.txt | tail -1
 tools/orm-compare.sh tools/orm-cases-versioned.txt | tail -1
 tools/orm-compare.sh tools/orm-cases-cms.txt | tail -1
 tools/orm-compare.sh tools/orm-cases-relations.txt | tail -1
-tools/orm-compare.sh tools/orm-cases-through.txt | tail -1
+tools/orm-compare.sh tools/orm-cases-naming.txt | tail -1
+ORM_TEST_CLASSES=1 tools/orm-compare.sh tools/orm-cases-through.txt | tail -1
 tools/mime-compare.sh | tail -1
 tools/useragent-compare.sh | tail -1
 tools/egulias-extra-compare.sh 5000 | tail -1
 tools/igbinary-compare.sh 3000 1 | tail -1
 tools/redis-compare.sh | tail -1
+tools/memcached-compare.sh | tail -1

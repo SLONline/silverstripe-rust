@@ -1,0 +1,57 @@
+#!server --sentinel mymaster 127.0.0.1:6380
+# RedisSentinel cases for tools/redis-compare.sh: the fake server is a Sentinel that names
+# 127.0.0.1:6380 the master "mymaster". Format: see tools/redis-php.php.
+@fake FAKE.CONNLOG 1
+@new RedisSentinel [{"host": "127.0.0.1", "port": $PORT}]
+ping
+getMasterAddrByName ["mymaster"]
+getMasterAddrByName ["other"]
+master ["mymaster"]
+master ["other"]
+masters
+sentinels ["mymaster"]
+sentinels ["other"]
+slaves ["mymaster"]
+ckquorum ["mymaster"]
+ckquorum ["other"]
+failover ["mymaster"]
+flushconfig
+myid
+reset ["my*"]
+reset ["x*"]
+getMasterAddrByName [12]
+getMasterAddrByName []
+getMasterAddrByName [["a"]]
+ping ["x"]
+nosuch
+getLastError
+# the options
+@new RedisSentinel [{"host": "127.0.0.1", "port": $PORT, "connectTimeout": 1.5, "readTimeout": 2, "retryInterval": 10, "persistent": false, "foo": 1}]
+ping
+@new RedisSentinel [{"host": 5}]
+@new RedisSentinel [{"port": "x"}]
+@new RedisSentinel [{"connectTimeout": "x"}]
+@new RedisSentinel [{"readTimeout": [1]}]
+@new RedisSentinel [{"retryInterval": "1"}]
+@new RedisSentinel [{"auth": 5}]
+@new RedisSentinel [{"ssl": 5}]
+@new RedisSentinel [{"backoff": {"algorithm": 99}}]
+@new RedisSentinel [null]
+@new RedisSentinel ["x"]
+@new RedisSentinel [{"port": $PORT, "auth": "secret"}]
+ping
+getMasterAddrByName ["mymaster"]
+@new RedisSentinel [{"port": $PORT}]
+ping
+# not listening there
+@new RedisSentinel [{"host": "127.0.0.1", "port": $PORT2}]
+ping
+masters
+# a persistent Sentinel connection: the liveness check of a reused one fails for a Sentinel
+@new RedisSentinel [{"host": "127.0.0.1", "port": $PORT, "persistent": true}]
+ping
+@new RedisSentinel [{"host": "127.0.0.1", "port": $PORT, "persistent": "sid"}]
+ping
+myid
+@new RedisSentinel [{"host": "127.0.0.1", "port": $PORT, "persistent": true}]
+masters

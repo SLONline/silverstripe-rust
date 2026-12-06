@@ -371,6 +371,14 @@ impl SiteTree {
 }
 
 impl DataObjectHooks for SiteTree {
+    /// SiteTree::singular_name(): `base_singular_name` for SiteTree and Page themselves
+    fn singular_name(&self, class: &str) -> Option<String> {
+        [CLASS, "Page"].contains(&class).then(|| framework::core::config::config::Config::for_class(class).get_string("base_singular_name").unwrap_or_default())
+    }
+    /// SiteTree::plural_name(): `base_plural_name` for SiteTree and Page themselves
+    fn plural_name(&self, class: &str) -> Option<String> {
+        [CLASS, "Page"].contains(&class).then(|| framework::core::config::config::Config::for_class(class).get_string("base_plural_name").unwrap_or_default())
+    }
     /// SiteTree::getMenuTitle(): the MenuTitle field, else the Title
     fn getter(&self, _ds: &DataStore, obj: &DataObject, name: &str) -> Option<PhpValue> {
         if name != "menutitle" {

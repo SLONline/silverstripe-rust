@@ -1324,6 +1324,7 @@ dependencies = [
 name = "php-memcached"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "libz-sys",
  "md-5",
  "serde_json",
@@ -1334,10 +1335,12 @@ name = "php-redis"
 version = "0.1.0"
 dependencies = [
  "crc32fast",
+ "libc",
  "md-5",
  "php-igbinary",
  "rustls",
  "rustls-pki-types",
+ "sha2",
  "webpki-roots 1.0.12",
 ]
 

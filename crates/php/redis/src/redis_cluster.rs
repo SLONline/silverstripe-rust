@@ -1,7 +1,8 @@
 //! `\RedisCluster` (phpredis): the slot map of a Redis Cluster from CLUSTER SLOTS on the first seed that
 //! answers (the seeds shuffled), a command for a key sent to the master of its slot (CRC16 of the key or
 //! of its non-empty `{hash tag}`), MOVED (the map is updated) and ASK (ASKING first) redirections followed;
-//! multi-key commands sent in batches of adjacent keys of one slot.
+//! multi-key commands sent in batches of adjacent keys of one slot. [`RedisCluster::call_method`]
+//! (crate::cluster_methods) runs its methods over PHP values.
 
 use crate::redis::{Auth, Redis, Reply};
 use crate::tls::SslOptions;
@@ -59,22 +60,27 @@ pub struct ClusterOptions {
     pub ssl: Option<SslOptions>,
 }
 
-struct Node {
-    host: String,
-    port: u16,
-    redis: Redis,
+pub(crate) struct Node {
+    pub(crate) host: String,
+    pub(crate) port: u16,
+    pub(crate) redis: Redis,
+    /// redisClusterNode->slot: the first slot of the node in CLUSTER SLOTS, the slot of the last
+    /// MOVED to it
+    pub(crate) slot: usize,
 }
 
 /// \RedisCluster
 pub struct RedisCluster {
-    options: ClusterOptions,
-    tls: bool,
-    nodes: Vec<Node>,
+    pub(crate) options: ClusterOptions,
+    pub(crate) tls: bool,
+    pub(crate) nodes: Vec<Node>,
     /// the masters in the order of CLUSTER SLOTS (indexes in `nodes`)
-    masters: Vec<usize>,
-    slots: Vec<Option<usize>>,
-    prefix: String,
-    options_set: Vec<(i64, String)>,
+    pub(crate) masters: Vec<usize>,
+    pub(crate) slots: Vec<Option<usize>>,
+    pub(crate) prefix: String,
+    pub(crate) options_set: Vec<(i64, String)>,
+    /// the state of the PHP-value API (crate::cluster_methods)
+    pub(crate) php: crate::cluster_methods::State,
 }
 
 fn split_seed(seed: &str) -> (String, u16) {
@@ -99,7 +105,7 @@ impl RedisCluster {
             return Err("Must pass seeds".into());
         }
         let tls = seeds.iter().any(|s| s.starts_with("tls://") || s.starts_with("ssl://"));
-        let mut cluster = RedisCluster { options, tls, nodes: vec![], masters: vec![], slots: vec![None; SLOTS], prefix: String::new(), options_set: vec![] };
+        let mut cluster = RedisCluster { options, tls, nodes: vec![], masters: vec![], slots: vec![None; SLOTS], prefix: String::new(), options_set: vec![], php: Default::default() };
         // cluster_init_seeds(): the seeds in a random order
         let mut order: Vec<&String> = seeds.iter().collect();
         let mut x = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(1) | 1;
@@ -146,7 +152,7 @@ impl RedisCluster {
         match self.nodes.iter().position(|n| n.host == host && n.port == port) {
             Some(i) => i,
             None => {
-                self.nodes.push(Node { host: host.to_string(), port, redis: Redis::new() });
+                self.nodes.push(Node { host: host.to_string(), port, redis: Redis::new(), slot: 0 });
                 self.nodes.len() - 1
             }
         }
