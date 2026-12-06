@@ -2,13 +2,13 @@
 # Compares phpredis' \Redis (PHP + redis.so) with the Rust port (crates/php/redis, bin redis-cases):
 # both run the method calls of the case files against tools/fake-servers/redis.py (PHP on :8160,
 # Rust on :8161) and the printed return values and the commands on the wire are compared per case line.
-# Usage: tools/redis-compare.sh [CASEFILE ...]   (default: tools/redis-cases.txt tools/redis-cases-replies.txt)
+# Usage: tools/redis-compare.sh [CASEFILE ...]   (default: tools/redis-cases*.txt)
 # Env: VERBOSE=1 prints every difference (otherwise the first 40), OUT=dir keeps the outputs there.
 set -u
 source "$(dirname "$0")/env.sh"
 cd "$ROOT"
 FILES=("$@")
-[ ${#FILES[@]} -eq 0 ] && FILES=(tools/redis-cases.txt tools/redis-cases-replies.txt)
+[ ${#FILES[@]} -eq 0 ] && FILES=(tools/redis-cases.txt tools/redis-cases-replies.txt tools/redis-cases-pconnect.txt)
 OUT=${OUT:-$(mktemp -d "${TMPDIR:-/tmp}/redis-compare.XXXXXX")}
 mkdir -p "$OUT"
 cargo build -q -p php-redis --bin redis-cases || exit 1
@@ -46,7 +46,11 @@ def outs(p):
             d['?'] += l + '\n'
     return d
 def wire(p):
-    w = collections.defaultdict(list); case = '0'
+    # while the fake server logs connections (FAKE.CONNLOG 1) every command shows its connection,
+    # numbered in the order the connections appear, and every new connection is "<connect cN>"
+    w = collections.defaultdict(list); case = '0'; conns = {}; connlog = False
+    def cid(n):
+        return 'c%d' % conns.setdefault(n, len(conns) + 1)
     for l in open(p, encoding='latin1'):
         try:
             e = json.loads(l)
@@ -54,15 +58,20 @@ def wire(p):
             continue
         if 'case' in e:
             case = str(e['case'])
+        elif 'connlog' in e:
+            connlog = e['connlog']
+        elif 'connect' in e:
+            w[case].append('<connect %s>' % cid(e['conn']))
         elif 'cmd' in e:
-            # phpredis checks a reused persistent connection with "ECHO phpredis:<uniqid>:<n>" (the
-            # Rust port keeps no connection pool)
-            if len(e['cmd']) == 2 and e['cmd'][0] == 'ECHO' and e['cmd'][1].startswith('phpredis:'):
-                continue
-            w[case].append(' '.join(json.dumps(a)[1:-1] if a and ' ' not in a else json.dumps(a) for a in e['cmd']))
+            cmd = list(e['cmd'])
+            # the liveness check of a pooled pconnect() connection: "ECHO phpredis:<uniqid>"
+            if len(cmd) == 2 and cmd[0] == 'ECHO' and cmd[1].startswith('phpredis:'):
+                cmd[1] = 'phpredis:<uniqid>'
+            text = ' '.join(json.dumps(a)[1:-1] if a and ' ' not in a else json.dumps(a) for a in cmd)
+            w[case].append(('%s: ' % cid(e['conn']) if connlog else '') + text)
     return w
 po, ro = outs(base + '.php.out'), outs(base + '.rs.out')
-ro = collections.OrderedDict((k, v.replace('8161', '8160')) for k, v in ro.items())
+ro = collections.OrderedDict((k, v.replace('8161', '8160').replace('8261', '8260')) for k, v in ro.items())
 pw, rw = wire(base + '.php.log'), wire(base + '.rs.log')
 ok = diff = 0; shown = 0
 for n in list(po) + [k for k in ro if k not in po]:

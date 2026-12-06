@@ -9,6 +9,12 @@
 // \Redis without connecting; `@reconnect` makes a new connected \Redis; `@fresh` makes every
 // later call use a new connected \Redis (so that a reply the method does not expect cannot affect the
 // next one); `$PORT` in arguments is the fake server's port; `#` comments.
+// Connection tests: `@ini NAME VALUE` sets a redis.* ini setting; `@fake CMD ARG…` sends a control
+// command to the fake server (FAKE.KILL, FAKE.LISTEN …); `$PORT2` (the port + 100) is a second port
+// the fake server can listen on; `@use NAME` makes the calls go to the \Redis named NAME (a new one,
+// not connected, the first time; the first one is "default"); `@free` destroys the current \Redis
+// (its destructor runs: a pconnect() connection goes back to the pool) and puts a new one in its
+// place; `@sleep MS` waits; `@timing` adds the time of each call in tenths of a second (" t=N").
 [, $port, $file] = $argv;
 
 function esc(string $s): string
@@ -80,6 +86,10 @@ $redis = new Redis();
 $redis->connect('127.0.0.1', (int)$port, 0, null, 0, 0.3);
 $lastError = null;
 $fresh = false;
+$timing = false;
+$instances = [];
+$current = 'default';
+$port2 = (string)((int)$port + 100);
 $byRef = ['scan' => 0, 'hscan' => 1, 'sscan' => 1, 'zscan' => 1];
 foreach (file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
     $line = trim($line);
@@ -95,6 +105,40 @@ foreach (file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
     if (str_starts_with($line, '@bulk ')) {
         $text = unescape(substr($line, 6));
         control($control, 'FAKE.NEXT', '$' . strlen($text) . "\r\n" . $text . "\r\n");
+        continue;
+    }
+    if (str_starts_with($line, '@ini ')) {
+        [, $name, $value] = explode(' ', $line, 3);
+        ini_set($name, $value);
+        continue;
+    }
+    if (str_starts_with($line, '@fake ')) {
+        control($control, ...explode(' ', str_replace(['$PORT2', '$PORT'], [$port2, $port], substr($line, 6))));
+        continue;
+    }
+    if (str_starts_with($line, '@sleep ')) {
+        usleep((int)substr($line, 7) * 1000);
+        continue;
+    }
+    if ($line === '@timing') {
+        $timing = true;
+        continue;
+    }
+    if (str_starts_with($line, '@use ')) {
+        $instances[$current] = $redis;
+        $current = substr($line, 5);
+        $redis = $instances[$current] ?? new Redis();
+        unset($instances[$current]);
+        $lastError = null;
+        echo "$no @use\n";
+        continue;
+    }
+    if ($line === '@free') {
+        unset($instances[$current]);
+        $redis = null;
+        $redis = new Redis();
+        $lastError = null;
+        echo "$no @free\n";
         continue;
     }
     if ($line === '@fresh') {
@@ -113,7 +157,7 @@ foreach (file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
         echo "$no @new\n";
         continue;
     }
-    [$method, $json] = array_pad(explode(' ', str_replace('$PORT', $port, $line), 2), 2, '[]');
+    [$method, $json] = array_pad(explode(' ', str_replace(['$PORT2', '$PORT'], [$port2, $port], $line), 2), 2, '[]');
     $args = json_decode($json, true);
     if (!is_array($args)) {
         echo "$no $method BAD ARGS\n";
@@ -125,10 +169,14 @@ foreach (file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
         $lastError = null;
     }
     $warnings = [];
+    $t0 = microtime(true);
     try {
         $out = d($redis->$method(...$args));
     } catch (Throwable $e) {
         $out = 'EXC(' . get_class($e) . '): ' . $e->getMessage();
+    }
+    if ($timing) {
+        $out .= ' t=' . (int)floor((microtime(true) - $t0) * 10);
     }
     if (isset($byRef[strtolower($method)]) && array_key_exists($byRef[strtolower($method)], $args)) {
         $out .= ' ref=' . d($args[$byRef[strtolower($method)]]);

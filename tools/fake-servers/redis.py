@@ -16,6 +16,10 @@ CLIENT, COMMAND, SLOWLOG, ROLE, WAIT ...). "DEBUG DUMP" returns the items of the
 Test control (not logged): "FAKE.NEXT <resp>" queues a raw RESP reply that the next data command returns
 instead of its own (in the order queued, for any connection); "FAKE.CASE <n>" writes a marker {"case": n}
 to the logs; "FAKE.CLEAR" empties the queue; "FAKE.RESET" flushes all databases and the queue.
+Connection tests: "FAKE.CONNLOG 1|0" logs every accepted connection ({"connect": port, "conn": n}) while
+on; "FAKE.KILL" closes every client connection but the control connections (the ones that sent FAKE.*);
+"FAKE.LISTEN PORT [DELAY_MS]" starts listening on another port (after DELAY_MS, connections are refused
+until then), "FAKE.UNLISTEN PORT" stops listening there and closes its connections.
 --log: one JSON line per command (port, db, the first three arguments); --log-full: every argument and
 the connection number.
 --tls: the connections are TLS with the certificate CERT and its key KEY.
@@ -45,6 +49,10 @@ next_replies = []
 scripts = {}
 versions = {}
 conn_seq = [0]
+# FAKE.CONNLOG, the open client connections (socket, Conn) and the servers started by FAKE.LISTEN
+connlog = [False]
+open_conns = {}
+extra_servers = {}
 
 
 def crc16(data):
@@ -234,6 +242,7 @@ class Conn:
         self.dirty = False
         self.port = port
         self.name = None
+        self.control = False
 
 
 class Handler(socketserver.StreamRequestHandler):
@@ -253,6 +262,10 @@ class Handler(socketserver.StreamRequestHandler):
     def handle(self):
         port = self.server.server_address[1]
         c = Conn(port)
+        with lock:
+            open_conns[c.id] = (self.request, c)
+            if connlog[0]:
+                log({'connect': port}, {'connect': port, 'conn': c.id})
         try:
             while True:
                 cmd = self.read_command()
@@ -260,6 +273,7 @@ class Handler(socketserver.StreamRequestHandler):
                     continue
                 name = cmd[0].upper().decode('latin1')
                 if name.startswith('FAKE.'):
+                    c.control = True
                     self.wfile.write(self.fake(name, cmd))
                     continue
                 log({'port': port, 'db': c.db_index, 'cmd': [x.decode('latin1') for x in cmd[:3]]},
@@ -268,8 +282,11 @@ class Handler(socketserver.StreamRequestHandler):
                 if out is None:
                     return
                 self.wfile.write(out)
-        except (EOFError, ConnectionError, ValueError):
+        except (EOFError, ConnectionError, ValueError, OSError):
             pass
+        finally:
+            with lock:
+                open_conns.pop(c.id, None)
 
     def fake(self, name, cmd):
         with lock:
@@ -283,6 +300,27 @@ class Handler(socketserver.StreamRequestHandler):
                 for d in self.server.dbs:
                     d.clear()
                 next_replies.clear(); scripts.clear(); versions.clear()
+            elif name == 'FAKE.CONNLOG':
+                connlog[0] = cmd[1] == b'1'
+                log(None, {'connlog': connlog[0]})
+            elif name == 'FAKE.KILL':
+                kill(lambda c: not c.control)
+            elif name == 'FAKE.LISTEN':
+                p, delay = int(cmd[1]), (int(cmd[2]) if len(cmd) > 2 else 0) / 1000
+                def start():
+                    srv = Server(('127.0.0.1', p), self.server.dbs)
+                    extra_servers[p] = srv
+                    threading.Thread(target=srv.serve_forever, daemon=True).start()
+                if delay:
+                    threading.Timer(delay, start).start()
+                else:
+                    start()
+            elif name == 'FAKE.UNLISTEN':
+                p = int(cmd[1])
+                srv = extra_servers.pop(p, None)
+                if srv:
+                    srv.shutdown(); srv.server_close()
+                kill(lambda c: c.port == p)
         return b'+OK\r\n'
 
     def dispatch(self, c, name, cmd):
@@ -1873,13 +1911,25 @@ class Handler(socketserver.StreamRequestHandler):
         return [b'sqc8b49rny0' if self.pos(c, a[0], m) else None for m in a[1:]]
 
 
+def kill(which):
+    """closes the client connections `which` selects (with the lock held)"""
+    import socket
+    for sock, c in list(open_conns.values()):
+        if which(c):
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            open_conns.pop(c.id, None)
+
+
 class Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, addr):
+    def __init__(self, addr, dbs=None):
         super().__init__(addr, Handler)
-        self.dbs = [dict() for _ in range(16)]
+        self.dbs = dbs if dbs is not None else [dict() for _ in range(16)]
         if '--tls' in opts:
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
             ctx.load_cert_chain(*opts['--tls'])

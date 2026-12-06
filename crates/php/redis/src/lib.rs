@@ -4,6 +4,7 @@
 //! phpredis; the typed API of [`Redis`] serves the Rust callers (Symfony Cache).
 
 pub mod methods;
+pub mod pool;
 pub mod redis;
 pub mod redis_array;
 pub mod redis_cluster;

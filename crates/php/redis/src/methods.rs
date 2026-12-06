@@ -307,6 +307,14 @@ impl Redis {
     pub(crate) fn apply(&mut self, h: &H) -> Res<Zval> {
         Ok(match h {
             H::Bool | H::MultiStart => Zval::Bool(matches!(self.sock_read()?, Some(r) if r.first() == Some(&b'+'))),
+            H::Watch(on) => {
+                // redis_watch_response / redis_unwatch_response: the success callback sets watching
+                let ok = matches!(self.sock_read()?, Some(r) if r.first() == Some(&b'+'));
+                if ok {
+                    self.watching = *on;
+                }
+                Zval::Bool(ok)
+            }
             H::Select(db) => {
                 let ok = matches!(self.sock_read()?, Some(r) if r.first() == Some(&b'+'));
                 if ok {
@@ -522,7 +530,10 @@ impl Redis {
                 let r = self.sock_read()?;
                 let ok = matches!(r, Some(ref r) if r.as_slice() == b"+RESET");
                 if ok {
+                    // PHP_METHOD(Redis, reset): AUTH is sent again before the next command
                     self.dbnum = 0;
+                    self.status = Status::Connected;
+                    self.watching = false;
                 }
                 Zval::Bool(ok)
             }
@@ -858,7 +869,7 @@ impl Redis {
             }
             "getlasterror" if self.freed => Err(Exception::redis("Redis server went away")),
             "getlasterror" => Ok(self.last_error.as_ref().map(|e| Zval::Str(e.clone())).unwrap_or(Zval::Null)),
-            "gethost" | "getport" | "getdbnum" | "gettimeout" | "getreadtimeout" | "getpersistentid" | "getauth" if (self.freed || !self.has_sock || self.conn.is_some() && !self.ready) && (self.ensure_connected().is_err() || !self.has_sock) => {
+            "gethost" | "getport" | "getdbnum" | "gettimeout" | "getreadtimeout" | "getpersistentid" | "getauth" if (self.freed || !self.has_sock || self.status != Status::Ready) && (self.ensure_connected().is_err() || !self.has_sock) => {
                 // redis_sock_get_connected(): false when the socket is not ready (AUTH and SELECT
                 // are sent first; a \Redis never connected tries the default server)
                 Ok(Zval::Bool(false))
@@ -895,8 +906,8 @@ impl Redis {
                 if self.conn.is_none() {
                     return Ok(Zval::Bool(self.has_sock));
                 }
-                self.conn = None;
-                self.mode = ATOMIC;
+                // redis_sock_disconnect(force, reset mode): a pconnect() stream is closed, not pooled
+                self.disconnect(true, true);
                 self.callbacks.clear();
                 self.pipeline_buf.clear();
                 Ok(Zval::Bool(true))
@@ -932,9 +943,9 @@ impl Redis {
             }
             "watch" => {
                 let keys = self.varkeys(&a.v);
-                self.run([vec![s("WATCH")], keys].concat(), H::Bool)
+                self.run([vec![s("WATCH")], keys].concat(), H::Watch(true))
             }
-            "unwatch" => self.run(vec![s("UNWATCH")], H::Bool),
+            "unwatch" => self.run(vec![s("UNWATCH")], H::Watch(false)),
 
             // ---- connection and server ----
             "auth" => {
@@ -2278,29 +2289,43 @@ impl Redis {
             if let Some(Zval::Arr(ssl)) = get("ssl") {
                 self.ssl = Some(ssl.iter().map(|(k, v)| (String::from_utf8_lossy(&k.to_bytes()).into_owned(), if matches!(v, Zval::Bool(true)) { "1".into() } else { v.to_string_lossy() })).collect());
             }
-            if let Some(v) = get("backoff")
-                && let Zval::Arr(b) = v
-            {
-                if let Some(x) = b.get_str("algorithm") {
-                    self.backoff_algorithm = x.to_long();
-                }
-                if let Some(x) = b.get_str("base") {
-                    self.backoff_base = x.to_long();
-                }
-                if let Some(x) = b.get_str("cap") {
-                    self.backoff_cap = x.to_long();
+            if let Some(v) = get("backoff") {
+                // redis_sock_set_backoff(): base and cap in milliseconds; the keys before a bad
+                // value stay set
+                let ok = match &v {
+                    Zval::Arr(b) => {
+                        let mut ok = true;
+                        for (k, x) in b.iter() {
+                            let Key::Str(k) = k else { continue };
+                            let n = x.to_long();
+                            match k.as_slice() {
+                                b"algorithm" if (0..crate::pool::BACKOFF_ALGORITHMS).contains(&n) => self.backoff.algorithm = n,
+                                b"base" if n >= 0 => self.backoff.base = (n as u64).wrapping_mul(1000),
+                                b"cap" if n >= 0 => self.backoff.cap = (n as u64).wrapping_mul(1000),
+                                b"algorithm" | b"base" | b"cap" => {
+                                    ok = false;
+                                    break;
+                                }
+                                k => self.warn(format!("Redis::__construct(): Skip unknown backoff option '{}'", String::from_utf8_lossy(k))),
+                            }
+                        }
+                        ok
+                    }
+                    _ => false,
+                };
+                if !ok {
+                    return Err(Exception { class: "ValueError", message: "Invalid backoff options".into() });
                 }
             }
+            // the socket is created, not connected: the first command connects it
             if let (Some(h), Some(p)) = (get("host"), get("port")) {
                 self.host = h.to_string_lossy();
                 self.port = p.to_long() as u16;
                 self.has_sock = true;
-                self.open_socket()?;
             } else if let Some(h) = get("host") {
                 self.host = h.to_string_lossy();
                 self.port = 6379;
                 self.has_sock = true;
-                self.open_socket()?;
             }
         }
         Ok(Zval::Null)
@@ -2315,10 +2340,19 @@ impl Redis {
             port = 6379;
         }
         if a.v[2].to_double() > i32::MAX as f64 {
-            return Err(Exception { class: "RedisException", message: "Invalid connect timeout".into() });
+            return Err(Exception { class: "ValueError", message: "Invalid connect timeout".into() });
         }
         if a.v[5].to_double() > i32::MAX as f64 {
-            return Err(Exception { class: "RedisException", message: "Invalid read timeout".into() });
+            return Err(Exception { class: "ValueError", message: "Invalid read timeout".into() });
+        }
+        let retry_interval = a.v[4].to_long();
+        if retry_interval < 0 || retry_interval > i32::MAX as i64 {
+            return Err(Exception { class: "ValueError", message: "Invalid retry interval".into() });
+        }
+        // the old socket goes (a pconnect() stream back to its pool), then redis_sock_create(): a new
+        // socket with the default options, the credentials only from the context
+        if self.has_sock {
+            self.disconnect(false, true);
         }
         self.conn = None;
         self.host = host;
@@ -2328,12 +2362,26 @@ impl Redis {
         self.read_timeout = a.v[5].to_double();
         self.persistent = persistent;
         self.persistent_id = if persistent { a.v[3].is_null().then(|| None).unwrap_or_else(|| Some(a.v[3].to_string_lossy())) } else { None };
-        // a new socket: the credentials only from the context
+        self.status = Status::Disconnected;
+        self.watching = false;
         self.dbnum = 0;
         self.auth = None;
         self.mode = ATOMIC;
         self.callbacks.clear();
         self.pipeline_buf.clear();
+        self.pipeline_multi = None;
+        self.last_error = None;
+        self.serializer = SERIALIZER_NONE;
+        self.prefix = None;
+        self.scan = SCAN_NORETRY;
+        self.reply_literal = false;
+        self.null_mbulk_as_null = false;
+        self.compression_level = 0;
+        self.tcp_keepalive = 0;
+        self.ssl = None;
+        self.retry_interval = (retry_interval as u64) * 1000;
+        self.max_retries = 10;
+        self.backoff = crate::pool::Backoff::new(self.retry_interval);
         if let Zval::Arr(ctx) = &a.v[6] {
             if let Some(auth) = ctx.get_str("auth") {
                 self.auth = Some(auth.clone());
@@ -2416,10 +2464,11 @@ impl Redis {
             return Ok(Zval::Arr(out));
         }
         if self.mode & MULTI != 0 {
-            let hs = std::mem::take(&mut self.callbacks);
-            self.mode = ATOMIC;
             self.ensure_connected()?;
             self.send(&command(&[b"EXEC".to_vec()]))?;
+            let hs = std::mem::take(&mut self.callbacks);
+            self.mode = ATOMIC;
+            self.watching = false;
             let line = self.gets()?;
             if line.first() != Some(&b'*') {
                 if line.first() == Some(&b'-') {
@@ -2437,6 +2486,7 @@ impl Redis {
             }
             return Ok(Zval::Arr(out));
         }
+        self.ensure_connected()?;
         Ok(Zval::Bool(false))
     }
 
@@ -3239,9 +3289,9 @@ impl Redis {
             OPT_COMPRESSION_LEVEL => Zval::Long(self.compression_level),
             OPT_NULL_MULTIBULK_AS_NULL => Zval::Long(self.null_mbulk_as_null as i64),
             OPT_MAX_RETRIES => Zval::Long(self.max_retries),
-            OPT_BACKOFF_ALGORITHM => Zval::Long(self.backoff_algorithm),
-            OPT_BACKOFF_BASE => Zval::Long(self.backoff_base),
-            OPT_BACKOFF_CAP => Zval::Long(self.backoff_cap),
+            OPT_BACKOFF_ALGORITHM => Zval::Long(self.backoff.algorithm),
+            OPT_BACKOFF_BASE => Zval::Long((self.backoff.base / 1000) as i64),
+            OPT_BACKOFF_CAP => Zval::Long((self.backoff.cap / 1000) as i64),
             _ => Zval::Bool(false),
         }
     }
@@ -3310,26 +3360,27 @@ impl Redis {
                 self.null_mbulk_as_null = v.truthy();
                 true
             }
-            OPT_MAX_RETRIES => {
-                self.max_retries = v.to_long();
+            // redis_setoption_handler(): base and cap in milliseconds, kept in microseconds
+            OPT_MAX_RETRIES | OPT_BACKOFF_BASE | OPT_BACKOFF_CAP => {
+                let n = v.to_long();
+                if n < 0 {
+                    return false;
+                }
+                match option {
+                    OPT_MAX_RETRIES => self.max_retries = n,
+                    OPT_BACKOFF_BASE => self.backoff.base = (n as u64).wrapping_mul(1000),
+                    _ => self.backoff.cap = (n as u64).wrapping_mul(1000),
+                }
                 true
             }
             OPT_BACKOFF_ALGORITHM => {
                 let b = v.to_long();
-                if (0..=6).contains(&b) {
-                    self.backoff_algorithm = b;
+                if (0..crate::pool::BACKOFF_ALGORITHMS).contains(&b) {
+                    self.backoff.algorithm = b;
                     true
                 } else {
                     false
                 }
-            }
-            OPT_BACKOFF_BASE => {
-                self.backoff_base = v.to_long();
-                true
-            }
-            OPT_BACKOFF_CAP => {
-                self.backoff_cap = v.to_long();
-                true
             }
             o => {
                 self.warn(format!("Redis::setOption(): Unknown option '{o}'"));

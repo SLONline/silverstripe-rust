@@ -12,4 +12,6 @@ rustls-pki-types = { version = "1", features = ["std"] }
 webpki-roots = "1"
 crc32fast = "1"
 md-5.workspace = true
+sha2.workspace = true
+libc = "0.2"
 php-igbinary.workspace = true

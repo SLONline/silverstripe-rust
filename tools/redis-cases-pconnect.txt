@@ -1,0 +1,361 @@
+# Connection cases for tools/redis-compare.sh: pconnect() with phpredis' connection pool (the
+# redis.pconnect.* ini settings, the "ECHO phpredis:<uniqid>" liveness check of a reused connection,
+# connection_limit, persistent ids without pooling), close(), and the reconnect of a lost connection
+# with OPT_MAX_RETRIES and the backoff options (the fake server drops connections with FAKE.KILL and
+# stops listening on the second port with FAKE.UNLISTEN; `@timing` shows the waits in tenths of a
+# second). The fake server logs every connection: the wire shows which connection a command used.
+# Format: see tools/redis-php.php.
+@fake FAKE.CONNLOG 1
+
+# ---- the pool: a connection goes back to the pool when its \Redis is destroyed ----
+@new
+pconnect ["127.0.0.1", $PORT]
+getPersistentID
+ping
+@use b
+pconnect ["127.0.0.1", $PORT]
+ping
+@use default
+@free
+@use c
+pconnect ["127.0.0.1", $PORT]
+ping
+getPersistentID
+isConnected
+# close() closes a pooled connection
+close
+isConnected
+ping
+close
+@free
+pconnect ["127.0.0.1", $PORT, 0, "x"]
+getPersistentID
+getHost
+ping
+# the pool is per host and port: another persistent id uses the same pool
+@free
+pconnect ["127.0.0.1", $PORT, 1.5, "y"]
+getPersistentID
+getTimeout
+ping
+@use b
+@free
+@use c
+@free
+pconnect ["127.0.0.1", $PORT]
+ping
+@use d
+pconnect ["127.0.0.1", $PORT]
+ping
+# connect() after pconnect(): the pooled connection goes back first
+connect ["127.0.0.1", $PORT]
+ping
+pconnect ["127.0.0.1", $PORT]
+ping
+@use c
+@free
+@use d
+@free
+@use default
+
+# ---- a pooled connection with AUTH and SELECT ----
+@free
+pconnect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": "secret"}]
+ping
+select [3]
+getDbNum
+@free
+pconnect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": "secret"}]
+getDbNum
+ping
+getLastError
+@free
+pconnect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": ["user", "secret"]}]
+ping
+@free
+pconnect ["127.0.0.1", $PORT]
+ping
+@free
+
+# ---- a dead pooled connection is replaced ----
+pconnect ["127.0.0.1", $PORT]
+ping
+@free
+@fake FAKE.KILL
+@sleep 30
+pconnect ["127.0.0.1", $PORT]
+ping
+@free
+
+# ---- echo_check_liveness off ----
+@ini redis.pconnect.echo_check_liveness 0
+pconnect ["127.0.0.1", $PORT]
+ping
+@free
+pconnect ["127.0.0.1", $PORT]
+ping
+@free
+@ini redis.pconnect.echo_check_liveness 1
+
+# ---- MULTI open when the \Redis is destroyed: DISCARD, and the connection is closed ----
+pconnect ["127.0.0.1", $PORT]
+multi
+set ["pk", "1"]
+@free
+pconnect ["127.0.0.1", $PORT]
+ping
+@free
+@new
+connect ["127.0.0.1", $PORT]
+multi
+get ["pk"]
+@new
+ping
+
+# ---- connection_limit ----
+@ini redis.pconnect.connection_limit 1
+@new
+pconnect ["127.0.0.1", $PORT2]
+@fake FAKE.LISTEN $PORT2
+@new
+pconnect ["127.0.0.1", $PORT2]
+ping
+@use b
+pconnect ["127.0.0.1", $PORT2]
+getLastError
+isConnected
+ping
+@use default
+@free
+@use b
+pconnect ["127.0.0.1", $PORT2]
+ping
+close
+pconnect ["127.0.0.1", $PORT2]
+ping
+@free
+@use default
+@ini redis.pconnect.connection_limit 0
+@fake FAKE.UNLISTEN $PORT2
+
+# ---- pool_detect_dirty ----
+@ini redis.pconnect.pool_detect_dirty 1
+@new
+pconnect ["127.0.0.1", $PORT]
+ping
+@free
+pconnect ["127.0.0.1", $PORT]
+ping
+@free
+@ini redis.pconnect.pool_detect_dirty 0
+
+# ---- without pooling: persistent streams by id (two \Redis with the same id share one) ----
+@ini redis.pconnect.pooling_enabled 0
+@new
+pconnect ["127.0.0.1", $PORT]
+ping
+getPersistentID
+@use e
+pconnect ["127.0.0.1", $PORT]
+ping
+@use f
+pconnect ["127.0.0.1", $PORT, 0, "id1"]
+ping
+getPersistentID
+@use g
+pconnect ["127.0.0.1", $PORT, 2.5]
+ping
+@use e
+@free
+@use default
+@free
+pconnect ["127.0.0.1", $PORT]
+ping
+close
+pconnect ["127.0.0.1", $PORT]
+ping
+@use f
+@free
+@use g
+@free
+@use default
+@free
+pconnect ["127.0.0.1", $PORT, 0, "id1"]
+ping
+@free
+@fake FAKE.KILL
+@sleep 30
+pconnect ["127.0.0.1", $PORT, 0, "id1"]
+ping
+@free
+@ini redis.pconnect.pooling_enabled 1
+
+# ---- reconnect of a lost connection ----
+@new
+connect ["127.0.0.1", $PORT]
+set ["rk", "v"]
+@fake FAKE.KILL
+@sleep 30
+get ["rk"]
+isConnected
+select [2]
+set ["rk", "v2"]
+@fake FAKE.KILL
+@sleep 30
+get ["rk"]
+getDbNum
+@new
+connect ["127.0.0.1", $PORT, 0, null, 0, 0, {"auth": "secret"}]
+ping
+@fake FAKE.KILL
+@sleep 30
+ping
+# no retries: the lost connection fails, then the \Redis is gone
+setOption [11, 0]
+@fake FAKE.KILL
+@sleep 30
+ping
+getLastError
+isConnected
+ping
+getMode
+# MULTI and WATCH are not reconnected
+@new
+connect ["127.0.0.1", $PORT]
+multi
+set ["a", "1"]
+@fake FAKE.KILL
+@sleep 30
+get ["a"]
+getMode
+isConnected
+exec
+@new
+connect ["127.0.0.1", $PORT]
+watch ["a"]
+@fake FAKE.KILL
+@sleep 30
+get ["a"]
+@new
+connect ["127.0.0.1", $PORT]
+watch ["a"]
+unwatch
+@fake FAKE.KILL
+@sleep 30
+get ["a"]
+watch ["a"]
+multi
+exec
+@fake FAKE.KILL
+@sleep 30
+get ["a"]
+# a pipeline is sent on a new connection
+pipeline
+get ["a"]
+set ["b", "2"]
+@fake FAKE.KILL
+@sleep 30
+exec
+# a pooled connection lost: reconnected through the pool
+@new
+pconnect ["127.0.0.1", $PORT]
+ping
+@fake FAKE.KILL
+@sleep 30
+ping
+close
+
+# ---- the options ----
+@new
+connect ["127.0.0.1", $PORT]
+getOption [11]
+getOption [12]
+getOption [13]
+getOption [14]
+setOption [11, -1]
+setOption [11, 0]
+getOption [11]
+setOption [12, 7]
+setOption [12, -1]
+setOption [12, 6]
+getOption [12]
+setOption [13, -5]
+setOption [13, 250]
+getOption [13]
+setOption [14, "1500"]
+getOption [14]
+connect ["127.0.0.1", $PORT, 0, null, 250]
+getOption [11]
+getOption [12]
+getOption [13]
+getOption [14]
+connect ["127.0.0.1", $PORT, 0, null, -1]
+connect ["127.0.0.1", $PORT, 0, null, 3000000000]
+@new
+connect ["127.0.0.1", $PORT]
+setOption [1, 1]
+setOption [2, "pfx:"]
+rawCommand ["NOSUCH"]
+connect ["127.0.0.1", $PORT]
+getOption [1]
+getOption [2]
+getLastError
+@new
+__construct [{"host": "127.0.0.1", "port": $PORT, "backoff": {"algorithm": 4, "base": 20, "cap": 300}}]
+getOption [12]
+getOption [13]
+getOption [14]
+@new
+__construct [{"backoff": {"algorithm": 9}}]
+@new
+__construct [{"backoff": {"base": -1}}]
+@new
+__construct [{"backoff": {"foo": 1, "cap": 5}}]
+getOption [14]
+@new
+__construct [{"backoff": 5}]
+@new
+__construct [{"retryInterval": 100}]
+getOption [13]
+
+# ---- the backoff between the attempts: the server is down, then back ----
+@timing
+@fake FAKE.LISTEN $PORT2
+@new
+connect ["127.0.0.1", $PORT2]
+setOption [11, 5]
+setOption [12, 6]
+setOption [13, 100]
+setOption [14, 1000]
+ping
+@fake FAKE.UNLISTEN $PORT2
+@fake FAKE.LISTEN $PORT2 250
+ping
+@fake FAKE.UNLISTEN $PORT2
+ping
+isConnected
+getLastError
+ping
+@fake FAKE.LISTEN $PORT2
+ping
+# exponential backoff with a cap: 100, 200, 350, 350 ms
+@new
+connect ["127.0.0.1", $PORT2, 0, null, 100]
+setOption [12, 4]
+setOption [14, 350]
+setOption [11, 4]
+ping
+@fake FAKE.UNLISTEN $PORT2
+ping
+getLastError
+@fake FAKE.LISTEN $PORT2
+# the default algorithm with retry_interval: the first retry at once (a random part of 0), then 100 ms
+@new
+connect ["127.0.0.1", $PORT2, 0, null, 100]
+setOption [11, 3]
+setOption [13, 0]
+ping
+@fake FAKE.UNLISTEN $PORT2
+@fake FAKE.LISTEN $PORT2 150
+ping
+@fake FAKE.UNLISTEN $PORT2
