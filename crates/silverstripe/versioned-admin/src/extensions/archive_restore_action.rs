@@ -1,4 +1,4 @@
-//! SilverStripe\VersionedAdmin\Extensions\ArchiveRestoreAction – the "Restore to draft" action of an archived
+//! `SilverStripe\VersionedAdmin\Extensions\ArchiveRestoreAction` – the "Restore to draft" action of an archived
 //! record's ItemEditForm in ArchiveAdmin, with the `item/<ID>` request of the archive GridField
 //! (VersionedGridFieldItemRequest with GridFieldDetailFormPreviewExtension and this extension).
 //!

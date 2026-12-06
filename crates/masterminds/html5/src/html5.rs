@@ -1,4 +1,4 @@
-//! Masterminds\HTML5: the entry point of the HTML5 parser and serializer.
+//! `Masterminds\HTML5`: the entry point of the HTML5 parser and serializer.
 
 pub mod elements;
 pub mod entities;
@@ -29,6 +29,7 @@ pub struct Options {
     pub encoding: Option<String>,
 }
 
+/// `Masterminds\HTML5`: the parser and serializer facade, with its default options and the errors of the last parse.
 #[derive(Default)]
 pub struct HTML5 {
     default_options: Options,
@@ -41,6 +42,7 @@ impl HTML5 {
         HTML5 { default_options, errors: vec![] }
     }
 
+    /// HTML5::getOptions().
     pub fn get_options(&self) -> &Options {
         &self.default_options
     }
@@ -66,10 +68,12 @@ impl HTML5 {
         self.parse_fragment(string, options)
     }
 
+    /// HTML5::getErrors(): the parse errors of the last parse.
     pub fn get_errors(&self) -> &[String] {
         &self.errors
     }
 
+    /// HTML5::hasErrors().
     pub fn has_errors(&self) -> bool {
         !self.errors.is_empty()
     }

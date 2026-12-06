@@ -1,5 +1,6 @@
 //! `Egulias\EmailValidator\Result\ValidEmail`
 
+/// `ValidEmail`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ValidEmail;
 

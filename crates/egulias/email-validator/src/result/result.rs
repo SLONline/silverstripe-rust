@@ -3,9 +3,12 @@
 use super::invalid_email::InvalidEmail;
 use super::valid_email::ValidEmail;
 
+/// `Result`: the outcome of parsing or validating an email.
 #[derive(Clone, Debug, PartialEq)]
 pub enum EmailResult {
+    /// A ValidEmail.
     Valid(ValidEmail),
+    /// An InvalidEmail.
     Invalid(InvalidEmail),
 }
 

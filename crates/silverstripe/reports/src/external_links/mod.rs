@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ExternalLinks
+//! `SilverStripe\Reports\ExternalLinks`
 
 pub mod controllers;
 pub mod jobs;

@@ -1,10 +1,11 @@
-//! SilverStripe\TemplateEngine\BasicIteratorSupport – `$Pos`, `$IsFirst`, `$EvenOdd`, … inside
+//! `SilverStripe\TemplateEngine\BasicIteratorSupport` – `$Pos`, `$IsFirst`, `$EvenOdd`, … inside
 //! `<% loop %>` (and with position 0 of 1 outside of one).
 
 use framework::view::value::Value;
 
 use crate::template_iterator_provider::TemplateIteratorProvider;
 
+/// `BasicIteratorSupport`: the position of the current item in a loop and the number of items.
 #[derive(Clone, Copy, Debug)]
 pub struct BasicIteratorSupport {
     iterator_pos: i64,
@@ -32,20 +33,24 @@ impl TemplateIteratorProvider for BasicIteratorSupport {
 }
 
 impl BasicIteratorSupport {
+    /// The iterator variables of item `pos` (0-based) of `total_items` (iteratorProperties()).
     pub fn new(pos: usize, total_items: usize) -> Self {
         let mut s = BasicIteratorSupport::default();
         s.iterator_properties(pos, total_items);
         s
     }
 
+    /// `IsFirst()`.
     pub fn is_first(&self) -> bool {
         self.iterator_pos == 0
     }
 
+    /// `IsLast()`.
     pub fn is_last(&self) -> bool {
         self.iterator_pos == self.iterator_total_items - 1
     }
 
+    /// `FirstLast()`: `first`, `last`, `first last` or none.
     pub fn first_last(&self) -> Option<&'static str> {
         if self.is_first() && self.is_last() {
             return Some("first last");
@@ -59,34 +64,42 @@ impl BasicIteratorSupport {
         None
     }
 
+    /// `Middle()`: neither the first nor the last item.
     pub fn middle(&self) -> bool {
         !self.is_first() && !self.is_last()
     }
 
+    /// `MiddleString()`: `middle` for a middle item.
     pub fn middle_string(&self) -> Option<&'static str> {
         if self.middle() { Some("middle") } else { None }
     }
 
+    /// `Even($startIndex)`.
     pub fn even(&self, start_index: i64) -> bool {
         !self.odd(start_index)
     }
 
+    /// `Odd($startIndex)`.
     pub fn odd(&self, start_index: i64) -> bool {
         (self.iterator_pos + start_index) % 2 != 0
     }
 
+    /// `EvenOdd($startIndex)`: `even` or `odd`.
     pub fn even_odd(&self, start_index: i64) -> &'static str {
         if self.even(start_index) { "even" } else { "odd" }
     }
 
+    /// `Pos($startIndex)`: the position counted from `start_index`.
     pub fn pos(&self, start_index: i64) -> i64 {
         self.iterator_pos + start_index
     }
 
+    /// `FromEnd($endIndex)`: the position counted from the end, the last item being `end_index`.
     pub fn from_end(&self, end_index: i64) -> i64 {
         self.iterator_total_items - self.iterator_pos + end_index - 1
     }
 
+    /// `TotalItems()`.
     pub fn total_items(&self) -> i64 {
         self.iterator_total_items
     }
@@ -96,6 +109,7 @@ impl BasicIteratorSupport {
         if m == 0 { 0 } else { (self.iterator_pos + start_index) % m }
     }
 
+    /// `MultipleOf($factor, $offset)`.
     pub fn multiple_of(&self, factor: i64, offset: i64) -> bool {
         self.modulus(factor, offset) == 0
     }

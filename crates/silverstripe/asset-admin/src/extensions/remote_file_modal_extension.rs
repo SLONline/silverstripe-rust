@@ -14,8 +14,10 @@ use framework::view::render::Renderer;
 use crate::exceptions::InvalidRemoteUrlException;
 use crate::forms::remote_file_form_factory::{self, RemoteContext};
 
+/// The PHP class name of RemoteFileModalExtension.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Extensions\\RemoteFileModalExtension";
 
+/// The `remoteCreateForm` and `remoteEditForm` modal forms of the extension.
 pub static EXTENSION: ModalExtension = ModalExtension { forms: &["remoteCreateForm", "remoteEditForm"], form, action };
 
 fn get_form(lam: &Rc<LeftAndMain>, name: &str, context: &RemoteContext, r: &Renderer) -> Result<Option<Rc<Form>>, InvalidRemoteUrlException> {

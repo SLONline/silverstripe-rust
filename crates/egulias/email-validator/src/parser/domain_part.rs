@@ -16,10 +16,14 @@ use super::comment_strategy::domain_comment::DomainComment;
 use super::domain_literal::DomainLiteral as DomainLiteralParser;
 use super::part_parser::PartParser;
 
+/// `DomainPart::DOMAIN_MAX_LENGTH`.
 pub const DOMAIN_MAX_LENGTH: usize = 253;
+/// `DomainPart::LABEL_MAX_LENGTH`.
 pub const LABEL_MAX_LENGTH: usize = 63;
 
+/// `DomainPart` parser.
 pub struct DomainPart<'a> {
+    /// The PartParser this parser extends.
     pub part: PartParser<'a>,
     domain_part: String,
     label: String,
@@ -28,6 +32,7 @@ pub struct DomainPart<'a> {
 }
 
 impl<'a> DomainPart<'a> {
+    /// `new DomainPart($lexer)`.
     pub fn new(lexer: &'a mut EmailLexer) -> DomainPart<'a> {
         DomainPart { part: PartParser::new(lexer), domain_part: String::new(), label: String::new(), id_right: false }
     }

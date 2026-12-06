@@ -1,4 +1,4 @@
-//! SilverStripe\Config\Collections
+//! `SilverStripe\Config\Collections`
 
 pub mod cached_config_collection;
 pub mod config_collection_interface;

@@ -21,6 +21,7 @@ pub trait DNSGetRecord {
     fn get_records(&self, host: &str, type_: i32) -> DNSRecords;
 }
 
+/// `DNSGetRecordWrapper`.
 #[derive(Default)]
 pub struct DNSGetRecordWrapper;
 

@@ -27,6 +27,7 @@ use framework::view::render::Renderer;
 use framework::view::value::Value;
 use md5::{Digest, Md5};
 
+/// The PHP class name of DependentCompositeField.
 pub const DEPENDENT_COMPOSITE_FIELD: &str = "SilverStripe\\Admin\\Forms\\DependentCompositeField";
 const ANCESTRY: &[&str] = &[DEPENDENT_COMPOSITE_FIELD, form_field::FORM_FIELD];
 
@@ -42,7 +43,9 @@ pub type DependencyCallback = Rc<dyn Fn(&[(String, FieldRc)], &FieldRc) -> Optio
 /// one entry of `$dependencyCallbacks`: `['fields' => [...], 'callback' => ...]`
 #[derive(Clone)]
 pub struct Dependency {
+    /// The names of the fields the callback depends on.
     pub fields: Vec<String>,
+    /// Builds the replacement field from the dependency fields.
     pub callback: DependencyCallback,
 }
 
@@ -52,19 +55,24 @@ pub struct Dependency {
 pub struct SessionRequest {
     /// `$request->getURL()` (relative, no leading slash)
     pub url: String,
+    /// The session data of the request.
     pub session: PhpValue,
 }
 
 impl SessionRequest {
+    /// Captures the URL and a copy of the session data.
     pub fn new(url: &str, session: &Session) -> SessionRequest {
         SessionRequest { url: url.trim_start_matches('/').to_string(), session: session.get_all().clone() }
     }
 }
 
+/// `SilverStripe\Admin\Forms\DependentCompositeField`: a composite field whose children are rebuilt from the values of other fields.
 pub struct DependentCompositeField {
+    /// The FormField base.
     pub form_field: FormField,
     /// FieldSetTrait
     pub tag: String,
+    /// `$legend` (FieldSetTrait).
     pub legend: Option<String>,
     /// `$children` (name → field, in order)
     children: RefCell<Vec<(String, FieldRc)>>,

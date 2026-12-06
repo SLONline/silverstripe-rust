@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Parser\ParseError
+//! `Masterminds\HTML5\Parser\ParseError`
 
 /// Thrown by the Tokenizer when an attribute list contains a start tag (`<`).
 #[derive(Debug, Clone, PartialEq, Eq)]

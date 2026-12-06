@@ -6,13 +6,17 @@ use admin::navigator::silver_stripe_navigator_item::{is_archived, NavigatorConte
 use framework::control::{join_links, urlencode};
 use framework::view::Engine;
 
+/// The PHP class name of the navigator item.
 pub const CLASS: &str = "SilverStripe\\VersionedAdmin\\Navigator\\SilverStripeNavigatorItem_ArchiveLink";
 
+/// `SilverStripeNavigatorItem_ArchiveLink`.
 pub struct SilverStripeNavigatorItemArchiveLink {
+    /// The record the navigator is shown for.
     pub record: Rc<dyn NavigatorRecord>,
 }
 
 impl SilverStripeNavigatorItemArchiveLink {
+    /// The navigator item for `record`.
     pub fn create(record: Rc<dyn NavigatorRecord>, _ctx: Rc<NavigatorContext>) -> Box<dyn SilverStripeNavigatorItem> {
         Box::new(SilverStripeNavigatorItemArchiveLink { record })
     }

@@ -1,4 +1,4 @@
-//! silverstripe/mimevalidator
+//! silverstripe/mimevalidator – checks that an uploaded file's extension matches its detected MIME type.
 
 pub mod config;
 pub mod finfo;

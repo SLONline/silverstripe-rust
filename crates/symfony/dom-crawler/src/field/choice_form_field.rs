@@ -11,20 +11,28 @@ use crate::loose_eq;
 /// An option: its value and whether it is disabled
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChoiceOption {
+    /// The value of the option.
     pub value: String,
+    /// Whether the option is disabled.
     pub disabled: bool,
 }
 
+/// The ChoiceFormField part of a [`FormField`].
 #[derive(Clone, Debug)]
 pub struct ChoiceFormField {
     /// checkbox, radio or select
     pub r#type: String,
+    /// Whether the select allows several values.
     pub multiple: bool,
+    /// The options in document order.
     pub options: Vec<ChoiceOption>,
+    /// The index of the chosen option of a single select.
     pub selected_option: Option<usize>,
     /// key of the value => index of the option
     pub selected_options: Vec<(String, usize)>,
+    /// `disableValidation()` was called: any value is accepted.
     pub validation_disabled: bool,
+    /// The index of the checked radio button.
     pub checked_radio: Option<usize>,
     /// the node of the field (the select, or the first input)
     field_node: NodeId,

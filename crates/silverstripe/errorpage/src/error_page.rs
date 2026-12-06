@@ -1,4 +1,4 @@
-//! SilverStripe\ErrorPage\ErrorPage (errorpage/src/ErrorPage.php): the ErrorPage records, response_for(), the default
+//! `SilverStripe\ErrorPage\ErrorPage` (errorpage/src/ErrorPage.php): the ErrorPage records, response_for(), the default
 //! 404/500 pages (requireDefaultRecords()), the static error files `assets/error-<code>.html`
 //! (writeStaticPage() on publish, get_content_for_errorcode()) and the CMS fields.
 //!
@@ -18,6 +18,7 @@ use framework::php_serialize::{Key, PhpValue};
 use framework::view::i18n::Translator;
 use sea_query::{Alias, Expr, ExprTrait};
 
+/// The PHP class name of ErrorPage.
 pub const CLASS: &str = "SilverStripe\\ErrorPage\\ErrorPage";
 
 /// ErrorPage.dev_append_error_message
@@ -31,10 +32,12 @@ const ALLOWED_ERROR_CODES: Option<&[i64]> = None;
 /// SiteTree.create_default_pages
 const CREATE_DEFAULT_PAGES: bool = true;
 
+/// Whether the page is an ErrorPage (by its ClassName).
 pub fn is_error_page(page: &SiteTree) -> bool {
     page.class_name == CLASS
 }
 
+/// Lookup of ErrorPage records in a data store.
 pub trait ErrorPageStore {
     /// `ErrorPage::get()->filter('ErrorCode', $code)->first()`
     fn error_page(&self, code: i64) -> Option<Rc<SiteTree>>;
@@ -62,8 +65,10 @@ pub static SPEC: ClassSpec = ClassSpec {
     many_many_through: &[],
 };
 
+/// `SilverStripe\ErrorPage\ErrorPage`: the class-level methods and the ORM hooks of ErrorPage.
 pub struct ErrorPage;
 
+/// The ErrorPage ORM hooks (`DataObjectHooks`).
 pub static HOOKS: ErrorPage = ErrorPage;
 
 impl ErrorPage {

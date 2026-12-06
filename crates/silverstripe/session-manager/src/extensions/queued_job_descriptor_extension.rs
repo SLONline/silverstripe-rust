@@ -4,6 +4,7 @@
 
 use crate::jobs::garbage_collection_job::GarbageCollectionJob;
 
+/// `QueuedJobDescriptorExtension` (Extension of QueuedJobDescriptor).
 pub struct QueuedJobDescriptorExtension;
 
 impl QueuedJobDescriptorExtension {

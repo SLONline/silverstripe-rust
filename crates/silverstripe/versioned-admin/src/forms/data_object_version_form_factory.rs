@@ -1,4 +1,4 @@
-//! SilverStripe\VersionedAdmin\Forms\DataObjectVersionFormFactory – the readonly form of a version of a record
+//! `SilverStripe\VersionedAdmin\Forms\DataObjectVersionFormFactory` – the readonly form of a version of a record
 
 use std::rc::Rc;
 

@@ -1,4 +1,4 @@
-//! ModalController (admin/code/ModalController.php) – link modal form schemas for the WYSIWYG.
+//! `SilverStripe\Admin\ModalController` (admin/code/ModalController.php) – link modal form schemas for the WYSIWYG.
 //!
 //! Extensions of the controller (asset-admin's RemoteFileModalExtension) register their forms and actions
 //! with `register_extension()`; their allowed actions are part of the class config (PHP merges the
@@ -16,8 +16,10 @@ use crate::form_schema_controller::FORM_SCHEMA_CONTROLLER;
 use crate::forms::link_form_factory::{LinkContext, LinkFormFactory};
 use crate::left_and_main::LeftAndMain;
 
+/// The PHP class name of ModalController.
 pub const MODAL_CONTROLLER: &str = "SilverStripe\\Admin\\ModalController";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: MODAL_CONTROLLER,
     parent: FORM_SCHEMA_CONTROLLER,

@@ -3,6 +3,7 @@
 use super::mutable_config_collection_interface::MutableConfigCollectionInterface;
 use crate::value::{ConfigValue, PhpArray};
 
+/// `SilverStripe\Config\Collections\ConfigCollectionInterface`: read access to a config collection.
 pub trait ConfigCollectionInterface: Send + Sync {
     /// get($class, $name, $excludeMiddleware): the class config, or one of its values (None = null)
     fn get(&self, class: &str, name: Option<&str>, exclude_middleware: Exclude) -> Option<ConfigValue>;
@@ -29,10 +30,13 @@ pub trait ConfigCollectionInterface: Send + Sync {
 /// `$excludeMiddleware`: `true` (no middleware) or the int flags of the middlewares to skip
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Exclude {
+    /// `true`: no middleware is applied.
     All,
+    /// The flags of the middlewares to skip (`0`: all are applied).
     Flags(i64),
 }
 
 impl Exclude {
+    /// No middleware excluded (`$excludeMiddleware = 0`).
     pub const NONE: Exclude = Exclude::Flags(0);
 }

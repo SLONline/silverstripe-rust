@@ -16,14 +16,20 @@ use crate::value::{ConfigValue, Key, PhpArray};
 /// DeltaConfigCollection::REMOVE … ::SET
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DeltaType {
+    /// `DeltaConfigCollection::REMOVE`.
     Remove,
+    /// `DeltaConfigCollection::MERGE`.
     Merge,
+    /// `DeltaConfigCollection::CLEAR`.
     Clear,
+    /// `DeltaConfigCollection::REPLACE`.
     Replace,
+    /// `DeltaConfigCollection::SET`.
     Set,
 }
 
 impl DeltaType {
+    /// The PHP constant value (`remove`, `merge`, …).
     pub fn as_str(&self) -> &'static str {
         match self {
             DeltaType::Remove => "remove",
@@ -38,10 +44,13 @@ impl DeltaType {
 /// One delta: ['type' => …, 'config' => …]
 #[derive(Clone, Debug)]
 pub struct Delta {
+    /// The delta type.
     pub kind: DeltaType,
+    /// The config the delta applies (`None` for `clear`).
     pub config: Option<ConfigValue>,
 }
 
+/// `DeltaConfigCollection`: a nested collection that records changes as deltas over its parent.
 pub struct DeltaConfigCollection {
     /// the MemoryConfigCollection this one extends
     parent: MemoryConfigCollection,

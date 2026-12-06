@@ -2,6 +2,7 @@
 
 use super::reason::Reason;
 
+/// The code of `ExceptionFound` (getCode()).
 pub const CODE: i32 = 999;
 
 /// the exception's getMessage()

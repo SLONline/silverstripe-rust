@@ -1,4 +1,4 @@
-//! SilverStripe\VersionedAdmin\Forms\DiffField – a readonly field showing the difference between two versions
+//! `SilverStripe\VersionedAdmin\Forms\DiffField` – a readonly field showing the difference between two versions
 //! of a field's value
 
 use framework::forms::form_field::{FieldRc, FormFieldTrait};
@@ -11,17 +11,21 @@ use framework::view::parsers::html_diff;
 use framework::view::render::Renderer;
 use framework::view::value::Value;
 
+/// The PHP class name of DiffField.
 pub const DIFF_FIELD: &str = "SilverStripe\\VersionedAdmin\\Forms\\DiffField";
 const ANCESTRY: &[&str] = &[DIFF_FIELD, HTML_READONLY_FIELD, READONLY_FIELD, FORM_FIELD];
 
+/// `DiffField`: a readonly field showing the HTML diff of the field's value against the comparison field.
 #[derive(Clone)]
 pub struct DiffField {
+    /// The HTMLReadonlyField this field extends.
     pub html_readonly_field: HTMLReadonlyField,
     /// the field of the newer version (setComparisonField(), also the failover)
     comparison_field: Option<FieldRc>,
 }
 
 impl DiffField {
+    /// `DiffField::create($name)`.
     pub fn new(name: &str) -> DiffField {
         DiffField { html_readonly_field: HTMLReadonlyField::new(name, None, PhpValue::Null), comparison_field: None }
     }

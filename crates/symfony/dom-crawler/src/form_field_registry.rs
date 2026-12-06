@@ -8,10 +8,13 @@ use super::field::{FormField, SetValue};
 /// A field, or the fields under a segment
 #[derive(Clone, Debug)]
 pub enum Entry {
+    /// A field.
     Field(FormField),
+    /// The entries under a name segment, in order.
     Map(Vec<(String, Entry)>),
 }
 
+/// `FormFieldRegistry`: the fields of a form by their nested names.
 #[derive(Clone, Debug, Default)]
 pub struct FormFieldRegistry {
     fields: Vec<(String, Entry)>,
@@ -23,6 +26,7 @@ fn next_key(map: &[(String, Entry)]) -> String {
 }
 
 impl FormFieldRegistry {
+    /// An empty registry.
     pub fn new() -> FormFieldRegistry {
         FormFieldRegistry::default()
     }

@@ -39,12 +39,14 @@ const ADAPTERS: &[(&str, Option<Adapter>)] = &[
     ("drive.google.com", None),
 ];
 
+/// `Embed\ExtractorFactory`: picks the extractor class of a URL and gives it the settings.
 #[derive(Default)]
 pub struct ExtractorFactory {
     settings: Vec<(String, Json)>,
 }
 
 impl ExtractorFactory {
+    /// `new ExtractorFactory($settings)`.
     pub fn new(settings: Vec<(String, Json)>) -> ExtractorFactory {
         ExtractorFactory { settings }
     }
@@ -73,6 +75,7 @@ impl ExtractorFactory {
         Adapter::Default
     }
 
+    /// `setSettings()`.
     pub fn set_settings(&mut self, settings: Vec<(String, Json)>) {
         self.settings = settings;
     }

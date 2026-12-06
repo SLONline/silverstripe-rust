@@ -36,6 +36,7 @@ const IPV6_NETWORKS: &[(&str, u32)] = &[
     ("64:ff9b:1::", 48),
 ];
 
+/// `Embed\Http\IpClassifier`: whether an IP address is public.
 pub struct IpClassifier;
 
 fn unwrap(value: &str) -> &str {

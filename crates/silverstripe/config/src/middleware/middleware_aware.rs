@@ -7,6 +7,7 @@ use crate::value::PhpArray;
 /// One link of a chain: getClassConfig($class, $excludeMiddleware, $next)
 pub type Link<'a> = &'a dyn Fn(&str, Exclude, Next) -> PhpArray;
 
+/// `SilverStripe\Config\Middleware\MiddlewareAware`: holds a middleware chain and runs a class config through it.
 pub trait MiddlewareAware {
     /// getMiddlewares()
     fn get_middlewares(&self) -> &[Box<dyn Middleware>];

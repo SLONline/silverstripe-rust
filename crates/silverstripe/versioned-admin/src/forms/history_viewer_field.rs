@@ -1,9 +1,10 @@
-//! SilverStripe\VersionedAdmin\Forms\HistoryViewerField – the React HistoryViewer of a record's versions
+//! `SilverStripe\VersionedAdmin\Forms\HistoryViewerField` – the React HistoryViewer of a record's versions
 //! (versioned-admin/src/Forms/HistoryViewerField.php)
 
 use framework::forms::form_field::{self, FieldRc, FormField, FormFieldTrait, FORM_FIELD};
 use framework::php_serialize::PhpValue;
 
+/// The PHP class name of HistoryViewerField.
 pub const HISTORY_VIEWER_FIELD: &str = "SilverStripe\\VersionedAdmin\\Forms\\HistoryViewerField";
 const ANCESTRY: &[&str] = &[HISTORY_VIEWER_FIELD, FORM_FIELD];
 
@@ -15,8 +16,11 @@ pub fn default_page_size() -> i64 {
 /// What getSchemaDataDefaults() reads from getSourceRecord() (the form's record)
 #[derive(Clone, Default)]
 pub struct HistoryViewerSource {
+    /// The ID of the record.
     pub record_id: i64,
+    /// The class of the record.
     pub record_class: String,
+    /// The singular name of the record's class (i18n_singular_name()).
     pub record_class_singular_name: String,
     /// getContextKey(): the base data table of the record's class
     pub context_key: String,
@@ -26,13 +30,17 @@ pub struct HistoryViewerSource {
     pub is_revertable: bool,
 }
 
+/// `HistoryViewerField`: the React history viewer of the form's record.
 #[derive(Clone)]
 pub struct HistoryViewerField {
+    /// The FormField this field extends.
     pub form_field: FormField,
+    /// The form's record, when there is one.
     pub source: Option<HistoryViewerSource>,
 }
 
 impl HistoryViewerField {
+    /// `HistoryViewerField::create($name)` for the record `source`.
     pub fn new(name: &str, source: Option<HistoryViewerSource>) -> HistoryViewerField {
         let mut form_field = FormField::new(name, None);
         form_field.schema_component = Some("HistoryViewer".into());

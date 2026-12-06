@@ -29,7 +29,9 @@ pub fn search_endpoint(url: &str) -> Option<&'static str> {
 
 /// The fetched data, the endpoint and the defaults (`url` when the initial URL gave the endpoint)
 pub struct OEmbedData {
+    /// The oEmbed data.
     pub data: Json,
+    /// The endpoint it was fetched from, if any.
     pub endpoint: Option<Uri>,
 }
 

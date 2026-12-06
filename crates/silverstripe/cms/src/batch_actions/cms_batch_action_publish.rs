@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\BatchActions\CMSBatchAction_Publish – publish items in batch.
+//! `SilverStripe\CMS\BatchActions\CMSBatchAction_Publish` – publish items in batch.
 
 use std::rc::Rc;
 
@@ -11,6 +11,7 @@ use super::{applicable_pages_helper, batchaction, translator, Can};
 
 const CLASS: &str = "SilverStripe\\CMS\\BatchActions\\CMSBatchAction_Publish";
 
+/// `SilverStripe\CMS\BatchActions\CMSBatchAction_Publish`
 pub struct CMSBatchActionPublish;
 
 impl CMSBatchAction for CMSBatchActionPublish {

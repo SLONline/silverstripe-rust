@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ExternalLinks\Reports\BrokenExternalLinksReport – the broken links of the latest
+//! `SilverStripe\Reports\ExternalLinks\Reports\BrokenExternalLinksReport` – the broken links of the latest
 //! check. Without symbiote/silverstripe-queuedjobs canView() is false: the report is not listed and its
 //! URL is a permission failure.
 
@@ -20,8 +20,10 @@ use crate::external_links::model::broken_external_link::{self, BrokenExternalLin
 use crate::external_links::model::broken_external_page_track_status::BrokenExternalPageTrackStatus;
 use crate::report::{ReportClass, ReportColumn};
 
+/// The PHP class name of BrokenExternalLinksReport.
 pub const CLASS_NAME: &str = "SilverStripe\\Reports\\ExternalLinks\\Reports\\BrokenExternalLinksReport";
 
+/// The report class definition.
 pub static CLASS: ReportClass = ReportClass {
     class: CLASS_NAME,
     title,
@@ -72,7 +74,9 @@ fn columns(_st: &AdminRequest, _r: &Renderer) -> Vec<ReportColumn> {
 
 /// A BrokenExternalLink of the report with its Page()
 pub struct BrokenLinkRecord {
+    /// The ID of the BrokenExternalLink.
     pub id: i64,
+    /// The fields of the record (the report columns).
     pub fields: Vec<(String, Value)>,
     /// Page()->CMSEditLink()
     pub page_edit_link: String,

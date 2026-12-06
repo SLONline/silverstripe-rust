@@ -1,4 +1,4 @@
-//! SilverStripe\VersionedAdmin\Extensions\FileArchiveExtension – the ArchiveViewProvider of File: the "Files"
+//! `SilverStripe\VersionedAdmin\Extensions\FileArchiveExtension` – the ArchiveViewProvider of File: the "Files"
 //! list of ArchiveAdmin (archived files the member can view), enabled only when archived files are kept
 //! (`keep_archived_assets`, assets::asset_control_extension::keep_archived_assets()).
 //!
@@ -23,6 +23,7 @@ use framework::view::value::{raw2xml, Value};
 use crate::archive_admin::{archive_config, removed_from_draft_flag, ArchivedRecord, ARCHIVE_ADMIN};
 use crate::forms::grid_field::grid_field_file_restore_action::{GridFieldFileRestoreAction, FILE_EXISTS_FIELD};
 
+/// The PHP class name of the extension.
 pub const CLASS: &str = "SilverStripe\\VersionedAdmin\\Extensions\\FileArchiveExtension";
 const FILE: &str = "SilverStripe\\Assets\\File";
 

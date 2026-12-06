@@ -19,12 +19,15 @@ use framework::php_serialize::PhpValue;
 use super::asset_form_factory::{AssetFormFactory, AssetRecord, Context};
 use super::file_form_factory::{self, FileFormFactory};
 
+/// The PHP class name of ImageFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\ImageFormFactory";
 const ASSET_ADMIN: &str = "SilverStripe\\AssetAdmin\\Controller\\AssetAdmin";
 /// Image::getLazyLoadingEnabled() (Image.lazy_loading_enabled)
 const LAZY_LOADING_ENABLED: bool = true;
 
+/// `ImageFormFactory`: FileFormFactory with the image specs.
 pub struct ImageFormFactory {
+    /// The FileFormFactory this factory extends.
     pub file_form_factory: FileFormFactory,
 }
 

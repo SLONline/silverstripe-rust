@@ -8,6 +8,7 @@ pub const DRAFT: &str = "Stage";
 /// Versioned::LIVE
 pub const LIVE: &str = "Live";
 
+/// `ReadingMode`.
 pub struct ReadingMode;
 
 impl ReadingMode {

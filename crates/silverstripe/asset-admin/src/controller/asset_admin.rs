@@ -1,4 +1,4 @@
-//! AssetAdmin (asset-admin/code/Controller/AssetAdmin.php) – the Files section.
+//! `SilverStripe\AssetAdmin\Controller\AssetAdmin` (asset-admin/code/Controller/AssetAdmin.php) – the Files section.
 
 use std::rc::Rc;
 
@@ -17,6 +17,7 @@ use framework::view::render::Renderer;
 
 use crate::controller::asset_admin_open::{ActionError, ASSET_ADMIN_OPEN};
 
+/// The PHP class name of AssetAdmin.
 pub const ASSET_ADMIN: &str = "SilverStripe\\AssetAdmin\\Controller\\AssetAdmin";
 
 /// AssetAdmin.page_length
@@ -32,6 +33,7 @@ pub const IMAGE_RETRY: (i64, i64, i64) = (0, 0, 300);
 /// Upload_Validator::getAllowedMaxFileSize() in MB: PHP `upload_max_filesize = 48M`
 pub const MAX_FILESIZE_MB: i64 = 48;
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: ASSET_ADMIN,
     parent: ASSET_ADMIN_OPEN,
@@ -1124,6 +1126,7 @@ pub fn get_move_form(lam: &Rc<LeftAndMain>, item_id: Option<&str>, r: &Renderer)
     crate::forms::move_form_factory::get_form(&cx, "moveForm", folder_id, &action)
 }
 
+/// `getFolderCreateForm($parentId)`.
 pub fn get_folder_create_form(lam: &Rc<LeftAndMain>, parent_id: PhpValue, r: &Renderer) -> Rc<framework::forms::form::Form> {
     use crate::forms::asset_form_factory::{get_form, Context, TYPE_ADMIN};
     let cx = Context { lam, r, record: None, type_: TYPE_ADMIN, require_link_text: false, file_selected: false };

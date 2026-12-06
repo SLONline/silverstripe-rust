@@ -6,12 +6,17 @@
 use crate::redis::{Auth, Redis, Reply};
 use crate::tls::SslOptions;
 
+/// The number of hash slots of a Redis Cluster.
 pub const SLOTS: usize = 16384;
 /// RedisCluster::OPT_SLAVE_FAILOVER and its values
 pub const OPT_SLAVE_FAILOVER: i64 = 5;
+/// `\RedisCluster::FAILOVER_NONE`.
 pub const FAILOVER_NONE: i64 = 0;
+/// `\RedisCluster::FAILOVER_ERROR`.
 pub const FAILOVER_ERROR: i64 = 1;
+/// `\RedisCluster::FAILOVER_DISTRIBUTE`.
 pub const FAILOVER_DISTRIBUTE: i64 = 2;
+/// `\RedisCluster::FAILOVER_DISTRIBUTE_SLAVES`.
 pub const FAILOVER_DISTRIBUTE_SLAVES: i64 = 3;
 
 /// the redirections a command follows before phpredis gives up
@@ -44,9 +49,13 @@ pub fn key_slot(key: &[u8]) -> usize {
 /// the arguments of `new RedisCluster(null, $seeds, $timeout, $read_timeout, $persistent, $auth, $context)`
 #[derive(Clone, Debug, Default)]
 pub struct ClusterOptions {
+    /// `$timeout`: the connection timeout in seconds.
     pub timeout: f64,
+    /// `$read_timeout` in seconds.
     pub read_timeout: f64,
+    /// `$auth`.
     pub auth: Option<Auth>,
+    /// The `ssl` options of `$context`.
     pub ssl: Option<SslOptions>,
 }
 

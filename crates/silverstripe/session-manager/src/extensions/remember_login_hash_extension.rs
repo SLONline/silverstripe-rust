@@ -10,8 +10,10 @@ use crate::security::log_in_authentication_handler::LogInAuthenticationHandler;
 /// has_one
 pub const HAS_ONE: &[(&str, &str)] = &[("LoginSession", crate::models::login_session::CLASS)];
 
+/// `RememberLoginHashExtension` (Extension of RememberLoginHash).
 pub struct RememberLoginHashExtension;
 
+/// The extension instance registered with RememberLoginHash.
 pub static INSTANCE: RememberLoginHashExtension = RememberLoginHashExtension;
 
 impl Extension for RememberLoginHashExtension {

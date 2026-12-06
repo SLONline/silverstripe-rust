@@ -9,12 +9,16 @@ use framework::view::Engine;
 
 use super::silver_stripe_navigator_item::{item_classes, NavigatorContext, NavigatorRecord, SilverStripeNavigatorItem};
 
+/// `SilverStripe\Admin\Navigator\SilverStripeNavigator`: the preview / view mode links of a record.
 pub struct SilverStripeNavigator {
+    /// The record the links are for.
     pub record: Rc<dyn NavigatorRecord>,
+    /// The request context of the items.
     pub ctx: Rc<NavigatorContext>,
 }
 
 impl SilverStripeNavigator {
+    /// A navigator for the record.
     pub fn new(record: Rc<dyn NavigatorRecord>, ctx: NavigatorContext) -> SilverStripeNavigator {
         SilverStripeNavigator { record, ctx: Rc::new(ctx) }
     }

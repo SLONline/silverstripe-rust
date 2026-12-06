@@ -1,5 +1,6 @@
 //! `SilverStripe\Config\Exceptions\YamlTransformException` – a YAML config file that can't be loaded
 
+/// `YamlTransformException` with its message.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct YamlTransformException(pub String);
 

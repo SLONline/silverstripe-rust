@@ -6,6 +6,7 @@ use std::net::ToSocketAddrs;
 use super::ip_classifier::IpClassifier;
 use super::{HttpError, Request};
 
+/// `Embed\Http\UrlPolicy`.
 #[derive(Clone, Debug, Default)]
 pub struct UrlPolicy {
     allow_private: bool,
@@ -34,14 +35,17 @@ impl UrlPolicy {
         UrlPolicy::default()
     }
 
+    /// `allowPrivateNetworks()`: a copy that allows private and reserved addresses.
     pub fn allow_private_networks(&self) -> UrlPolicy {
         UrlPolicy { allow_private: true, ..self.clone() }
     }
 
+    /// `withAllowedHosts(...$hosts)`: a copy that lets these hosts (or `*.domain` patterns) resolve to non-public addresses.
     pub fn with_allowed_hosts(&self, hosts: &[&str]) -> UrlPolicy {
         UrlPolicy { allowed_hosts: hosts.iter().map(|h| h.to_string()).collect(), ..self.clone() }
     }
 
+    /// `withAllowedPorts($ports)`: a copy that allows only these ports.
     pub fn with_allowed_ports(&self, ports: &[u16]) -> UrlPolicy {
         UrlPolicy { allowed_ports: Some(ports.to_vec()), ..self.clone() }
     }

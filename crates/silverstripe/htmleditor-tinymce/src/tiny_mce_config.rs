@@ -24,6 +24,7 @@ use framework::view::Engine;
 use crate::tiny_mce_combined_generator::TinyMCECombinedGenerator;
 use crate::tiny_mce_script_generator::TinyMCEScriptGenerator;
 
+/// The PHP class name of TinyMCEConfig.
 pub const TINY_MCE_CONFIG: &str = "SilverStripe\\TinyMCE\\TinyMCEConfig";
 
 /// `private static $tinymce_lang`: TinyMCE language of a locale
@@ -112,10 +113,13 @@ fn default_options() -> &'static PhpValue {
 /// The path of an external plugin: a ModuleResource (`vendor/module:path`) or a URL
 #[derive(Clone, Debug, PartialEq)]
 pub enum PluginPath {
+    /// A module resource (`vendor/module:path`).
     Resource(String),
+    /// An absolute or site-relative URL.
     Url(String),
 }
 
+/// `SilverStripe\TinyMCE\TinyMCEConfig`: the options, plugins, theme, buttons and content CSS of one editor config.
 #[derive(Clone)]
 pub struct TinyMCEConfig {
     /// `$contentCSS`
@@ -170,10 +174,12 @@ impl TinyMCEConfig {
         config.as_any().downcast_ref::<TinyMCEConfig>()
     }
 
+    /// `TinyMCEConfig::getTheme()`.
     pub fn get_theme(&self) -> String {
         self.theme.borrow().clone()
     }
 
+    /// `TinyMCEConfig::setTheme()`.
     pub fn set_theme(&self, theme: &str) {
         *self.theme.borrow_mut() = theme.to_string();
     }

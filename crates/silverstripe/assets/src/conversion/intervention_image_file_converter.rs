@@ -4,6 +4,7 @@
 use super::{ConvertOption, FileConverter, FileConverterException};
 use crate::image_manipulation::FileData;
 
+/// `SilverStripe\Assets\Conversion\InterventionImageFileConverter`
 pub struct InterventionImageFileConverter;
 
 /// Intervention\Image\Drivers\Gd\Driver::supports(): the format of the extension or media type, if the

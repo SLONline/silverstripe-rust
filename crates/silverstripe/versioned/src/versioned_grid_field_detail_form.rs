@@ -6,6 +6,7 @@ use framework::orm::data_object::DataObject;
 /// DataObject.versioned_gridfield_extensions
 pub const VERSIONED_GRIDFIELD_EXTENSIONS: bool = true;
 
+/// `VersionedGridFieldDetailForm` (Extension of GridFieldDetailForm).
 pub struct VersionedGridFieldDetailForm;
 
 impl VersionedGridFieldDetailForm {

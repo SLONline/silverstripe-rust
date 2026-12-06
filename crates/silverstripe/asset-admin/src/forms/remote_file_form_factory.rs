@@ -23,24 +23,34 @@ use framework::view::Engine;
 
 use crate::exceptions::InvalidRemoteUrlException;
 
+/// The PHP class name of RemoteFileFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\RemoteFileFormFactory";
 const ASSET_ADMIN: &str = "SilverStripe\\AssetAdmin\\Controller\\AssetAdmin";
 
 /// `private static $fileurl_scheme_whitelist` …
 pub const FILEURL_SCHEME_WHITELIST: &[&str] = &["http", "https"];
+/// `private static $fileurl_scheme_blacklist`.
 pub const FILEURL_SCHEME_BLACKLIST: &[&str] = &[];
+/// `private static $fileurl_domain_whitelist`.
 pub const FILEURL_DOMAIN_WHITELIST: &[&str] = &[];
+/// `private static $fileurl_domain_blacklist`.
 pub const FILEURL_DOMAIN_BLACKLIST: &[&str] = &[];
+/// `private static $fileurl_port_whitelist`.
 pub const FILEURL_PORT_WHITELIST: &[i64] = &[80, 443];
+/// `private static $fileurl_port_blacklist`.
 pub const FILEURL_PORT_BLACKLIST: &[i64] = &[];
 /// `private static $enabled`
 pub const ENABLED: bool = true;
 
 /// What the edit form reads of an `Embeddable`
 pub struct Embed {
+    /// `getWidth()`.
     pub width: PhpValue,
+    /// `getHeight()`.
     pub height: PhpValue,
+    /// `getPreviewURL()`.
     pub preview_url: String,
+    /// `getName()`.
     pub name: String,
 }
 
@@ -73,7 +83,9 @@ pub fn set_embed_resolver(resolver: EmbedResolver) {
 
 /// The form type and URL of the context (`['type' => 'create']`, `['type' => 'edit', 'url' => …]`)
 pub struct RemoteContext<'a> {
+    /// `create` or `edit`.
     pub type_: &'a str,
+    /// The URL of the edit form.
     pub url: Option<&'a str>,
 }
 

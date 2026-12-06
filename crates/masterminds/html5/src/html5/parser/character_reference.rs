@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Parser\CharacterReference
+//! `Masterminds\HTML5\Parser\CharacterReference`
 
 use crate::html5::entities::ENTITIES;
 

@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\SideReportView – renders a side report as a list (forTemplate())
+//! `SilverStripe\Reports\SideReportView` – renders a side report as a list (forTemplate())
 
 use std::rc::Rc;
 
@@ -11,15 +11,19 @@ use framework::view::value::Value;
 use crate::report::ReportColumn;
 use crate::side_report_wrapper::SideReportWrapper;
 
+/// The PHP class name of SideReportView.
 pub const CLASS: &str = "SilverStripe\\Reports\\SideReportView";
 
+/// `SideReportView`.
 pub struct SideReportView {
+    /// The report shown.
     pub report: SideReportWrapper,
     /// setParameters()
     pub parameters: Vec<(String, String)>,
 }
 
 impl SideReportView {
+    /// `new SideReportView($report)`.
     pub fn new(report: SideReportWrapper) -> SideReportView {
         SideReportView { report, parameters: vec![] }
     }

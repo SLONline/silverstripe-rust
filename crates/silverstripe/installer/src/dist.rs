@@ -1,3 +1,5 @@
+//! `Composer\Downloader\ZipDownloader` – the parts used by `ss-rust new`.
+//!
 //! Composer's FileDownloader / ZipDownloader: dist archives in a local cache, extracted into the
 //! package's install path without the archive's top folder.
 
@@ -11,11 +13,13 @@ use crate::Package;
 /// The download cache (`~/.cache/ss-rust/files/<vendor>/<name>/<reference>.zip`, like composer's
 /// `cache-files-dir`)
 pub struct Cache {
+    /// The cache folder.
     pub dir: PathBuf,
     agent: ureq::Agent,
 }
 
 impl Cache {
+    /// A cache in `dir` with an HTTP agent for the downloads.
     pub fn new(dir: PathBuf) -> Self {
         let agent = ureq::AgentBuilder::new()
             .user_agent(concat!("ss-rust-installer/", env!("CARGO_PKG_VERSION")))

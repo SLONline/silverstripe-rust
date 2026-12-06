@@ -22,8 +22,10 @@ use versioned_admin::controllers::history_viewer_controller::HistoryRecord;
 
 const FILE: &str = "SilverStripe\\Assets\\File";
 
+/// The File record methods of the history viewer (registered with versioned-admin).
 pub struct FileHistory;
 
+/// The registered instance.
 pub static HISTORY: FileHistory = FileHistory;
 
 /// The read model of a version record

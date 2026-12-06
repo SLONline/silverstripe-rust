@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ExternalLinks\Model – the broken external links check (its tables; the check
+//! `SilverStripe\Reports\ExternalLinks\Model` – the broken external links check (its tables; the check
 //! itself needs queuedjobs, which is not installed)
 
 pub mod broken_external_link;

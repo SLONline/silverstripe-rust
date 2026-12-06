@@ -6,6 +6,7 @@ use crate::result::reason::expecting_atext;
 use crate::result::EmailResult;
 use crate::warning::Warnings;
 
+/// `DomainComment`: the strategy of a comment in the domain part.
 #[derive(Default)]
 pub struct DomainComment;
 

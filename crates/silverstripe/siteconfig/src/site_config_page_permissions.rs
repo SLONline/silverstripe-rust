@@ -1,4 +1,4 @@
-//! SilverStripe\SiteConfig\SiteConfigPagePermissions (siteconfig/code/SiteConfigPagePermissions.php): the root
+//! `SilverStripe\SiteConfig\SiteConfigPagePermissions` (siteconfig/code/SiteConfigPagePermissions.php): the root
 //! permission provider for pages in the SiteTree root (`PermissionChecker.sitetree` DefaultPermissions in
 //! cms/_config/permissions.yml).
 
@@ -10,10 +10,12 @@ use crate::site_config::SiteConfigStore;
 
 /// SiteConfigPagePermissions over the request's data store (SiteConfig::current_site_config())
 pub struct SiteConfigPagePermissions<'a> {
+    /// The request's data store.
     pub store: &'a DataStore,
 }
 
 impl<'a> SiteConfigPagePermissions<'a> {
+    /// The permission checker over `store`.
     pub fn new(store: &'a DataStore) -> Self {
         SiteConfigPagePermissions { store }
     }

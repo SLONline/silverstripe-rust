@@ -38,16 +38,23 @@ use framework::view::Engine;
 use super::folder_tree_source::FolderTreeSource;
 use super::preview_image_field::PreviewImageField;
 
+/// The PHP class name of AssetFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\AssetFormFactory";
+/// `AssetFormFactory::TYPE_INSERT_MEDIA`.
 pub const TYPE_INSERT_MEDIA: &str = "insert-media";
+/// `AssetFormFactory::TYPE_INSERT_LINK`.
 pub const TYPE_INSERT_LINK: &str = "insert-link";
+/// `AssetFormFactory::TYPE_SELECT`.
 pub const TYPE_SELECT: &str = "select";
+/// `AssetFormFactory::TYPE_ADMIN`.
 pub const TYPE_ADMIN: &str = "admin";
 
 /// The file record of the form: the ORM record (its fields are the form data) and the read model of the
 /// assets crate (permissions, versions, the asset store)
 pub struct AssetRecord {
+    /// The ORM record.
     pub obj: DataObject,
+    /// The File read model.
     pub file: File,
 }
 
@@ -59,9 +66,11 @@ impl AssetRecord {
         Some(AssetRecord { obj, file })
     }
 
+    /// The record class.
     pub fn class(&self) -> &str {
         self.obj.class()
     }
+    /// Whether the record is a Folder.
     pub fn is_folder(&self) -> bool {
         self.file.is_folder()
     }
@@ -73,7 +82,9 @@ impl AssetRecord {
 
 /// getForm()'s `$controller` and `$context`
 pub struct Context<'a, 'r> {
+    /// `$controller`.
     pub lam: &'a Rc<LeftAndMain>,
+    /// The render context of the request.
     pub r: &'a Renderer<'r>,
     /// `$context['Record']`
     pub record: Option<&'a AssetRecord>,
@@ -86,35 +97,45 @@ pub struct Context<'a, 'r> {
 }
 
 impl Context<'_, '_> {
+    /// The request's data store.
     pub fn store(&self) -> &DataStore {
         &self.lam.st.store
     }
+    /// The template engine.
     pub fn e(&self) -> &Engine {
         self.r.engine
     }
+    /// Translates `key` with the default text.
     pub fn t(&self, key: &str, default: &str) -> String {
         self.r.engine.t(key, default, &[])
     }
 }
 
+/// `SilverStripe\AssetAdmin\Forms\AssetFormFactory`: the methods its subclasses override.
 pub trait AssetFormFactory {
+    /// `getFormFieldTabs()`.
     fn get_form_field_tabs(&self, cx: &Context) -> FieldRc {
         get_form_field_tabs(self, cx)
     }
+    /// `getFormFieldDetailsTab()`.
     fn get_form_field_details_tab(&self, cx: &Context) -> Tab {
         get_form_field_details_tab(cx)
     }
+    /// `getFormFields()`.
     fn get_form_fields(&self, cx: &Context) -> FieldList {
         get_form_fields(self, cx)
     }
     /// the `beforeExtending('updateFormFields')` callbacks of the subclasses
     fn update_form_fields(&self, _cx: &Context, _fields: &FieldList) {}
+    /// `getSaveAction()`.
     fn get_save_action(&self, cx: &Context) -> Option<FieldRc> {
         get_save_action(cx)
     }
+    /// `getFormActions()`.
     fn get_form_actions(&self, cx: &Context) -> FieldList {
         get_form_actions(self, cx)
     }
+    /// `getPopoverActions()`.
     fn get_popover_actions(&self, cx: &Context) -> Vec<FieldRc> {
         get_popover_actions(cx)
     }

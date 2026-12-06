@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ExternalLinks\Jobs\CheckExternalLinksJob – the queued job that checks the next page
+//! `SilverStripe\Reports\ExternalLinks\Jobs\CheckExternalLinksJob` – the queued job that checks the next page
 //! of the latest track (symbiote/silverstripe-queuedjobs is not installed: nothing queues it)
 
 use framework::orm::data_object::OrmError;
@@ -10,6 +10,7 @@ use crate::external_links::model::broken_external_page_track_status::BrokenExter
 use crate::external_links::tasks::check_external_links_task::CheckExternalLinksTask;
 use crate::external_links::tasks::link_checker::LinkChecker;
 
+/// The PHP class name of CheckExternalLinksJob.
 pub const CLASS: &str = "SilverStripe\\Reports\\ExternalLinks\\Jobs\\CheckExternalLinksJob";
 
 /// QueuedJob::QUEUED
@@ -18,8 +19,11 @@ pub const QUEUED: &str = "2";
 /// The AbstractQueuedJob state the job sets
 #[derive(Default)]
 pub struct CheckExternalLinksJob {
+    /// `$currentStep`.
     pub current_step: i64,
+    /// `$totalSteps`.
     pub total_steps: i64,
+    /// `$isComplete`.
     pub is_complete: bool,
 }
 

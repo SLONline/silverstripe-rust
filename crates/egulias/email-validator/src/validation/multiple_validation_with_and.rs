@@ -12,6 +12,7 @@ pub const STOP_ON_ERROR: i32 = 0;
 /// Run every validation
 pub const ALLOW_ALL_ERRORS: i32 = 1;
 
+/// `MultipleValidationWithAnd`.
 pub struct MultipleValidationWithAnd {
     validations: Vec<Box<dyn EmailValidation>>,
     mode: i32,

@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\SiteWideContentReport\Extensions\SitewideContentTaxonomy – the "Tags" print column of
+//! `SilverStripe\Reports\SiteWideContentReport\Extensions\SitewideContentTaxonomy` – the "Tags" print column of
 //! the pages report when silverstripe/taxonomy is installed and pages have the tag relation
 
 use std::rc::Rc;
@@ -8,11 +8,13 @@ use framework::view::render::Renderer;
 
 use crate::site_wide_content_report::reports::sitewide_content_report::{col, Column, CLASS_NAME};
 
+/// The PHP class name of SitewideContentTaxonomy.
 pub const CLASS: &str = "SilverStripe\\Reports\\SiteWideContentReport\\Extensions\\SitewideContentTaxonomy";
 
 /// `tag_field` config
 pub const TAG_FIELD: &str = "Terms";
 
+/// `SitewideContentTaxonomy` (Extension of SitewideContentReport).
 pub struct SitewideContentTaxonomy;
 
 impl SitewideContentTaxonomy {

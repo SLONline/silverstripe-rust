@@ -1,3 +1,5 @@
+//! `SilverStripe\VendorPlugin\VendorExposeTask` – exposing module resources.
+//!
 //! silverstripe/vendor-plugin: VendorExposeTask with the `auto` method (symlinks where the OS
 //! allows them, else copies) – each package's `extra.expose` folders under
 //! `public/_resources/<install path>/`.
@@ -14,6 +16,7 @@ pub const RESOURCES_DIR: &str = "_resources";
 /// VendorPlugin's .htaccess of the resources folder (resources/.htaccess of the plugin)
 const HTACCESS: &str = "# Block .method file\n<Files .method>\n    Require all denied\n</Files>\n\n# Prevent file listings\n<IfModule mod_dir.c>\n    DirectoryIndex disabled\n    DirectorySlash On\n</IfModule>\n";
 
+/// Exposes the `extra.expose` folders of every package under `public/_resources/` and writes the resources `.htaccess`.
 pub fn expose_all(base: &Path, packages: &[Package]) -> Result<(), String> {
     let public = if base.join("public").is_dir() { base.join("public") } else { base.to_path_buf() };
     let resources = public.join(RESOURCES_DIR);

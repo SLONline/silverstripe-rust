@@ -36,6 +36,7 @@ pub fn dump_children(dom: &Dom, node: NodeId, out: &mut String, attr: &mut dyn F
     }
 }
 
+/// Serialize `node` (htmlNodeDumpFormatOutput()); `attr` maps every attribute value to its output form.
 pub fn dump(dom: &Dom, node: NodeId, out: &mut String, attr: &mut dyn FnMut(&str) -> String) {
     match &dom.nodes[node].data {
         NodeData::Document | NodeData::DocumentFragment => dump_children(dom, node, out, attr),

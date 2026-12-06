@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Controllers (the CMS sections)
+//! `SilverStripe\CMS\Controllers` (the CMS sections)
 
 pub mod cms_main;
 /// parts of CMSMain, inline in cms_main.rs

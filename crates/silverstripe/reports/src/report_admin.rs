@@ -1,4 +1,4 @@
-//! ReportAdmin (reports/code/ReportAdmin.php) – the Reports section.
+//! `SilverStripe\Reports\ReportAdmin` (reports/code/ReportAdmin.php) – the Reports section.
 
 use std::rc::Rc;
 
@@ -24,8 +24,10 @@ use framework::view::Engine;
 
 use crate::report;
 
+/// The PHP class name of ReportAdmin.
 pub const REPORT_ADMIN: &str = "SilverStripe\\Reports\\ReportAdmin";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: REPORT_ADMIN,
     parent: LEFT_AND_MAIN,

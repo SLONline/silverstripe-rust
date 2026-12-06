@@ -1,4 +1,4 @@
-//! SilverStripe\Assets\FileNameFilter and FolderNameFilter – clean a file or folder name for the
+//! `SilverStripe\Assets\FileNameFilter` and FolderNameFilter – clean a file or folder name for the
 //! asset store: transliterate, replace whitespace, drop other characters, collapse `__` and `--`.
 
 use framework::core::config::config::Config;

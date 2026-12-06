@@ -31,20 +31,29 @@ pub struct SentinelParams {
 /// the parameters the connection is made with (the initializer of createConnection())
 #[derive(Clone, Debug, PartialEq)]
 pub struct ConnectParams {
+    /// The host (or the Unix socket path; `tls://` prefixed with TLS).
     pub host: String,
+    /// The port.
     pub port: u16,
+    /// The connection timeout in seconds.
     pub timeout: f64,
+    /// The read timeout in seconds.
     pub read_timeout: f64,
+    /// The TCP keepalive in seconds (`0`: not set).
     pub tcp_keepalive: i64,
+    /// The database index selected after connecting.
     pub dbindex: i64,
+    /// The credentials, if any.
     pub auth: Option<Auth>,
     /// `'stream' => filterSslOptions($params['ssl'])`
     pub ssl: Option<SslOptions>,
+    /// The Sentinel to ask for the master, if any.
     pub sentinel: Option<SentinelParams>,
 }
 
 /// the \Redis of createConnection(): connected on first use when `lazy` (RedisProxy)
 pub struct LazyRedis {
+    /// The connection parameters.
     pub params: ConnectParams,
     redis: Option<Redis>,
 }
@@ -101,8 +110,11 @@ impl LazyRedis {
 /// the parameters of the \RedisCluster initializer
 #[derive(Clone, Debug)]
 pub struct ClusterParams {
+    /// The seed nodes (`host:port`).
     pub seeds: Vec<String>,
+    /// The cluster options (timeouts, auth, TLS).
     pub options: ClusterOptions,
+    /// The TCP keepalive in seconds (`0`: not set).
     pub tcp_keepalive: i64,
     /// RedisCluster::OPT_SLAVE_FAILOVER of `$params['failover']`
     pub failover: i64,
@@ -110,6 +122,7 @@ pub struct ClusterParams {
 
 /// the \RedisCluster of createConnection(): made on first use when `lazy` (RedisClusterProxy)
 pub struct LazyCluster {
+    /// The parameters of the cluster.
     pub params: ClusterParams,
     cluster: Option<RedisCluster>,
 }
@@ -135,8 +148,11 @@ impl LazyCluster {
 
 /// what createConnection() returns
 pub enum RedisClient {
+    /// One node (\Redis).
     Redis(LazyRedis),
+    /// Several nodes (\RedisArray).
     Array(RedisArray),
+    /// A Redis Cluster (\RedisCluster).
     Cluster(LazyCluster),
 }
 
@@ -153,8 +169,11 @@ impl RedisClient {
 /// an option of createConnection()
 #[derive(Clone, Debug, PartialEq)]
 pub enum OptionValue {
+    /// A string option.
     Str(String),
+    /// A bool option.
     Bool(bool),
+    /// An int option.
     Int(i64),
     /// `[$user, $password]` (the `auth` option)
     Acl(String, String),
@@ -436,6 +455,7 @@ pub fn create_connection(dsn: &str, options: &[(String, OptionValue)]) -> Result
 /// $booleanStreamOptions
 const BOOLEAN_STREAM_OPTIONS: [&str; 7] = ["allow_self_signed", "capture_peer_cert", "capture_peer_cert_chain", "disable_compression", "SNI_enabled", "verify_peer", "verify_peer_name"];
 
+/// The storage of RedisAdapter: the client of createConnection() and the marshaller.
 pub struct RedisBackend<V> {
     redis: RedisClient,
     marshaller: DefaultMarshaller,

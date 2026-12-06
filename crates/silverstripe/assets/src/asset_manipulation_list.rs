@@ -1,17 +1,22 @@
-//! SilverStripe\Assets\AssetManipulationList – the assets of a record grouped by the state they must
+//! `SilverStripe\Assets\AssetManipulationList` – the assets of a record grouped by the state they must
 //! end in (public, protected, deleted); a public asset is never demoted and only assets in no other
 //! state are deleted.
 
 /// an asset tuple without variant: (Filename, Hash)
 pub type Asset = (String, String);
 
+/// The state an asset must end in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
+    /// `AssetManipulationList::STATE_PUBLIC`
     Public,
+    /// `AssetManipulationList::STATE_PROTECTED`
     Protected,
+    /// `AssetManipulationList::STATE_DELETED`
     Deleted,
 }
 
+/// `SilverStripe\Assets\AssetManipulationList`: the assets of a record by state.
 #[derive(Default, Debug)]
 pub struct AssetManipulationList {
     public: Vec<Asset>,
@@ -24,6 +29,7 @@ fn remove(list: &mut Vec<Asset>, a: &Asset) {
 }
 
 impl AssetManipulationList {
+    /// addAsset(): adds the asset in the state; false if it is already in it (or public, for protected / deleted).
     pub fn add_asset(&mut self, asset: Asset, state: State) -> bool {
         match state {
             State::Public => {
@@ -55,14 +61,17 @@ impl AssetManipulationList {
         true
     }
 
+    /// getPublicAssets()
     pub fn public_assets(&self) -> &[Asset] {
         &self.public
     }
 
+    /// getProtectedAssets()
     pub fn protected_assets(&self) -> &[Asset] {
         &self.protected
     }
 
+    /// getDeletedAssets()
     pub fn deleted_assets(&self) -> &[Asset] {
         &self.deleted
     }

@@ -13,8 +13,10 @@ use framework::orm::data_object::DataObject;
 use framework::orm::Stage;
 use framework::view::Engine;
 
+/// The PHP class name of DeleteAssets.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\BatchAction\\DeleteAssets";
 
+/// `DeleteAssets`: the batch action that deletes the selected files and folders.
 pub struct DeleteAssets;
 
 /// The registered batch actions of AssetAdmin

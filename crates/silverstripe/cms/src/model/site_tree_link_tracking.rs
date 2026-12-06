@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Model\SiteTreeLinkTracking – on write, scan the HTMLText fields for links
+//! `SilverStripe\CMS\Model\SiteTreeLinkTracking` – on write, scan the HTMLText fields for links
 //! (SiteTreeLinkTracking_Parser): mark broken ones with `ss-broken`, set `HasBrokenLink` and keep
 //! the `LinkTracking` many_many (SiteTreeLink rows) in sync; on delete remove them. PHP applies it
 //! to every DataObject; it only acts on classes with HTMLText fields, so the Rust port lists it on
@@ -15,8 +15,10 @@ use framework::view::parsers::html_value::HtmlValue;
 
 use super::site_tree_link_tracking_parser::process;
 
+/// The PHP class name of SiteTreeLinkTracking.
 pub const CLASS: &str = "SilverStripe\\CMS\\Model\\SiteTreeLinkTracking";
 
+/// The SiteTreeLinkTracking hooks.
 pub struct SiteTreeLinkTracking;
 
 /// `$owner->LinkTracking()`

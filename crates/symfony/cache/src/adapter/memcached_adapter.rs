@@ -19,18 +19,24 @@ const MAX_KEY_LENGTH: usize = 250;
 /// a server of createConnection(): a DSN, or [host, port, weight]
 #[derive(Clone, Debug, PartialEq)]
 pub enum ServerSpec {
+    /// A `memcached://` DSN.
     Dsn(String),
+    /// `[$host, $port, $weight]`.
     Server(String, Option<u16>, u32),
 }
 
 /// an option of createConnection() (or of the DSN's query)
 #[derive(Clone, Debug, PartialEq)]
 pub enum OptionValue {
+    /// A string option.
     Str(String),
+    /// An int option.
     Int(i64),
+    /// A bool option.
     Bool(bool),
 }
 
+/// The storage of MemcachedAdapter: a \Memcached client and the marshaller.
 pub struct MemcachedBackend<V> {
     marshaller: DefaultMarshaller,
     client: Memcached,
@@ -69,6 +75,7 @@ pub fn encode_key(key: &str) -> String {
 }
 
 impl<V: CacheValue> MemcachedBackend<V> {
+    /// The \Memcached client.
     pub fn client(&mut self) -> &mut Memcached {
         &mut self.client
     }

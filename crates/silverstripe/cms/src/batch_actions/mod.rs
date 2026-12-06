@@ -1,4 +1,4 @@
-//! cms/code/BatchActions – the batch actions of the page tree, with the ORM side of
+//! `SilverStripe\CMS\BatchActions` (cms/code/BatchActions) – the batch actions of the page tree, with the ORM side of
 //! SilverStripe\Admin\CMSBatchAction (batchaction(), applicablePagesHelper()) and
 //! CMSBatchActionHandler::getPages() for SiteTree.
 //!
@@ -33,8 +33,11 @@ pub static ACTIONS: &[RegisteredAction] = &[
 /// a permission method of SiteTree / Versioned checked by applicablePagesHelper()
 #[derive(Clone, Copy)]
 pub enum Can {
+    /// canPublish()
     Publish,
+    /// canUnpublish()
     Unpublish,
+    /// canDelete()
     Delete,
 }
 

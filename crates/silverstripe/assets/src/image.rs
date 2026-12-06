@@ -5,7 +5,9 @@ use std::path::Path;
 /// One argument of a manipulation as PHP json_encode()s it
 #[derive(Clone, Debug, PartialEq)]
 pub enum VArg {
+    /// An integer argument.
     Int(i64),
+    /// A string argument.
     Str(String),
 }
 
@@ -74,6 +76,7 @@ pub fn dimensions(path: &Path) -> Option<(i64, i64)> {
 
 const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
+/// base64_encode()
 pub fn base64_encode(input: &[u8]) -> String {
     let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
     for c in input.chunks(3) {
@@ -141,4 +144,5 @@ pub static SPEC: framework::orm::data_object_schema::ClassSpec = framework::orm:
     many_many_through: &[],
 };
 
+/// The ORM hooks (`DataObjectHooks`) of the class.
 pub static HOOKS: framework::orm::data_object::NoHooks = framework::orm::data_object::NoHooks;

@@ -11,15 +11,19 @@ use framework::view::value::Value;
 
 use crate::model::SiteTreeStore;
 
+/// The PHP class name of AnchorSelectorField.
 pub const CLASS: &str = "SilverStripe\\CMS\\Forms\\AnchorSelectorField";
 const ANCESTRY: &[&str] = &[CLASS, TEXT_FIELD, form_field::FORM_FIELD];
 
+/// `SilverStripe\CMS\Forms\AnchorSelectorField`: a text field that offers the anchors of the selected page.
 #[derive(Clone)]
 pub struct AnchorSelectorField {
+    /// The TextField base.
     pub text_field: TextField,
 }
 
 impl AnchorSelectorField {
+    /// A field with the name and title.
     pub fn new(name: &str, title: Option<PhpValue>) -> AnchorSelectorField {
         let mut text_field = TextField::parent(name, title, None);
         // TextField::__construct($name, $title, $value = '')

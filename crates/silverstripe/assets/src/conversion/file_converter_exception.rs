@@ -1,11 +1,14 @@
 //! `SilverStripe\Assets\Conversion\FileConverterException` – a file could not be converted.
 
+/// `SilverStripe\Assets\Conversion\FileConverterException`
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileConverterException {
+    /// The exception message.
     pub message: String,
 }
 
 impl FileConverterException {
+    /// An exception with the message.
     pub fn new(message: impl Into<String>) -> Self {
         Self { message: message.into() }
     }

@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Controllers\ContentController – the front-end controller of a SiteTree record:
+//! `SilverStripe\CMS\Controllers\ContentController` – the front-end controller of a SiteTree record:
 //! init() (homepage redirect, canView) and the index action's rendering (getViewer()).
 
 use std::collections::HashMap;
@@ -30,6 +30,7 @@ pub enum InitResult {
     PermissionFailure,
 }
 
+/// `SilverStripe\CMS\Controllers\ContentController`
 pub struct ContentController;
 
 impl ContentController {
@@ -132,8 +133,11 @@ fn templates_by_class(ancestry: &[&str], out: &mut Vec<(String, Option<&'static 
 
 // ContentController's template side (the data record is the failover)
 
+/// A ContentController as template data (the page is the failover).
 pub struct ControllerData {
+    /// The page record (`$dataRecord`).
     pub page: Value,
+    /// The request state.
     pub st: Rc<ReqState>,
 }
 

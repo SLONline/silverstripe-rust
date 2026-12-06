@@ -1,9 +1,11 @@
-//! SilverStripe\Reports\ExternalLinks\Model\BrokenExternalPageTrack – a page checked for broken links
+//! `SilverStripe\Reports\ExternalLinks\Model\BrokenExternalPageTrack` – a page checked for broken links
 
 use framework::orm::data_object_schema::{ClassSpec, DATA_OBJECT};
 
+/// The PHP class name of BrokenExternalPageTrack.
 pub const CLASS: &str = "SilverStripe\\Reports\\ExternalLinks\\Model\\BrokenExternalPageTrack";
 
+/// The DataObject config of the class (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -19,6 +21,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     many_many_through: &[],
 };
 
+/// `BrokenExternalPageTrack`: a page checked in a run of the check.
 pub struct BrokenExternalPageTrack;
 
 use framework::orm::data_list::DataList;

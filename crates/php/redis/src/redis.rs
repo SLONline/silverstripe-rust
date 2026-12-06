@@ -16,28 +16,51 @@ use crate::zval::{atof, atol, PhpArray, Zval};
 
 /// Redis::OPT_* / SERIALIZER_* / SCAN_* / ATOMIC, MULTI, PIPELINE
 pub const OPT_SERIALIZER: i64 = 1;
+/// `\Redis::OPT_PREFIX`.
 pub const OPT_PREFIX: i64 = 2;
+/// `\Redis::OPT_READ_TIMEOUT`.
 pub const OPT_READ_TIMEOUT: i64 = 3;
+/// `\Redis::OPT_SCAN`.
 pub const OPT_SCAN: i64 = 4;
+/// `\Redis::OPT_TCP_KEEPALIVE`.
 pub const OPT_TCP_KEEPALIVE: i64 = 6;
+/// `\Redis::OPT_COMPRESSION`.
 pub const OPT_COMPRESSION: i64 = 7;
+/// `\Redis::OPT_REPLY_LITERAL`.
 pub const OPT_REPLY_LITERAL: i64 = 8;
+/// `\Redis::OPT_COMPRESSION_LEVEL`.
 pub const OPT_COMPRESSION_LEVEL: i64 = 9;
+/// `\Redis::OPT_NULL_MULTIBULK_AS_NULL`.
 pub const OPT_NULL_MULTIBULK_AS_NULL: i64 = 10;
+/// `\Redis::OPT_MAX_RETRIES`.
 pub const OPT_MAX_RETRIES: i64 = 11;
+/// `\Redis::OPT_BACKOFF_ALGORITHM`.
 pub const OPT_BACKOFF_ALGORITHM: i64 = 12;
+/// `\Redis::OPT_BACKOFF_BASE`.
 pub const OPT_BACKOFF_BASE: i64 = 13;
+/// `\Redis::OPT_BACKOFF_CAP`.
 pub const OPT_BACKOFF_CAP: i64 = 14;
+/// `\Redis::SERIALIZER_NONE`.
 pub const SERIALIZER_NONE: i64 = 0;
+/// `\Redis::SERIALIZER_PHP`.
 pub const SERIALIZER_PHP: i64 = 1;
+/// `\Redis::SERIALIZER_IGBINARY`.
 pub const SERIALIZER_IGBINARY: i64 = 2;
+/// `\Redis::SERIALIZER_JSON`.
 pub const SERIALIZER_JSON: i64 = 4;
+/// `\Redis::SCAN_NORETRY`.
 pub const SCAN_NORETRY: i64 = 0;
+/// `\Redis::SCAN_RETRY`.
 pub const SCAN_RETRY: i64 = 1;
+/// `\Redis::SCAN_PREFIX`.
 pub const SCAN_PREFIX: i64 = 2;
+/// `\Redis::SCAN_NOPREFIX`.
 pub const SCAN_NOPREFIX: i64 = 3;
+/// `\Redis::ATOMIC`.
 pub const ATOMIC: i64 = 0;
+/// `\Redis::MULTI`.
 pub const MULTI: i64 = 1;
+/// `\Redis::PIPELINE`.
 pub const PIPELINE: i64 = 2;
 
 /// the class constants of `\Redis`, as ReflectionClass::getConstants() lists them
@@ -86,10 +109,15 @@ pub const CONSTANTS: &[(&str, i64)] = &[
 /// a RESP2 reply (the typed API)
 #[derive(Clone, Debug, PartialEq)]
 pub enum Reply {
+    /// `+status`.
     Status(String),
+    /// `-error`.
     Error(String),
+    /// `:integer`.
     Int(i64),
+    /// `$bulk` (`None`: the null bulk string).
     Bulk(Option<Vec<u8>>),
+    /// `*array` (`None`: the null array).
     Array(Option<Vec<Reply>>),
 }
 
@@ -104,16 +132,20 @@ impl Reply {
 /// and the message
 #[derive(Clone, Debug, PartialEq)]
 pub struct Exception {
+    /// The exception class (`RedisException`, `TypeError`, …).
     pub class: &'static str,
+    /// The exception message.
     pub message: String,
 }
 
 impl Exception {
+    /// A `RedisException`.
     pub fn redis(m: impl Into<String>) -> Exception {
         Exception { class: "RedisException", message: m.into() }
     }
 }
 
+/// The result of a method: the value, or the exception it throws.
 pub type Res<T> = Result<T, Exception>;
 
 pub(crate) enum Stream {
@@ -162,7 +194,9 @@ impl Stream {
 /// the auth of connect()'s context, or of auth(): a password or [user, password]
 #[derive(Clone, Debug, PartialEq)]
 pub enum Auth {
+    /// `auth($password)`.
     Password(String),
+    /// `auth([$user, $password])`.
     Acl(String, String),
 }
 
@@ -333,6 +367,7 @@ fn connect_error(e: &std::io::Error) -> String {
 }
 
 impl Redis {
+    /// `new Redis()`: not connected.
     pub fn new() -> Redis {
         Redis::default()
     }

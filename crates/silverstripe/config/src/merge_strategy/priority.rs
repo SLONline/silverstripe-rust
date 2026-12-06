@@ -5,6 +5,7 @@ use crate::collections::config_collection_interface::Exclude;
 use crate::collections::mutable_config_collection_interface::MutableConfigCollectionInterface;
 use crate::value::{ConfigValue, Key, PhpArray};
 
+/// `SilverStripe\Config\MergeStrategy\Priority`.
 pub struct Priority;
 
 impl Priority {

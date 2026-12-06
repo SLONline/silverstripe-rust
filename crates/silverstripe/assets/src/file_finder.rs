@@ -15,21 +15,34 @@ pub type Visitor = Box<dyn Fn(&str, &str, i64)>;
 /// $default_options
 #[derive(Default)]
 pub struct FileFinder {
+    /// `name_regex`: only files whose name matches.
     pub name_regex: Option<Regex>,
+    /// `dir_regex`: only directories whose name matches.
     pub dir_regex: Option<Regex>,
+    /// `accept_callback`: whether to accept a file or directory.
     pub accept_callback: Option<Callback>,
+    /// `accept_dir_callback`: whether to accept a directory.
     pub accept_dir_callback: Option<Callback>,
+    /// `accept_file_callback`: whether to accept a file.
     pub accept_file_callback: Option<Callback>,
+    /// `file_callback`: called for every accepted file.
     pub file_callback: Option<Visitor>,
+    /// `dir_callback`: called for every accepted directory.
     pub dir_callback: Option<Visitor>,
+    /// `ignore_files`: file names to skip.
     pub ignore_files: Option<Vec<String>>,
+    /// `ignore_dirs`: directory names to skip.
     pub ignore_dirs: Option<Vec<String>>,
+    /// `ignore_vcs`: skip the `VCS_DIRS` directories.
     pub ignore_vcs: bool,
+    /// `min_depth`: the depth below which files are not returned.
     pub min_depth: Option<i64>,
+    /// `max_depth`: the deepest level to search.
     pub max_depth: Option<i64>,
 }
 
 impl FileFinder {
+    /// A finder with the default options (`ignore_vcs` on).
     pub fn new() -> Self {
         FileFinder { ignore_vcs: true, ..Default::default() }
     }

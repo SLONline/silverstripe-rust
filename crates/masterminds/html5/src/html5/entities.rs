@@ -1,5 +1,6 @@
-//! Generated from masterminds/html5 Entities::$byName (do not edit).
+//! `Masterminds\HTML5\Entities` – generated from Entities::$byName (do not edit).
 
+/// The named character references (name without `&` and `;`, replacement).
 pub static ENTITIES: &[(&str, &str)] = &[
     ("AEli", "\u{c6}"),
     ("AElig", "\u{c6}"),

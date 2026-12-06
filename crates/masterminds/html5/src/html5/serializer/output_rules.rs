@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Serializer\OutputRules: the HTML5 serializer behind HTML5::saveHTML().
+//! `Masterminds\HTML5\Serializer\OutputRules`: the HTML5 serializer behind HTML5::saveHTML().
 
 use super::rules_interface::RulesInterface;
 use super::traverser::Traverser;
@@ -6,29 +6,44 @@ use crate::dom::{Dom, NodeData, NodeId};
 use crate::html5::Options;
 use crate::html5::elements::{self as el, TEXT_RAW, VOID_TAG};
 
+/// `OutputRules::NAMESPACE_HTML`.
 pub const NAMESPACE_HTML: &str = "http://www.w3.org/1999/xhtml";
+/// `OutputRules::NAMESPACE_MATHML`.
 pub const NAMESPACE_MATHML: &str = "http://www.w3.org/1998/Math/MathML";
+/// `OutputRules::NAMESPACE_SVG`.
 pub const NAMESPACE_SVG: &str = "http://www.w3.org/2000/svg";
+/// `OutputRules::NAMESPACE_XLINK`.
 pub const NAMESPACE_XLINK: &str = "http://www.w3.org/1999/xlink";
+/// `OutputRules::NAMESPACE_XML`.
 pub const NAMESPACE_XML: &str = "http://www.w3.org/XML/1998/namespace";
+/// `OutputRules::NAMESPACE_XMLNS`.
 pub const NAMESPACE_XMLNS: &str = "http://www.w3.org/2000/xmlns/";
 
 const IMPLICIT_NAMESPACES: &[&str] = &[NAMESPACE_HTML, NAMESPACE_SVG, NAMESPACE_MATHML, NAMESPACE_XML, NAMESPACE_XMLNS];
 
+/// `OutputRules::IM_IN_HTML`.
 pub const IM_IN_HTML: u32 = 1;
+/// `OutputRules::IM_IN_SVG`.
 pub const IM_IN_SVG: u32 = 2;
+/// `OutputRules::IM_IN_MATHML`.
 pub const IM_IN_MATHML: u32 = 3;
 
+/// `OutputRules::DOCTYPE`.
 pub const DOCTYPE: &str = "<!DOCTYPE html>";
 
 /// One entry of OutputRules::$nonBooleanAttributes: an attribute that keeps `=""` when empty.
 /// `local_name_prefix` stands for the xpath rule `starts-with(local-name(), '…')`.
 #[derive(Clone, Debug, Default)]
 pub struct NonBooleanRule {
+    /// The namespace URI of the element.
     pub node_namespace: Option<String>,
+    /// The namespace URI of the attribute.
     pub attr_namespace: Option<String>,
+    /// The element names.
     pub node_name: Option<Vec<String>>,
+    /// The attribute names.
     pub attr_name: Option<Vec<String>>,
+    /// The attribute local name prefix.
     pub local_name_prefix: Option<String>,
 }
 
@@ -42,6 +57,7 @@ const NON_BOOLEAN_HTML_ATTRS: &[&str] = &[
     "bgcolor",
 ];
 
+/// `Masterminds\HTML5\Serializer\OutputRules`.
 pub struct OutputRules {
     encode: bool,
     out: String,
@@ -71,6 +87,7 @@ impl OutputRules {
         }
     }
 
+    /// OutputRules::addRule().
     pub fn add_rule(&mut self, rule: NonBooleanRule) {
         self.non_boolean_attributes.push(rule);
     }

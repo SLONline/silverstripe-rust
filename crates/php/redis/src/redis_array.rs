@@ -8,10 +8,15 @@ use crate::redis::{Auth, Redis};
 /// the options of `new RedisArray($hosts, $options)` Symfony passes
 #[derive(Clone, Debug, Default)]
 pub struct RedisArrayOptions {
+    /// `connect_timeout`.
     pub connect_timeout: f64,
+    /// `read_timeout`.
     pub read_timeout: f64,
+    /// `auth`.
     pub auth: Option<Auth>,
+    /// `lazy_connect`: connect to a node on its first use.
     pub lazy_connect: bool,
+    /// `consistent`: consistent hashing.
     pub consistent: bool,
 }
 

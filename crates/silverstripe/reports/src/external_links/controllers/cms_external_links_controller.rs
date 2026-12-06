@@ -1,4 +1,4 @@
-//! SilverStripe\Reports\ExternalLinks\Controllers\CMSExternalLinksController – the job status and start
+//! `SilverStripe\Reports\ExternalLinks\Controllers\CMSExternalLinksController` – the job status and start
 //! endpoints of the broken external links report
 
 use std::rc::Rc;
@@ -15,8 +15,10 @@ use crate::external_links::model::broken_external_page_track_status::BrokenExter
 use crate::external_links::tasks::check_external_links_task::CheckExternalLinksTask;
 use crate::external_links::tasks::curl_link_checker::CurlLinkChecker;
 
+/// The PHP class name of CMSExternalLinksController.
 pub const CMS_EXTERNAL_LINKS_CONTROLLER: &str = "SilverStripe\\Reports\\ExternalLinks\\Controllers\\CMSExternalLinksController";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: CMS_EXTERNAL_LINKS_CONTROLLER,
     parent: ADMIN_CONTROLLER,

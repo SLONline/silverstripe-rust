@@ -1,3 +1,5 @@
+//! `Composer\Autoload\AutoloadGenerator` – the parts used by `ss-rust new`.
+//!
 //! vendor/composer: InstalledRepository's installed.json and AutoloadGenerator's maps
 //! (autoload_psr4.php, autoload_namespaces.php, autoload_classmap.php, autoload_files.php) – the
 //! files ss-rust reads to find PHP sources (ClassManifest, class reflection, static config).
@@ -88,6 +90,8 @@ fn paths(v: &Value) -> Vec<String> {
     }
 }
 
+/// Writes the autoload maps of the packages into `vendor/composer` (AutoloadGenerator::dump()):
+/// `autoload_psr4.php`, `autoload_namespaces.php`, `autoload_classmap.php` and `autoload_files.php`.
 pub fn write_autoload_maps(base: &Path, packages: &[Package]) -> Result<(), String> {
     let dir = base.join("vendor/composer");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;

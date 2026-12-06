@@ -13,8 +13,10 @@ use framework::view::Engine;
 
 use super::anchor_selector_field::AnchorSelectorField;
 
+/// The PHP class name of AnchorLinkFormFactory.
 pub const CLASS: &str = "SilverStripe\\CMS\\Forms\\AnchorLinkFormFactory";
 
+/// `SilverStripe\CMS\Forms\AnchorLinkFormFactory`
 pub struct AnchorLinkFormFactory;
 
 impl LinkFormFactory for AnchorLinkFormFactory {

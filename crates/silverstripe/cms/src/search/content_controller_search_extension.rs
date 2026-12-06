@@ -26,6 +26,7 @@ use crate::controllers::content_controller::ContentController;
 use crate::model::{SiteTree, SiteTreeStore};
 use crate::view::{PageData, ReqState};
 
+/// The PHP class name of ContentControllerSearchExtension.
 pub const CLASS: &str = "SilverStripe\\CMS\\Search\\ContentControllerSearchExtension";
 /// allowed_actions
 pub const ACTION: &str = "SearchForm";

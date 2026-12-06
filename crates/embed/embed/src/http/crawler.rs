@@ -5,6 +5,7 @@ use super::uri::{MalformedUri, Uri};
 use super::url_policy::UrlPolicy;
 use super::{Client, GuzzleClient, HttpError, Request, Response};
 
+/// `Embed\Http\Crawler`.
 pub struct Crawler {
     client: Box<dyn Client>,
     url_policy: UrlPolicy,
@@ -30,10 +31,12 @@ impl Crawler {
         }
     }
 
+    /// `setUrlPolicy()`.
     pub fn set_url_policy(&mut self, url_policy: UrlPolicy) {
         self.url_policy = url_policy;
     }
 
+    /// `getUrlPolicy()`.
     pub fn get_url_policy(&self) -> &UrlPolicy {
         &self.url_policy
     }

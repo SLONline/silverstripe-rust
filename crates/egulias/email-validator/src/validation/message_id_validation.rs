@@ -6,6 +6,7 @@ use crate::message_id_parser::MessageIDParser;
 use crate::result::{EmailResult, InvalidEmail};
 use crate::warning::Warning;
 
+/// `MessageIDValidation`.
 #[derive(Default)]
 pub struct MessageIDValidation {
     warnings: Vec<Warning>,
@@ -13,6 +14,7 @@ pub struct MessageIDValidation {
 }
 
 impl MessageIDValidation {
+    /// `new MessageIDValidation()`.
     pub fn new() -> MessageIDValidation {
         MessageIDValidation::default()
     }

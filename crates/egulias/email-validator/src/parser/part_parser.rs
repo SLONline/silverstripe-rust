@@ -8,12 +8,16 @@ use crate::warning::Warnings;
 
 use super::folding_white_space::FoldingWhiteSpace;
 
+/// `PartParser`: the base of the part parsers.
 pub struct PartParser<'a> {
+    /// `$warnings`.
     pub warnings: Warnings,
+    /// `$lexer`.
     pub lexer: &'a mut EmailLexer,
 }
 
 impl<'a> PartParser<'a> {
+    /// `new PartParser($lexer)`.
     pub fn new(lexer: &'a mut EmailLexer) -> PartParser<'a> {
         PartParser { warnings: Warnings::new(), lexer }
     }

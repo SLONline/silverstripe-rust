@@ -12,8 +12,10 @@ use super::asset_form_factory::{AssetFormFactory, Context};
 use super::folder_form_factory::FolderFormFactory;
 use super::preview_image_field::PreviewImageField;
 
+/// The PHP class name of FolderCreateFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\FolderCreateFormFactory";
 
+/// `FolderCreateFormFactory`.
 pub struct FolderCreateFormFactory {
     /// `$context['ParentID']`
     pub parent_id: PhpValue,

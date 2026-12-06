@@ -1,4 +1,4 @@
-//! SilverStripe\ErrorPage\ErrorPageFileExtension (errorpage/src/ErrorPageFileExtension.php): decorates
+//! `SilverStripe\ErrorPage\ErrorPageFileExtension` (errorpage/src/ErrorPageFileExtension.php): decorates
 //! FileShortcodeProvider with ErrorPage support.
 
 use std::rc::Rc;
@@ -8,6 +8,7 @@ use framework::orm::DataStore;
 
 use crate::error_page::ErrorPageStore;
 
+/// `ErrorPageFileExtension` (Extension of FileShortcodeProvider).
 pub struct ErrorPageFileExtension;
 
 impl ErrorPageFileExtension {

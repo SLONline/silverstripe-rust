@@ -1,4 +1,4 @@
-//! GridFieldArchiveAction (versioned/src/GridFieldArchiveAction.php) – the "Archive" button of a versioned
+//! `SilverStripe\Versioned\GridFieldArchiveAction` (versioned/src/GridFieldArchiveAction.php) – the "Archive" button of a versioned
 //! record in a GridField; it replaces the "Delete" button of a versioned list (deleting a published record
 //! would leave no way to unpublish it).
 
@@ -15,8 +15,10 @@ use framework::view::render::Renderer;
 
 use crate::versioned as v;
 
+/// The PHP class name of GridFieldArchiveAction.
 pub const CLASS: &str = "SilverStripe\\Versioned\\GridFieldArchiveAction";
 
+/// `GridFieldArchiveAction`.
 #[derive(Default)]
 pub struct GridFieldArchiveAction;
 

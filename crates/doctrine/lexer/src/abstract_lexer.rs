@@ -23,6 +23,7 @@ pub trait LexerType {
     fn get_type(&mut self, value: &mut String) -> i32;
 }
 
+/// The state of a lexer: the input, its scanned tokens, the current position and the peek position.
 #[derive(Clone, Debug, Default)]
 pub struct AbstractLexer {
     /// Lexer original input string

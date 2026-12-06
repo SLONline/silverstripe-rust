@@ -1,4 +1,4 @@
-//! CMSProfileController (admin/code/CMSProfileController.php) – "My Profile": the current member's CMS fields in
+//! `SilverStripe\Admin\CMSProfileController` (admin/code/CMSProfileController.php) – "My Profile": the current member's CMS fields in
 //! SingleRecordAdmin's edit form.
 //!
 //! save() is LeftAndMain::save() of the posted member ID (the Member's ItemEditForm field savers).
@@ -30,8 +30,10 @@ use crate::admin_root_controller::{error_response, exception_response, html_resp
 use crate::left_and_main::{EditFormRecord, LeftAndMain};
 use crate::single_record_admin::SINGLE_RECORD_ADMIN;
 
+/// The PHP class name of CMSProfileController.
 pub const CMS_PROFILE_CONTROLLER: &str = "SilverStripe\\Admin\\CMSProfileController";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: CMS_PROFILE_CONTROLLER,
     parent: SINGLE_RECORD_ADMIN,

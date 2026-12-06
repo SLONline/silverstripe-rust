@@ -1,4 +1,4 @@
-//! SilverStripe\Assets\Folder – the ORM class (no table of its own). Hooks: onBeforeWrite (Title is
+//! `SilverStripe\Assets\Folder` – the ORM class (no table of its own). Hooks: onBeforeWrite (Title is
 //! the Name), onAfterWrite (a draft write is copied to live, then every child is re-written so its
 //! file follows the folder), onAfterSkippedWrite (the children), onBeforeDelete (delete the
 //! children), onAfterDelete (a draft delete also deletes from live). Names go through
@@ -11,8 +11,10 @@ use framework::orm::data_object_schema::ClassSpec;
 use framework::orm::{DataStore, Stage};
 use framework::php_serialize::PhpValue;
 
+/// The PHP class name of Folder.
 pub const CLASS: &str = "SilverStripe\\Assets\\Folder";
 
+/// The DataObject config of the class (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: crate::file::CLASS,
@@ -28,8 +30,10 @@ pub static SPEC: ClassSpec = ClassSpec {
     many_many_through: &[],
 };
 
+/// The Folder ORM hooks.
 pub struct Folder;
 
+/// The ORM hooks (`DataObjectHooks`) of the class.
 pub static HOOKS: Folder = Folder;
 
 /// Hierarchy::AllChildren(): the children in the current stage

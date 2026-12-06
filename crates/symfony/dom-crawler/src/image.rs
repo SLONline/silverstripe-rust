@@ -4,6 +4,7 @@ use html5::dom::{Dom, NodeId};
 
 use super::abstract_uri_element::{self, check_base};
 
+/// `Symfony\Component\DomCrawler\Image`: an `<img>` element and the URI of its page.
 pub struct Image<'a> {
     dom: &'a Dom,
     node: NodeId,

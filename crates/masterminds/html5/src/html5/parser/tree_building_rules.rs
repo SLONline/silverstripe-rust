@@ -1,14 +1,16 @@
-//! Masterminds\HTML5\Parser\TreeBuildingRules: the handful of implied-end-tag rules the
+//! `Masterminds\HTML5\Parser\TreeBuildingRules`: the handful of implied-end-tag rules the
 //! DOMTreeBuilder applies to li, dt/dd, rt/rp, optgroup, option, tr, td/th and table sections.
 
 use crate::dom::{Dom, NodeId};
 
+/// `Masterminds\HTML5\Parser\TreeBuildingRules`.
 #[derive(Default)]
 pub struct TreeBuildingRules;
 
 const TAGS: &[&str] = &["li", "dd", "dt", "rt", "rp", "tr", "th", "td", "thead", "tfoot", "tbody", "table", "optgroup", "option"];
 
 impl TreeBuildingRules {
+    /// TreeBuildingRules::hasRules().
     pub fn has_rules(&self, tagname: &str) -> bool {
         TAGS.contains(&tagname)
     }

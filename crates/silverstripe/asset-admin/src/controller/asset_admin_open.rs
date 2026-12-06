@@ -1,4 +1,4 @@
-//! AssetAdminOpen (asset-admin/code/Controller/AssetAdminOpen.php) – read-only file browser.
+//! `SilverStripe\AssetAdmin\Controller\AssetAdminOpen` (asset-admin/code/Controller/AssetAdminOpen.php) – read-only file browser.
 
 use std::rc::Rc;
 
@@ -16,8 +16,10 @@ use framework::view::Engine;
 
 use crate::model::thumbnail_generator::ThumbnailGenerator;
 
+/// The PHP class name of AssetAdminOpen.
 pub const ASSET_ADMIN_OPEN: &str = "SilverStripe\\AssetAdmin\\Controller\\AssetAdminOpen";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: ASSET_ADMIN_OPEN,
     parent: LEFT_AND_MAIN,
@@ -78,15 +80,18 @@ pub fn action(lam: &Rc<LeftAndMain>, action: &str, params: &[&str], r: &Renderer
 
 /// A jsonError() / httpError() thrown by an action
 pub enum ActionError {
+    /// `jsonError($code)`.
     Json(u16),
     /// jsonError($code, $message)
     JsonMessage(u16, String),
+    /// `httpError($code)`.
     Http(u16),
     /// a PHP error (500)
     Fatal,
 }
 
 impl ActionError {
+    /// The response of the error.
     pub fn response(&self, lam: &Rc<LeftAndMain>, r: &Renderer) -> Response {
         match self {
             ActionError::Json(code) => json_error(r.engine, *code),

@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Model\VirtualPage – the write side: its DataObject config, the
+//! `SilverStripe\CMS\Model\VirtualPage` – the write side: its DataObject config, the
 //! CopyContentFromID setter, onBeforeWrite() (refreshFromCopied) and the syncLinkTracking() override.
 //! validate() ("can be root") is not ported: no page class sets `can_be_root: false`.
 
@@ -8,8 +8,10 @@ use framework::orm::data_object_schema::{ClassSpec, DataObjectSchema};
 use framework::orm::{DataStore, Stage};
 use framework::php_serialize::PhpValue;
 
+/// The PHP class name of VirtualPage.
 pub const CLASS: &str = "SilverStripe\\CMS\\Model\\VirtualPage";
 
+/// The DataObject config of the class (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: "Page",
@@ -35,8 +37,10 @@ const NON_VIRTUAL_FIELDS: &[&str] = &[
 /// fields initially copied to virtual pages but left modifiable after that
 const INITIALLY_COPIED_FIELDS: &[&str] = &["ShowInMenus", "ShowInSearch", "URLSegment"];
 
+/// The VirtualPage ORM hooks.
 pub struct VirtualPage;
 
+/// The ORM hooks (`DataObjectHooks`) of the class.
 pub static HOOKS: VirtualPage = VirtualPage;
 
 impl VirtualPage {

@@ -1,4 +1,4 @@
-//! FilenameParsing: ParsedFileID, NaturalFileIDHelper, HashFileIDHelper (AbstractFileIDHelper).
+//! `SilverStripe\Assets\FilenameParsing\FileIDHelper` – FilenameParsing: ParsedFileID, NaturalFileIDHelper, HashFileIDHelper (AbstractFileIDHelper).
 
 /// `FileIDHelper::VARIANT_SEPARATOR`
 pub const VARIANT_SEPARATOR: &str = "__";
@@ -10,21 +10,29 @@ pub const HASH_TRUNCATE_LENGTH: usize = 10;
 /// ParsedFileID (Filename, Hash, Variant, FileID)
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ParsedFileId {
+    /// `Filename`
     pub filename: String,
+    /// `Hash`
     pub hash: String,
+    /// `Variant`
     pub variant: String,
+    /// `FileID` (empty until built or parsed)
     pub file_id: String,
 }
 
 impl ParsedFileId {
+    /// A parsed file ID without a FileID.
     pub fn new(filename: &str, hash: &str, variant: &str) -> Self {
         ParsedFileId { filename: filename.into(), hash: hash.into(), variant: variant.into(), file_id: String::new() }
     }
 }
 
+/// The FileIDHelper that builds the file ID.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Helper {
+    /// NaturalFileIDHelper: `folder/name__variant.ext`
     Natural,
+    /// HashFileIDHelper: `folder/hash/name__variant.ext`
     Hash,
 }
 
@@ -131,6 +139,7 @@ pub fn build_file_id(helper: Helper, filename: &str, hash: &str, variant: &str, 
     Some(file_id)
 }
 
+/// buildFileID() of the helper for a parsed file ID.
 pub fn build(helper: Helper, p: &ParsedFileId) -> Option<String> {
     build_file_id(helper, &p.filename, &p.hash, &p.variant, true)
 }

@@ -4,8 +4,11 @@
 /// sets for A, AAAA and MX records
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DnsRecord {
+    /// `host`.
     pub host: String,
+    /// `class` (`IN`).
     pub class: String,
+    /// `ttl`.
     pub ttl: u32,
     /// `type` (None: a record without it)
     pub type_: Option<String>,
@@ -19,6 +22,7 @@ pub struct DnsRecord {
     pub target: Option<String>,
 }
 
+/// `DNSRecords`: the records of a lookup and whether it failed.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DNSRecords {
     records: Vec<DnsRecord>,

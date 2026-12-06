@@ -9,6 +9,7 @@ use crate::versioned as v;
 
 const MEMBER_CLASS: &str = "SilverStripe\\Security\\Member";
 
+/// `Versioned_Version`.
 pub struct VersionedVersion {
     /// the `_Versions` row (ID = RecordID)
     pub record: Record,

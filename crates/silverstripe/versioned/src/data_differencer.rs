@@ -13,6 +13,7 @@ use framework::view::parsers::html_diff::compare_html;
 
 const IMAGE_CLASS: &str = "SilverStripe\\Assets\\Image";
 
+/// `SilverStripe\Versioned\DataDifferencer`: the differences between two versions of a record.
 pub struct DataDifferencer<'a> {
     from_record: Option<DataObject>,
     to_record: Option<DataObject>,
@@ -24,6 +25,7 @@ pub struct DataDifferencer<'a> {
 /// diffedData(): the cloned record and the fields it holds an HTMLFragment diff in
 #[derive(Clone, Debug)]
 pub struct DiffedData {
+    /// The cloned record holding the diffs.
     pub object: DataObject,
     /// the fields set to `DBField::create_field('HTMLFragment', …)`, in the order they were set
     pub html_fields: Vec<String>,
@@ -41,10 +43,15 @@ impl DiffedData {
 /// One item of ChangedFields()
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChangedField {
+    /// The field name.
     pub name: String,
+    /// The field title.
     pub title: String,
+    /// The diff (HTML).
     pub diff: String,
+    /// The value of the older version.
     pub from: Option<PhpValue>,
+    /// The value of the newer version.
     pub to: Option<PhpValue>,
 }
 

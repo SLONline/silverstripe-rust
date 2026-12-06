@@ -1,9 +1,10 @@
-//! SudoModeController (admin/code/SudoModeController.php) – re-entering the password for sudo mode.
+//! `SilverStripe\Admin\SudoModeController` (admin/code/SudoModeController.php) – re-entering the password for sudo mode.
 
 use framework::json::Json;
 
 use crate::admin_controller::{AdminClass, AdminRequest, RequiredPermissionCodes, ADMIN_CONTROLLER};
 
+/// The PHP class name of SudoModeController.
 pub const SUDO_MODE_CONTROLLER: &str = "SilverStripe\\Admin\\SudoModeController";
 
 /// SudoModeController.help_link
@@ -11,6 +12,7 @@ pub const HELP_LINK: &str = "https://userhelp.silverstripe.org/en/6/managing_you
 
 pub use framework::security::sudo_mode::sudo_mode_service::{lifetime_minutes, SUDO_MODE_SESSION_KEY};
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: SUDO_MODE_CONTROLLER,
     parent: ADMIN_CONTROLLER,

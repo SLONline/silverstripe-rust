@@ -1,4 +1,4 @@
-//! AdminRootController (admin/code/AdminRootController.php) – the `admin` route: redirects to the
+//! `SilverStripe\Admin\AdminRootController` (admin/code/AdminRootController.php) – the `admin` route: redirects to the
 //! default panel and hands the request to the controller whose URL segment matches.
 
 use std::collections::HashMap;
@@ -26,12 +26,15 @@ pub const URL_BASE: &str = "admin";
 /// AdminRootController.default_panel (silverstripe/cms sets CMSMain)
 static DEFAULT_PANEL: RwLock<&'static str> = RwLock::new(SECURITY_ADMIN);
 
+/// Sets AdminRootController.default_panel (the class `/admin` redirects to).
 pub fn set_default_panel(class: &'static str) {
     *DEFAULT_PANEL.write().unwrap() = class;
 }
 
+/// The `Cache-Control` value of CMS responses.
 pub const NO_CACHE: &str = "no-cache, no-store, must-revalidate";
 
+/// `SilverStripe\Admin\AdminRootController`: routes `/admin/...` to the admin classes.
 pub struct AdminRootController;
 
 impl AdminRootController {
@@ -477,6 +480,7 @@ fn handle_controller(class: &'static AdminClass, st: AdminRequest, params: &[&st
     res
 }
 
+/// A JSON response with the given status and body.
 pub fn json_response(status: u16, body: String) -> Response {
     Response {
         status,

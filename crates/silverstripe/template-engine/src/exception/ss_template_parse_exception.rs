@@ -1,9 +1,11 @@
-//! SilverStripe\TemplateEngine\Exception\SSTemplateParseException
+//! `SilverStripe\TemplateEngine\Exception\SSTemplateParseException`
 
 use std::fmt;
 
+/// A template that cannot be parsed.
 #[derive(Debug, Clone)]
 pub struct SSTemplateParseException {
+    /// The message: `Parse error in template on line <n>. Error was: <message>`.
     pub message: String,
 }
 

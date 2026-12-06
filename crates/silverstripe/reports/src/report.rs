@@ -1,4 +1,4 @@
-//! Report (reports/code/Report.php) – the base of the CMS reports: title, description, count and
+//! `SilverStripe\Reports\Report` (reports/code/Report.php) – the base of the CMS reports: title, description, count and
 //! link of each report class. Report classes register themselves (ClassInfo::subclassesFor()).
 
 use std::rc::Rc;
@@ -17,6 +17,7 @@ use framework::forms::FormField;
 use framework::view::render::Renderer;
 use framework::view::value::raw2xml;
 
+/// The PHP class name of Report.
 pub const REPORT: &str = "SilverStripe\\Reports\\Report";
 
 /// Report.limit_count_in_overview
@@ -24,6 +25,7 @@ pub const LIMIT_COUNT_IN_OVERVIEW: i64 = 10000;
 
 /// A concrete Report subclass
 pub struct ReportClass {
+    /// The PHP class name of the report.
     pub class: &'static str,
     /// title()
     pub title: fn(&Renderer) -> String,
@@ -57,29 +59,37 @@ pub struct ReportClass {
 
 /// A columns() entry
 pub struct ReportColumn {
+    /// The field (or method) the column shows.
     pub source: String,
+    /// The column title.
     pub title: String,
+    /// The `formatting` callback of the column.
     pub formatting: Option<Formatter>,
+    /// The `casting` of the column (a DBField spec).
     pub casting: Option<String>,
     /// `'link' => true`: a link to the record's CMSEditLink (CMSPreviewable records)
     pub link: bool,
 }
 
 impl ReportColumn {
+    /// A column of `source` titled `title`.
     pub fn new(source: &str, title: &str) -> ReportColumn {
         ReportColumn { source: source.into(), title: title.into(), formatting: None, casting: None, link: false }
     }
 
+    /// `'link' => true`.
     pub fn link(mut self) -> ReportColumn {
         self.link = true;
         self
     }
 
+    /// `'casting' => $casting`.
     pub fn casting(mut self, casting: &str) -> ReportColumn {
         self.casting = Some(casting.into());
         self
     }
 
+    /// `'formatting' => $callback`.
     pub fn formatting(mut self, f: Formatter) -> ReportColumn {
         self.formatting = Some(f);
         self
