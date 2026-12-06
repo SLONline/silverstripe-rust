@@ -9,9 +9,12 @@ use crate::controllers::cms_site_tree_filter;
 use crate::controllers::cms_site_tree_filter_search;
 use crate::model::site_tree::CLASS as SITE_TREE;
 
+/// The PHP class name of SiteTreeSearchContext.
 pub const CLASS: &str = "SilverStripe\\CMS\\Search\\SiteTreeSearchContext";
 
+/// `SilverStripe\CMS\Search\SiteTreeSearchContext`
 pub struct SiteTreeSearchContext {
+    /// The SearchContext base.
     pub context: SearchContext,
 }
 

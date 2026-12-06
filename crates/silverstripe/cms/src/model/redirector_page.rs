@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Model\RedirectorPage – the write side: its DataObject config and the
+//! `SilverStripe\CMS\Model\RedirectorPage` – the write side: its DataObject config and the
 //! syncLinkTracking() override (HasBrokenLink from the redirection target); its getCMSFields().
 
 use framework::orm::data_list::DataList;
@@ -8,8 +8,10 @@ use framework::orm::{DataStore, Stage};
 use framework::php_serialize::PhpValue;
 use crate::model::SiteTreeStore;
 
+/// The PHP class name of RedirectorPage.
 pub const CLASS: &str = "SilverStripe\\CMS\\Model\\RedirectorPage";
 
+/// The DataObject config of the class (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: "Page",
@@ -24,6 +26,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     belongs_many_many: &[],
 };
 
+/// The RedirectorPage ORM hooks.
 pub struct RedirectorPage;
 
 impl RedirectorPage {

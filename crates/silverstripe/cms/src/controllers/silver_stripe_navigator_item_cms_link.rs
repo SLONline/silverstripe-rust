@@ -5,14 +5,19 @@ use std::rc::Rc;
 use admin::navigator::silver_stripe_navigator_item::{NavigatorContext, NavigatorRecord, SilverStripeNavigatorItem};
 use framework::view::Engine;
 
+/// The PHP class name of SilverStripeNavigatorItem_CMSLink.
 pub const CLASS: &str = "SilverStripe\\CMS\\Controllers\\SilverStripeNavigatorItem_CMSLink";
 
+/// `SilverStripe\CMS\Controllers\SilverStripeNavigatorItem_CMSLink`
 pub struct SilverStripeNavigatorItemCMSLink {
+    /// The record.
     pub record: Rc<dyn NavigatorRecord>,
+    /// The request context.
     pub ctx: Rc<NavigatorContext>,
 }
 
 impl SilverStripeNavigatorItemCMSLink {
+    /// The item for the record (boxed for the item list).
     pub fn create(record: Rc<dyn NavigatorRecord>, ctx: Rc<NavigatorContext>) -> Box<dyn SilverStripeNavigatorItem> {
         Box::new(SilverStripeNavigatorItemCMSLink { record, ctx })
     }

@@ -29,13 +29,16 @@ use sea_query::{Alias, Cond, Expr, ExprTrait, Func, Query};
 use crate::controllers::cms_main::{i18n_singular_name, SITE_TREE};
 use crate::controllers::cms_main_tree::{self, icon_class, TreePage, ALLOWED_SUB_CLASSES};
 
+/// The PHP class name of CMSMainAddForm.
 pub const CMS_MAIN_ADD_FORM: &str = "SilverStripe\\CMS\\Forms\\CMSMainAddForm";
 const CLASSES: &[&str] = &[CMS_MAIN_ADD_FORM, FORM];
 
 /// CMSMain::getDefaultModelClass(): SiteTree.default_child (Page)
 pub const DEFAULT_MODEL_CLASS: &str = "Page";
 
+/// `SilverStripe\CMS\Forms\CMSMainAddForm`
 pub struct CMSMainAddForm {
+    /// The form.
     pub form: Rc<Form>,
 }
 
@@ -237,9 +240,11 @@ impl SiteTreeSource {
     }
 }
 
+/// The SiteTree side of the parent TreeDropdownField.
 pub struct SiteTreeSource {
     /// the request's data store
     pub env: Rc<dyn framework::forms::file_handle_field::StoreHolder>,
+    /// The empty title: "(Search or choose …)".
     pub search_or_choose: String,
 }
 

@@ -1,4 +1,4 @@
-//! SiteTree (+ Page, ErrorPage, RedirectorPage, VirtualPage) records of the current stage.
+//! `SilverStripe\CMS\Model` – SiteTree (+ Page, ErrorPage, RedirectorPage, VirtualPage) records of the current stage.
 //! The SiteTree record and its store are in `site_tree.rs` (re-exported here).
 
 pub mod redirector_page;

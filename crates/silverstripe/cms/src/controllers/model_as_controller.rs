@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Controllers\ModelAsController – finds the SiteTree record for the first URL
+//! `SilverStripe\CMS\Controllers\ModelAsController` – finds the SiteTree record for the first URL
 //! segment and the ContentController subclass that handles it.
 
 use std::rc::Rc;
@@ -7,6 +7,7 @@ use framework::orm::DataStore;
 
 use crate::model::{SiteTree, SiteTreeStore};
 
+/// `SilverStripe\CMS\Controllers\ModelAsController`
 pub struct ModelAsController;
 
 impl ModelAsController {

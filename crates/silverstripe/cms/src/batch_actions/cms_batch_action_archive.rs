@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\BatchActions\CMSBatchAction_Archive – delete items from both stage and live (archive).
+//! `SilverStripe\CMS\BatchActions\CMSBatchAction_Archive` – delete items from both stage and live (archive).
 
 use std::rc::Rc;
 
@@ -11,6 +11,7 @@ use super::{applicable_pages_helper, batchaction, Can};
 
 const CLASS: &str = "SilverStripe\\CMS\\BatchActions\\CMSBatchAction_Archive";
 
+/// `SilverStripe\CMS\BatchActions\CMSBatchAction_Archive`
 pub struct CMSBatchActionArchive;
 
 impl CMSBatchAction for CMSBatchActionArchive {

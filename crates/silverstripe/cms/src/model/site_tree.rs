@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Model\SiteTree – the write side: its DataObject config (db, has_many,
+//! `SilverStripe\CMS\Model\SiteTree` – the write side: its DataObject config (db, has_many,
 //! defaults, extensions) and the behaviour of onBeforeWrite (Sort, URLSegment, Title,
 //! validURLSegment, fields_ignored_by_versioning, sanitiseExtraMeta), validate, onBeforeDelete
 //! (strict hierarchy), onAfterDelete (dependent pages) and onAfterPublish (live sort order).
@@ -8,7 +8,7 @@
 //! - BackLinkTracking() only loads parent records of classes registered with the Rust ORM.
 //! - validURLSegment: Controller::hasActionTemplate() is not checked; the controller actions are
 //!   the ones of the controllers of this site (dumped from PHP).
-//! - the [embed] shortcode cache flush is not ported.
+//! - the `[embed]` shortcode cache flush is not ported.
 
 use framework::forms::validation::{ValidationResult, TYPE_ERROR};
 use framework::orm::data_list::DataList;
@@ -34,8 +34,10 @@ use framework::view::parsers::shortcode_parser::{attr, php_numeric, Attrs, Short
 use framework::view::render::Renderer;
 use framework::view::value::{raw2xml, Value, ViewData};
 
+/// The PHP class name of SiteTree.
 pub const CLASS: &str = "SilverStripe\\CMS\\Model\\SiteTree";
 
+/// The DataObject config of the class (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -594,35 +596,58 @@ impl DataObjectHooks for SiteTree {
 // The records of the current stage
 // ---------------------------------------------------------------------------------------------
 
+/// RootURLController.default_homepage_link: the URLSegment of the homepage.
 pub const HOMEPAGE_LINK: &str = "home";
 
 /// A SiteTree (Page, ErrorPage, RedirectorPage, VirtualPage) record of the current stage. Its ORM
 /// write side is the DataObjectHooks implementation (registered with `SINGLETON`).
 #[derive(Debug, Clone)]
 pub struct SiteTree {
+    /// `ID`
     pub id: i64,
+    /// `ClassName`
     pub class_name: String,
+    /// `CanViewType`
     pub can_view_type: Option<String>,
+    /// `Title`
     pub title: Option<String>,
+    /// `URLSegment`
     pub url_segment: Option<String>,
+    /// `MenuTitle`
     pub menu_title: Option<String>,
+    /// `Content`
     pub content: Option<String>,
+    /// `MetaDescription`
     pub meta_description: Option<String>,
+    /// `ExtraMeta`
     pub extra_meta: Option<String>,
+    /// `ShowInMenus`
     pub show_in_menus: bool,
+    /// `ShowInSearch`
     pub show_in_search: bool,
+    /// `Sort`
     pub sort: i64,
+    /// `ParentID`
     pub parent_id: i64,
+    /// `Version`
     pub version: i64,
+    /// `ErrorCode` (ErrorPage)
     pub error_code: Option<i64>,
+    /// `LastEdited`
     pub last_edited: Option<String>,
+    /// `Created`
     pub created: Option<String>,
     // RedirectorPage
+    /// `RedirectionType` (RedirectorPage)
     pub redirection_type: Option<String>,
+    /// `ExternalURL` (RedirectorPage)
     pub external_url: Option<String>,
+    /// `LinkToID` (RedirectorPage)
     pub link_to_id: i64,
+    /// `LinkToFileID` (RedirectorPage)
     pub link_to_file_id: i64,
     // VirtualPage
+    /// `CopyContentFromID` (VirtualPage)
     pub copy_content_from_id: i64,
     /// VirtualPage::CopyContentFrom() when it exists (fields are already virtualised)
     pub copy_source: Option<std::sync::Arc<SiteTree>>,
@@ -657,10 +682,12 @@ impl SiteTree {
         }
     }
 
+    /// Whether the record is a RedirectorPage.
     pub fn is_redirector(&self) -> bool {
         self.class_name == "SilverStripe\\CMS\\Model\\RedirectorPage"
     }
 
+    /// Whether the record is a VirtualPage.
     pub fn is_virtual(&self) -> bool {
         self.class_name == "SilverStripe\\CMS\\Model\\VirtualPage"
     }
@@ -694,6 +721,7 @@ impl SiteTree {
         }
     }
 
+    /// Whether the record is the homepage (its URLSegment is `home`).
     pub fn is_home_page(&self) -> bool {
         self.url_segment.as_deref() == Some(HOMEPAGE_LINK)
     }
@@ -757,15 +785,25 @@ fn fetch(store: &DataStore, q: &SelectStatement) -> Vec<Rc<SiteTree>> {
 
 /// SiteTree queries on the request's DataStore
 pub trait SiteTreeStore {
+    /// `Versioned::get_latest_version(SiteTree::class, $id)`
     fn latest_version(&self, id: i64) -> Option<Rc<SiteTree>>;
+    /// The page with the ID on the current stage.
     fn page_by_id(&self, id: i64) -> Option<Rc<SiteTree>>;
+    /// `SiteTree::get()->filter(['URLSegment' => $seg, 'ParentID' => $parent])->first()`
     fn page_by_segment(&self, seg: &str, parent_id: i64) -> Option<Rc<SiteTree>>;
+    /// Like `page_by_segment`, with no ParentID filter when `parent_id` is None.
     fn page_by_segment_any(&self, seg: &str, parent_id: Option<i64>) -> Option<Rc<SiteTree>>;
+    /// OldPageRedirector: the latest published version with this URLSegment.
     fn old_page(&self, seg: &str, parent_id: Option<i64>) -> Option<Rc<SiteTree>>;
+    /// `Versioned::get_by_stage(SiteTree::class, $stage)->byID($id)`
     fn page_in_stage(&self, id: i64, stage: Stage) -> Option<Rc<SiteTree>>;
+    /// `SiteTree::get()->where($cond)->first()` on the current stage.
     fn page_where(&self, cond: Expr) -> Option<Rc<SiteTree>>;
+    /// The top-level pages shown in menus.
     fn menu_root(&self) -> Vec<Rc<SiteTree>>;
+    /// `Hierarchy::stageChildren(false)`: the children shown in menus.
     fn children(&self, id: i64) -> Rc<Vec<Rc<SiteTree>>>;
+    /// SiteTree::canView() for the current member.
     fn can_view(&self, page: &SiteTree) -> bool;
 }
 
@@ -935,12 +973,16 @@ pub static SINGLETON: SiteTree = SiteTree {
 // SiteTree
 // ---------------------------------------------------------------------------------------------
 
+/// A page (SiteTree record) as template data.
 pub struct PageData {
+    /// The record.
     pub rec: Rc<SiteTree>,
+    /// The request state.
     pub st: Rc<ReqState>,
 }
 
 impl PageData {
+    /// The record as a template value.
     pub fn value(rec: Rc<SiteTree>, st: &Rc<ReqState>) -> Value {
         Value::Obj(Rc::new(PageData { rec, st: st.clone() }))
     }
@@ -1119,7 +1161,9 @@ pub fn embed_shortcode_cache(r: &Renderer) -> Option<Box<dyn framework::core::ca
 
 /// The default ShortcodeParser's registrations (framework, assets, cms `_config.php`)
 pub struct Shortcodes<'a, 'b> {
+    /// The request state.
     pub st: &'a Rc<ReqState>,
+    /// The renderer.
     pub r: &'a Renderer<'b>,
 }
 
@@ -1320,6 +1364,7 @@ use crate::forms::site_tree_url_segment_field::SiteTreeURLSegmentField;
 use crate::model::{SiteTree as PageRecord, SiteTreeStore, HOMEPAGE_LINK};
 use crate::view::PageData;
 
+/// The PHP class name of SiteTree.
 pub const CLASS: &str = SITE_TREE;
 
 /// A SiteTree record as the CMS edit form sees it (CMSMain::getRecord(): the draft record)
@@ -1330,11 +1375,13 @@ pub struct SiteTreeRecord {
     pub tree: Rc<TreePage>,
     /// the draft and live rows
     pub draft: Rc<PageRecord>,
+    /// the live row (None when not published)
     pub live: Option<Rc<PageRecord>>,
     /// where CMSMain::getRecord() found the record
     pub record_stage: RecordStage,
     /// Director::absoluteBaseURL() without the trailing slash
     pub absolute_base: String,
+    /// The current member.
     pub member: Option<Rc<Member>>,
     pub(crate) st: Rc<admin::AdminRequest>,
     /// a version record: its relations are read as of its LastEdited (Versioned::getInheritableQueryParams())
@@ -1467,6 +1514,7 @@ impl SiteTreeRecord {
         SiteTreeRecord { obj, tree, draft: version, live, record_stage, absolute_base: st.req.absolute_base_url(), member: st.member.clone(), st: st.clone(), archive_date }
     }
 
+    /// The record ID.
     pub fn id(&self) -> i64 {
         self.obj.id()
     }
@@ -2070,6 +2118,7 @@ use crate::forms::cms_main_add_form::SiteTreeSource;
 use siteconfig::access_sources::{all_groups, group_breadcrumbs, groups_by_permission, MemberSource};
 
 const CLASS: &str = "SilverStripe\\CMS\\Model\\SiteTree";
+/// The PHP class name of Group.
 pub const GROUP: &str = "SilverStripe\\Security\\Group";
 
 /// SiteTree::scaffoldFormFieldForHasOne(): a TreeDropdownField of the pages (needs the request's store)
@@ -2375,6 +2424,7 @@ fn search_or_choose(e: &Engine, name: &str) -> String {
 pub struct GroupSource {
     /// the request's data store
     pub env: Rc<dyn framework::forms::file_handle_field::StoreHolder>,
+    /// The empty title: "(Search or choose …)".
     pub search_or_choose: String,
 }
 
@@ -2484,9 +2534,13 @@ const SITE_TREE_CLASS: &str = CLASS;
 
 /// A page of DependentPages(): ID, ClassName, Title and the DependentLinkType select field
 pub struct DependentPage {
+    /// `ID`
     pub id: i64,
+    /// `ClassName`
     pub class_name: String,
+    /// `Title`
     pub title: Option<String>,
+    /// `DependentLinkType`: how the page depends on this one.
     pub link_type: &'static str,
 }
 
@@ -2729,8 +2783,10 @@ use versioned_admin::controllers::history_viewer_controller::HistoryRecord;
 use super::{SiteTree, SiteTreeStore};
 use crate::controllers::cms_main_tree;
 
+/// The SiteTree side of the history viewer (HistoryViewerController).
 pub struct SiteTreeHistory;
 
+/// The SiteTreeHistory instance.
 pub static HISTORY: SiteTreeHistory = SiteTreeHistory;
 
 impl SiteTreeHistory {
@@ -2800,6 +2856,7 @@ impl HistoryRecord for SiteTreeHistory {
 
 /// The SiteTree methods of the "Used on" table (UsedOnTable::usage())
 pub struct SiteTreeUsage;
+/// The SiteTreeUsage instance.
 pub static USAGE: SiteTreeUsage = SiteTreeUsage;
 
 impl admin::forms::used_on_table::UsageRecord for SiteTreeUsage {

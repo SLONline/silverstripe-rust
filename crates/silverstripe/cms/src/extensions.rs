@@ -37,6 +37,7 @@ pub fn register_error_page(h: Arc<dyn ErrorPageHooks>) {
     let _ = ERROR_PAGE.set(h);
 }
 
+/// The registered errorpage module, if any.
 pub fn error_page() -> Option<&'static dyn ErrorPageHooks> {
     ERROR_PAGE.get().map(|h| h.as_ref())
 }

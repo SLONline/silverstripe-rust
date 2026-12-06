@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\BatchActions\CMSBatchAction_Unpublish – unpublish items in batch.
+//! `SilverStripe\CMS\BatchActions\CMSBatchAction_Unpublish` – unpublish items in batch.
 
 use std::rc::Rc;
 
@@ -11,6 +11,7 @@ use super::{applicable_pages_helper, batchaction, Can};
 
 const CLASS: &str = "SilverStripe\\CMS\\BatchActions\\CMSBatchAction_Unpublish";
 
+/// `SilverStripe\CMS\BatchActions\CMSBatchAction_Unpublish`
 pub struct CMSBatchActionUnpublish;
 
 impl CMSBatchAction for CMSBatchActionUnpublish {

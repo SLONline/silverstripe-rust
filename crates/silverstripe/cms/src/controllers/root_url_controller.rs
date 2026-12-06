@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Controllers\RootURLController – handles "/" by handing the homepage link on to
+//! `SilverStripe\CMS\Controllers\RootURLController` – handles "/" by handing the homepage link on to
 //! ModelAsController.
 
 use std::rc::Rc;
@@ -7,12 +7,14 @@ use framework::orm::DataStore;
 
 use crate::model::{SiteTree, SiteTreeStore, HOMEPAGE_LINK};
 
+/// `SilverStripe\CMS\Controllers\RootURLController`
 pub struct RootURLController;
 
 impl RootURLController {
     /// default_homepage_link (no updateHomepageLink extension is installed)
     pub const DEFAULT_HOMEPAGE_LINK: &'static str = HOMEPAGE_LINK;
 
+    /// get_homepage_link(): the URLSegment of the homepage.
     pub fn get_homepage_link() -> &'static str {
         Self::DEFAULT_HOMEPAGE_LINK
     }

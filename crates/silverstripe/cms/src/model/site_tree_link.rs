@@ -1,11 +1,13 @@
-//! SilverStripe\CMS\Model\SiteTreeLink – the join record of SiteTreeLinkTracking's `LinkTracking`
+//! `SilverStripe\CMS\Model\SiteTreeLink` – the join record of SiteTreeLinkTracking's `LinkTracking`
 //! many_many (Parent: any DataObject, Linked: SiteTree).
 
 use framework::orm::data_object::NoHooks;
 use framework::orm::data_object_schema::{ClassSpec, DATA_OBJECT};
 
+/// The PHP class name of SiteTreeLink.
 pub const CLASS: &str = "SilverStripe\\CMS\\Model\\SiteTreeLink";
 
+/// The DataObject config of the class (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -20,4 +22,5 @@ pub static SPEC: ClassSpec = ClassSpec {
     belongs_many_many: &[],
 };
 
+/// The ORM hooks (`DataObjectHooks`) of the class.
 pub static HOOKS: NoHooks = NoHooks;

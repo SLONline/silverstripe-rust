@@ -1,4 +1,4 @@
-//! LeftAndMainRecordIconsExtension (cms/code/Controllers/LeftAndMainRecordIconsExtension.php)
+//! `SilverStripe\CMS\Controllers\LeftAndMainRecordIconsExtension` (cms/code/Controllers/LeftAndMainRecordIconsExtension.php)
 
 use admin::admin_controller::AdminRequest;
 use framework::core::convert::raw2htmlid;

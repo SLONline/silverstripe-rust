@@ -7,9 +7,12 @@ use framework::forms::text_field::TEXT_FIELD;
 
 use super::site_tree_url_segment_field::{SiteTreeURLSegmentField, CLASS as URL_SEGMENT_FIELD};
 
+/// The PHP class name of SiteTreeURLSegmentField_Readonly.
 pub const CLASS: &str = "SilverStripe\\CMS\\Forms\\SiteTreeURLSegmentField_Readonly";
+/// The ancestry of the class, most specific first.
 pub const ANCESTRY: &[&str] = &[CLASS, URL_SEGMENT_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
+/// `SilverStripe\CMS\Forms\SiteTreeURLSegmentField_Readonly`
 pub struct SiteTreeURLSegmentFieldReadonly;
 
 impl SiteTreeURLSegmentFieldReadonly {

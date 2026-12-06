@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use admin::left_and_main::LeftAndMain;
 
+/// `SilverStripe\CMS\Model\CurrentRecordIdentifier`
 pub trait CurrentRecordIdentifier {
     /// currentRecordID()
     fn current_record_id(&self) -> Option<i64>;

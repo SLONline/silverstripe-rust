@@ -14,8 +14,10 @@ use super::cms_site_tree_filter::CMSSiteTreeFilter;
 #[allow(unused_imports)]
 use crate::model::site_tree::CLASS as SITE_TREE;
 
+/// The PHP class name of CMSSiteTreeFilter_ChangedPages.
 pub const CLASS: &str = "SilverStripe\\CMS\\Controllers\\CMSSiteTreeFilter_ChangedPages";
 
+/// `SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages`
 pub struct CMSSiteTreeFilterChangedPages;
 
 impl CMSSiteTreeFilter for CMSSiteTreeFilterChangedPages {

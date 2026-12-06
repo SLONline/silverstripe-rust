@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Model\SiteTreeLinkTracking_Parser – the links of an HTMLValue: site tree
+//! `SilverStripe\CMS\Model\SiteTreeLinkTracking_Parser` – the links of an HTMLValue: site tree
 //! links (`[sitetree_link,id=N]`, with anchors checked against the target page), local anchors and
 //! definitely broken links (empty or root-relative after Director::makeRelative()).
 
@@ -9,11 +9,15 @@ use framework::view::parsers::html_value::HtmlValue;
 use framework::view::parsers::shortcode_parser::{Attrs, ShortcodeHandlers, ShortcodeParser};
 use html5::dom::{NodeId, DOCUMENT};
 
+/// A link found in the content (`SiteTreeLinkTracking_Parser::process()`).
 pub struct Link {
     /// broken | sitetree | localanchor
     pub ty: &'static str,
+    /// The ID of the linked page, if any.
     pub target: Option<i64>,
+    /// The `<a>` element.
     pub dom_reference: NodeId,
+    /// Whether the target page does not exist.
     pub broken: bool,
 }
 

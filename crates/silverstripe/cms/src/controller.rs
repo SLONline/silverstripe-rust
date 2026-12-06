@@ -1,4 +1,4 @@
-//! ModelAsController / RootURLController / ContentController / ErrorPage::response_for.
+//! `SilverStripe\CMS\Controllers\ModelAsController` – ModelAsController / RootURLController / ContentController / ErrorPage::response_for.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -26,8 +26,11 @@ use framework::control::{absolute_url, build_query, join_links, parse_query, url
 use framework::view::render::Renderer;
 use framework::view::Engine;
 
+/// App-wide settings of the frontend controllers.
 pub struct AppConfig {
+    /// The `<meta name="generator">` content (SiteTree.meta_generator); empty for none.
     pub generator: String,
+    /// The environment type (dev, test or live).
     pub env_type: String,
 }
 
@@ -54,13 +57,17 @@ impl RedirectExt for Response {
 
 /// Shared services for one request
 pub struct AppCtx<'a> {
+    /// The template engine of the site theme.
     pub engine: &'a Engine,
     /// engine with the login-forms theme set (Security pages)
     pub login_engine: &'a Engine,
     /// engine with LeftAndMain.admin_themes (CMS pages)
     pub admin_engine: &'a Engine,
+    /// The app settings.
     pub cfg: &'a AppConfig,
+    /// The rate limiter of the Security actions.
     pub rate_limiter: &'a framework::control::rate_limit::RateLimiter,
+    /// The directory of the session files.
     pub session_path: std::path::PathBuf,
 }
 

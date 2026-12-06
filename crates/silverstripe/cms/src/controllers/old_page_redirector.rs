@@ -1,4 +1,4 @@
-//! SilverStripe\CMS\Controllers\OldPageRedirector – the ModelAsController extension that redirects a
+//! `SilverStripe\CMS\Controllers\OldPageRedirector` – the ModelAsController extension that redirects a
 //! 404 to the page's current URL when the URL was one of its old (renamed / moved) URLs.
 
 use framework::control::{join_links, urlencode};
@@ -7,6 +7,7 @@ use framework::orm::DataStore;
 use crate::model::{SiteTreeStore, HOMEPAGE_LINK};
 use crate::view::PageData;
 
+/// `SilverStripe\CMS\Controllers\OldPageRedirector`
 pub struct OldPageRedirector;
 
 impl OldPageRedirector {
