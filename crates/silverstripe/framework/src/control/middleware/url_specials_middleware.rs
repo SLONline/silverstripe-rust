@@ -14,7 +14,9 @@ use crate::control::request::HttpRequest;
 use crate::control::{build_query, join_links, Response};
 use crate::php_hash::{bin2hex, random_bytes};
 
+/// `SilverStripe\Control\Middleware\URLSpecialsMiddleware`.
 pub struct URLSpecialsMiddleware {
+    /// The parent PermissionAwareConfirmationMiddleware.
     pub permission_aware_confirmation_middleware: PermissionAwareConfirmationMiddleware,
 }
 

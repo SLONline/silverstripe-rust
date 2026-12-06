@@ -7,6 +7,7 @@ use crate::control::http_request::HTTPRequest;
 use crate::control::http_response::HTTPResponse;
 
 #[derive(Default)]
+/// `SilverStripe\Control\Middleware\ExecMetricMiddleware`.
 pub struct ExecMetricMiddleware;
 
 impl ExecMetricMiddleware {

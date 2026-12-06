@@ -9,17 +9,27 @@ use ::config::collections::config_collection_interface::Exclude;
 use ::config::value::ConfigValue;
 use std::cell::RefCell;
 
+/// PHP class name of `HTTPCacheControlMiddleware` (config lookups).
 pub const CLASS: &str = "SilverStripe\\Control\\Middleware\\HTTPCacheControlMiddleware";
 
+/// `HTTPCacheControlMiddleware::STATE_ENABLED`.
 pub const STATE_ENABLED: &str = "enabled";
+/// `HTTPCacheControlMiddleware::STATE_PUBLIC`.
 pub const STATE_PUBLIC: &str = "public";
+/// `HTTPCacheControlMiddleware::STATE_PRIVATE`.
 pub const STATE_PRIVATE: &str = "private";
+/// `HTTPCacheControlMiddleware::STATE_DISABLED`.
 pub const STATE_DISABLED: &str = "disabled";
 
+/// `HTTPCacheControlMiddleware::LEVEL_FORCED`.
 pub const LEVEL_FORCED: i64 = 10;
+/// `HTTPCacheControlMiddleware::LEVEL_DISABLED`.
 pub const LEVEL_DISABLED: i64 = 3;
+/// `HTTPCacheControlMiddleware::LEVEL_PRIVATE`.
 pub const LEVEL_PRIVATE: i64 = 2;
+/// `HTTPCacheControlMiddleware::LEVEL_PUBLIC`.
 pub const LEVEL_PUBLIC: i64 = 1;
+/// `HTTPCacheControlMiddleware::LEVEL_ENABLED`.
 pub const LEVEL_ENABLED: i64 = 0;
 
 const NON_DISABLED: [&str; 3] = [STATE_ENABLED, STATE_PRIVATE, STATE_PUBLIC];
@@ -27,8 +37,11 @@ const NON_DISABLED: [&str; 3] = [STATE_ENABLED, STATE_PRIVATE, STATE_PUBLIC];
 /// The value of a directive: `true` (a bare directive), `false` (unset) or a value (`max-age=60`)
 #[derive(Clone, Debug, PartialEq)]
 pub enum DirectiveValue {
+    /// A bare directive (`no-cache`).
     True,
+    /// The directive is unset.
     False,
+    /// A directive with a value (`max-age=60`).
     Value(String),
 }
 
@@ -45,6 +58,7 @@ impl From<i64> for DirectiveValue {
 }
 
 #[derive(Clone, Debug)]
+/// `SilverStripe\Control\Middleware\HTTPCacheControlMiddleware`: the cache state of the response.
 pub struct HTTPCacheControlMiddleware {
     /// `$stateDirectives`: state => [directive => value], in insertion order
     state_directives: Vec<(String, Vec<(String, DirectiveValue)>)>,

@@ -9,6 +9,7 @@ use crate::control::http_response::HTTPResponse;
 use crate::php_ops::strtotime;
 
 #[derive(Default)]
+/// `SilverStripe\Control\Middleware\ChangeDetectionMiddleware`.
 pub struct ChangeDetectionMiddleware;
 
 impl ChangeDetectionMiddleware {

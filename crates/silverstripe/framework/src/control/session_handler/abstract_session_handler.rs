@@ -5,6 +5,7 @@ use crate::core::config::config::Config;
 /// `session.gc_maxlifetime` (php.ini default)
 pub const GC_MAXLIFETIME: i64 = 1440;
 
+/// `SilverStripe\Control\SessionHandler\AbstractSessionHandler` (shared helpers).
 pub struct AbstractSessionHandler;
 
 impl AbstractSessionHandler {

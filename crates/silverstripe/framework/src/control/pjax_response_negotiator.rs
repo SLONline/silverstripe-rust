@@ -67,10 +67,12 @@ impl<'a> PjaxResponseNegotiator<'a> {
         PjaxResponseNegotiator { callbacks, response: response.unwrap_or_else(|| super::http_response::HTTPResponse::create("")), fragment_override: None }
     }
 
+    /// `getResponse()`.
     pub fn get_response(&self) -> &super::http_response::HTTPResponse {
         &self.response
     }
 
+    /// `setResponse()`.
     pub fn set_response(&mut self, response: super::http_response::HTTPResponse) {
         self.response = response;
     }
@@ -140,6 +142,7 @@ impl<'a> PjaxResponseNegotiator<'a> {
         self
     }
 
+    /// `getFragmentOverride()`.
     pub fn get_fragment_override(&self) -> Option<&[String]> {
         self.fragment_override.as_deref()
     }

@@ -8,9 +8,11 @@ use crate::php_serialize::PhpValue;
 use crate::security::confirmation::item::Item;
 use crate::view::i18n::Translator;
 
+/// PHP class name of `GetParameter` (translation keys).
 pub const CLASS: &str = "SilverStripe\\Control\\Middleware\\ConfirmationMiddleware\\GetParameter";
 
 #[derive(Clone, Debug)]
+/// `ConfirmationMiddleware\GetParameter`: matches requests that have a given GET parameter.
 pub struct GetParameter {
     name: String,
 }

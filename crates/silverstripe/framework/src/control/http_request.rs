@@ -19,6 +19,7 @@ pub type Params = Vec<(String, Option<String>)>;
 const CONTROLLER: &str = "SilverStripe\\Control\\Controller";
 
 #[derive(Clone)]
+/// `SilverStripe\Control\HTTPRequest`: the request as the application routes it.
 pub struct HTTPRequest {
     url: String,
     dir_parts: Vec<String>,

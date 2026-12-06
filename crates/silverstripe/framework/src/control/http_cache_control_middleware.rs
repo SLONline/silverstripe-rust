@@ -6,6 +6,7 @@
 pub use super::middleware::http_cache_control_middleware::HTTPCacheControlMiddleware as Middleware;
 use super::middleware::http_cache_control_middleware::{LEVEL_FORCED, STATE_DISABLED};
 
+/// Static access to the per-request HTTPCacheControlMiddleware singleton.
 pub struct HTTPCacheControlMiddleware;
 
 impl HTTPCacheControlMiddleware {

@@ -6,6 +6,7 @@ use super::email::{Email, BCC_ALL_EMAILS_TO, CC_ALL_EMAILS_TO, SEND_ALL_EMAILS_F
 use crate::control::http;
 use crate::control::RequestContext;
 
+/// `SilverStripe\Control\Email\MailerSubscriber` (static API).
 pub struct MailerSubscriber;
 
 impl MailerSubscriber {

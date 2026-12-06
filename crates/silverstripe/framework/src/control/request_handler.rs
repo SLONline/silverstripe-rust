@@ -21,6 +21,7 @@ use crate::core::config::config_for_class::ConfigForClass;
 use crate::php_ops::numeric_str;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name of `RequestHandler`.
 pub const CLASS: &str = "SilverStripe\\Control\\RequestHandler";
 const MODEL_DATA: &str = "SilverStripe\\Model\\ModelData";
 
@@ -36,6 +37,7 @@ pub enum HandlerResult {
     Array(PhpValue),
     /// other data: a string or rendered content
     Value(String),
+    /// `null`.
     Null,
 }
 
@@ -70,6 +72,7 @@ impl From<HTTPResponseException> for ActionError {
 /// A method found by method_exists() / ReflectionClass::getMethod()
 #[derive(Clone, Debug, PartialEq)]
 pub struct MethodInfo {
+    /// Whether the method is public.
     pub public: bool,
     /// found on an extension instance, not on the class
     pub extension: bool,
@@ -80,7 +83,10 @@ pub struct MethodInfo {
 /// The properties of a RequestHandler
 #[derive(Clone, Debug)]
 pub struct RequestHandlerState {
+    /// `$request`: the request being handled.
     pub request: HTTPRequest,
+    /// `$brokenOnConstruct`: the constructor did not call `parent::__construct()` (handleRequest() then panics).
+    /// Unlike PHP it defaults to false.
     pub broken_on_construct: bool,
 }
 
@@ -107,12 +113,15 @@ fn is_numeric(s: &str) -> bool {
     numeric_str(s).is_some()
 }
 
+/// The behaviour of `SilverStripe\Control\RequestHandler`, implemented by each handler.
 pub trait RequestHandler {
     /// static::class
     fn class_name(&self) -> String;
 
+    /// The request handler properties of this object.
     fn state(&self) -> &RequestHandlerState;
 
+    /// Mutable access to the request handler properties.
     fn state_mut(&mut self) -> &mut RequestHandlerState;
 
     /// method_exists($inst, $name) and ReflectionClass::getMethod() over `[$this, ...extension

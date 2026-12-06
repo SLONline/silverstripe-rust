@@ -7,13 +7,18 @@ use crate::control::request::HttpRequest;
 use crate::control::urlencode;
 use crate::security::confirmation::item::Item;
 
+/// `SilverStripe\Control\Middleware\PermissionAwareConfirmationMiddleware`.
 pub struct PermissionAwareConfirmationMiddleware {
+    /// The wrapped ConfirmationMiddleware.
     pub confirmation_middleware: ConfirmationMiddleware,
+    /// `$affectedPermissions`: confirmation is only asked from members with one of these.
     pub affected_permissions: Vec<String>,
+    /// `$enforceAuthentication`: redirect anonymous users to the login form instead of passing the request on.
     pub enforce_authentication: bool,
 }
 
 impl PermissionAwareConfirmationMiddleware {
+    /// `__construct()`: no affected permissions, authentication enforced.
     pub fn new(confirmation_middleware: ConfirmationMiddleware) -> Self {
         PermissionAwareConfirmationMiddleware { confirmation_middleware, affected_permissions: vec![], enforce_authentication: true }
     }
@@ -52,6 +57,7 @@ impl PermissionAwareConfirmationMiddleware {
         self.confirmation_middleware.process_items(ctx, items, confirmed_effect)
     }
 
+    /// `process()`: ConfirmationMiddleware's process() with this middleware's processItems().
     pub fn process(
         &self,
         ctx: &mut ConfirmationRequest,

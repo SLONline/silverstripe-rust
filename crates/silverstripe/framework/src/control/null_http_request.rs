@@ -3,6 +3,7 @@
 use super::http_request::HTTPRequest;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\Control\NullHTTPRequest`: an empty request.
 pub struct NullHTTPRequest;
 
 impl NullHTTPRequest {

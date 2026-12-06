@@ -8,6 +8,7 @@ use crate::orm::db::DB;
 use crate::orm::DataStore;
 use crate::poly_execution::poly_output::{Format, PolyOutput, Verbosity, LIST_UNORDERED};
 
+/// `SilverStripe\Control\SessionHandler\DbBuildSessionExtension`.
 pub struct DbBuildSessionExtension;
 
 impl DbBuildSessionExtension {

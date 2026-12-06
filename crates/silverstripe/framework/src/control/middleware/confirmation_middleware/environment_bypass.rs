@@ -4,11 +4,13 @@
 use super::Bypass;
 use crate::control::request::HttpRequest;
 
+/// `ConfirmationMiddleware\EnvironmentBypass`: bypasses confirmation in the listed environment types.
 pub struct EnvironmentBypass {
     environments: Vec<String>,
 }
 
 impl EnvironmentBypass {
+    /// `__construct(...$environments)`.
     pub fn new(environments: &[&str]) -> Self {
         EnvironmentBypass { environments: environments.iter().map(|e| e.to_string()).collect() }
     }

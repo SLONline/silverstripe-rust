@@ -107,12 +107,16 @@ pub fn status_description(code: i64) -> Option<&'static str> {
 
 /// HTTPResponse
 pub struct Response {
+    /// HTTP status code.
     pub status: u16,
+    /// Response headers (name, value), in order.
     pub headers: Vec<(&'static str, String)>,
+    /// Response body.
     pub body: String,
 }
 
 impl Response {
+    /// The value of the first header named `name` (case-insensitive).
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
     }
@@ -142,10 +146,13 @@ pub fn absolute_redirect(base: &str, url: &str) -> String {
 /// Request information available to templates (Director / HTTPRequest).
 #[derive(Clone, Debug)]
 pub struct RequestContext {
+    /// URL scheme (`http` / `https`).
     pub scheme: String,
+    /// Host (with port, if any).
     pub host: String,
     /// HTTPRequest::getURL() – path without leading slash, after RootURLController rewrite
     pub url: String,
+    /// The raw query string (without `?`), if any.
     pub query: Option<String>,
 }
 
@@ -363,6 +370,7 @@ pub fn parse_query_pairs(q: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// Parses a query string into URL-decoded (key, value) pairs; empty keys are skipped and a repeated key keeps its first position with the last value.
 pub fn parse_query(q: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = vec![];
     for part in q.split('&').filter(|p| !p.is_empty()) {
