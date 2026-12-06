@@ -1,3 +1,3 @@
-//! SilverStripe\Assets\Dev
+//! `SilverStripe\Assets\Dev`
 
 pub mod tasks;

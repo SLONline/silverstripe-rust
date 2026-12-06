@@ -1,4 +1,4 @@
-//! FlysystemAssetStore: the public (`public/assets`) and protected (`public/assets/.protected`) stores,
+//! `SilverStripe\Assets\Flysystem\FlysystemAssetStore` – FlysystemAssetStore: the public (`public/assets`) and protected (`public/assets/.protected`) stores,
 //! FileIDHelperResolutionStrategy, Sha1FileHashingService, session grants and ProtectedFileController responses.
 
 use std::cell::RefCell;
@@ -16,16 +16,21 @@ use framework::orm::{get_i64, get_str, DataStore, Stage};
 /// `FlysystemAssetStore::GRANTS_SESSION`
 pub const GRANTS_SESSION: &str = "AssetStore_Grants";
 
+/// The store of a file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Visibility {
+    /// The public store (`public/assets`).
     Public,
+    /// The protected store (`public/assets/.protected`).
     Protected,
 }
 
 /// The asset store of one installation
 #[derive(Clone, Debug)]
 pub struct AssetStore {
+    /// The public store root.
     pub public: PathBuf,
+    /// The protected store root.
     pub protected: PathBuf,
 }
 
@@ -75,9 +80,19 @@ pub fn hash_compare(a: &str, b: &str) -> bool {
 #[derive(Debug, PartialEq)]
 pub enum AssetResponse {
     /// stream the file (absolute path) with these headers
-    File { path: PathBuf, headers: Vec<(&'static str, String)> },
+    File {
+        /// absolute path of the file
+        path: PathBuf,
+        /// response headers
+        headers: Vec<(&'static str, String)>,
+    },
     /// redirect to a public URL with 301/302
-    Redirect { code: u16, location: String },
+    Redirect {
+        /// 301 or 302
+        code: u16,
+        /// the `Location` URL
+        location: String,
+    },
     /// error response with an empty body (denied / missing) – rendered by the error formatter
     Error(u16),
 }
@@ -108,6 +123,7 @@ impl AssetStore {
             .unwrap_or_else(|| base.join("public").join("assets"))
     }
 
+    /// The root of the store.
     pub fn root(&self, v: Visibility) -> &Path {
         match v {
             Visibility::Public => &self.public,
@@ -115,6 +131,7 @@ impl AssetStore {
         }
     }
 
+    /// The path of a file ID in the store.
     pub fn path(&self, v: Visibility, file_id: &str) -> PathBuf {
         self.root(v).join(file_id)
     }

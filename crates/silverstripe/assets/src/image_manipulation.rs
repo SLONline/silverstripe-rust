@@ -1,4 +1,4 @@
-//! File / Image (DataObject) and DBFile variants in templates: ImageManipulation (Fill, Pad, Fit,
+//! `SilverStripe\Assets\ImageManipulation` – File / Image (DataObject) and DBFile variants in templates: ImageManipulation (Fill, Pad, Fit,
 //! ScaleWidth, …), AttributesHTML, getURL() with session grants, getTag()/forTemplate().
 
 use std::cell::OnceCell;
@@ -18,6 +18,7 @@ use framework::view::value::{raw2xml, Value, ViewData};
 
 /// Request state a file needs (data store for canView() and the asset store root)
 pub trait FileEnv {
+    /// The data store of the request.
     fn store(&self) -> &DataStore;
 }
 
@@ -38,8 +39,11 @@ pub struct FileData {
     pub record: Rc<File>,
     /// true for the record itself (File::getURL() grants when canView), false for a DBFile variant
     is_record: bool,
+    /// The file name of the file or variant.
     pub filename: String,
+    /// The file hash.
     pub hash: String,
+    /// The variant name (empty for the original).
     pub variant: String,
     /// ImageManipulation::$attributes
     attributes: Vec<(String, String)>,
@@ -65,6 +69,7 @@ enum Manip {
 }
 
 impl FileData {
+    /// The record itself as a template object.
     pub fn new(record: File, env: Rc<dyn FileEnv>) -> FileData {
         FileData {
             env,
@@ -83,6 +88,7 @@ impl FileData {
         }
     }
 
+    /// The record as a template value.
     pub fn value(record: File, env: Rc<dyn FileEnv>) -> Value {
         Value::Obj(Rc::new(Self::new(record, env)))
     }
@@ -196,6 +202,7 @@ impl FileData {
         f
     }
 
+    /// setAttribute()
     pub fn set_attribute(&mut self, k: &str, v: &str) {
         match self.attributes.iter_mut().find(|(a, _)| a == k) {
             Some(a) => a.1 = v.to_string(),
@@ -606,6 +613,7 @@ fn parse_colour(s: &str) -> Option<Rgba<u8>> {
 
 /// AssetAdminFile.insert_width / insert_height
 pub const INSERT_WIDTH: i64 = 600;
+/// AssetAdminFile.insert_height
 pub const INSERT_HEIGHT: i64 = 400;
 
 /// AssetAdminFile::getInsertDimensions(): the size an image is inserted at, within insert_width x insert_height

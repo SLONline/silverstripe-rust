@@ -1,4 +1,4 @@
-//! SilverStripe\Assets\AssetControlExtension – keeps the files of a record in the right store: on
+//! `SilverStripe\Assets\AssetControlExtension` – keeps the files of a record in the right store: on
 //! write the files of the prior record are deleted unless another stage still uses them, files of a
 //! draft record are protected, files of a live record anyone can view are public. On delete the
 //! files no stage uses any more are deleted. PHP applies it to every DataObject and acts on classes
@@ -15,8 +15,10 @@ use framework::orm::{DataStore, Stage};
 use crate::asset_manipulation_list::{Asset, AssetManipulationList, State};
 use crate::store::AssetStore;
 
+/// The PHP class name of AssetControlExtension.
 pub const CLASS: &str = "SilverStripe\\Assets\\AssetControlExtension";
 
+/// The AssetControlExtension hooks.
 pub struct AssetControlExtension;
 
 /// isVersioned(): Versioned with stages

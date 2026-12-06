@@ -1,4 +1,4 @@
-//! FileShortcodeProvider ([file_link]) and ImageShortcodeProvider ([image]).
+//! `SilverStripe\Assets\Shortcodes` – FileShortcodeProvider (`[file_link]`) and ImageShortcodeProvider (`[image]`).
 
 pub mod file_link;
 pub mod file_link_tracking;

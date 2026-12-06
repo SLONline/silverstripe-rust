@@ -99,8 +99,11 @@ pub fn set_filename(ds: &DataStore, obj: &mut DataObject, filename: &str) -> Res
     Ok(())
 }
 
+/// `SilverStripe\Assets\Upload`
 pub struct Upload {
+    /// The validator (`Upload_Validator`).
     pub validator: UploadValidator,
+    /// The errors of the last load.
     pub errors: Vec<String>,
     /// `$this->file`: the loaded record
     pub file: Option<DataObject>,
@@ -111,10 +114,12 @@ pub struct Upload {
 }
 
 impl Upload {
+    /// An upload with the validator.
     pub fn new(validator: UploadValidator) -> Upload {
         Upload { validator, errors: vec![], file: None, replace_file: false, current_member_id: None }
     }
 
+    /// clearErrors()
     pub fn clear_errors(&mut self) {
         self.errors.clear();
     }
@@ -193,6 +198,7 @@ impl Upload {
         store.set_from_bytes(&tmp.data, &filename, !replace_file, false).map(Some).ok_or_else(|| format!("Could not save {filename}"))
     }
 
+    /// isError()
     pub fn is_error(&self) -> bool {
         !self.errors.is_empty()
     }

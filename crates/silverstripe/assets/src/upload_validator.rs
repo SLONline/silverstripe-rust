@@ -9,11 +9,17 @@ use framework::view::i18n::Translator;
 
 /// UPLOAD_ERR_* constants
 pub const UPLOAD_ERR_OK: i64 = 0;
+/// The file exceeds `upload_max_filesize`.
 pub const UPLOAD_ERR_INI_SIZE: i64 = 1;
+/// The file exceeds the form's `MAX_FILE_SIZE`.
 pub const UPLOAD_ERR_FORM_SIZE: i64 = 2;
+/// The file was only partly uploaded.
 pub const UPLOAD_ERR_PARTIAL: i64 = 3;
+/// No file was uploaded.
 pub const UPLOAD_ERR_NO_FILE: i64 = 4;
+/// The temporary folder is missing.
 pub const UPLOAD_ERR_NO_TMP_DIR: i64 = 6;
+/// The file could not be written to disk.
 pub const UPLOAD_ERR_CANT_WRITE: i64 = 7;
 
 /// maxUploadSizeFromPHPIni(): min(upload_max_filesize, post_max_size)
@@ -32,15 +38,19 @@ pub fn set_injected_validate(f: InjectedValidate) {
     let _ = INJECTED_VALIDATE.set(f);
 }
 
+/// `SilverStripe\Assets\Upload_Validator`
 #[derive(Clone, Debug, Default)]
 pub struct UploadValidator {
+    /// The errors of the last validation.
     pub errors: Vec<String>,
     /// `$allowedMaxFileSize`: extension, `[category]` or `*` → bytes
     pub allowed_max_file_size: Vec<(String, i64)>,
+    /// `$allowedExtensions` (setAllowedExtensions()).
     pub allowed_extensions: Vec<String>,
 }
 
 impl UploadValidator {
+    /// clearErrors()
     pub fn clear_errors(&mut self) {
         self.errors.clear();
     }

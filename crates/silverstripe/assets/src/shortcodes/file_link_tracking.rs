@@ -1,4 +1,4 @@
-//! SilverStripe\Assets\Shortcodes\FileLinkTracking – on write, scan the HTMLText fields of the
+//! `SilverStripe\Assets\Shortcodes\FileLinkTracking` – on write, scan the HTMLText fields of the
 //! owner for file links: mark broken links with `ss-broken`, set `HasBrokenFile` and keep the
 //! `FileTracking` many_many (FileLink rows) in sync; on delete remove them. PHP applies it to every
 //! DataObject; it only acts on classes with HTMLText fields, so the Rust port lists it on those
@@ -14,6 +14,7 @@ use framework::view::parsers::html_value::HtmlValue;
 
 use super::file_link_tracking_parser::{process, toggle_element_class};
 
+/// The PHP class name of FileLinkTracking.
 pub const CLASS: &str = "SilverStripe\\Assets\\Shortcodes\\FileLinkTracking";
 const VERSIONED: &str = "SilverStripe\\Versioned\\Versioned";
 
@@ -22,6 +23,7 @@ pub fn unsaved_key(relation: &str) -> String {
     format!("__unsaved_{relation}")
 }
 
+/// The FileLinkTracking hooks.
 pub struct FileLinkTracking;
 
 /// the HTMLText fields of a class (DataObjectSchema::fieldSpecs + dbObject() instanceof DBHTMLText)
