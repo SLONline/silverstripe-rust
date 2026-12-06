@@ -8,14 +8,17 @@ use regex::Regex;
 const NEWLINE_BEFORE_TOKENS: [&str; 13] =
     ["SELECT", "UPDATE", "INSERT", "DELETE", "FROM", "INNER JOIN", "FULL JOIN", "LEFT JOIN", "RIGHT JOIN", "WHERE", "ORDER BY", "GROUP BY", "LIMIT"];
 
+/// `SQLFormatter`: line breaks before the main SQL keywords.
 #[derive(Default)]
 pub struct SQLFormatter;
 
 impl SQLFormatter {
+    /// `SQLFormatter::formatPlain()`: a newline before each main keyword.
     pub fn format_plain(&self, sql: &str) -> String {
         add_newlines(sql, false)
     }
 
+    /// `SQLFormatter::formatHTML()`: `<br />` and a newline before each main keyword.
     pub fn format_html(&self, sql: &str) -> String {
         add_newlines(sql, true)
     }

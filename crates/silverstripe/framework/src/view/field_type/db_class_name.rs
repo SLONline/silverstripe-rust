@@ -8,18 +8,22 @@ use crate::view::dbfield::{nl2br, raw2xml, string_method, StrKind};
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `DBClassName` / `DBClassNameVarchar` as a template value.
 #[derive(Clone, Debug)]
 pub struct DBClassName {
+    /// the class name (None for null)
     pub value: Option<Rc<str>>,
     /// DBClassNameVarchar (DBVarchar methods) rather than DBClassName (a DBEnum)
     pub varchar: bool,
 }
 
 impl DBClassName {
+    /// A field of `value`; `varchar` selects DBClassNameVarchar.
     pub fn new(value: Option<&str>, varchar: bool) -> Self {
         DBClassName { value: value.map(Rc::from), varchar }
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

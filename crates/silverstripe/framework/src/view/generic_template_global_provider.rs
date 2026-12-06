@@ -4,6 +4,7 @@
 use super::template_global_provider::TemplateGlobalProvider;
 use crate::manifest::module_loader::ModuleLoader;
 
+/// `GenericTemplateGlobalProvider`: provides the `$ModulePath` and `$List` template globals.
 pub struct GenericTemplateGlobalProvider;
 
 impl TemplateGlobalProvider for GenericTemplateGlobalProvider {

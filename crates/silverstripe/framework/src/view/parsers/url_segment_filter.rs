@@ -12,6 +12,7 @@ const CLASS: &str = "SilverStripe\\View\\Parsers\\URLSegmentFilter";
 /// The default replacement that removes non-ASCII characters (dropped when multibyte is allowed)
 const NON_ASCII: &str = r"/[^A-Za-z0-9\-]+/u";
 
+/// `URLSegmentFilter`: turns titles and file names into URL segments.
 pub struct URLSegmentFilter {
     /// replacements: PCRE pattern => replacement (empty = default_replacements)
     pub replacements: Vec<(String, String)>,
@@ -28,11 +29,13 @@ impl Default for URLSegmentFilter {
 }
 
 impl URLSegmentFilter {
+    /// `setReplacements()`
     pub fn set_replacements(&mut self, replacements: Vec<(String, String)>) -> &mut Self {
         self.replacements = replacements;
         self
     }
 
+    /// `setTransliterator()` (None disables transliteration)
     pub fn set_transliterator(&mut self, t: Option<Transliterator>) -> &mut Self {
         self.transliterator = Some(t);
         self
@@ -46,10 +49,12 @@ impl URLSegmentFilter {
         }
     }
 
+    /// `setAllowMultibyte()`
     pub fn set_allow_multibyte(&mut self, b: bool) {
         self.allow_multibyte = Some(b);
     }
 
+    /// `getAllowMultibyte()`: the set value, else `default_allow_multibyte`.
     pub fn get_allow_multibyte(&self) -> bool {
         self.allow_multibyte.unwrap_or_else(|| Config::for_class(CLASS).get_bool("default_allow_multibyte"))
     }

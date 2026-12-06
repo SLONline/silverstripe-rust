@@ -3,8 +3,10 @@
 
 use super::shortcode_parser::{Attrs, ShortcodeParser};
 
+/// The PHP interface name `SilverStripe\View\Parsers\ShortcodeHandler`.
 pub const CLASS: &str = "SilverStripe\\View\\Parsers\\ShortcodeHandler";
 
+/// `ShortcodeHandler` (PHP interface): a class that handles shortcodes.
 pub trait ShortcodeHandler {
     /// get_shortcodes(): the shortcodes this handler handles (e.g. `['embed']`)
     fn get_shortcodes() -> Vec<&'static str>;

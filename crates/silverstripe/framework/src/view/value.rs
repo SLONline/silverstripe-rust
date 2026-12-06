@@ -69,10 +69,14 @@ pub trait ViewData {
     }
 }
 
+/// A template value: a scalar, a DB field value, an object or a list.
 #[derive(Clone)]
 pub enum Value {
+    /// null
     Null,
+    /// a boolean (DBBoolean)
     Bool(bool),
+    /// an integer (DBInt)
     Int(i64),
     /// Plain text (DBText / plain PHP string) – XML-escaped on output.
     Text(Rc<str>),
@@ -84,17 +88,22 @@ pub enum Value {
     Date(NaiveDate),
     /// DBDatetime
     Datetime(NaiveDateTime),
+    /// an object (ModelData, a DBField with its own methods, …)
     Obj(Rc<dyn ViewData>),
+    /// a list (ArrayList)
     List(Rc<Vec<Value>>),
 }
 
 impl Value {
+    /// A `Value::Text`.
     pub fn text(s: impl Into<Rc<str>>) -> Value {
         Value::Text(s.into())
     }
+    /// A `Value::Varchar`.
     pub fn varchar(s: impl Into<Rc<str>>) -> Value {
         Value::Varchar(s.into())
     }
+    /// A `Value::Html`.
     pub fn html(s: impl Into<Rc<str>>) -> Value {
         Value::Html(s.into())
     }
@@ -106,6 +115,7 @@ impl Value {
         }
     }
 
+    /// A text value of a nullable string (null stays null).
     pub fn opt_text(s: &Option<String>) -> Value {
         match s {
             Some(s) => Value::text(s.as_str()),

@@ -6,12 +6,14 @@ use crate::dev::state::test_state::TestState;
 use crate::orm::DataStore;
 use crate::view::requirements::{self, RequirementsBackend};
 
+/// `RequirementsTestState`: swaps in a fresh Requirements backend for each test.
 #[derive(Default)]
 pub struct RequirementsTestState {
     /// `$backend`
     backend: Option<RequirementsBackend>,
 }
 
+/// The PHP class name `SilverStripe\View\Dev\RequirementsTestState`.
 pub const CLASS: &str = "SilverStripe\\View\\Dev\\RequirementsTestState";
 
 impl TestState for RequirementsTestState {

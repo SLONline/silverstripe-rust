@@ -8,6 +8,7 @@ use super::locale_data::LOCALES;
 
 /// ICU data of one locale (generated from PHP intl, see `testdata/gen_locale_data.php`).
 pub struct LocaleData {
+    /// the locale code, e.g. `en_US`
     pub locale: &'static str,
     /// date patterns for FULL, LONG, MEDIUM, SHORT (time NONE)
     pub date: [&'static str; 4],
@@ -17,15 +18,23 @@ pub struct LocaleData {
     pub time_medium: &'static str,
     /// time SHORT, date NONE
     pub time_short: &'static str,
+    /// month names, wide format (January first)
     pub month_wide: [&'static str; 12],
+    /// month names, abbreviated format
     pub month_abbr: [&'static str; 12],
+    /// month names, wide stand-alone form
     pub month_wide_sa: [&'static str; 12],
+    /// month names, abbreviated stand-alone form
     pub month_abbr_sa: [&'static str; 12],
     /// Sunday first
     pub day_wide: [&'static str; 7],
+    /// day names, abbreviated format (Sunday first)
     pub day_abbr: [&'static str; 7],
+    /// day names, wide stand-alone form (Sunday first)
     pub day_wide_sa: [&'static str; 7],
+    /// day names, abbreviated stand-alone form (Sunday first)
     pub day_abbr_sa: [&'static str; 7],
+    /// the AM and PM markers
     pub ampm: [&'static str; 2],
     /// NumberFormatter::ORDINAL for 1..=31
     pub ordinals: [&'static str; 31],
@@ -56,12 +65,15 @@ pub struct LocaleData {
 
 /// Monetary separators, digit zero and grouping sizes of a locale
 pub struct NumberSymbols {
+    /// monetary decimal separator
     pub decimal: &'static str,
+    /// monetary grouping (thousands) separator
     pub group: &'static str,
     /// digit zero (native digits, e.g. Arabic)
     pub zero: &'static str,
     /// primary grouping size (0 = no grouping)
     pub group1: u8,
+    /// secondary grouping size (0 = same as the primary one)
     pub group2: u8,
 }
 
@@ -73,17 +85,22 @@ pub struct CurrencyFormat {
     pub symbol: &'static str,
     /// fraction digits of the currency
     pub digits: u8,
-    /// (prefix, suffix) of a positive and a negative amount
+    /// (prefix, suffix) of a positive amount
     pub pos: (&'static str, &'static str),
+    /// (prefix, suffix) of a negative amount
     pub neg: (&'static str, &'static str),
 }
 
 /// IntlDateFormatter style constants (FULL = 0 … SHORT = 3)
 #[derive(Clone, Copy)]
 pub enum DateStyle {
+    /// `IntlDateFormatter::FULL`
     Full = 0,
+    /// `IntlDateFormatter::LONG`
     Long = 1,
+    /// `IntlDateFormatter::MEDIUM`
     Medium = 2,
+    /// `IntlDateFormatter::SHORT`
     Short = 3,
 }
 
@@ -111,6 +128,7 @@ type Catalogue = HashMap<String, String>;
 
 /// Symfony Translator configured as in framework/_config/i18n.yml (fallback locale `en`).
 pub struct Translator {
+    /// the locale the translator was loaded for
     pub locale: String,
     /// catalogues in fallback order: locale, its language, then `en`
     chain: Vec<Catalogue>,
