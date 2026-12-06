@@ -1324,6 +1324,7 @@ dependencies = [
 name = "php-memcached"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "libz-sys",
  "md-5",
  "serde_json",

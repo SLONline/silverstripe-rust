@@ -257,7 +257,18 @@ fn wire() -> Option<Json> {
     use std::sync::atomic::{AtomicU64, Ordering};
     static OFFSET: AtomicU64 = AtomicU64::new(0);
     let path = std::env::var("MEMC_LOG").ok()?;
-    std::thread::sleep(std::time::Duration::from_millis(5));
+    // as long as the PHP script waits for the servers to log, then until they stopped logging (a
+    // loaded machine logs late)
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    let mut size = u64::MAX;
+    for _ in 0..50 {
+        let now = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+        if now == size {
+            break;
+        }
+        size = now;
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
     let data = std::fs::read(&path).unwrap_or_default();
     let start = (OFFSET.load(Ordering::SeqCst) as usize).min(data.len());
     OFFSET.store(data.len() as u64, Ordering::SeqCst);
@@ -569,6 +580,139 @@ fn mask_pointer(msg: &str) -> String {
     }
 }
 
+/// one operation of memcached-more.php / memcached-io.php replayed with the port: the encoded return
+/// value as the PHP script encodes it (stored_ports: the servers "stored" reads)
+fn more_op(m: &mut Memcached, op: &Json, port: &dyn Fn(&str) -> u16, stored_ports: &[u16]) -> Json {
+    let strings = |v: &Json| -> Vec<String> { v.as_array().unwrap().iter().map(|k| k.as_str().unwrap().to_string()).collect() };
+    let ints = |v: &Json| -> Vec<i64> { v.as_array().unwrap().iter().map(|k| k.as_i64().unwrap()).collect() };
+    let a = |i: usize| op[i].as_str().unwrap_or("");
+    let b = |v: bool| json!({"b": v});
+    match a(0) {
+        "new" => {
+            *m = Memcached::new(op[1].as_str());
+            Json::Null
+        }
+        "addserver" => b(m.add_server("127.0.0.1", port(a(1)), 0)),
+        "opt" => b(m.set_option(op[1].as_i64().unwrap(), opt_value(&op[2]))),
+        "getopt" => match m.get_option(op[1].as_i64().unwrap()) {
+            OptValue::Int(i) => json!({"i": i}),
+            OptValue::Bool(v) => b(v),
+            OptValue::Str(s) => enc_str(&s),
+        },
+        "flush" => b(m.flush(0)),
+        "set" => {
+            let v = literal(&op[2]);
+            b(m.set_value(a(1), v.zval(), 0))
+        }
+        "get" => m.get(a(1)).map(|v| enc_value(&v)).unwrap_or(b(false)),
+        "getext" => m.get_extended(a(1)).map(|e| enc_ext(&e)).unwrap_or(b(false)),
+        "getmulti" => match m.get_multi(&strings(&op[1])) {
+            Some(items) => sorted_pairs(items.into_iter().map(|(k, v)| (k, enc_value(&v))).collect()),
+            None => b(false),
+        },
+        "getdelayed" => b(m.get_delayed(&strings(&op[1]), op[2].as_bool().unwrap())),
+        "getdelayedbykey" => b(m.get_delayed_by_key(a(1), &strings(&op[2]), op[3].as_bool().unwrap())),
+        "getdelayedcb" | "getdelayedbykeycb" => {
+            let mut cb = vec![];
+            let r = if a(0) == "getdelayedcb" {
+                m.get_delayed_with(None, &strings(&op[1]), op[2].as_bool().unwrap(), |_, it| cb.push(it))
+            } else {
+                m.get_delayed_with(Some(a(1)), &strings(&op[2]), op[3].as_bool().unwrap(), |_, it| cb.push(it))
+            };
+            json!({"cb": enc_fetched(&cb), "ret": b(r)})
+        }
+        "fetch" => m.fetch().map(|it| json!({"item": enc_item(&it)})).unwrap_or(b(false)),
+        "fetchloop" => {
+            let mut got = vec![];
+            while let Some(it) = m.fetch() {
+                got.push(it);
+            }
+            json!({"items": enc_fetched(&got), "last": b(false)})
+        }
+        "fetchall" => m.fetch_all().map(|items| json!({"items": enc_fetched(&items)})).unwrap_or(b(false)),
+        "getallkeys" => match m.get_all_keys() {
+            Some(mut keys) => {
+                keys.sort();
+                json!({ "keys": keys })
+            }
+            None => b(false),
+        },
+        "append" => enc_opt_bool(m.append(a(1), a(2).as_bytes())),
+        "incr" | "decr" => {
+            let r = if a(0) == "incr" { m.increment(a(1), op[2].as_i64().unwrap(), op[3].as_i64(), 0) } else { m.decrement(a(1), op[2].as_i64().unwrap(), None, 0) };
+            r.map(|v| json!({"i": v})).unwrap_or(b(false))
+        }
+        "touch" => b(m.touch(a(1), op[2].as_i64().unwrap())),
+        "delete" => b(m.delete_time(a(1), op[2].as_i64().unwrap())),
+        "deletemulti" => sorted_pairs(
+            m.delete_multi(&strings(&op[1]))
+                .into_iter()
+                .map(|(k, r)| {
+                    (
+                        k,
+                        match r {
+                            DeleteResult::True => json!({"b": true}),
+                            DeleteResult::Code(c) => json!({"i": c}),
+                        },
+                    )
+                })
+                .collect(),
+        ),
+        "setmulti" => {
+            let lits: Vec<(String, Stored)> = op[1].as_array().unwrap().iter().map(|p| (p[0].as_str().unwrap().to_string(), literal(&p[1]))).collect();
+            let items: Vec<(String, Zval)> = lits.iter().map(|(k, v)| (k.clone(), v.zval())).collect();
+            b(m.set_multi_values(&items, 0))
+        }
+        "cas" => {
+            let v = literal(&op[3]);
+            b(m.cas(op[1].as_u64().unwrap(), a(2), v.zval(), 0))
+        }
+        "stats" => match m.get_stats(op[1].as_str()) {
+            Some(s) => json!({"servers": s.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>()}),
+            None => b(false),
+        },
+        "version" => match m.get_version() {
+            Some(v) => sorted_pairs(v.into_iter().map(|(k, v)| (k, enc_str(&v))).collect()),
+            None => b(false),
+        },
+        "serverbykey" => match m.get_server_by_key(a(1)) {
+            Some((host, port, weight)) => sorted_pairs(vec![("host".into(), enc_str(&host)), ("port".into(), json!({"i": port})), ("weight".into(), json!({"i": weight}))]),
+            None => b(false),
+        },
+        "setencodingkey" => b(m.set_encoding_key(a(1).as_bytes())),
+        "setbucket" => {
+            let forward = if op[2].is_null() { None } else { Some(ints(&op[2])) };
+            b(m.set_bucket(&ints(&op[1]), forward.as_deref(), op[3].as_i64().unwrap()))
+        }
+        "setsasl" => b(m.set_sasl_auth_data(a(1), a(2))),
+        "ispersistent" => b(m.is_persistent()),
+        "ispristine" => b(m.is_pristine()),
+        "serverlist" => json!({"a": m.get_server_list().into_iter().map(|(h, p, _)| json!([h, p, null])).collect::<Vec<_>>()}),
+        "lastdisconnected" => match m.get_last_disconnected_server() {
+            Some((host, port)) => sorted_pairs(vec![("host".into(), enc_str(&host)), ("port".into(), json!({"i": port}))]),
+            None => b(false),
+        },
+        "flushbuffers" => b(m.flush_buffers()),
+        "quit" => b(m.quit()),
+        "resetserverlist" => b(m.reset_server_list()),
+        "raw" => enc_str(&raw(port(a(1)), &hex(a(2)))),
+        "stored" => {
+            let keys = strings(&op[1]);
+            let mut out = vec![];
+            for &port in stored_ports {
+                let d = dump(port);
+                for k in &keys {
+                    if let Some(it) = d.get(k) {
+                        out.push(json!([k, port, it[0], it[1]]));
+                    }
+                }
+            }
+            json!({ "a": out })
+        }
+        other => panic!("op {other}"),
+    }
+}
+
 #[test]
 #[ignore]
 fn same_more_ops_as_php() {
@@ -583,8 +727,6 @@ fn same_more_ops_as_php() {
         "dead" => dead,
         other => panic!("port {other}"),
     };
-    let strings = |v: &Json| -> Vec<String> { v.as_array().unwrap().iter().map(|k| k.as_str().unwrap().to_string()).collect() };
-    let ints = |v: &Json| -> Vec<i64> { v.as_array().unwrap().iter().map(|k| k.as_i64().unwrap()).collect() };
     let (mut ok, mut diffs) = (0, 0);
     wire();
     for scenario in fixture["scenarios"].as_array().unwrap() {
@@ -592,132 +734,7 @@ fn same_more_ops_as_php() {
         let mut m = Memcached::new(None);
         for expected in scenario["ops"].as_array().unwrap() {
             let op = &expected["op"];
-            let a = |i: usize| op[i].as_str().unwrap_or("");
-            let b = |v: bool| json!({"b": v});
-            let got = match a(0) {
-                "new" => {
-                    m = Memcached::new(op[1].as_str());
-                    Json::Null
-                }
-                "addserver" => b(m.add_server("127.0.0.1", port(a(1)), 0)),
-                "opt" => b(m.set_option(op[1].as_i64().unwrap(), opt_value(&op[2]))),
-                "getopt" => match m.get_option(op[1].as_i64().unwrap()) {
-                    OptValue::Int(i) => json!({"i": i}),
-                    OptValue::Bool(v) => b(v),
-                    OptValue::Str(s) => enc_str(&s),
-                },
-                "flush" => b(m.flush(0)),
-                "set" => {
-                    let v = literal(&op[2]);
-                    b(m.set_value(a(1), v.zval(), 0))
-                }
-                "get" => m.get(a(1)).map(|v| enc_value(&v)).unwrap_or(b(false)),
-                "getext" => m.get_extended(a(1)).map(|e| enc_ext(&e)).unwrap_or(b(false)),
-                "getmulti" => match m.get_multi(&strings(&op[1])) {
-                    Some(items) => sorted_pairs(items.into_iter().map(|(k, v)| (k, enc_value(&v))).collect()),
-                    None => b(false),
-                },
-                "getdelayed" => b(m.get_delayed(&strings(&op[1]), op[2].as_bool().unwrap())),
-                "getdelayedbykey" => b(m.get_delayed_by_key(a(1), &strings(&op[2]), op[3].as_bool().unwrap())),
-                "getdelayedcb" | "getdelayedbykeycb" => {
-                    let mut cb = vec![];
-                    let r = if a(0) == "getdelayedcb" {
-                        m.get_delayed_with(None, &strings(&op[1]), op[2].as_bool().unwrap(), |_, it| cb.push(it))
-                    } else {
-                        m.get_delayed_with(Some(a(1)), &strings(&op[2]), op[3].as_bool().unwrap(), |_, it| cb.push(it))
-                    };
-                    json!({"cb": enc_fetched(&cb), "ret": b(r)})
-                }
-                "fetch" => m.fetch().map(|it| json!({"item": enc_item(&it)})).unwrap_or(b(false)),
-                "fetchloop" => {
-                    let mut got = vec![];
-                    while let Some(it) = m.fetch() {
-                        got.push(it);
-                    }
-                    json!({"items": enc_fetched(&got), "last": b(false)})
-                }
-                "fetchall" => m.fetch_all().map(|items| json!({"items": enc_fetched(&items)})).unwrap_or(b(false)),
-                "getallkeys" => match m.get_all_keys() {
-                    Some(mut keys) => {
-                        keys.sort();
-                        json!({ "keys": keys })
-                    }
-                    None => b(false),
-                },
-                "append" => enc_opt_bool(m.append(a(1), a(2).as_bytes())),
-                "incr" | "decr" => {
-                    let r = if a(0) == "incr" { m.increment(a(1), op[2].as_i64().unwrap(), op[3].as_i64(), 0) } else { m.decrement(a(1), op[2].as_i64().unwrap(), None, 0) };
-                    r.map(|v| json!({"i": v})).unwrap_or(b(false))
-                }
-                "touch" => b(m.touch(a(1), op[2].as_i64().unwrap())),
-                "delete" => b(m.delete_time(a(1), op[2].as_i64().unwrap())),
-                "deletemulti" => sorted_pairs(
-                    m.delete_multi(&strings(&op[1]))
-                        .into_iter()
-                        .map(|(k, r)| {
-                            (
-                                k,
-                                match r {
-                                    DeleteResult::True => json!({"b": true}),
-                                    DeleteResult::Code(c) => json!({"i": c}),
-                                },
-                            )
-                        })
-                        .collect(),
-                ),
-                "setmulti" => {
-                    let lits: Vec<(String, Stored)> = op[1].as_array().unwrap().iter().map(|p| (p[0].as_str().unwrap().to_string(), literal(&p[1]))).collect();
-                    let items: Vec<(String, Zval)> = lits.iter().map(|(k, v)| (k.clone(), v.zval())).collect();
-                    b(m.set_multi_values(&items, 0))
-                }
-                "cas" => {
-                    let v = literal(&op[3]);
-                    b(m.cas(op[1].as_u64().unwrap(), a(2), v.zval(), 0))
-                }
-                "stats" => match m.get_stats(op[1].as_str()) {
-                    Some(s) => json!({"servers": s.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>()}),
-                    None => b(false),
-                },
-                "version" => match m.get_version() {
-                    Some(v) => sorted_pairs(v.into_iter().map(|(k, v)| (k, enc_str(&v))).collect()),
-                    None => b(false),
-                },
-                "serverbykey" => match m.get_server_by_key(a(1)) {
-                    Some((host, port, weight)) => sorted_pairs(vec![("host".into(), enc_str(&host)), ("port".into(), json!({"i": port})), ("weight".into(), json!({"i": weight}))]),
-                    None => b(false),
-                },
-                "setencodingkey" => b(m.set_encoding_key(a(1).as_bytes())),
-                "setbucket" => {
-                    let forward = if op[2].is_null() { None } else { Some(ints(&op[2])) };
-                    b(m.set_bucket(&ints(&op[1]), forward.as_deref(), op[3].as_i64().unwrap()))
-                }
-                "setsasl" => b(m.set_sasl_auth_data(a(1), a(2))),
-                "ispersistent" => b(m.is_persistent()),
-                "ispristine" => b(m.is_pristine()),
-                "serverlist" => json!({"a": m.get_server_list().into_iter().map(|(h, p, _)| json!([h, p, null])).collect::<Vec<_>>()}),
-                "lastdisconnected" => match m.get_last_disconnected_server() {
-                    Some((host, port)) => sorted_pairs(vec![("host".into(), enc_str(&host)), ("port".into(), json!({"i": port}))]),
-                    None => b(false),
-                },
-                "flushbuffers" => b(m.flush_buffers()),
-                "quit" => b(m.quit()),
-                "resetserverlist" => b(m.reset_server_list()),
-                "raw" => enc_str(&raw(port(a(1)), &hex(a(2)))),
-                "stored" => {
-                    let keys = strings(&op[1]);
-                    let mut out = vec![];
-                    for port in [p[0], p[1]] {
-                        let d = dump(port);
-                        for k in &keys {
-                            if let Some(it) = d.get(k) {
-                                out.push(json!([k, port, it[0], it[1]]));
-                            }
-                        }
-                    }
-                    json!({ "a": out })
-                }
-                other => panic!("op {other}"),
-            };
+            let got = more_op(&mut m, op, &port, &[p[0], p[1]]);
             let got_wire = without_cas_tokens(wire().unwrap_or(Json::Null));
             let checks = [
                 ("ret", expected["ret"].clone(), got),
@@ -739,6 +756,118 @@ fn same_more_ops_as_php() {
             }
         }
         drop(m);
+        wire();
+    }
+    eprintln!("ok {ok}, diffs {diffs}");
+    assert_eq!(diffs, 0);
+}
+
+/// memcached-io.php: OPT_BUFFER_WRITES, OPT_NOREPLY, the order of fetch() with servers that answer
+/// late, a partially fetched getDelayed(), persistent instances that share their connections and
+/// OPT_NO_BLOCK; the wire includes every new connection
+#[test]
+#[ignore]
+fn same_io_as_php() {
+    let path = std::env::var("MEMC_IO").expect("MEMC_IO");
+    let fixture: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let p = ports(&fixture);
+    let port = |name: &str| match name {
+        "p1" => p[0],
+        "p2" => p[1],
+        "p3" => p[2],
+        other => panic!("port {other}"),
+    };
+    let strings = |v: &Json| -> Vec<String> { v.as_array().unwrap().iter().map(|k| k.as_str().unwrap().to_string()).collect() };
+    let (mut ok, mut diffs) = (0, 0);
+    wire();
+    for scenario in fixture["scenarios"].as_array().unwrap() {
+        let name = scenario["name"].as_str().unwrap();
+        // the instances by handle in the order of their creation (PHP destroys them in that order)
+        let mut objs: Vec<(String, Memcached)> = vec![];
+        let mut cur: Option<String> = None;
+        for expected in scenario["ops"].as_array().unwrap() {
+            let op = &expected["op"];
+            let a = |i: usize| op[i].as_str().unwrap_or("");
+            let b = |v: bool| json!({"b": v});
+            let got = match a(0) {
+                "new" => {
+                    let m = Memcached::new(op[2].as_str());
+                    match objs.iter_mut().find(|(h, _)| h == a(1)) {
+                        Some(slot) => slot.1 = m,
+                        None => objs.push((a(1).to_string(), m)),
+                    }
+                    cur = Some(a(1).to_string());
+                    Json::Null
+                }
+                "use" => {
+                    cur = Some(a(1).to_string());
+                    Json::Null
+                }
+                "drop" => {
+                    if cur.as_deref() == Some(a(1)) {
+                        cur = None;
+                    }
+                    objs.retain(|(h, _)| h != a(1));
+                    Json::Null
+                }
+                "delay" => enc_str(&raw(port(a(1)), format!("fake_delay {}\r\n", op[2]).as_bytes())),
+                _ => {
+                    let m = &mut objs.iter_mut().find(|(h, _)| Some(h) == cur.as_ref()).unwrap().1;
+                    match a(0) {
+                        "add" => b(m.add(a(1), literal(&op[2]).zval(), 0)),
+                        "replace" => b(m.replace(a(1), literal(&op[2]).zval(), 0)),
+                        "prepend" => enc_opt_bool(m.prepend(a(1), a(2).as_bytes())),
+                        "getmultiseq" => match m.get_multi(&strings(&op[1])) {
+                            Some(items) => json!({"a": items.into_iter().map(|(k, v)| json!([k, enc_value(&v)])).collect::<Vec<_>>()}),
+                            None => b(false),
+                        },
+                        "fetchseq" => {
+                            let mut got = vec![];
+                            while let Some(it) = m.fetch() {
+                                got.push(enc_item(&it));
+                            }
+                            json!({"items": got, "last": b(false)})
+                        }
+                        "fetchallseq" => m.fetch_all().map(|items| json!({"items": items.iter().map(enc_item).collect::<Vec<_>>()})).unwrap_or(b(false)),
+                        _ => more_op(m, op, &port, &p),
+                    }
+                }
+            };
+            let got_wire = without_cas_tokens(wire().unwrap_or(Json::Null));
+            let state = match objs.iter().find(|(h, _)| Some(h) == cur.as_ref()) {
+                Some((_, m)) => [
+                    json!(m.get_result_code()),
+                    json!(m.get_result_message()),
+                    json!(m.get_last_error_code()),
+                    json!(mask_pointer(&m.get_last_error_message())),
+                    json!(m.get_last_error_errno()),
+                ],
+                None => [Json::Null, Json::Null, Json::Null, Json::Null, Json::Null],
+            };
+            let [code, msg, lastcode, lastmsg, errno] = state;
+            let checks = [
+                ("ret", expected["ret"].clone(), got),
+                ("code", expected["code"].clone(), code),
+                ("msg", expected["msg"].clone(), msg),
+                ("lastcode", expected["lastcode"].clone(), lastcode),
+                ("lastmsg", expected["lastmsg"].clone(), lastmsg),
+                ("errno", expected["errno"].clone(), errno),
+                ("wire", without_cas_tokens(expected["wire"].clone()), got_wire),
+            ];
+            for (what, e, g) in checks {
+                if e == g || (what == "wire" && e.is_null()) {
+                    ok += 1;
+                } else {
+                    diffs += 1;
+                    let s = |v: &Json| v.to_string().chars().take(400).collect::<String>();
+                    eprintln!("{name} {} {what}: php {} / rust {}", s(op), s(&e), s(&g));
+                }
+            }
+        }
+        drop(objs);
+        for name in ["p1", "p2", "p3"] {
+            raw(port(name), b"fake_delay 0\r\n");
+        }
         wire();
     }
     eprintln!("ok {ok}, diffs {diffs}");
