@@ -11,6 +11,7 @@ use crate::security::member_authenticator::session_authentication_handler::Sessi
 use crate::security::remember_login_hash::{self, RememberLoginHash};
 use crate::security::Member;
 
+/// `CookieAuthenticationHandler`: "remember me" login with the device / token cookies.
 pub struct CookieAuthenticationHandler;
 
 /// The configured property of the CookieAuthenticationHandler service

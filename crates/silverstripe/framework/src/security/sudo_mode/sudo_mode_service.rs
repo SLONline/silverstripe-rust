@@ -13,6 +13,7 @@ pub fn lifetime_minutes() -> i64 {
 pub const SUDO_MODE_SESSION_KEY: &str = "sudo-mode-last-activated";
 
 #[derive(Clone, Copy, Debug, Default)]
+/// `SudoModeService`: the session-based sudo mode service.
 pub struct SudoModeService;
 
 impl SudoModeService {

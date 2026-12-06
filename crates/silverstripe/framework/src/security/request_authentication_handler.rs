@@ -13,6 +13,7 @@ use crate::security::member_authenticator::session_authentication_handler::Sessi
 use crate::security::Member;
 
 #[derive(Clone, Copy, PartialEq)]
+/// Where a registered authentication handler runs relative to the core handlers.
 pub enum HandlerOrder {
     /// `Before: '#coreauthentication'`
     BeforeCore,
@@ -33,7 +34,9 @@ fn handlers(order: HandlerOrder) -> Vec<&'static dyn AuthenticationHandler> {
 
 /// Request-wide authentication state: the member Security::getCurrentUser() returns and the session
 pub struct RequestAuthenticationHandler {
+    /// The member of the request (`Security::getCurrentUser()`).
     pub member: Option<Rc<Member>>,
+    /// The request's session.
     pub session: Session,
 }
 

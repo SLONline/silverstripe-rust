@@ -26,6 +26,7 @@ pub fn entire_site_protected_message() -> String {
     crate::core::config::config::Config::for_class("SilverStripe\\Security\\BasicAuth").get_string("entire_site_protected_message").unwrap_or_default()
 }
 
+/// `BasicAuth`: HTTP Basic authentication against members.
 pub struct BasicAuth;
 
 impl BasicAuth {

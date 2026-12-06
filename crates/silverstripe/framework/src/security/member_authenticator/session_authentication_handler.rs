@@ -6,6 +6,7 @@ use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 use crate::security::Member;
 
+/// `SessionAuthenticationHandler`: keeps the logged-in member ID in the session.
 pub struct SessionAuthenticationHandler;
 
 impl SessionAuthenticationHandler {

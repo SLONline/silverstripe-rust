@@ -4,6 +4,7 @@
 use crate::control::request::HttpRequest;
 use crate::forms::field_list::FieldList;
 
+/// `NullSecurityToken`: the disabled security token.
 pub struct NullSecurityToken;
 
 impl NullSecurityToken {

@@ -29,6 +29,7 @@ use crate::security::security::*;
 use crate::security::security::form_ctx;
 use crate::security::member_authenticator::{change_password_handler::ChangePasswordHandler, login_handler::LoginHandler, logout_handler::LogoutHandler};
 
+/// `LostPasswordHandler`: handles the lost-password action and form.
 pub struct LostPasswordHandler;
 
 impl LostPasswordHandler {

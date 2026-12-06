@@ -18,6 +18,7 @@ use crate::view::dbfield::raw2xml;
 use crate::view::render::Renderer;
 use crate::view::Engine;
 
+/// PHP class name `SilverStripe\Security\PermissionCheckboxSetField`.
 pub const CLASS: &str = "SilverStripe\\Security\\PermissionCheckboxSetField";
 const ANCESTRY: &[&str] = &[CLASS, form_field::FORM_FIELD];
 
@@ -39,9 +40,13 @@ fn add(map: &mut Vec<(String, Vec<String>)>, code: &str, msg: String) {
 }
 
 #[derive(Clone)]
+/// `PermissionCheckboxSetField`: checkboxes of the permission codes of groups / roles.
 pub struct PermissionCheckboxSetField {
+    /// The form field base.
     pub form_field: FormField,
+    /// `$filterField`: the relation field of the permissions (e.g. `GroupID`).
     pub filter_field: String,
+    /// `$managedClass`: the class whose permissions are edited.
     pub managed_class: String,
     /// `$this->records` (None = no records)
     pub records: Option<Rc<RecordCodes>>,
@@ -52,6 +57,7 @@ pub struct PermissionCheckboxSetField {
     pub form_record: Option<Rc<RecordCodes>>,
     /// Permission::get_codes(true)
     pub source: Vec<(String, Vec<PermissionCode>)>,
+    /// `PermissionCheckboxSetField::$hiddenPermissions`
     pub hidden_permissions: Vec<String>,
     /// Permission::check('ADMIN') for the current member
     pub current_is_admin: bool,

@@ -11,10 +11,13 @@ use crate::forms::form_field::rc;
 use crate::forms::hidden_field::HiddenField;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Security\LogoutForm`.
 pub const LOGOUT_FORM: &str = "SilverStripe\\Security\\LogoutForm";
 const CLASSES: &[&str] = &[LOGOUT_FORM, FORM];
 
+/// `LogoutForm`: the form that logs the current member out.
 pub struct LogoutForm {
+    /// The underlying framework form.
     pub form: Rc<Form>,
 }
 

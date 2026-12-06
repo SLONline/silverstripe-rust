@@ -12,6 +12,7 @@ use crate::security::permission::Permission;
 /// SS_DEFAULT_ADMIN_USERNAME / SS_DEFAULT_ADMIN_PASSWORD (set once at startup)
 pub static DEFAULT_ADMIN: std::sync::OnceLock<(String, String)> = std::sync::OnceLock::new();
 
+/// `DefaultAdminService`: finds or creates the default admin member and group.
 pub struct DefaultAdminService;
 
 impl DefaultAdminService {

@@ -28,18 +28,25 @@ pub const CHECK_PASSWORD: i64 = 32;
 
 /// A request handler returned by get*Handler()
 pub enum Handler {
+    /// `getLoginHandler()`
     Login(LoginHandler),
+    /// `getLogoutHandler()`
     Logout(LogoutHandler),
+    /// `getChangePasswordHandler()`
     ChangePassword(ChangePasswordHandler),
+    /// `getLostPasswordHandler()`
     LostPassword(LostPasswordHandler),
 }
 
 /// `Handler::create($link, $this)`: the handler and the URL it is linked from
 pub struct HandlerWithLink {
+    /// The link of the handler.
     pub link: String,
+    /// The handler.
     pub handler: Handler,
 }
 
+/// `Authenticator`: an authentication method and its handlers.
 pub trait Authenticator {
     /// supportedServices(): bitmask of LOGIN, LOGOUT, …
     fn supported_services(&self) -> i64;

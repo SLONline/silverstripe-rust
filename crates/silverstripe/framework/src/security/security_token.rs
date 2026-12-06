@@ -4,6 +4,7 @@ use crate::control::session::Session;
 use crate::php_serialize::PhpValue;
 use crate::security::random_generator::RandomGenerator;
 
+/// `SecurityToken`: the session's CSRF token.
 pub struct SecurityToken;
 
 /// SecurityToken::$enabled

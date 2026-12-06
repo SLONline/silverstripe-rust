@@ -9,6 +9,7 @@ use crate::security::login_attempt::LoginAttempt;
 use crate::security::member::LOCK_OUT_DELAY_MINS;
 use crate::security::Member;
 
+/// `MemberAuthenticator`: authenticates members with e-mail and password.
 pub struct MemberAuthenticator;
 
 impl MemberAuthenticator {

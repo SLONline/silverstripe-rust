@@ -34,8 +34,10 @@ use crate::php_serialize::Key;
 use crate::view::intl_locales;
 use crate::view::Engine;
 
+/// PHP class name `SilverStripe\Security\Member`.
 pub const CLASS: &str = super::MEMBER_CLASS;
 
+/// ORM schema of Member.
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -87,15 +89,25 @@ pub(crate) const LOCK_OUT_DELAY_MINS: i64 = 15;
 /// is the DataObjectHooks implementation (registered with `SINGLETON`).
 #[derive(Clone, Debug, Default)]
 pub struct Member {
+    /// Record ID.
     pub id: i64,
+    /// `FirstName` field.
     pub first_name: Option<String>,
+    /// `Surname` field.
     pub surname: Option<String>,
+    /// `Email` field.
     pub email: Option<String>,
+    /// `Password` field (the hash).
     pub password: Option<String>,
+    /// `LockedOutUntil` field.
     pub locked_out_until: Option<String>,
+    /// `FailedLoginCount` field.
     pub failed_login_count: i64,
+    /// `Salt` field.
     pub salt: Option<String>,
+    /// `PasswordEncryption` field (the encryptor name).
     pub password_encryption: Option<String>,
+    /// `PasswordExpiry` field.
     pub password_expiry: Option<String>,
     /// direct groups and their ancestors (Member_GroupSet)
     pub group_ids: Vec<i64>,
@@ -165,6 +177,7 @@ impl Member {
         Some(m)
     }
 
+    /// `Member::get()->byID($id)`: None for a non-positive or unknown ID.
     pub fn by_id(store: &DataStore, id: i64) -> Option<Member> {
         if id <= 0 {
             return None;
@@ -218,6 +231,7 @@ impl Member {
         super::permission::check_codes(&self.codes, codes, super::permission::admin_implies_all())
     }
 
+    /// `Member::inGroups($groups)`: whether the member is in any of the group IDs (including inherited groups).
     pub fn in_groups(&self, ids: &[i64]) -> bool {
         self.group_ids.iter().any(|g| ids.contains(g))
     }
@@ -533,7 +547,7 @@ impl DataObjectHooks for Member {
 // ---------------------------------------------------------------- getCMSFields() and the edit form record API
 
 
-/// Extension<Member> (Member.extensions) hooks a module adds
+/// `Extension<Member>` (Member.extensions) hooks a module adds
 pub trait MemberExtension: Sync {
     /// updateCMSFields()
     fn update_cms_fields(&self, _member: &Member, _fields: &FieldList, _e: &Engine, _ds: &DataStore, _current: Option<&Member>) {}
@@ -587,6 +601,7 @@ impl Member {
         Some(Member { locale, direct_group_ids, ..member })
     }
 
+    /// The record ID.
     pub fn id(&self) -> i64 {
         self.id
     }

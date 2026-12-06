@@ -6,6 +6,7 @@ use crate::php_serialize::PhpValue;
 use crate::security::permission::Permission;
 use crate::security::Member;
 
+/// `Member_GroupSet`: the groups of a member, including inherited ones.
 pub struct MemberGroupSet {
     /// getForeignID(): the member's ID
     pub foreign_id: i64,
@@ -20,6 +21,7 @@ fn placeholders(n: usize) -> String {
 }
 
 impl MemberGroupSet {
+    /// The group set of a member ID.
     pub fn new(member_id: i64) -> Self {
         MemberGroupSet { foreign_id: member_id }
     }

@@ -10,11 +10,14 @@ use crate::orm::DataStore;
 /// Skip = `false` (opt out)
 #[derive(Clone, Debug)]
 pub enum UrlPatternResult {
+    /// `true` (None) or a permission code (Some) required for the matching URLs.
     Explicit(Option<String>),
+    /// `false`: no Basic authentication for the matching URLs.
     Skip,
 }
 
 #[derive(Default)]
+/// `BasicAuthMiddleware`: requires HTTP Basic authentication per URL pattern.
 pub struct BasicAuthMiddleware {
     /// BasicAuthMiddleware.URLPatterns (empty in the framework config)
     pub url_patterns: Vec<(regex::Regex, UrlPatternResult)>,

@@ -16,19 +16,31 @@ use crate::orm::DataStore;
 use crate::php_serialize::{Key, PhpValue};
 use crate::security::Member;
 
+/// `InheritedPermissions::DELETE` permission type.
 pub const DELETE: &str = "delete";
+/// `InheritedPermissions::VIEW` permission type.
 pub const VIEW: &str = "view";
+/// `InheritedPermissions::EDIT` permission type.
 pub const EDIT: &str = "edit";
+/// `InheritedPermissions::ANYONE`: anyone may access.
 pub const ANYONE: &str = "Anyone";
+/// `InheritedPermissions::LOGGED_IN_USERS`: any logged-in member may access.
 pub const LOGGED_IN_USERS: &str = "LoggedInUsers";
+/// `InheritedPermissions::ONLY_THESE_USERS`: only members of the listed groups.
 pub const ONLY_THESE_USERS: &str = "OnlyTheseUsers";
+/// `InheritedPermissions::ONLY_THESE_MEMBERS`: only the listed members.
 pub const ONLY_THESE_MEMBERS: &str = "OnlyTheseMembers";
+/// `InheritedPermissions::INHERIT`: use the parent's permission.
 pub const INHERIT: &str = "Inherit";
 
 #[derive(Clone, Copy, PartialEq, Debug)]
+/// The permission type checked (PHP passes the `view` / `edit` / `delete` strings).
 pub enum PermissionType {
+    /// `view`
     View,
+    /// `edit`
     Edit,
+    /// `delete`
     Delete,
 }
 
@@ -58,6 +70,7 @@ pub use super::default_permission_checker::DefaultPermissionChecker;
 /// ID => permission, as the PHP result arrays
 pub type Permissions = BTreeMap<i64, bool>;
 
+/// `InheritedPermissions`: view / edit / delete checks of a hierarchy with inherited permissions.
 pub struct InheritedPermissions<'a> {
     /// $baseClass
     pub base_class: &'static str,

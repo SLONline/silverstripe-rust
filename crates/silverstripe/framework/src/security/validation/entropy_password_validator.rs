@@ -5,6 +5,7 @@ use crate::forms::validation::{ValidationResult, TYPE_ERROR};
 use crate::orm::DataStore;
 use crate::security::validation::password_validator::PasswordValidator;
 
+/// `EntropyPasswordValidator`: checks the password strength.
 pub struct EntropyPasswordValidator;
 
 /// EntropyPasswordValidator.password_strength (PasswordStrength::STRENGTH_MEDIUM)

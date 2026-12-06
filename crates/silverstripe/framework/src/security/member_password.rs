@@ -7,8 +7,10 @@ use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 use crate::security::password;
 
+/// PHP class name `SilverStripe\Security\MemberPassword`.
 pub const CLASS: &str = "SilverStripe\\Security\\MemberPassword";
 
+/// ORM schema of MemberPassword.
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -23,6 +25,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     belongs_many_many: &[],
 };
 
+/// `MemberPassword`: the DataObjectHooks of a member's previous password record.
 pub struct MemberPassword;
 
 impl MemberPassword {

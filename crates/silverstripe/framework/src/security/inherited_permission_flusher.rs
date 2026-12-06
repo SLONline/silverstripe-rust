@@ -13,19 +13,23 @@ use crate::php_serialize::PhpValue;
 use crate::security::group::Group;
 use crate::security::Member;
 
+/// PHP class name `SilverStripe\Security\InheritedPermissionFlusher`.
 pub const CLASS: &str = "SilverStripe\\Security\\InheritedPermissionFlusher";
 
 /// A MemberCacheFlusher service
 pub type FlusherService = Arc<dyn MemberCacheFlusher + Send + Sync>;
 
 #[derive(Default)]
+/// `InheritedPermissionFlusher`: an extension that flushes member permission caches.
 pub struct InheritedPermissionFlusher {
+    /// The extension base.
     pub extension: Extension,
     /// protected $services = []
     services: Mutex<Vec<FlusherService>>,
 }
 
 impl InheritedPermissionFlusher {
+    /// Creates the extension with no services.
     pub fn new() -> InheritedPermissionFlusher {
         InheritedPermissionFlusher::default()
     }

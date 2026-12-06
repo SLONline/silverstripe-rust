@@ -17,6 +17,7 @@ use crate::security::group;
 use crate::security::member;
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Security\MemberCsvBulkLoader`.
 pub const CLASS: &str = "SilverStripe\\Security\\MemberCsvBulkLoader";
 
 /// Member::fieldLabels(false): the labels Member sets itself
@@ -42,13 +43,16 @@ const RELATIONS: &[(&str, &str)] = &[
 ];
 
 #[derive(Clone)]
+/// `MemberCsvBulkLoader`: a CsvBulkLoader for members.
 pub struct MemberCsvBulkLoader {
+    /// The underlying CSV bulk loader.
     pub csv: CsvBulkLoader,
     /// setGroups(): the IDs of the groups every imported member is added to
     pub groups: Vec<i64>,
 }
 
 impl MemberCsvBulkLoader {
+    /// `MemberCsvBulkLoader::__construct($objectClass = null)`: defaults to Member.
     pub fn new(object_class: Option<&str>) -> MemberCsvBulkLoader {
         let mut csv = CsvBulkLoader::new(object_class.unwrap_or(member::CLASS));
         csv.duplicate_checks = vec![("ID".into(), DuplicateCheck::Field("ID".into())), ("Email".into(), DuplicateCheck::Field("Email".into()))];
