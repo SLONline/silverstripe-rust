@@ -13,20 +13,25 @@ use sea_query::{Alias, Query};
 use crate::controller::asset_admin::{THUMBNAIL, UPLOAD_FIELD_THUMBNAIL};
 use crate::model::thumbnail_generator::{ThumbnailGenerator, METHOD};
 
+/// The PHP class name of ImageThumbnailHelper.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Helper\\ImageThumbnailHelper";
 
 /// Psr log levels of the messages
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Level {
+    /// `LogLevel::DEBUG`.
     Debug,
+    /// `LogLevel::WARNING`.
     Warning,
 }
 
+/// `ImageThumbnailHelper`: generates the CMS thumbnails of all images.
 pub struct ImageThumbnailHelper {
     /// getMaxImageFileSize(): bytes (0: no limit)
     pub max_image_file_size: u64,
     /// `$processedBatchSize`
     pub processed_batch_size: usize,
+    /// The logger of the progress messages.
     pub logger: Box<dyn Fn(Level, &str)>,
 }
 

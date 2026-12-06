@@ -13,6 +13,7 @@ use framework::orm::DataStore;
 use framework::php_serialize::PhpValue;
 use framework::view::i18n::Translator;
 
+/// The PHP class name of ImageEditor.
 pub const IMAGE_EDITOR: &str = "SilverStripe\\AssetAdmin\\Model\\ImageEditor";
 
 /// ImageEditor.max_source_megapixels
@@ -67,7 +68,9 @@ impl From<OrmError> for EditError {
 
 /// ImageEditorResult: the edited image and the name of the backup (None: no backup was written)
 pub struct ImageEditorResult {
+    /// The edited image.
     pub image: DataObject,
+    /// The name of the backup file, if one was written.
     pub backup_filename: Option<String>,
 }
 
@@ -328,10 +331,15 @@ fn create_backup(ds: &DataStore, source: &DataObject, bytes: &[u8]) -> Result<St
 
 /// The arguments of editImage(): `flip`, `rotate`, `crop`, `resize` and `backupOriginal` as posted
 pub struct EditArgs<'a> {
+    /// `flip`.
     pub flip: Option<&'a PhpValue>,
+    /// `rotate`.
     pub rotate: Option<&'a PhpValue>,
+    /// `crop`.
     pub crop: Option<&'a PhpValue>,
+    /// `resize`.
     pub resize: Option<&'a PhpValue>,
+    /// `backupOriginal`.
     pub backup_original: Option<&'a PhpValue>,
 }
 

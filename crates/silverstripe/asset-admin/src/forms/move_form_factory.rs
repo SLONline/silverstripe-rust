@@ -13,6 +13,7 @@ use framework::php_serialize::PhpValue;
 use super::asset_form_factory::Context;
 use super::folder_tree_source::FolderTreeSource;
 
+/// The PHP class name of MoveFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\MoveFormFactory";
 
 /// MoveFormFactory::getForm(): `$context['FolderID']` is the folder ID (cast to int)

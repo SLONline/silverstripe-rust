@@ -24,19 +24,28 @@ use framework::php_serialize::PhpValue;
 use framework::view::render::Renderer;
 use framework::view::value::Value;
 
+/// The PHP class name of UploadField.
 pub const UPLOAD_FIELD: &str = "SilverStripe\\AssetAdmin\\Forms\\UploadField";
 const ANCESTRY: &[&str] = &[UPLOAD_FIELD, form_field::FORM_FIELD];
 
+/// `SilverStripe\AssetAdmin\Forms\UploadField`.
 #[derive(Clone)]
 pub struct UploadField {
+    /// The FormField this field extends.
     pub form_field: FormField,
     /// `$this->items`: the IDs of the selected files
     pub items: Vec<i64>,
+    /// `setIsMultiUpload()` (`None`: decided by the relation).
     pub multi_upload: Option<bool>,
+    /// `setAllowedMaxFileNumber()`.
     pub allowed_max_file_number: Option<i64>,
+    /// `setUploadEnabled()`.
     pub upload_enabled: bool,
+    /// `setAttachEnabled()`.
     pub attach_enabled: bool,
+    /// `setMaxParallelUploads()` (`$maxParallelUploads`).
     pub max_parallel_uploads: i64,
+    /// What the field knows of its relation (has_one, the file IDs, the upload folder).
     pub context: FileHandleContext,
     /// AssetAdmin::getMinimalistObjectFromData() of the files of the context
     pub encoded: std::cell::RefCell<Vec<(i64, PhpValue)>>,

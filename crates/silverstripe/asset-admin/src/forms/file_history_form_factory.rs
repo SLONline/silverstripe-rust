@@ -15,6 +15,7 @@ use framework::view::dbfield::{date_method, parse_date, raw2xml};
 use super::asset_form_factory::{AssetRecord, Context};
 use super::file_form_factory;
 
+/// The PHP class name of FileHistoryFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\FileHistoryFormFactory";
 const ASSET_ADMIN: &str = "SilverStripe\\AssetAdmin\\Controller\\AssetAdmin";
 

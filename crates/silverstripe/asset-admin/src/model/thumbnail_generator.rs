@@ -18,6 +18,7 @@ pub const MAX_THUMBNAIL_BYTES: u64 = 200000;
 /// `private static $method`
 pub const METHOD: &str = "FitMax";
 
+/// `ThumbnailGenerator`.
 pub struct ThumbnailGenerator {
     /// `$generates`
     pub generates: bool,

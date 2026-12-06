@@ -21,12 +21,14 @@ use framework::forms::header_field::HeaderField;
 
 use super::asset_form_factory::{self as base, AssetFormFactory, AssetRecord, Context, TYPE_ADMIN, TYPE_INSERT_LINK, TYPE_INSERT_MEDIA, TYPE_SELECT};
 
+/// The PHP class name of FileFormFactory.
 pub const CLASS: &str = "SilverStripe\\AssetAdmin\\Forms\\FileFormFactory";
 const ASSET_ADMIN: &str = "SilverStripe\\AssetAdmin\\Controller\\AssetAdmin";
 
 /// `private static $show_history`
 pub const SHOW_HISTORY: bool = false;
 
+/// `FileFormFactory`.
 pub struct FileFormFactory {
     /// getSpecsMarkup() (ImageFormFactory overrides it)
     pub specs_markup: fn(&Context, &AssetRecord) -> Option<String>,

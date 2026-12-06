@@ -10,6 +10,7 @@ use framework::php_serialize::PhpValue;
 use framework::view::dbfield::raw2xml;
 use framework::view::Engine;
 
+/// The folders of the ParentID TreeDropdownField.
 pub struct FolderTreeSource {
     /// the request's data store
     pub env: Rc<dyn StoreHolder>,
@@ -26,6 +27,7 @@ impl StoreHolder for RequestStore {
 }
 
 impl FolderTreeSource {
+    /// The source over the data store of the admin request.
     pub fn new(st: Rc<AdminRequest>, e: &Engine) -> FolderTreeSource {
         Self::with_store(Rc::new(RequestStore(st)), e)
     }
