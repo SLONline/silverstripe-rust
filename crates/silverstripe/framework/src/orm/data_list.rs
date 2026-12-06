@@ -42,6 +42,8 @@ struct ByQuery {
     alias: String,
 }
 
+/// `SilverStripe\ORM\DataList`: a lazy query for records of one class (filters, sort, limit,
+/// joins and query params); it runs only when its items, count or columns are read
 #[derive(Clone, Debug)]
 pub struct DataList {
     class: String,
@@ -124,6 +126,7 @@ impl DataList {
         out
     }
 
+    /// DataList::dataClass()
     pub fn data_class(&self) -> &str {
         &self.class
     }
@@ -433,6 +436,7 @@ impl DataList {
         self
     }
 
+    /// Limits the list to `n` rows, keeping the offset
     pub fn limit(mut self, n: usize) -> DataList {
         self.limit = Some(n);
         self
@@ -757,10 +761,14 @@ impl DataList {
         })
     }
 
+    /// DataQuery::disjunctiveGroup(): a group of predicates joined by OR, added as one
+    /// `WHERE` (or `HAVING` when `clause` is "HAVING") condition
     pub fn disjunctive_group(self, clause: &str, build: impl FnOnce(DataQuerySubGroup) -> Result<DataQuerySubGroup, String>) -> Result<DataList, String> {
         self.sub_group_with("OR", clause, build)
     }
 
+    /// DataQuery::conjunctiveGroup(): a group of predicates joined by AND, added as one
+    /// `WHERE` (or `HAVING` when `clause` is "HAVING") condition
     pub fn conjunctive_group(self, clause: &str, build: impl FnOnce(DataQuerySubGroup) -> Result<DataQuerySubGroup, String>) -> Result<DataList, String> {
         self.sub_group_with("AND", clause, build)
     }
@@ -1509,6 +1517,7 @@ impl DataList {
         Ok(self.clone().filter("ID", PhpValue::Int(id)).limit(1).to_vec(ds)?.into_iter().next())
     }
 
+    /// DataList::first(): the first record in the list order, if any
     pub fn first(&self, ds: &DataStore) -> Result<Option<DataObject>, OrmError> {
         Ok(self.clone().limit(1).to_vec(ds)?.into_iter().next())
     }
@@ -1642,6 +1651,7 @@ impl DataList {
         (&self.having, &self.group_by)
     }
 
+    /// DataList::count(): the number of records (the ORDER BY is dropped)
     pub fn count(&self, ds: &DataStore) -> Result<i64, OrmError> {
         // DataQuery::count() drops the ORDER BY
         if !self.sort.is_empty() {
@@ -1681,6 +1691,7 @@ pub struct DataQuerySubGroup {
 }
 
 impl DataQuerySubGroup {
+    /// A new group joined by `connective` (AND / OR) for `clause` (WHERE / HAVING)
     pub fn new(connective: &str, clause: &str) -> Result<Self, String> {
         let clause = clause.to_uppercase();
         if clause != "WHERE" && clause != "HAVING" {
