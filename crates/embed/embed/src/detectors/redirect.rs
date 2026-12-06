@@ -7,6 +7,7 @@ use regex::Regex;
 use crate::extractor::Extractor;
 use crate::http::uri::Uri;
 
+/// Detects the redirect URI (`Redirect::detect()`).
 pub fn detect(extractor: &Extractor) -> Option<Uri> {
     let value = extractor.get_document().select("meta", &[("http-equiv", "refresh")]).str(Some("content"))?;
     static R: OnceLock<Regex> = OnceLock::new();

@@ -14,13 +14,16 @@ use uri::Uri;
 /// A PSR-7 request
 #[derive(Clone, Debug)]
 pub struct Request {
+    /// The HTTP method.
     pub method: String,
+    /// The URI.
     pub uri: Uri,
     /// header names as given, in order
     pub headers: Vec<(String, String)>,
 }
 
 impl Request {
+    /// A request without headers.
     pub fn new(method: &str, uri: Uri) -> Request {
         Request { method: method.to_string(), uri, headers: vec![] }
     }
@@ -32,6 +35,7 @@ impl Request {
         self
     }
 
+    /// `getUri()`.
     pub fn get_uri(&self) -> &Uri {
         &self.uri
     }
@@ -40,9 +44,11 @@ impl Request {
 /// A PSR-7 response
 #[derive(Clone, Debug, Default)]
 pub struct Response {
+    /// The status code.
     pub status: u16,
     /// lowercase names
     pub headers: Vec<(String, String)>,
+    /// The body.
     pub body: Vec<u8>,
 }
 
@@ -76,9 +82,19 @@ pub enum HttpError {
     /// Embed\Http\RequestException
     Request(String),
     /// Embed\Http\BlockedRequestException (an InvalidArgumentException)
-    Blocked { message: String, reason: String },
+    Blocked {
+        /// The exception message.
+        message: String,
+        /// getReason(): `scheme`, `host`, `non_public_address`, `port` or `redirect`.
+        reason: String,
+    },
     /// another client's exception (Guzzle's ConnectException …): nothing in Embed catches it
-    Client { class: String, message: String },
+    Client {
+        /// The exception class.
+        class: String,
+        /// The exception message.
+        message: String,
+    },
 }
 
 impl fmt::Display for HttpError {
@@ -95,6 +111,7 @@ impl std::error::Error for HttpError {}
 
 /// Psr\Http\Client\ClientInterface
 pub trait Client {
+    /// `sendRequest($request)`.
     fn send_request(&self, request: &Request) -> Result<Response, HttpError>;
 }
 
@@ -110,6 +127,7 @@ impl Default for GuzzleClient {
 }
 
 impl GuzzleClient {
+    /// A client without redirects, with connect and total timeouts.
     pub fn new() -> GuzzleClient {
         // Guzzle has no timeouts by default; the server should not wait forever
         let agent = ureq::AgentBuilder::new().redirects(0).timeout_connect(std::time::Duration::from_secs(30)).timeout(std::time::Duration::from_secs(120)).build();

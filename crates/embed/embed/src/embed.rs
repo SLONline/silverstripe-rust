@@ -9,6 +9,7 @@ use crate::http::crawler::Crawler;
 use crate::http::uri::Uri;
 use crate::http::{HttpError, Request, Response};
 
+/// `Embed\Embed`: fetches a URL with the crawler and makes its extractor.
 pub struct Embed {
     crawler: Arc<Crawler>,
     extractor_factory: ExtractorFactory,
@@ -21,6 +22,7 @@ impl Default for Embed {
 }
 
 impl Embed {
+    /// `new Embed($crawler, $extractorFactory)`.
     pub fn new(crawler: Crawler, extractor_factory: ExtractorFactory) -> Embed {
         Embed { crawler: Arc::new(crawler), extractor_factory }
     }
@@ -33,10 +35,12 @@ impl Embed {
         self.extract(request, response, true)
     }
 
+    /// `getCrawler()`.
     pub fn get_crawler(&self) -> &Crawler {
         &self.crawler
     }
 
+    /// `getExtractorFactory()`.
     pub fn get_extractor_factory(&self) -> &ExtractorFactory {
         &self.extractor_factory
     }

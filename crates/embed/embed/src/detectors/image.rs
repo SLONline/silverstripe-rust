@@ -9,6 +9,7 @@ use crate::extractor::{Adapter, Extractor};
 use crate::http::uri::Uri;
 use crate::http::HttpError;
 
+/// Detects the image URI (`Image::detect()`).
 pub fn detect(extractor: &Extractor) -> Result<Option<Uri>, HttpError> {
     let image = detect_base(extractor)?;
     Ok(match extractor.adapter {

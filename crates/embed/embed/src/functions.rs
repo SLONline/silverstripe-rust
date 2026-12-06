@@ -153,9 +153,13 @@ pub fn htmlspecialchars(s: &str) -> String {
 /// An attribute value of html()
 #[derive(Clone, Debug, PartialEq)]
 pub enum Attr {
+    /// `null`: the attribute is left out.
     Null,
+    /// A boolean attribute: `true` writes the name only, `false` leaves it out.
     Bool(bool),
+    /// A string value (HTML-escaped).
     Str(String),
+    /// An int value.
     Int(i64),
 }
 

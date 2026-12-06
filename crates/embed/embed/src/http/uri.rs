@@ -4,6 +4,7 @@
 
 use std::fmt;
 
+/// A URI (`GuzzleHttp\Psr7\Uri`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Uri {
     scheme: String,
@@ -137,24 +138,31 @@ impl Uri {
         }
     }
 
+    /// `getScheme()`.
     pub fn get_scheme(&self) -> &str {
         &self.scheme
     }
+    /// `getHost()`.
     pub fn get_host(&self) -> &str {
         &self.host
     }
+    /// `getPort()` (`None` for no port or the scheme's default port).
     pub fn get_port(&self) -> Option<u16> {
         self.port
     }
+    /// `getPath()`.
     pub fn get_path(&self) -> &str {
         &self.path
     }
+    /// `getQuery()`.
     pub fn get_query(&self) -> &str {
         &self.query
     }
+    /// `getFragment()`.
     pub fn get_fragment(&self) -> &str {
         &self.fragment
     }
+    /// `getUserInfo()`.
     pub fn get_user_info(&self) -> &str {
         &self.user_info
     }
@@ -176,33 +184,39 @@ impl Uri {
         a
     }
 
+    /// `withScheme()`.
     pub fn with_scheme(&self, scheme: &str) -> Uri {
         let mut u = self.clone();
         u.scheme = scheme.to_ascii_lowercase();
         u.remove_default_port();
         u
     }
+    /// `withHost()`.
     pub fn with_host(&self, host: &str) -> Uri {
         let mut u = self.clone();
         u.host = host.to_ascii_lowercase();
         u
     }
+    /// `withPort()`.
     pub fn with_port(&self, port: Option<u16>) -> Uri {
         let mut u = self.clone();
         u.port = port;
         u.remove_default_port();
         u
     }
+    /// `withPath()`.
     pub fn with_path(&self, path: &str) -> Uri {
         let mut u = self.clone();
         u.path = filter_component(path, "%:@/");
         u
     }
+    /// `withQuery()`.
     pub fn with_query(&self, query: &str) -> Uri {
         let mut u = self.clone();
         u.query = filter_component(query, "%:@/?");
         u
     }
+    /// `withFragment()`.
     pub fn with_fragment(&self, fragment: &str) -> Uri {
         let mut u = self.clone();
         u.fragment = filter_component(fragment, "%:@/?");

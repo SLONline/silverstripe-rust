@@ -1,12 +1,18 @@
 //! json_decode($json, true): PHP arrays keep the key order of the JSON objects, which decides
 //! what array_shift() and the detectors' loops see first
 
+/// A value of `json_decode($json, true)`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Json {
+    /// `null`.
     Null,
+    /// A bool.
     Bool(bool),
+    /// An int.
     Int(i64),
+    /// A float.
     Float(f64),
+    /// A string.
     Str(String),
     /// a JSON array (a PHP list)
     List(Vec<Json>),
@@ -24,10 +30,12 @@ impl Json {
         }
     }
 
+    /// Whether the value is `null`.
     pub fn is_null(&self) -> bool {
         matches!(self, Json::Null)
     }
 
+    /// The string, if the value is one.
     pub fn as_str(&self) -> Option<&str> {
         match self {
             Json::Str(s) => Some(s),

@@ -5,12 +5,14 @@ use html5::dom::NodeId;
 use crate::document::Document;
 use crate::functions::clean;
 
+/// `Embed\QueryResult`.
 pub struct QueryResult<'a> {
     document: &'a Document,
     nodes: Vec<NodeId>,
 }
 
 impl<'a> QueryResult<'a> {
+    /// A result of `nodes` of `document`.
     pub fn new(document: &'a Document, nodes: Vec<NodeId>) -> QueryResult<'a> {
         QueryResult { document, nodes }
     }
@@ -20,6 +22,7 @@ impl<'a> QueryResult<'a> {
         self.nodes.first().copied().filter(|&n| self.document.dom().is_element(n))
     }
 
+    /// The selected nodes.
     pub fn nodes(&self) -> &[NodeId] {
         &self.nodes
     }

@@ -17,12 +17,17 @@ use crate::o_embed::OEmbedData;
 /// hosts use the default extractor)
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Adapter {
+    /// `Embed\Extractor` (the default extractor).
     Default,
+    /// `Embed\Adapters\Youtube\Extractor`.
     Youtube,
+    /// `Embed\Adapters\Vimeo\Extractor`.
     Vimeo,
 }
 
+/// `Embed\Extractor`: a fetched URL and the values detected from it.
 pub struct Extractor {
+    /// The extractor class of the URL's host.
     pub adapter: Adapter,
     uri: Uri,
     request: Request,
@@ -42,6 +47,7 @@ pub struct Extractor {
 }
 
 impl Extractor {
+    /// `new Extractor($uri, $request, $response, $crawler)` of the adapter's class.
     pub fn new(adapter: Adapter, uri: Uri, request: Request, response: Response, crawler: Arc<Crawler>) -> Extractor {
         Extractor {
             adapter,
@@ -62,10 +68,12 @@ impl Extractor {
         }
     }
 
+    /// `setSettings()`.
     pub fn set_settings(&mut self, settings: Vec<(String, Json)>) {
         self.settings = settings;
     }
 
+    /// `getSettings()`.
     pub fn get_settings(&self) -> &[(String, Json)] {
         &self.settings
     }
@@ -84,6 +92,7 @@ impl Extractor {
         }
     }
 
+    /// `getDocument()`: the response body parsed (once).
     pub fn get_document(&self) -> &Document {
         self.document.get_or_init(|| Document::new(&self.response.body_string()))
     }
@@ -116,18 +125,22 @@ impl Extractor {
             .as_ref()
     }
 
+    /// `getRequest()`.
     pub fn get_request(&self) -> &Request {
         &self.request
     }
 
+    /// `getResponse()`.
     pub fn get_response(&self) -> &Response {
         &self.response
     }
 
+    /// `getUri()`.
     pub fn get_uri(&self) -> &Uri {
         &self.uri
     }
 
+    /// `getCrawler()`.
     pub fn get_crawler(&self) -> &Crawler {
         &self.crawler
     }
@@ -174,18 +187,22 @@ impl Extractor {
         Ok(crate::api_trait::get_path(self.oembed()?, keys))
     }
 
+    /// `getOEmbed()->str($key)`.
     pub fn oembed_str(&self, key: &str) -> Result<Option<String>, HttpError> {
         Ok(crate::api_trait::str_of(self.oembed_get(&[key])?))
     }
 
+    /// `getOEmbed()->html($key)`.
     pub fn oembed_html(&self, key: &str) -> Result<Option<String>, HttpError> {
         Ok(crate::api_trait::html_of(self.oembed_get(&[key])?))
     }
 
+    /// `getOEmbed()->int($key)`.
     pub fn oembed_int(&self, key: &str) -> Result<Option<i64>, HttpError> {
         Ok(crate::api_trait::int_of(self.oembed_get(&[key])?))
     }
 
+    /// `getOEmbed()->url($key)`: resolved against the page URI.
     pub fn oembed_url(&self, key: &str) -> Result<Option<Uri>, HttpError> {
         Ok(crate::api_trait::raw_url_of(self.oembed_get(&[key])?).and_then(|u| self.resolve_uri(&u)))
     }
@@ -195,10 +212,12 @@ impl Extractor {
         crate::api_trait::str_of(crate::metas::get(self.metas(), keys))
     }
 
+    /// `getMetas()->int(...$keys)`.
     pub fn metas_int(&self, keys: &[&str]) -> Option<i64> {
         crate::api_trait::int_of(crate::metas::get(self.metas(), keys))
     }
 
+    /// `getMetas()->url(...$keys)`: resolved against the page URI.
     pub fn metas_url(&self, keys: &[&str]) -> Option<Uri> {
         crate::api_trait::raw_url_of(crate::metas::get(self.metas(), keys)).and_then(|u| self.resolve_uri(&u))
     }
