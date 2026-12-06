@@ -20,6 +20,8 @@ use crate::forms::form::{Form, FormView};
 use crate::forms::form_request_handler::{self as frh, redirect, FormRequestHandler};
 use crate::forms::validation::{ValidationResult, CAST_TEXT, TYPE_GOOD, TYPE_WARNING};
 use crate::orm::{db_now, get_i64, get_str, DataStore};
+use crate::orm::data_list::DataList;
+use crate::orm::data_object::DataObject;
 use crate::php_serialize::PhpValue;
 use crate::view::globals::SiteGlobals;
 use crate::view::render::Renderer;
@@ -56,21 +58,18 @@ impl ChangePasswordHandler {
         )
     }
 
-    pub(crate) fn member_where(s: &Security, col: &str, val: &str, unexpired: bool) -> Option<Member> {
-        let mut q = Query::select();
-        q.column(Alias::new("ID")).from(Alias::new("Member")).and_where(Expr::col(Alias::new(col)).eq(val)).limit(1);
-        if unexpired {
-            q.and_where(Expr::col(Alias::new("AutoLoginExpired")).gt(db_now()));
-        }
-        let rows = s.store.rows(&q);
-        rows.first().and_then(|r| Member::by_id(s.store, get_i64(r, "ID")))
+    /// `Member::get()->filter($col, $val)`
+    fn members_where(col: &str, val: &str) -> DataList {
+        DataList::create(crate::security::member::CLASS).filter(col, PhpValue::Str(val.to_string()))
     }
 
-    pub(crate) fn member_auto_login_hash(s: &Security, id: i64) -> Option<String> {
-        let rows = s.store.rows(
-            &Query::select().column(Alias::new("AutoLoginHash")).from(Alias::new("Member")).and_where(Expr::col(Alias::new("ID")).eq(id)).to_owned(),
-        );
-        rows.first().and_then(|r| get_str(r, "AutoLoginHash"))
+    /// Member::member_from_autologinhash($hash): the member whose unexpired AutoLoginHash it is
+    pub(crate) fn member_from_autologinhash(s: &Security, hash: &str) -> Option<Member> {
+        let list = DataList::create(crate::security::member::CLASS)
+            .filter_by(&[("AutoLoginHash", PhpValue::Str(hash.to_string())), ("AutoLoginExpired:GreaterThan", PhpValue::Str(db_now()))])
+            .ok()?;
+        let r = list.first(s.store).ok()??;
+        Some(Member::from_record(s.store, &r))
     }
 
     /// ChangePasswordHandler::changepassword()
@@ -79,17 +78,24 @@ impl ChangePasswordHandler {
         let t = s.req.get_var("t");
         let member = m.as_deref().and_then(|m| Member::by_id(s.store, m.trim().parse::<i64>().unwrap_or(0)));
         if let (Some(t), Some(member)) = (&t, &member) {
-            // validateAutoLoginToken()
-            let valid = member
-                .encrypt_with_user_settings(t)
-                .and_then(|h| Self::member_where(s, "AutoLoginHash", &h, true))
-                .is_some_and(|x| x.id == member.id);
+            // Member::validateAutoLoginToken(): the token must belong to this member
+            let valid = member.id != 0
+                && member.encrypt_with_user_settings(t).is_some_and(|hash| {
+                    DataList::create(crate::security::member::CLASS)
+                        .filter_by(&[
+                            ("ID", PhpValue::Int(member.id)),
+                            ("AutoLoginHash", PhpValue::Str(hash)),
+                            ("AutoLoginExpired:GreaterThan", PhpValue::Str(db_now())),
+                        ])
+                        .is_ok_and(|l| l.exists(s.store).unwrap_or(false))
+                });
             if !valid {
                 return Self::invalid_token_page(s);
             }
+            // createAutoLoginTempHash(): RandomGenerator::randomToken('sha256') not used by another member
             let temp = loop {
                 let h = format!("{}{}", random_hex(16), random_hex(16));
-                if Self::member_where(s, "AutoLoginTempHash", &h, false).is_none() {
+                if !Self::members_where("AutoLoginTempHash", &h).exists(s.store).unwrap_or(false) {
                     break h;
                 }
             };
@@ -100,9 +106,12 @@ impl ChangePasswordHandler {
             return Self::invalid_token_page(s);
         }
         if let Some(th) = s.req.get_var("th") {
-            let Some(member) = Self::member_where(s, "AutoLoginTempHash", &th, false) else { return Self::invalid_token_page(s) };
-            member.update(s.store, vec![("AutoLoginTempHash", sea_query::Value::String(None))]);
-            let hash = Self::member_auto_login_hash(s, member.id);
+            // Member::get()->find('AutoLoginTempHash', $tempToken)
+            let Some(mut record) = Self::members_where("AutoLoginTempHash", &th).first(s.store).ok().flatten() else { return Self::invalid_token_page(s) };
+            // Delete the temp token from the member so that it cannot be used again
+            record.set_field("AutoLoginTempHash", PhpValue::str(""));
+            let _ = record.write(s.store);
+            let hash = Some(record.get_field("AutoLoginHash")).filter(|v| !v.is_null()).map(|v| v.to_php_string());
             // setSessionToken($member, $hash, true)
             if s.auth.member.is_some() {
                 s.auth.log_out(s.store, s.req);
@@ -112,7 +121,7 @@ impl ChangePasswordHandler {
         }
         // createChangePasswordResponse()
         if let Some(hash) = s.auth.session.get_str("AutoLoginHash").filter(|h| !h.is_empty()) {
-            if Self::member_where(s, "AutoLoginHash", &hash, false).is_none() {
+            if !Self::members_where("AutoLoginHash", &hash).exists(s.store).unwrap_or(false) {
                 return Self::invalid_token_page(s);
             }
             return Self::change_password_page(s, "<p>Please enter a new password.</p>");
@@ -175,7 +184,7 @@ impl ChangePasswordHandler {
                 let Some(hash) = s.auth.session.get_str("AutoLoginHash").filter(|h| !h.is_empty()) else {
                     return redirect(s.req, &frh::add_back_url_param(s.req, LOGIN_LINK));
                 };
-                match Self::member_where(s, "AutoLoginHash", &hash, true) {
+                match Self::member_from_autologinhash(s, &hash) {
                     Some(m) => m,
                     None => {
                         s.auth.session.clear("AutoLoginHash");
@@ -199,71 +208,41 @@ impl ChangePasswordHandler {
             form.form.session_message(&mut s.auth.session, &message, "bad", CAST_TEXT);
             return Self::change_password_back(s);
         }
-        // Member::changePassword() -> validate() -> EntropyPasswordValidator
-        let mut result = ValidationResult::new();
-        if i64::from(estimate_strength(&new)) < ENTROPY_PASSWORD_VALIDATOR_STRENGTH {
-            result.add_error("The password strength is too low. Please use a stronger password.", "error");
-        }
-        if result.is_valid {
-            result.combine_and(&PasswordValidator::default().validate(s.store, &new, member.id));
-        }
-        if !result.is_valid {
+        // Member::changePassword(): the password set and validate()d; when valid, AutoLoginHash cleared and
+        // write() (onBeforeWrite encrypts the password with a new salt, onAfterWrite logs it in MemberPassword)
+        let Ok(Some(mut record)) = DataList::create(crate::security::member::CLASS).set_use_cache(true).by_id(s.store, member.id) else {
+            return Self::change_password_back(s);
+        };
+        record.set_field("Password", PhpValue::Str(new));
+        let result = record.validate(s.store);
+        if !result.is_valid() {
             form.form.set_session_validation_result(&mut s.auth.session, &result, false);
             return Self::change_password_back(s);
         }
-        // write(): encryptPassword() with a new salt, then MemberPassword::log()
-        let salt = password::blowfish_salt();
-        let hash = password::blowfish(&new, &salt).unwrap_or_default();
-        member.update(
-            s.store,
-            vec![
-                ("Password", hash.clone().into()),
-                ("Salt", salt.clone().into()),
-                ("PasswordEncryption", "blowfish".into()),
-                ("PasswordExpiry", sea_query::Value::String(None)),
-                ("AutoLoginHash", sea_query::Value::String(None)),
-            ],
-        );
-        let now = db_now();
-        s.store.exec(
-            Query::insert()
-                .into_table(Alias::new("MemberPassword"))
-                .columns(["ClassName", "LastEdited", "Created", "Password", "Salt", "PasswordEncryption", "MemberID"].map(Alias::new))
-                .values_panic([
-                    MEMBER_PASSWORD_CLASS.into(),
-                    now.clone().into(),
-                    now.clone().into(),
-                    hash.into(),
-                    salt.into(),
-                    "blowfish".into(),
-                    member.id.into(),
-                ])
-                .to_string(sea_query::MysqlQueryBuilder),
-        );
-        // login_recording
-        s.store.exec(
-            Query::insert()
-                .into_table(Alias::new("LoginAttempt"))
-                .columns(["ClassName", "LastEdited", "Created", "EmailHashed", "Status", "IP", "MemberID"].map(Alias::new))
-                .values_panic([
-                    LOGIN_ATTEMPT_CLASS.into(),
-                    now.clone().into(),
-                    now.clone().into(),
-                    member.email.as_deref().map(sha1_hex).into(),
-                    "Success".into(),
-                    s.req.ip.clone().into(),
-                    member.id.into(),
-                ])
-                .to_string(sea_query::MysqlQueryBuilder),
-        );
-        member.update(
-            s.store,
-            vec![
-                ("LockedOutUntil", sea_query::Value::String(None)),
-                ("FailedLoginCount", 0.into()),
-                ("AutoLoginExpired", now.into()),
-            ],
-        );
+        record.set_field("AutoLoginHash", PhpValue::Null);
+        if let Err(e) = record.write(s.store) {
+            if let Some(result) = e.result.as_ref() {
+                form.form.set_session_validation_result(&mut s.auth.session, result, false);
+            }
+            return Self::change_password_back(s);
+        }
+        // Clear locked out status
+        record.set_field("LockedOutUntil", PhpValue::Null);
+        record.set_field("FailedLoginCount", PhpValue::Null);
+        // Create a successful 'LoginAttempt' as the password is reset (Security.login_recording)
+        let mut attempt = DataObject::create(s.store, LOGIN_ATTEMPT_CLASS);
+        attempt.set_field("Status", PhpValue::str("Success"));
+        attempt.set_field("MemberID", PhpValue::Int(member.id));
+        if let Some(email) = member.email.as_deref().filter(|e| !e.is_empty()) {
+            // LoginAttempt::setEmail(): the hashed address
+            attempt.set_field("EmailHashed", PhpValue::Str(sha1_hex(email)));
+        }
+        attempt.set_field("IP", PhpValue::Str(s.req.ip.clone()));
+        let _ = attempt.write(s.store);
+        // Clear the members login hashes
+        record.set_field("AutoLoginHash", PhpValue::Null);
+        record.set_field("AutoLoginExpired", PhpValue::Str(db_now()));
+        let _ = record.write(s.store);
         let member = Member::by_id(s.store, member.id).unwrap_or(member);
         if !member.is_locked_out(s.store) {
             s.auth.log_in(s.store, member, false, s.req);

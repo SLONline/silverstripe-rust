@@ -3,12 +3,12 @@
 
 use std::rc::Rc;
 
-use framework::orm::{get_str, DataStore};
+use framework::orm::data_list::DataList;
+use framework::orm::DataStore;
 use framework::security::Member;
 use framework::view::globals::SiteGlobals;
 use framework::view::render::{Globals, Renderer};
 use framework::view::value::{Value, ViewData};
-use sea_query::{Alias, Expr, ExprTrait, Query};
 
 use crate::admin_root_controller::AdminRootController;
 
@@ -61,16 +61,12 @@ pub struct MemberView {
 impl MemberView {
     /// TempIDHash and Locale are not part of the authentication record: read them from Member
     pub fn load(store: &DataStore, member: Rc<Member>) -> MemberView {
-        let q = Query::select()
-            .columns([Alias::new("TempIDHash"), Alias::new("Locale")])
-            .from(Alias::new("Member"))
-            .and_where(Expr::col(Alias::new("ID")).eq(member.id))
-            .to_owned();
-        let rows = store.rows(&q);
-        let row = rows.first();
+        // the current user: Member::get()->setUseCache(true)->byID($id)
+        let record = DataList::create(framework::security::member::CLASS).set_use_cache(true).by_id(store, member.id).ok().flatten();
+        let field = |name: &str| record.as_ref().map(|r| r.get_field(name)).filter(|v| !v.is_null()).map(|v| v.to_php_string());
         MemberView {
-            temp_id_hash: row.and_then(|r| get_str(r, "TempIDHash")),
-            locale: row.and_then(|r| get_str(r, "Locale")),
+            temp_id_hash: field("TempIDHash"),
+            locale: field("Locale"),
             member,
         }
     }

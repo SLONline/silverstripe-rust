@@ -1,0 +1,21 @@
+# Permission::groupList()/permissions_for_member(): direct groups, no groups, an unknown member
+groupList 1
+groupList 2
+groupList 999
+permissionsForMember 1
+permissionsForMember 2
+permissionsForMember 999
+----
+# groupList(): a group's ancestors are inherited; the role codes of the groups minus the denied codes
+dbQuery INSERT INTO "Group_Members" ("GroupID", "MemberID") VALUES (3, 1)
+dbQuery INSERT INTO "Group_Roles" ("GroupID", "PermissionRoleID") VALUES (3, 1), (2, 2)
+dbQuery INSERT INTO "Permission" ("ClassName", "Code", "Type", "GroupID") VALUES ('SilverStripe\\Security\\Permission', 'VIEW_DRAFT_CONTENT', 0, 1)
+groupList 1
+permissionsForMember 1
+permissionsForMember 2
+----
+# the denied code of another group does not exclude a role code
+dbQuery INSERT INTO "Group_Roles" ("GroupID", "PermissionRoleID") VALUES (1, 1)
+dbQuery INSERT INTO "Permission" ("ClassName", "Code", "Type", "GroupID") VALUES ('SilverStripe\\Security\\Permission', 'VIEW_DRAFT_CONTENT', 0, 2)
+permissionsForMember 2
+permissionsForMember 1

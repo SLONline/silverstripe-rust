@@ -11,7 +11,6 @@ use std::rc::Rc;
 use super::login_form::{FormContext, LOGIN_FORM};
 use super::member_authenticator::member_login_form::{Form0, MemberLoginForm, MEMBER_LOGIN_FORM};
 use super::security::{form_ctx, Security};
-use sea_query::ExprTrait;
 use super::{authenticate, Member};
 use crate::control::{is_site_url, join_links, urlencode, RequestContext, Response};
 use crate::core::convert::{raw2att, raw2js};
@@ -25,7 +24,6 @@ use crate::forms::hidden_field::HiddenField;
 use crate::forms::literal_field::LiteralField;
 use crate::forms::password_field::PasswordField;
 use crate::forms::validation::CAST_TEXT;
-use crate::orm::get_str;
 use crate::php_serialize::PhpValue;
 use crate::security::remember::token_expiry_days;
 use crate::view::globals::SiteGlobals;
@@ -251,12 +249,9 @@ impl Security<'_> {
         };
         let item = Value::Obj(Rc::new(page));
         let temp_id_hash = self.auth.member.as_ref().and_then(|m| {
-            let q = sea_query::Query::select()
-                .column(sea_query::Alias::new("TempIDHash"))
-                .from(sea_query::Alias::new("Member"))
-                .and_where(sea_query::Expr::col(sea_query::Alias::new("ID")).eq(m.id))
-                .to_owned();
-            self.store.rows(&q).first().and_then(|r| get_str(r, "TempIDHash"))
+            // the current user: Member::get()->setUseCache(true)->byID($id)
+            let record = crate::orm::data_list::DataList::create(crate::security::member::CLASS).set_use_cache(true).by_id(self.store, m.id).ok()??;
+            Some(record.get_field("TempIDHash")).filter(|v| !v.is_null()).map(|v| v.to_php_string())
         });
         let current_member = match &self.auth.member {
             Some(_) => Value::Obj(Rc::new(CurrentMember { temp_id_hash })),

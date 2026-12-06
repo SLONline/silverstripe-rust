@@ -20,6 +20,7 @@ use crate::forms::form::{Form, FormView};
 use crate::forms::form_request_handler::{self as frh, redirect, FormRequestHandler};
 use crate::forms::validation::{ValidationResult, CAST_TEXT, TYPE_GOOD, TYPE_WARNING};
 use crate::orm::{db_now, get_i64, get_str, DataStore};
+use crate::orm::data_list::DataList;
 use crate::php_serialize::PhpValue;
 use crate::view::globals::SiteGlobals;
 use crate::view::render::Renderer;
@@ -105,14 +106,9 @@ impl LostPasswordHandler {
             // RandomGenerator::randomToken() (whirlpool: 128 hex characters)
             let token = random_hex(64);
             let hash = member.encrypt_with_user_settings(&token).unwrap_or_default();
-            let taken = s.store.rows(
-                &Query::select()
-                    .column(Alias::new("ID"))
-                    .from(Alias::new("Member"))
-                    .and_where(Expr::col(Alias::new("AutoLoginHash")).eq(hash.clone()))
-                    .to_owned(),
-            );
-            if taken.is_empty() {
+            // Member::get()->setUseCache(true)->filter('AutoLoginHash', $hash)->exists()
+            let taken = DataList::create(crate::security::member::CLASS).set_use_cache(true).filter("AutoLoginHash", PhpValue::Str(hash.clone())).exists(s.store).unwrap_or(false);
+            if !taken {
                 break (token, hash);
             }
         };
