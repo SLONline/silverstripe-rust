@@ -2,6 +2,7 @@
 
 use super::flush_discoverer::FlushDiscoverer;
 
+/// `CallbackFlushDiscoverer`: a flush discoverer whose callback decides.
 pub struct CallbackFlushDiscoverer {
     callback: Box<dyn Fn() -> Option<bool>>,
 }

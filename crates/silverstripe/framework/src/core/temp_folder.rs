@@ -9,6 +9,7 @@ use crate::php_serialize::PhpValue;
 /// PHP_VERSION: the PHP version whose behaviour this port follows (part of the temp folder name)
 pub const PHP_VERSION: &str = "8.5.3";
 
+/// `SilverStripe\Core\TempFolder`: locates and creates the project's temp folder.
 pub struct TempFolder;
 
 impl TempFolder {

@@ -12,6 +12,7 @@ use crate::poly_execution::poly_output::PolyOutput;
 const LOGIN_SESSION: &str = "SilverStripe\\SessionManager\\Models\\LoginSession";
 use crate::security::remember_login_hash::CLASS as REMEMBER_LOGIN_HASH;
 
+/// `SilverStripe\SessionManager\Tasks\InvalidateAllSessionsTask`: logs out every user (deletes all login sessions and login hashes).
 pub struct InvalidateAllSessionsTask;
 
 /// DataList::removeAll(): delete() every record

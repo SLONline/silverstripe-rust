@@ -5,12 +5,16 @@ use crate::forms::validation::{ValidationResult, CAST_TEXT, TYPE_ERROR};
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// `OptionFieldValidator`: the value must be one of the options.
 pub struct OptionFieldValidator {
+    /// The shared validator state (name, value, allowNull).
     pub base: FieldValidatorBase,
+    /// The allowed values (compared strictly).
     pub options: Vec<PhpValue>,
 }
 
 impl OptionFieldValidator {
+    /// `__construct($name, $value, $options)`
     pub fn new(name: &str, value: PhpValue, options: Vec<PhpValue>) -> Self {
         OptionFieldValidator { base: FieldValidatorBase::new(name, value), options }
     }

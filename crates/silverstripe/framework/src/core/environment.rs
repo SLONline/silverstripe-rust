@@ -22,6 +22,7 @@ static INI_MEMORY_LIMIT: RwLock<Option<String>> = RwLock::new(None);
 /// ini `max_execution_time` (php8.5.3.ini: 120; the CLI SAPI forces 0)
 static INI_MAX_EXECUTION_TIME: RwLock<Option<i64>> = RwLock::new(None);
 
+/// `SilverStripe\Core\Environment`: environment variables, the CLI check and the memory/time limits.
 pub struct Environment;
 
 impl Environment {
@@ -154,6 +155,7 @@ impl Environment {
         *TIME_LIMIT_MAX.read().unwrap()
     }
 
+    /// Overrides `is_cli()` (None: back to detection); Rust-only, for tests.
     pub fn set_is_cli(v: Option<bool>) {
         *IS_CLI_OVERRIDE.write().unwrap() = v;
     }

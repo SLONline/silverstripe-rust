@@ -12,6 +12,7 @@ use crate::view::i18n::Translator;
 
 const NS: &str = "SilverStripe\\Core\\Validation\\FieldValidation\\";
 
+/// The Symfony constraint a field validator checks.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Constraint {
     /// `new Url()` (http, https)
@@ -24,12 +25,16 @@ pub enum Constraint {
     Email,
 }
 
+/// `UrlFieldValidator` / `IpFieldValidator` / `LocaleFieldValidator`: a string that satisfies `constraint`.
 pub struct SymfonyFieldValidator {
+    /// The parent StringFieldValidator.
     pub string_field_validator: StringFieldValidator,
+    /// The constraint checked after the string check.
     pub constraint: Constraint,
 }
 
 impl SymfonyFieldValidator {
+    /// `__construct($name, $value)` of the validator for the constraint.
     pub fn new(name: &str, value: PhpValue, constraint: Constraint) -> Self {
         SymfonyFieldValidator { string_field_validator: StringFieldValidator::new(name, value, None, None), constraint }
     }

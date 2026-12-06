@@ -11,9 +11,13 @@ use crate::view::i18n::Translator;
 
 const CLASS: &str = "SilverStripe\\Core\\Validation\\FieldValidation\\DateFieldValidator";
 
+/// `DateFieldValidator`: a date string in `format`, optionally within min/max.
 pub struct DateFieldValidator {
+    /// The parent StringFieldValidator.
     pub string_field_validator: StringFieldValidator,
+    /// The earliest allowed value (in `format`).
     pub min_value: Option<String>,
+    /// The latest allowed value (in `format`).
     pub max_value: Option<String>,
     /// DateField::getFieldValidatorConverter() (internal → frontend format)
     pub converter: Option<Box<dyn Fn(&str) -> Option<String>>>,
@@ -24,6 +28,7 @@ pub struct DateFieldValidator {
 }
 
 impl DateFieldValidator {
+    /// `__construct($name, $value, $minValue, $maxValue, $converter)`: a `Y-m-d` validator.
     pub fn new(name: &str, value: PhpValue, min_value: Option<String>, max_value: Option<String>, converter: Option<Box<dyn Fn(&str) -> Option<String>>>) -> Self {
         DateFieldValidator {
             string_field_validator: StringFieldValidator::new(name, value, None, None),

@@ -12,10 +12,13 @@ use crate::php_serialize::PhpValue;
 /// M1\Env\Exception\ParseException
 #[derive(Debug, Clone, PartialEq)]
 pub struct ParseException {
+    /// The error message.
     pub message: String,
+    /// The line of the `.env` file the error is on.
     pub line: usize,
 }
 
+/// `M1\Env\Parser`: parses the content of a `.env` file.
 pub struct Parser {
     /// the parsed variables in file order
     pub lines: Vec<(String, PhpValue)>,

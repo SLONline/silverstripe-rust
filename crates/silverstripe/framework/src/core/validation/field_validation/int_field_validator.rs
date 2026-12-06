@@ -11,6 +11,7 @@ const NS: &str = "SilverStripe\\Core\\Validation\\FieldValidation\\";
 
 /// DBInt::getMinValue() / getMaxValue()
 pub const INT_MIN: i64 = -2147483648;
+/// DBInt::getMaxValue()
 pub const INT_MAX: i64 = 2147483647;
 
 /// NumericNonStringFieldValidator::validateValue(): NumericFieldValidator plus "not a numeric string"
@@ -25,10 +26,12 @@ pub fn numeric_non_string(v: &NumericFieldValidator, t: &Translator) -> Validati
 
 /// IntFieldValidator (min/max default to the DBInt range)
 pub struct IntFieldValidator {
+    /// The NumericFieldValidator holding the name, value and range.
     pub numeric: NumericFieldValidator,
 }
 
 impl IntFieldValidator {
+    /// `__construct($name, $value, $minValue, $maxValue)`: the range defaults to the DBInt range.
     pub fn new(name: &str, value: PhpValue, min_value: Option<i64>, max_value: Option<i64>) -> Self {
         IntFieldValidator { numeric: NumericFieldValidator::new(name, value, Some(min_value.unwrap_or(INT_MIN)), Some(max_value.unwrap_or(INT_MAX))) }
     }
@@ -56,10 +59,12 @@ impl FieldValidator for IntFieldValidator {
 
 /// YearFieldValidator: 0 is the special "no year" value
 pub struct YearFieldValidator {
+    /// The parent IntFieldValidator.
     pub int: IntFieldValidator,
 }
 
 impl YearFieldValidator {
+    /// `__construct($name, $value, $minValue, $maxValue)`
     pub fn new(name: &str, value: PhpValue, min_value: Option<i64>, max_value: Option<i64>) -> Self {
         YearFieldValidator { int: IntFieldValidator::new(name, value, min_value, max_value) }
     }
@@ -79,10 +84,12 @@ impl FieldValidator for YearFieldValidator {
 
 /// BooleanFieldValidator
 pub struct BooleanFieldValidator {
+    /// The shared validator state (name, value, allowNull).
     pub base: FieldValidatorBase,
 }
 
 impl BooleanFieldValidator {
+    /// `__construct($name, $value)`
     pub fn new(name: &str, value: PhpValue) -> Self {
         BooleanFieldValidator { base: FieldValidatorBase::new(name, value) }
     }

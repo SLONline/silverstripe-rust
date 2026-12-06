@@ -13,42 +13,73 @@ use std::sync::{Arc, Mutex, OnceLock};
 use crate::manifest::class_manifest::ClassManifest;
 use crate::manifest::class_manifest_visitor::{lex, parse_use, resolve, Tok};
 
+/// The kind of a PHP type declaration.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Kind {
+    /// `class`
     Class,
+    /// `interface`
     Interface,
+    /// `trait`
     Trait,
+    /// `enum`
     Enum,
 }
 
 /// A method as declared in a class, interface, trait or enum
 #[derive(Clone, Debug)]
 pub struct MethodDecl {
+    /// The method name as declared.
     pub name: String,
+    /// Declared `public` (or with no visibility).
     pub public: bool,
+    /// Declared `private`.
     pub private: bool,
+    /// Declared `static`.
     pub is_static: bool,
 }
 
 /// `use T { [T2::]m as [visibility] [alias]; T::m insteadof A, B; }`
 #[derive(Clone, Debug)]
 pub enum Adaptation {
-    /// `public`: (isPublic, isPrivate) of a visibility given
-    Alias { trait_name: Option<String>, method: String, alias: Option<String>, public: Option<(bool, bool)> },
-    Insteadof { trait_name: String, method: String, instead_of: Vec<String> },
+    /// `[T::]m as [visibility] [alias]`
+    Alias {
+        /// The trait named before `::`, if any.
+        trait_name: Option<String>,
+        /// The trait method adapted.
+        method: String,
+        /// The new name, if any.
+        alias: Option<String>,
+        /// (isPublic, isPrivate) of a visibility given
+        public: Option<(bool, bool)>,
+    },
+    /// `T::m insteadof A, B`
+    Insteadof {
+        /// The trait whose method is used.
+        trait_name: String,
+        /// The method name.
+        method: String,
+        /// The traits whose method is excluded.
+        instead_of: Vec<String>,
+    },
 }
 
 /// A declaration of a PHP file
 #[derive(Clone, Debug)]
 pub struct TypeDecl {
+    /// The fully qualified name.
     pub name: String,
+    /// Class, interface, trait or enum.
     pub kind: Kind,
     /// the class extended
     pub parent: Option<String>,
     /// the interfaces implemented (classes, enums) or extended (interfaces)
     pub interfaces: Vec<String>,
+    /// The methods declared in the body.
     pub methods: Vec<MethodDecl>,
+    /// The traits used (fully qualified).
     pub traits: Vec<String>,
+    /// The `as` / `insteadof` adaptations of the trait uses.
     pub adaptations: Vec<Adaptation>,
 }
 
@@ -467,7 +498,6 @@ fn own_trait_method(decl: &TypeDecl, method: &str) -> Option<MethodDecl> {
     None
 }
 
-/// ReflectionClass::getMethod($method) (None where hasMethod() is false)
 /// class_exists() / interface_exists(): the declaration and the classes and interfaces it extends can
 /// be loaded (PHP fails to load a class whose parent is missing)
 pub fn exists(class: &str) -> bool {
@@ -480,6 +510,7 @@ pub fn exists(class: &str) -> bool {
 /// internal interfaces without methods of their own (and so not in BUILTIN_METHODS)
 const BUILTIN_EMPTY: &[&str] = &["Traversable", "UnitEnum", "BackedEnum"];
 
+/// ReflectionClass::getMethod($method) (None where hasMethod() is false)
 pub fn find_method(class: &str, method: &str) -> Option<FoundMethod> {
     if !exists(class) {
         return None;

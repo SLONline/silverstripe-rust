@@ -7,6 +7,7 @@ use super::env_parser::{ParseException, Parser};
 use super::environment::Environment;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\Core\EnvironmentLoader`: loads `.env` files into `Environment`.
 pub struct EnvironmentLoader;
 
 impl EnvironmentLoader {

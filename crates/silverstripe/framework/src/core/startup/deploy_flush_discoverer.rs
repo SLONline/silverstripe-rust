@@ -5,6 +5,7 @@ use super::flush_discoverer::FlushDiscoverer;
 use crate::core::environment::Environment;
 use crate::php_serialize::PhpValue;
 
+/// `DeployFlushDiscoverer`: flushes once after a deployment (SS_FLUSH_ON_DEPLOY).
 #[derive(Default)]
 pub struct DeployFlushDiscoverer {
     /// the class manifest's cache timestamp (None: the Rust server keeps no manifest cache)

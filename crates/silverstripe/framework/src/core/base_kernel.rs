@@ -11,6 +11,7 @@ use crate::manifest::module_loader::ModuleLoader;
 use crate::manifest::module_manifest::ModuleManifest;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\Core\BaseKernel`: the base path, the environment type and the manifest boot shared by the kernels.
 pub struct BaseKernel {
     pub(crate) environment: Option<String>,
     pub(crate) base_path: String,

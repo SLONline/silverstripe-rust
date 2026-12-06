@@ -5,6 +5,7 @@ use crate::control::http_response::HTTPResponse;
 use crate::control::http_response_exception::HTTPResponseException;
 use crate::core::kernel::Kernel;
 
+/// `SilverStripe\Core\Application`: runs a request through the control chain on its kernel.
 pub trait Application {
     /// getKernel(): the kernel for this application
     fn get_kernel(&mut self) -> &mut dyn Kernel;

@@ -4,6 +4,7 @@ use super::flush_discoverer::FlushDiscoverer;
 use crate::control::http_request::HTTPRequest;
 use crate::core::environment::Environment;
 
+/// `RequestFlushDiscoverer`: flushes on `?flush` or `dev/build` of a dev site or the CLI.
 pub struct RequestFlushDiscoverer {
     env: Option<String>,
     request: HTTPRequest,

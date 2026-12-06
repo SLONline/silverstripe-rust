@@ -11,11 +11,14 @@ use crate::forms::validation::ValidationResult;
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// `EmailFieldValidator`: a string that is a valid email address (strict mode).
 pub struct EmailFieldValidator {
+    /// The parent StringFieldValidator.
     pub string_field_validator: StringFieldValidator,
 }
 
 impl EmailFieldValidator {
+    /// `__construct($name, $value)`
     pub fn new(name: &str, value: PhpValue) -> Self {
         EmailFieldValidator { string_field_validator: StringFieldValidator::new(name, value, None, None) }
     }

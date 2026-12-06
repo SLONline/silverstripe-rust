@@ -3,25 +3,38 @@
 
 use crate::php_serialize::{unserialize, Key, PhpValue};
 
+/// The PHP class name `SilverStripe\Core\Validation\ValidationResult`.
 pub const VALIDATION_RESULT_CLASS: &str = "SilverStripe\\Core\\Validation\\ValidationResult";
 
 /// ValidationResult::TYPE_* / CAST_*
 pub const TYPE_ERROR: &str = "error";
+/// `ValidationResult::TYPE_GOOD`
 pub const TYPE_GOOD: &str = "good";
+/// `ValidationResult::TYPE_WARNING`
 pub const TYPE_WARNING: &str = "warning";
+/// `ValidationResult::CAST_TEXT`: the message is plain text.
 pub const CAST_TEXT: &str = "text";
+/// `ValidationResult::CAST_HTML`: the message is HTML.
 pub const CAST_HTML: &str = "html";
+/// `ValidationResult::TYPE_INFO`
 pub const TYPE_INFO: &str = "info";
 
+/// One message of a ValidationResult (its metadata array in PHP).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ValidationMessage {
+    /// `message`: the message text.
     pub message: String,
+    /// `fieldName`: the field the message is for ('' for a form-level message).
     pub field_name: String,
+    /// `messageType`: one of the `TYPE_*` constants.
     pub message_type: String,
+    /// `messageCast`: `CAST_TEXT` or `CAST_HTML`.
     pub cast: String,
     /// the message's `$code` key (None: a numeric key)
     pub code: Option<String>,
+    /// `modelClass`: the class of the record validated.
     pub model_class: String,
+    /// `recordID`: the ID of the record validated.
     pub record_id: PhpValue,
 }
 
@@ -51,9 +64,12 @@ impl ValidationMessage {
     }
 }
 
+/// `SilverStripe\Core\Validation\ValidationResult`: the messages and validity of a validation.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ValidationResult {
+    /// The messages, in the order added.
     pub messages: Vec<ValidationMessage>,
+    /// False once an error message was added.
     pub is_valid: bool,
     model_class: String,
     record_id: PhpValue,
@@ -66,6 +82,7 @@ impl Default for ValidationResult {
 }
 
 impl ValidationResult {
+    /// `__construct()`: a valid result with no messages.
     pub fn new() -> Self {
         Self::default()
     }

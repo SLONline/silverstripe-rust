@@ -35,6 +35,7 @@ fn factory_methods() -> &'static std::sync::RwLock<HashMap<String, FactoryMethod
     R.get_or_init(Default::default)
 }
 
+/// `SilverStripe\Core\Injector\Injector`: the dependency injection container (service specs, singletons, factories).
 pub struct Injector {
     /// id => spec
     specs: Mutex<HashMap<String, PhpArray>>,

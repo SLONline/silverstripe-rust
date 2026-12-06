@@ -7,6 +7,7 @@ use super::injector::Injector;
 /// InjectorLoader::NO_MANIFESTS_AVAILABLE
 pub const NO_MANIFESTS_AVAILABLE: &str = "No injector manifests available";
 
+/// `SilverStripe\Core\Injector\InjectorLoader`: the stack of injectors; the last one is `Injector::inst()`.
 #[derive(Default)]
 pub struct InjectorLoader {
     manifests: RwLock<Vec<Arc<Injector>>>,
