@@ -1,0 +1,33 @@
+# DataList::setUseCache: a cached count stays stale after a raw UPDATE until a write flushes the class
+dlList SilverStripe\Security\Group useCache filter:Title=Cached count
+dbQuery UPDATE "Group" SET "Title" = 'Cached' WHERE "ID" = 1
+dlList SilverStripe\Security\Group useCache filter:Title=Cached count
+dlList SilverStripe\Security\Group filter:Title=Cached count
+dlList SilverStripe\Security\Group useCache filter:Title=Cached ids
+get SilverStripe\Security\Group 2
+set $1 Description=x
+write $1
+dlList SilverStripe\Security\Group useCache filter:Title=Cached count
+dlList SilverStripe\Security\Group useCache filter:Title=Cached ids
+----
+# useCache: exists/first/column cached per class; flushCache of a subclass resets the ancestors too
+dlList SilverStripe\CMS\Model\SiteTree useCache filter:Title=Zzz first
+dlList SilverStripe\CMS\Model\SiteTree useCache filter:Title=Zzz column:ID
+dbQuery UPDATE "SiteTree" SET "Title" = 'Zzz' WHERE "ID" = 1
+dlList SilverStripe\CMS\Model\SiteTree useCache filter:Title=Zzz first
+dlList SilverStripe\CMS\Model\SiteTree useCache filter:Title=Zzz column:ID
+flushCache SilverStripe\Security\Group
+dlList SilverStripe\CMS\Model\SiteTree useCache filter:Title=Zzz first
+flushCache Page
+dlList SilverStripe\CMS\Model\SiteTree useCache filter:Title=Zzz first
+dlList SilverStripe\CMS\Model\SiteTree useCache filter:Title=Zzz column:ID
+----
+# get_one cache: a cached miss stays until flushCache of the class (or of a subclass) drops it
+getOne SilverStripe\Security\Group "Title"='Zz'
+dbQuery UPDATE "Group" SET "Title" = 'Zz' WHERE "ID" = 1
+getOne SilverStripe\Security\Group "Title"='Zz'
+getOne SilverStripe\Security\Group "Title"='Zz' - nocache
+flushCache SilverStripe\CMS\Model\SiteTree
+getOne SilverStripe\Security\Group "Title"='Zz'
+flushCache SilverStripe\Security\Group
+getOne SilverStripe\Security\Group "Title"='Zz'

@@ -265,6 +265,9 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                 case 'requireTable':
                     \SilverStripe\ORM\DB::get_schema()->schemaUpdate(fn () => DataObject::singleton($rest)->requireTable());
                     echo "$cmd $rest\n"; break;
+                case 'flushCache':
+                    // `flushCache Class`: singleton(Class)->flushCache() (DataObject: all the caches)
+                    DataObject::singleton($rest)->flushCache(); echo "$cmd $rest\n"; break;
                 case 'dbQuery':
                     try { \SilverStripe\ORM\DB::prepared_query($rest, []); echo "$cmd $rest -> ok\n"; }
                     catch (\SilverStripe\ORM\Connect\DatabaseException $e) {
@@ -295,6 +298,7 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                             case 'removeFilterOn': $x = str_replace('~', ' ', $a[1] . (isset($a[2]) ? ':' . $a[2] : '')); $l = $l->alterDataQuery(fn ($q) => $q->removeFilterOn($x)); break;
                             // `selectField:EXPR|alias` (~ a space), `allowColliding`: setAllowCollidingFieldStatements(true)
                             case 'selectField': $w = explode('|', $a[1] . (isset($a[2]) ? ':' . $a[2] : '')); $l = $l->alterDataQuery(fn ($q) => $q->selectField(str_replace('~', ' ', $w[0]), ($w[1] ?? '') === '' ? null : $w[1])); break;
+                            case 'useCache': $l = $l->setUseCache(true); break;
                             case 'allowColliding': $l = $l->alterDataQuery(fn ($q) => $q->setAllowCollidingFieldStatements(true)); break;
                             case 'selectFromTable': $w = explode('|', $a[1]); $l = $l->alterDataQuery(fn ($q) => $q->selectFromTable($w[0], explode(',', $w[1]))); break;
                             case 'eagerLoad': $l = $l->eagerLoad(...explode('|', $a[1])); break;

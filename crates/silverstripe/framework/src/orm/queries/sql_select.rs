@@ -595,16 +595,21 @@ impl SQLSelect {
     /// execute(): the rows (from the cache when it is used)
     pub fn execute(&self, ds: &DataStore) -> Result<Rows, String> {
         let (sql, parameters) = self.sql();
-        let cache_key = self.get_cache_key(Some(&sql), &parameters);
-        if self.use_cache {
-            if let Some(rows) = CACHED_QUERIES.with(|c| c.borrow().get(&self.cache_namespace).and_then(|n| n.get(&cache_key)).cloned()) {
-                return Ok(rows);
-            }
+        Self::execute_sql(ds, &sql, &parameters, self.use_cache, &self.cache_namespace)
+    }
+
+    /// The body of execute() for SQL already built: the rows of `sql`, read from and stored in the
+    /// query cache of `namespace` when `use_cache` is set (the cache key is getCacheKey($sql, $parameters))
+    pub fn execute_sql(ds: &DataStore, sql: &str, parameters: &[PhpValue], use_cache: bool, namespace: &str) -> Result<Rows, String> {
+        if !use_cache {
+            return ds.prepared(sql, parameters);
         }
-        let rows = ds.prepared(&sql, &parameters)?;
-        if self.use_cache {
-            CACHED_QUERIES.with(|c| c.borrow_mut().entry(self.cache_namespace.clone()).or_default().insert(cache_key, rows.clone()));
+        let cache_key = SQLSelect::default().get_cache_key(Some(sql), parameters);
+        if let Some(rows) = CACHED_QUERIES.with(|c| c.borrow().get(namespace).and_then(|n| n.get(&cache_key)).cloned()) {
+            return Ok(rows);
         }
+        let rows = ds.prepared(sql, parameters)?;
+        CACHED_QUERIES.with(|c| c.borrow_mut().entry(namespace.to_string()).or_default().insert(cache_key, rows.clone()));
         Ok(rows)
     }
 
