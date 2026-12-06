@@ -30,6 +30,7 @@ yaml-rust2 = "0.13.2"
 # crates mirror vendor/<vendor>/<package>; the dependency key is the short name used in code
 phpuseragentparser = { path = "crates/donatj/phpuseragentparser", package = "donatj-phpuseragentparser" }
 html5 = { path = "crates/masterminds/html5", package = "masterminds-html5" }
+htmlpurifier = { path = "crates/ezyang/htmlpurifier", package = "ezyang-htmlpurifier" }
 php-igbinary = { path = "crates/php/igbinary", package = "php-igbinary" }
 php-memcached = { path = "crates/php/memcached", package = "php-memcached" }
 symfony-cache = { path = "crates/symfony/cache", package = "symfony-cache" }

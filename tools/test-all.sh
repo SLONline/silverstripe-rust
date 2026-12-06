@@ -24,6 +24,9 @@ tools/filters-compare.sh | tail -1
 tools/scaffolder-compare.sh | tail -1
 tools/scaffolder-compare.sh tools/default-form-cases.txt | tail -1
 tools/html5-compare.sh | tail -1
+tools/htmlpurifier-compare.sh | tail -1
+tools/htmlpurifier-compare.sh tools/htmlpurifier-cases-upstream.txt | tail -1
+tools/htmlpurifier-libxml-compare.sh | tail -1
 tools/fixture-compare.sh | tail -2
 tools/relation-validation-compare.sh | tail -1
 tools/embed-compare.sh | tail -1

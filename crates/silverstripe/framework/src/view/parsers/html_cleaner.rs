@@ -1,11 +1,13 @@
 //! `SilverStripe\View\Parsers\HTMLCleaner` and its subclasses `TidyHTMLCleaner` / `PurifierHTMLCleaner`.
 //!
-//! The reference install has neither HTMLPurifier nor the tidy extension, so `HTMLCleaner::inst()` returns null
-//! there and HtmlDiff::cleanHTML() leaves the HTML as it is (see html_diff.rs). The cleaners keep their config
-//! handling; cleanHTML() fails as in PHP without those libraries (`Error: Class "tidy" not found`,
-//! `Error: Class "HTMLPurifier" not found`).
+//! The reference install has neither ezyang/htmlpurifier nor the tidy extension, so `HTMLCleaner::inst()` returns
+//! null there and HtmlDiff::cleanHTML() leaves the HTML as it is (see html_diff.rs). TidyHTMLCleaner::cleanHTML()
+//! fails as in PHP without tidy (`Error: Class "tidy" not found`); PurifierHTMLCleaner::cleanHTML() works as with
+//! ezyang/htmlpurifier installed, through its Rust port (crate ezyang-htmlpurifier).
 
 use crate::php_serialize::PhpValue;
+use crate::view::parsers::html_value::HtmlValue;
+use htmlpurifier::{ConfigInput, HTMLPurifier};
 
 /// `HTMLCleaner` (abstract PHP class): cleans HTML with a library.
 pub trait HTMLCleaner {
@@ -70,7 +72,7 @@ impl HTMLCleaner for TidyHTMLCleaner {
     }
 }
 
-/// PurifierHTMLCleaner (needs ezyang/htmlpurifier)
+/// PurifierHTMLCleaner (ezyang/htmlpurifier)
 pub struct PurifierHTMLCleaner {
     /// the HTMLPurifier options
     pub config: Vec<(String, PhpValue)>,
@@ -90,9 +92,11 @@ impl HTMLCleaner for PurifierHTMLCleaner {
     fn set_config(&mut self, config: Vec<(String, PhpValue)>) {
         self.config = config;
     }
-    /// cleanHTML(): `new HTMLPurifier()` – the reference install has no ezyang/htmlpurifier
-    fn clean_html(&self, _content: &str) -> Result<String, String> {
-        Err("Error: Class \"HTMLPurifier\" not found".into())
+    /// cleanHTML(): purify with the default HTMLPurifier configuration, then normalise through HTMLValue
+    fn clean_html(&self, content: &str) -> Result<String, String> {
+        let mut html = HTMLPurifier::new(ConfigInput::Default);
+        let doc = HtmlValue::new(&html.purify(content, None));
+        Ok(doc.get_content())
     }
 }
 
@@ -106,6 +110,18 @@ mod tests {
         let tidy = TidyHTMLCleaner::new(Some(vec![("wrap".into(), PhpValue::Int(80))]));
         assert_eq!(tidy.config().iter().find(|(k, _)| k == "wrap").map(|(_, v)| v.clone()), Some(PhpValue::Int(80)));
         assert_eq!(tidy.clean_html("<p>x"), Err("Error: Class \"tidy\" not found".into()));
-        assert_eq!(PurifierHTMLCleaner::new(None).clean_html("<p>x"), Err("Error: Class \"HTMLPurifier\" not found".into()));
+    }
+
+    #[test]
+    fn purifier_cleaner() {
+        let cleaner = PurifierHTMLCleaner::new(None);
+        assert_eq!(cleaner.clean_html("<p>x<script>alert(1)</script>"), Ok("<p>x</p>".into()));
+        // expected values from PHP with ezyang/htmlpurifier 4.19.1 installed
+        assert_eq!(cleaner.clean_html("<b>a<i>b</b>c"), Ok("<b>a<i>b</i></b>c".into()));
+        assert_eq!(
+            cleaner.clean_html("a & b <3 <img src=\"x.png\">"),
+            Ok("a &amp; b &lt;3 <img src=\"x.png\" alt=\"x.png\">".into())
+        );
+        assert_eq!(cleaner.clean_html("<p>\u{e9}&nbsp;x</p>"), Ok("<p>\u{e9}&nbsp;x</p>".into()));
     }
 }
