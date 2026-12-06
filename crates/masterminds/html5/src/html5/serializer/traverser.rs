@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Serializer\Traverser: walks a DOM and hands each node to the rules.
+//! `Masterminds\HTML5\Serializer\Traverser`: walks a DOM and hands each node to the rules.
 
 use super::rules_interface::RulesInterface;
 use crate::dom::{Dom, NodeData, NodeId};
@@ -7,9 +7,11 @@ use crate::html5::Options;
 const LOCAL_NS: &[(&str, &str)] =
     &[("http://www.w3.org/1999/xhtml", "html"), ("http://www.w3.org/1998/Math/MathML", "math"), ("http://www.w3.org/2000/svg", "svg")];
 
+/// `Masterminds\HTML5\Serializer\Traverser`.
 pub struct Traverser<'a> {
     dom: &'a Dom,
     root: NodeId,
+    /// The serializer options.
     pub options: Options,
 }
 

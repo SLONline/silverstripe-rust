@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Exception
+//! `Masterminds\HTML5\Exception`
 
 /// The base exception of the HTML5 library.
 #[derive(Debug, Clone, PartialEq, Eq)]

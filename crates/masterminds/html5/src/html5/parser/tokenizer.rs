@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Parser\Tokenizer: reads the Scanner and emits EventHandler events.
+//! `Masterminds\HTML5\Parser\Tokenizer`: reads the Scanner and emits EventHandler events.
 //! Ported 1:1 (including its quirks and parse error messages), because SilverStripe's HTMLValue
 //! parses content with it and the frontend output must stay byte-identical.
 
@@ -8,9 +8,12 @@ use super::scanner::Scanner;
 use super::utf8_utils;
 use crate::html5::elements::{self as el, TEXT_RAW, TEXT_RCDATA};
 
+/// `Tokenizer::CONFORMANT_XML`.
 pub const CONFORMANT_XML: &str = "xml";
+/// `Tokenizer::CONFORMANT_HTML`.
 pub const CONFORMANT_HTML: &str = "html";
 
+/// `Masterminds\HTML5\Parser\Tokenizer`.
 pub struct Tokenizer<'a, H: EventHandler> {
     scanner: Scanner,
     events: &'a mut H,

@@ -1,4 +1,4 @@
-//! Masterminds\HTML5\Parser\UTF8Utils
+//! `Masterminds\HTML5\Parser\UTF8Utils`
 
 /// The Unicode replacement character
 pub const FFFD: &str = "\u{FFFD}";
