@@ -301,11 +301,7 @@ impl<T: 'static> crate::forms::tree_dropdown_field::TreeDropdownSource for Group
     }
     /// TreeDropdownField::getCacheKey(): `DataList::create(Group::class)->max('LastEdited')`
     fn cache_key(&self) -> PhpValue {
-        (self.store)(&self.owner)
-            .prepared("SELECT MAX(\"LastEdited\") FROM \"Group\"", &[])
-            .ok()
-            .and_then(|r| r.first().and_then(|r| r.first().map(|(_, v)| v.clone())))
-            .unwrap_or(PhpValue::Null)
+        crate::orm::data_list::DataList::create(CLASS).max((self.store)(&self.owner), "LastEdited").unwrap_or(PhpValue::Null)
     }
     fn object_for_key(&self, _key_field: &str, _title_field: &str, _label_field: &str, key: &PhpValue) -> Option<crate::forms::tree_dropdown_field::TreeDropdownRecord> {
         let id = key.to_php_string().parse::<i64>().ok()?;
@@ -366,14 +362,10 @@ fn ancestors(groups: &[(i64, String, i64)], id: i64) -> Vec<i64> {
 
 /// `$group->Roles()` IDs (PermissionRole default_sort Title)
 fn role_ids(ds: &DataStore, group_id: i64) -> Vec<i64> {
-    rows(
-        ds,
-        "SELECT \"PermissionRole\".\"ID\" FROM \"PermissionRole\" INNER JOIN \"Group_Roles\" ON \"Group_Roles\".\"PermissionRoleID\" = \"PermissionRole\".\"ID\" WHERE \"Group_Roles\".\"GroupID\" = ? ORDER BY \"PermissionRole\".\"Title\"",
-        &[PhpValue::Int(group_id)],
-    )
-    .iter()
-    .map(|r| col(r, 0).to_int())
-    .collect()
+    let mut record = crate::orm::data_object::DataObject::create(ds, CLASS);
+    record.set_field("ID", PhpValue::Int(group_id));
+    let Some(roles) = crate::orm::many_many_list::ManyManyList::for_relation(&record, "Roles") else { return vec![] };
+    roles.list().column(ds, "ID").unwrap_or_default().iter().map(|v| v.to_int()).collect()
 }
 
 impl Group {
@@ -384,15 +376,14 @@ impl Group {
 
     /// `DataList::byID($id)`
     pub fn load(ds: &DataStore, id: i64) -> Option<Group> {
-        let r = rows(ds, "SELECT \"ID\", \"Title\", \"Description\", \"ParentID\", \"HtmlEditorConfig\" FROM \"Group\" WHERE \"ID\" = ?", &[PhpValue::Int(id)]);
-        let r = r.first()?;
+        let r = crate::orm::data_list::DataList::create(CLASS).by_id(ds, id).ok()??;
         let mut group = Group {
-            id: col(r, 0).to_int(),
-            title: opt_str(col(r, 1)),
-            description: opt_str(col(r, 2)),
-            parent_id: col(r, 3).to_int(),
+            id: r.id(),
+            title: opt_str(r.get_field("Title")),
+            description: opt_str(r.get_field("Description")),
+            parent_id: r.get_field("ParentID").to_int(),
             parent_id_value: None,
-            html_editor_config: opt_str(col(r, 4)),
+            html_editor_config: opt_str(r.get_field("HtmlEditorConfig")),
             grants_escalating_permissions: false,
         };
         group.grants_escalating_permissions = group.grants_escalating(ds);
@@ -697,9 +688,16 @@ pub fn collate_family_ids(ds: &DataStore, id: i64) -> Vec<i64> {
     while !chunk_to_add.is_empty() {
         family_ids.extend(chunk_to_add.iter().copied());
         // Get the children of *all* the groups identified in the previous chunk.
-        let params: Vec<PhpValue> = chunk_to_add.iter().map(|i| PhpValue::Int(*i)).collect();
-        let sql = format!("SELECT \"Group\".\"ID\" FROM \"Group\" WHERE (\"Group\".\"ParentID\" IN ({}))", vec!["?"; params.len()].join(", "));
-        chunk_to_add = ds.prepared(&sql, &params).unwrap_or_default().iter().filter_map(|r| r.first().map(|(_, v)| v.to_int())).collect();
+        // Group::get()->filter("ParentID", $chunkToAdd)->column('ID')
+        let parents = PhpValue::list(chunk_to_add.iter().map(|i| PhpValue::Int(*i)).collect());
+        chunk_to_add = crate::orm::data_list::DataList::create(CLASS)
+            .filter_by(&[("ParentID", parents)])
+            .ok()
+            .and_then(|l| l.column(ds, "ID").ok())
+            .unwrap_or_default()
+            .iter()
+            .map(|v| v.to_int())
+            .collect();
     }
     family_ids
 }
