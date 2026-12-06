@@ -1,7 +1,9 @@
 //! `SilverStripe\Security\Member_GroupSet` – `$member->Groups()`: the groups the member is directly in plus
 //! all their ancestors; writes (add/removeAll) touch only the member's own Group_Members rows.
 
+use crate::orm::data_list::DataList;
 use crate::orm::DataStore;
+use crate::security::group::CLASS as GROUP_CLASS;
 use crate::php_serialize::PhpValue;
 use crate::security::permission::Permission;
 use crate::security::Member;
@@ -39,21 +41,35 @@ impl MemberGroupSet {
         while !group_ids.is_empty() {
             all.extend(group_ids.iter().copied());
             // DataObject::get(Group::class)->sort(null)->byIDs($groupIDs)->column("ParentID"), array_filter()
-            let sql = format!("SELECT \"Group\".\"ParentID\" FROM \"Group\" WHERE (\"Group\".\"ID\" IN ({}))", placeholders(group_ids.len()));
-            let params: Vec<PhpValue> = group_ids.iter().map(|i| PhpValue::Int(*i)).collect();
-            group_ids = column(ds, &sql, &params).into_iter().filter(|p| *p != 0).collect();
+            group_ids = DataList::create(GROUP_CLASS)
+                .sort_string(None)
+                .map(|l| l.by_ids(&group_ids))
+                .and_then(|l| l.column(ds, "ParentID").map_err(|e| e.message))
+                .unwrap_or_default()
+                .iter()
+                .map(|v| v.to_int())
+                .filter(|p| *p != 0)
+                .collect();
         }
         all
     }
 
-    /// The groups of the set (`Group.ID IN (foreignIDFilter())`) in the Group default sort
-    pub fn group_ids(&self, ds: &DataStore) -> Vec<i64> {
+    /// The set as a `Group` DataList: the Group default sort, filtered by foreignIDFilter() (the join to
+    /// Group_Members is not made, see linkJoinTable())
+    pub fn list(&self, ds: &DataStore) -> DataList {
         let ids = self.foreign_id_filter(ds);
-        if ids.is_empty() {
-            return Vec::new();
-        }
-        let sql = format!("SELECT \"Group\".\"ID\" FROM \"Group\" WHERE (\"Group\".\"ID\" IN ({})) ORDER BY \"Group\".\"Sort\" ASC", placeholders(ids.len()));
-        column(ds, &sql, &ids.iter().map(|i| PhpValue::Int(*i)).collect::<Vec<_>>())
+        DataList::create(GROUP_CLASS).alter_data_query(|q| {
+            if ids.is_empty() {
+                q.where_("\"Group\".\"ID\" = ?", vec![PhpValue::Int(0)]);
+            } else {
+                q.where_(&format!("\"Group\".\"ID\" IN ({})", placeholders(ids.len())), ids.iter().map(|i| PhpValue::Int(*i)).collect());
+            }
+        })
+    }
+
+    /// The IDs of the groups of the set in the Group default sort
+    pub fn group_ids(&self, ds: &DataStore) -> Vec<i64> {
+        self.list(ds).column(ds, "ID").unwrap_or_default().iter().map(|v| v.to_int()).collect()
     }
 
     /// canAddGroups(): Member::onChangeGroups() – no admin group unless the current user or the member is an admin

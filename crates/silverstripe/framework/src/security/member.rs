@@ -14,8 +14,6 @@ use crate::php_serialize::PhpValue;
 use crate::security::member_password::{self, MemberPassword};
 use crate::control::session::random_hex;
 use crate::security::password;
-use sea_query::{Alias, Expr, ExprTrait, Query};
-use crate::orm::{get_i64, get_str};
 use crate::security::validation::entropy_password_validator::EntropyPasswordValidator;
 use std::rc::Rc;
 use super::permission_checkbox_set_field::{group_record_codes, PermissionCheckboxSetField};
@@ -144,61 +142,54 @@ impl Member {
 pub const TEMP_ID_LIFETIME: i64 = 259200;
 
 impl Member {
-    fn query() -> sea_query::SelectStatement {
-        Query::select()
-            .columns(
-                ["ID", "FirstName", "Surname", "Email", "Password", "LockedOutUntil", "FailedLoginCount", "Salt", "PasswordEncryption", "PasswordExpiry"]
-                    .map(Alias::new),
-            )
-            .from(Alias::new("Member"))
-            .limit(1)
-            .to_owned()
-    }
-
-    fn load_query(store: &DataStore, q: sea_query::SelectStatement) -> Option<Member> {
-        let rows = store.rows(&q);
-        let r = rows.first()?;
+    /// the typed member of a Member record (its permissions loaded: Permission::groupList() and
+    /// permissions_for_member())
+    pub fn from_record(store: &DataStore, r: &DataObject) -> Member {
+        let opt = |f: &str| Some(r.get_field(f)).filter(|v| !v.is_null()).map(|v| v.to_php_string());
         let mut m = Member {
-            id: get_i64(r, "ID"),
-            first_name: get_str(r, "FirstName"),
-            surname: get_str(r, "Surname"),
-            email: get_str(r, "Email"),
-            password: get_str(r, "Password"),
-            locked_out_until: get_str(r, "LockedOutUntil"),
-            failed_login_count: get_i64(r, "FailedLoginCount"),
-            salt: get_str(r, "Salt"),
-            password_encryption: get_str(r, "PasswordEncryption"),
-            password_expiry: get_str(r, "PasswordExpiry"),
+            id: r.id(),
+            first_name: opt("FirstName"),
+            surname: opt("Surname"),
+            email: opt("Email"),
+            password: opt("Password"),
+            locked_out_until: opt("LockedOutUntil"),
+            failed_login_count: r.get_field("FailedLoginCount").to_int(),
+            salt: opt("Salt"),
+            password_encryption: opt("PasswordEncryption"),
+            password_expiry: opt("PasswordExpiry"),
             group_ids: vec![],
             codes: vec![],
             locale: None,
             direct_group_ids: vec![],
         };
         m.load_permissions(store);
-        Some(m)
+        m
     }
 
-    /// `Member::get()->byID($id)`: None for a non-positive or unknown ID.
+    /// `Member::get()->setUseCache(true)->byID($id)`: None for a non-positive or unknown ID.
     pub fn by_id(store: &DataStore, id: i64) -> Option<Member> {
         if id <= 0 {
             return None;
         }
-        Self::load_query(store, Self::query().and_where(Expr::col(Alias::new("ID")).eq(id)).to_owned())
+        let r = DataList::create(CLASS).set_use_cache(true).by_id(store, id).ok()??;
+        Some(Self::from_record(store, &r))
     }
 
     /// `Member::get()->filter('Email', $email)->first()` (case-insensitive collation)
     pub fn by_email(store: &DataStore, email: &str) -> Option<Member> {
-        Self::load_query(store, Self::query().and_where(Expr::col(Alias::new("Email")).eq(email)).to_owned())
+        let r = DataList::create(CLASS).filter("Email", PhpValue::Str(email.to_string())).first(store).ok()??;
+        Some(Self::from_record(store, &r))
     }
 
-    /// Member::member_from_tempid(): the member with the TempIDHash, unless it has expired (temp_id_lifetime)
+    /// Member::member_from_tempid(): `Member::get()->filter(['TempIDHash' => $tempid, 'TempIDExpired:GreaterThan'
+    /// => now])->first()` (temp_id_lifetime)
     pub fn member_from_tempid(store: &DataStore, tempid: &str) -> Option<Member> {
-        let q = Self::query()
-            .and_where(Expr::col(Alias::new("TempIDHash")).eq(tempid))
-            .and_where(Expr::col(Alias::new("TempIDExpired")).gt(db_now()))
-            .order_by(Alias::new("ID"), sea_query::Order::Asc)
-            .to_owned();
-        Self::load_query(store, q)
+        let r = DataList::create(CLASS)
+            .filter_by(&[("TempIDHash", PhpValue::Str(tempid.to_string())), ("TempIDExpired:GreaterThan", PhpValue::Str(db_now()))])
+            .ok()?
+            .first(store)
+            .ok()??;
+        Some(Self::from_record(store, &r))
     }
 
     /// regenerateTempID(): a new random TempIDHash valid for temp_id_lifetime seconds
@@ -206,7 +197,7 @@ impl Member {
         let hash = super::random_generator::RandomGenerator::random_token_sha1();
         let now = chrono::NaiveDateTime::parse_from_str(&db_now(), "%Y-%m-%d %H:%M:%S").unwrap_or_default();
         let expired = (now + chrono::Duration::seconds(TEMP_ID_LIFETIME)).format("%Y-%m-%d %H:%M:%S").to_string();
-        self.update(store, vec![("TempIDHash", hash.into()), ("TempIDExpired", expired.into())]);
+        self.update(store, vec![("TempIDHash", PhpValue::Str(hash)), ("TempIDExpired", PhpValue::Str(expired))]);
     }
 
     /// afterMemberLoggedIn(): forgive the failed logins, clear the lock out and regenerate the TempID
@@ -271,34 +262,33 @@ impl Member {
         }
     }
 
-    pub(crate) fn update(&self, store: &DataStore, values: Vec<(&str, sea_query::Value)>) {
-        let mut q = Query::update();
-        q.table(Alias::new("Member"));
+    /// `$member->Field = $value; …; $member->write()`: the fields set on the member's record, then written
+    /// (DataObject::write(): onBeforeWrite, LastEdited, flushCache)
+    pub(crate) fn update(&self, store: &DataStore, values: Vec<(&str, PhpValue)>) {
+        let Ok(Some(mut r)) = DataList::create(CLASS).set_use_cache(true).by_id(store, self.id) else { return };
         for (k, v) in values {
-            q.value(Alias::new(k), v);
+            r.set_field(k, v);
         }
-        q.value(Alias::new("LastEdited"), db_now());
-        q.and_where(Expr::col(Alias::new("ID")).eq(self.id));
-        store.exec(q.to_string(sea_query::MysqlQueryBuilder));
+        let _ = r.write(store);
     }
 
     /// registerFailedLogin(): count the failure; lock out after lock_out_after_incorrect_logins
     pub(crate) fn register_failed_login(&self, store: &DataStore) {
         let mut count = self.failed_login_count + 1;
-        let mut vals: Vec<(&str, sea_query::Value)> = vec![];
+        let mut vals: Vec<(&str, PhpValue)> = vec![];
         if count >= LOCK_OUT_AFTER {
             let until = (chrono::Utc::now() + chrono::Duration::minutes(LOCK_OUT_DELAY_MINS)).format("%Y-%m-%d %H:%M:%S").to_string();
-            vals.push(("LockedOutUntil", until.into()));
+            vals.push(("LockedOutUntil", PhpValue::Str(until)));
             count = 0;
         }
-        vals.push(("FailedLoginCount", count.into()));
+        vals.push(("FailedLoginCount", PhpValue::Int(count)));
         self.update(store, vals);
     }
 
     /// registerSuccessfulLogin(): reset the failure count and the lock out
     pub(crate) fn register_successful_login(&self, store: &DataStore) {
         if self.failed_login_count != 0 || self.locked_out_until.is_some() {
-            self.update(store, vec![("FailedLoginCount", 0.into()), ("LockedOutUntil", sea_query::Value::String(None))]);
+            self.update(store, vec![("FailedLoginCount", PhpValue::Int(0)), ("LockedOutUntil", PhpValue::Null)]);
         }
     }
 
@@ -309,19 +299,22 @@ impl Member {
                 return true;
             }
         }
-        let rows = store.rows(
-            &Query::select()
-                .columns([Alias::new("Status"), Alias::new("Created")])
-                .from(Alias::new("LoginAttempt"))
-                .and_where(Expr::col(Alias::new("EmailHashed")).eq(super::login_attempt::LoginAttempt::hash_email(self.email.as_deref().unwrap_or(""))))
-                .order_by(Alias::new("Created"), sea_query::Order::Desc)
-                .limit(LOCK_OUT_AFTER as u64)
-                .to_owned(),
-        );
-        if (rows.len() as i64) < LOCK_OUT_AFTER || rows.iter().any(|r| get_str(r, "Status").as_deref() == Some("Success")) {
+        // LoginAttempt::getByEmail($this->Email)->sort('Created', 'DESC')->limit($maxAttempts)
+        let Ok(attempts) = DataList::create(super::login_attempt::CLASS)
+            .filter_any_by(&[("EmailHashed", PhpValue::Str(super::login_attempt::LoginAttempt::hash_email(self.email.as_deref().unwrap_or(""))))])
+            .map(|l| l.sort("Created", "DESC").limit(LOCK_OUT_AFTER as usize))
+        else {
+            return false;
+        };
+        if attempts.count(store).unwrap_or(0) < LOCK_OUT_AFTER {
             return false;
         }
-        let first = rows.first().and_then(|r| get_str(r, "Created")).unwrap_or_default();
+        let attempts = attempts.to_vec(store).unwrap_or_default();
+        if attempts.iter().any(|a| a.get_field("Status").to_php_string() == "Success") {
+            return false;
+        }
+        // Calculate effective LockedOutUntil
+        let first = attempts.first().map(|a| a.get_field("Created").to_php_string()).unwrap_or_default();
         let Ok(t) = chrono::NaiveDateTime::parse_from_str(&first, "%Y-%m-%d %H:%M:%S") else { return false };
         chrono::Utc::now().timestamp() < t.and_utc().timestamp() + LOCK_OUT_DELAY_MINS * 60
     }
@@ -584,21 +577,13 @@ impl Member {
         Member { locale: Some("en_US".into()), ..Member::default() }
     }
 
-    /// `DataList::byID($id)`
+    /// `DataList::byID($id)`: the member with its Locale and its directly applied groups
+    /// (`getManyManyComponents('Groups')`)
     pub fn load(ds: &DataStore, id: i64) -> Option<Member> {
-        let member = Member::by_id(ds, id)?;
-        let locale = ds
-            .prepared("SELECT \"Locale\" FROM \"Member\" WHERE \"ID\" = ?", &[PhpValue::Int(id)])
-            .ok()
-            .and_then(|r| r.first().and_then(|r| r.first()).map(|(_, v)| v.clone()))
-            .filter(|v| !v.is_null())
-            .map(|v| v.to_php_string());
-        let direct_group_ids = ds
-            .prepared("SELECT \"GroupID\" FROM \"Group_Members\" WHERE \"MemberID\" = ? ORDER BY \"GroupID\"", &[PhpValue::Int(id)])
-            .unwrap_or_default()
-            .iter()
-            .filter_map(|r| r.first().map(|(_, v)| v.to_int()))
-            .collect();
+        let r = DataList::create(CLASS).by_id(ds, id).ok()??;
+        let member = Self::from_record(ds, &r);
+        let locale = Some(r.get_field("Locale")).filter(|v| !v.is_null()).map(|v| v.to_php_string());
+        let direct_group_ids = member_group_ids(ds, id);
         Some(Member { locale, direct_group_ids, ..member })
     }
 
@@ -820,16 +805,13 @@ fn group_breadcrumbs(ds: &DataStore) -> Vec<(i64, String)> {
         .collect()
 }
 
-/// `$member->getManyManyComponents('Groups')`
+/// `$member->getManyManyComponents('Groups')->column('ID')`: the directly applied groups, in the Group
+/// default sort
 fn member_group_ids(ds: &DataStore, id: i64) -> Vec<i64> {
-    ds.prepared(
-        "SELECT \"Group\".\"ID\" FROM \"Group\" INNER JOIN \"Group_Members\" ON \"Group_Members\".\"GroupID\" = \"Group\".\"ID\" WHERE \"Group_Members\".\"MemberID\" = ? ORDER BY \"Group\".\"Sort\", \"Group\".\"ID\"",
-        &[PhpValue::Int(id)],
-    )
-    .unwrap_or_default()
-    .iter()
-    .filter_map(|r| r.first().map(|(_, v)| v.to_int()))
-    .collect()
+    let mut record = DataObject::create(ds, CLASS);
+    record.set_field("ID", PhpValue::Int(id));
+    let Some(groups) = crate::orm::many_many_list::ManyManyList::for_relation(&record, "Groups") else { return vec![] };
+    groups.list().column(ds, "ID").unwrap_or_default().iter().map(|v| v.to_int()).collect()
 }
 
 impl crate::forms::grid_field::grid_field_detail_form_item_request::DetailRecord for Member {

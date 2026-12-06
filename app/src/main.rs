@@ -429,6 +429,9 @@ fn main() {
             framework::forms::html_editor::html_editor_config::reset();
         // Permission::$cache_permissions lives for one PHP request
         framework::security::permission::Permission::reset();
+        // the ORM's static query caches (SQLSelect::$cachedQueries, DataObject::$_cache_get_one) live for one PHP request
+        framework::orm::queries::sql_select::SQLSelect::reset("");
+        framework::orm::data_object::DataObject::flush_get_one_cache();
             let ctx = cms::controller::AppCtx {
                 engine: &nav_app.engine,
                 login_engine: &nav_app.login_engine,
@@ -546,6 +549,9 @@ async fn page_handler(
         framework::forms::html_editor::html_editor_config::reset();
         // Permission::$cache_permissions lives for one PHP request
         framework::security::permission::Permission::reset();
+        // the ORM's static query caches (SQLSelect::$cachedQueries, DataObject::$_cache_get_one) live for one PHP request
+        framework::orm::queries::sql_select::SQLSelect::reset("");
+        framework::orm::data_object::DataObject::flush_get_one_cache();
         let ctx = cms::controller::AppCtx {
             engine: &app.engine,
             login_engine: &app.login_engine,

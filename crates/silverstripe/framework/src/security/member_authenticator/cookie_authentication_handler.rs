@@ -1,12 +1,13 @@
 //! `SilverStripe\Security\MemberAuthenticator\CookieAuthenticationHandler` – "Keep me signed in": the
 //! `alc_enc` (member ID and token) and `alc_device` cookies of a RememberLoginHash.
 
-use sea_query::{Alias, Expr, ExprTrait, Query};
 
 use crate::control::cookie::Cookie;
 use crate::control::request::HttpRequest;
 use crate::control::session::Session;
-use crate::orm::{db_now, get_i64, get_str, DataStore};
+use crate::orm::data_list::DataList;
+use crate::orm::{db_now, DataStore};
+use crate::php_serialize::PhpValue;
 use crate::security::member_authenticator::session_authentication_handler::SessionAuthenticationHandler;
 use crate::security::remember_login_hash::{self, RememberLoginHash};
 use crate::security::Member;
@@ -64,25 +65,19 @@ impl CookieAuthenticationHandler {
         }
         let member = Member::by_id(store, uid.parse().ok()?)?;
         let hash = member.encrypt_with_user_settings(token)?;
-        let rows = store.rows(
-            &Query::select()
-                .columns(["ID", "DeviceID", "ExpiryDate", "LoginSessionID"].map(Alias::new))
-                .from(Alias::new("RememberLoginHash"))
-                .and_where(Expr::col(Alias::new("MemberID")).eq(member.id))
-                .and_where(Expr::col(Alias::new("DeviceID")).eq(device))
-                .and_where(Expr::col(Alias::new("Hash")).eq(hash))
-                .limit(1)
-                .to_owned(),
-        );
-        let r = rows.first()?;
-        let expiry = get_str(r, "ExpiryDate").unwrap_or_default();
+        let r = DataList::create(remember_login_hash::CLASS)
+            .filter_by(&[("MemberID", PhpValue::Int(member.id)), ("DeviceID", PhpValue::Str(device)), ("Hash", PhpValue::Str(hash))])
+            .ok()?
+            .first(store)
+            .ok()??;
+        let expiry = r.get_field("ExpiryDate").to_php_string();
         if db_now() > expiry {
             return None;
         }
         let rh = RememberLoginHash {
-            id: get_i64(r, "ID"),
-            device_id: get_str(r, "DeviceID").unwrap_or_default(),
-            login_session_id: get_i64(r, "LoginSessionID"),
+            id: r.id(),
+            device_id: r.get_field("DeviceID").to_php_string(),
+            login_session_id: r.get_field("LoginSessionID").to_int(),
             token: String::new(),
         };
         Some((member, rh))

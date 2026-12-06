@@ -265,6 +265,11 @@ $app->execute(new HTTPRequest('GET', '/'), function () use ($script) {
                 case 'requireTable':
                     \SilverStripe\ORM\DB::get_schema()->schemaUpdate(fn () => DataObject::singleton($rest)->requireTable());
                     echo "$cmd $rest\n"; break;
+                case 'permissionsForMember':
+                case 'groupList':
+                    // `permissionsForMember ID` / `groupList ID`: Permission::permissions_for_member() / groupList()
+                    $res = $cmd === 'groupList' ? \SilverStripe\Security\Permission::groupList((int)$rest) : \SilverStripe\Security\Permission::permissions_for_member((int)$rest);
+                    echo "$cmd $rest -> " . json_encode($res, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) . "\n"; break;
                 case 'flushCache':
                     // `flushCache Class`: singleton(Class)->flushCache() (DataObject: all the caches)
                     DataObject::singleton($rest)->flushCache(); echo "$cmd $rest\n"; break;

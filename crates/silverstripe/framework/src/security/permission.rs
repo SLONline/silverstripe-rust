@@ -2,7 +2,10 @@
 
 use crate::orm::data_object::{DataObject, DataObjectHooks, OrmError};
 use crate::orm::data_object_schema::{ClassSpec, Lit, DATA_OBJECT};
+use crate::orm::data_list::DataList;
+use crate::orm::data_object_schema::DataObjectSchema;
 use crate::orm::DataStore;
+use crate::security::permission_role_code;
 use crate::php_serialize::PhpValue;
 
 /// PHP class name `SilverStripe\Security\Permission`.
@@ -414,16 +417,11 @@ impl Permission {
     /// Permission::groupList($memberID): the IDs of the member's groups (`$member->Groups()`, the direct
     /// ones and their ancestors, unsorted); None without such a member
     pub fn group_list(ds: &DataStore, member_id: i64) -> Option<Vec<i64>> {
-        let exists = ids_of(ds.prepared("SELECT \"Member\".\"ID\" FROM \"Member\" WHERE \"Member\".\"ID\" = ?", &[PhpValue::Int(member_id)]));
-        if exists.is_empty() {
-            return None;
-        }
-        let ids = crate::security::member_group_set::MemberGroupSet::new(member_id).foreign_id_filter(ds);
-        if ids.is_empty() {
-            return Some(vec![]);
-        }
-        let params: Vec<PhpValue> = ids.iter().map(|i| PhpValue::Int(*i)).collect();
-        Some(ids_of(ds.prepared(&format!("SELECT \"Group\".\"ID\" FROM \"Group\" WHERE (\"Group\".\"ID\" IN ({}))", placeholders(ids.len())), &params)))
+        // Member::get()->setUseCache(true)->byID($memberID)
+        DataList::create(crate::security::member::CLASS).set_use_cache(true).by_id(ds, member_id).ok()??;
+        // $member->Groups()->sort(null)->column('ID'): disabling sort improves performance
+        let groups = crate::security::member_group_set::MemberGroupSet::new(member_id).list(ds).sort_string(None).ok()?;
+        Some(groups.column(ds, "ID").unwrap_or_default().iter().map(|v| v.to_int()).collect())
     }
 
     /// Permission::permissions_for_member($memberID): the unique codes granted to the member's groups and
@@ -433,31 +431,27 @@ impl Permission {
         if group_ids.is_empty() {
             return vec![];
         }
-        let ph = placeholders(group_ids.len());
-        let g: Vec<PhpValue> = group_ids.iter().map(|i| PhpValue::Int(*i)).collect();
-        let mut params = vec![PhpValue::Int(GRANT_PERMISSION)];
-        params.extend(g.iter().cloned());
-        params.extend(g.iter().cloned());
-        params.push(PhpValue::Int(DENY_PERMISSION));
-        params.extend(g.iter().cloned());
-        let rows = ds
-            .prepared(
-                &format!(
-                    "(SELECT DISTINCT \"Permission\".\"Code\" FROM \"Permission\" WHERE (\"Permission\".\"Type\" = ?) AND (\"Permission\".\"GroupID\" IN ({ph}))) UNION (SELECT \"PermissionRoleCode\".\"Code\" FROM \"PermissionRoleCode\" LEFT JOIN \"PermissionRole\" ON \"PermissionRole\".\"ID\" = \"PermissionRoleCode\".\"RoleID\" LEFT JOIN \"Group_Roles\" ON \"Group_Roles\".\"PermissionRoleID\" = \"PermissionRole\".\"ID\" LEFT JOIN \"Group\" ON \"Group\".\"ID\" = \"Group_Roles\".\"GroupID\" WHERE (\"GroupID\" IN ({ph})) AND (\"PermissionRoleCode\".\"Code\" NOT IN (SELECT DISTINCT \"Permission\".\"Code\" FROM \"Permission\" WHERE (\"Permission\".\"Type\" = ?) AND (\"Permission\".\"GroupID\" IN ({ph})))))"
-                ),
-                &params,
-            )
-            .unwrap_or_default();
-        let mut out: Vec<String> = vec![];
-        for r in rows {
-            if let Some((_, v)) = r.first() {
-                let c = v.to_php_string();
-                if !out.contains(&c) {
-                    out.push(c);
-                }
-            }
-        }
-        out
+        let ids = || PhpValue::list(group_ids.iter().map(|i| PhpValue::Int(*i)).collect());
+        let codes = || -> Result<Vec<PhpValue>, String> {
+            // Get the allowed permissions for this user based on the permissions assigned directly to its
+            // groups, and the permissions assigned to roles on its groups.
+            let allowed = DataList::create(CLASS).filter_by(&[("Type", PhpValue::Int(GRANT_PERMISSION)), ("GroupID", ids())])?;
+            // These permissions are explicitly NOT allowed and need to be excluded from the PermissionRoleCode set
+            let denied = DataList::create(CLASS).filter_by(&[("Type", PhpValue::Int(DENY_PERMISSION)), ("GroupID", ids())])?;
+            // Get permission codes from roles these groups are assigned to, excluding the denied list above.
+            let mut role_codes = DataList::create(permission_role_code::CLASS).filter_by(&[("GroupID", ids())])?.exclude_by_list(&denied, "Code", "Code")?;
+            // Apply necessary joins
+            role_codes.apply_relation_field("Role.Groups.ID", false)?;
+            // the SQLSelect of the query fetches only the "Code" column; the queries are unioned so
+            // PermissionRoleCode.Code and Permission.Code are together
+            let mut role_codes_query = role_codes.get_finalised_query(None, ds.get_stage()).map_err(|e| e.message)?;
+            let code_column = DataObjectSchema::sql_column_for_field(permission_role_code::CLASS, "Code", "")?;
+            role_codes_query.set_select(&[code_column.as_str()]);
+            let allowed = allowed.try_alter_data_query(|q| q.union_select(role_codes_query, None).map(|_| ()))?;
+            // Return all unique allowed permission codes for this member
+            allowed.column_unique(ds, "Code").map_err(|e| e.message)
+        };
+        codes().unwrap_or_default().iter().map(|v| v.to_php_string()).collect()
     }
 
     /// Permission::reset(): forget the cached permissions of the members

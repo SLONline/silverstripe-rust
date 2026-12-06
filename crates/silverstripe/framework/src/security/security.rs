@@ -73,7 +73,6 @@ fn extension_lookup(name: &str, locale: &str) -> Option<Value> {
     EXTENSIONS.read().unwrap().iter().find_map(|e| e.lookup(name, locale))
 }
 
-pub(crate) const MEMBER_PASSWORD_CLASS: &str = "SilverStripe\\Security\\MemberPassword";
 pub(crate) const LOGIN_ATTEMPT_CLASS: &str = "SilverStripe\\Security\\LoginAttempt";
 
 /// `Security` controller state for one request.

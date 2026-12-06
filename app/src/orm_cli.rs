@@ -606,6 +606,17 @@ pub fn run(ds: &mut DataStore, db_name: &str, script: &str) -> String {
                     };
                     out.push_str(&format!("{cmd} {rest} -> {res}\n"));
                 }
+                "permissionsForMember" | "groupList" => {
+                    // `permissionsForMember ID` / `groupList ID`: Permission::permissions_for_member() / groupList()
+                    use framework::security::permission::Permission;
+                    let id: i64 = rest.trim().parse().unwrap_or(0);
+                    let res = if cmd == "groupList" {
+                        serde_json::json!(Permission::group_list(ds, id))
+                    } else {
+                        serde_json::json!(Permission::permissions_for_member(ds, id))
+                    };
+                    out.push_str(&format!("{cmd} {rest} -> {res}\n"));
+                }
                 "flushCache" => {
                     // `flushCache Class`: singleton(Class)->flushCache() (DataObject: all the caches)
                     DataObject::create(ds, rest).flush_cache(ds, true);

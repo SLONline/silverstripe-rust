@@ -39,6 +39,19 @@ pub(crate) struct ByQuery {
     field_to_filter_by: String,
     field_from_other_list: String,
     alias: String,
+    /// the joins and the filters the query had when it was called: its join and its predicate come
+    /// after those (PHP adds them to the query at once)
+    join_pos: usize,
+    filter_pos: usize,
+}
+
+/// A query given to DataQuery::union(): another DataQuery (finalised with this one) or an SQLSelect
+#[derive(Clone, Debug)]
+pub(crate) enum UnionQuery {
+    /// a DataQuery
+    DataQuery(Box<DataQuery>),
+    /// an SQLSelect, used as it is
+    Select(Box<SQLSelect>),
 }
 
 #[derive(Clone, Debug)]
@@ -61,7 +74,7 @@ pub struct DataQuery {
     /// filterByQuery() / excludeByQuery(): left joins onto the subquery of another query
     pub(crate) by_query: Vec<ByQuery>,
     /// union(): (the other query, UNION type)
-    pub(crate) unions: Vec<(DataQuery, Option<String>)>,
+    pub(crate) unions: Vec<(UnionQuery, Option<String>)>,
     /// private array $dataQueryManipulators (pushQueryManipulator())
     pub(crate) manipulators: Vec<std::rc::Rc<dyn crate::orm::data_query_manipulator::DataQueryManipulator>>,
     /// the sort is the class's default_sort (initialiseQuery()); sort() replaces it
@@ -506,6 +519,8 @@ impl DataQuery {
             field_to_filter_by: field_to_filter_by.into(),
             field_from_other_list: field_from_other_list.into(),
             alias,
+            join_pos: self.joins.len(),
+            filter_pos: self.filters.len(),
         });
         Ok(self)
     }
@@ -517,7 +532,18 @@ impl DataQuery {
                 return Err("LogicException: Union $type must be one of the constants UNION_ALL or UNION_DISTINCT.".into());
             }
         }
-        self.unions.push((list.clone(), kind.map(String::from)));
+        self.unions.push((UnionQuery::DataQuery(Box::new(list.clone())), kind.map(String::from)));
+        Ok(self)
+    }
+
+    /// DataQuery::union($query, $type) with an SQLSelect: that query as it is (it is not finalised)
+    pub fn union_select(&mut self, query: SQLSelect, kind: Option<&str>) -> Result<&mut Self, String> {
+        if let Some(k) = kind {
+            if k != "ALL" && k != "DISTINCT" {
+                return Err("LogicException: Union $type must be one of the constants UNION_ALL or UNION_DISTINCT.".into());
+            }
+        }
+        self.unions.push((UnionQuery::Select(Box::new(query)), kind.map(String::from)));
         Ok(self)
     }
 
@@ -901,7 +927,31 @@ impl DataQuery {
                 q.add_left_join(&t, &format!("\"{t}\".\"ID\" = \"{base}\".\"ID\""), None, 10, vec![]);
             }
         }
-        for j in &self.joins {
+        // filterOrExcludeByQuery(): join onto the subquery selecting the field and the ID of the other list
+        let mut by_query = vec![];
+        for b in &self.by_query {
+            let mut sub = b.list.get_finalised_query(None, stage)?;
+            let field_expr = b.list.expression_for_field(&b.field_from_other_list, stage)?.unwrap_or_default();
+            let id_expr = b.list.expression_for_field("ID", stage)?.unwrap_or_default();
+            // selectField() by alias: selecting `ID` twice keeps one column
+            sub.set_select(&[]);
+            sub.select_field(&field_expr, Some(&b.field_from_other_list));
+            sub.select_field(&id_expr, Some("ID"));
+            sub.set_order_by_pairs(vec![]);
+            let (sub_sql, sub_params) = sub.sql();
+            // expressionForField() of this query: its select (the base ID for `ID`)
+            let filter_by_expression = q.expression_for_field(&b.field_to_filter_by).unwrap_or_else(|| self.field_column(&b.field_to_filter_by, Stage::Draft));
+            let on = format!("{filter_by_expression} <=> \"{}\".\"{}\"", b.alias, b.field_from_other_list);
+            let predicate = format!("\"{}\".\"ID\" {}", b.alias, if b.exclude { "IS NULL" } else { "IS NOT NULL" });
+            by_query.push((b, format!("({sub_sql})"), on, sub_params, predicate));
+        }
+        for i in 0..=self.joins.len() {
+            for (b, sub_sql, on, sub_params, _) in &by_query {
+                if b.join_pos == i {
+                    q.add_left_join(sub_sql, on, Some(&b.alias), 20, sub_params.clone());
+                }
+            }
+            let Some(j) = self.joins.get(i) else { break };
             // getJoinTableName(): a relation join reads the table of the current reading stage
             let table = match &j.class {
                 Some(c) => DataObjectSchema::stage_table(c, stage),
@@ -919,26 +969,13 @@ impl DataQuery {
         for (h, p) in &self.having {
             q.add_having_condition(h, p.clone());
         }
-        // filterOrExcludeByQuery(): join onto the subquery selecting the field and the ID of the other list
-        for b in &self.by_query {
-            let mut sub = b.list.get_finalised_query(None, stage)?;
-            let field_expr = b.list.expression_for_field(&b.field_from_other_list, stage)?.unwrap_or_default();
-            let id_expr = b.list.expression_for_field("ID", stage)?.unwrap_or_default();
-            // selectField() by alias: selecting `ID` twice keeps one column
-            sub.set_select(&[]);
-            sub.select_field(&field_expr, Some(&b.field_from_other_list));
-            sub.select_field(&id_expr, Some("ID"));
-            sub.set_order_by_pairs(vec![]);
-            let (sub_sql, sub_params) = sub.sql();
-            // expressionForField() of this query: its select (the base ID for `ID`)
-            let filter_by_expression = q.expression_for_field(&b.field_to_filter_by).unwrap_or_else(|| self.field_column(&b.field_to_filter_by, Stage::Draft));
-            let on = format!("{filter_by_expression} <=> \"{}\".\"{}\"", b.alias, b.field_from_other_list);
-            q.add_left_join(&format!("({sub_sql})"), &on, Some(&b.alias), 20, sub_params);
-            q.add_where(&format!("\"{}\".\"ID\" {}", b.alias, if b.exclude { "IS NULL" } else { "IS NOT NULL" }), vec![]);
-        }
         // union(): the other query (DataQuery::query(), before it is finalised)
         for (list, kind) in &self.unions {
-            q.add_union(list.get_finalised_query(None, stage)?, kind.as_deref()).map_err(|e| OrmError::logic(e.trim_start_matches("LogicException: ")))?;
+            let union_query = match list {
+                UnionQuery::DataQuery(list) => list.get_finalised_query(None, stage)?,
+                UnionQuery::Select(query) => (**query).clone(),
+            };
+            q.add_union(union_query, kind.as_deref()).map_err(|e| OrmError::logic(e.trim_start_matches("LogicException: ")))?;
         }
         // with(): the WITH clauses (a DataQuery is finalised; cteFields select only those columns)
         for (name, list, cte_fields, recursive) in &self.with {
@@ -954,8 +991,21 @@ impl DataQuery {
         }
         let (wheres, params) = self.where_predicates(Stage::Draft);
         let mut params = params.into_iter();
-        for (w, n) in wheres {
+        let where_count = wheres.len();
+        for (i, (w, n)) in wheres.into_iter().enumerate() {
+            for (b, .., predicate) in &by_query {
+                if b.filter_pos == i {
+                    q.add_where(predicate, vec![]);
+                }
+            }
             q.add_where(&w, params.by_ref().take(n).collect());
+        }
+        // the predicates of filterOrExcludeByQuery() calls after the last filter (before the ClassName
+        // filter of getFinalisedQuery(), when there is one)
+        for (b, .., predicate) in &by_query {
+            if b.filter_pos >= where_count {
+                q.add_where(predicate, vec![]);
+            }
         }
         // ensureSelectContainsOrderbyColumns(): a column of another table (a relation) is selected
         // as "_SortColumnN"
