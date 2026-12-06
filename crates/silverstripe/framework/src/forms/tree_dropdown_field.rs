@@ -15,6 +15,7 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\TreeDropdownField`.
 pub const TREE_DROPDOWN_FIELD: &str = "SilverStripe\\Forms\\TreeDropdownField";
 const ANCESTRY: &[&str] = &[TREE_DROPDOWN_FIELD, form_field::FORM_FIELD];
 
@@ -33,8 +34,11 @@ pub struct TreeDropdownRecord {
 /// A record of the source object as tree() reads it (`id` 0 = the singleton root)
 #[derive(Clone)]
 pub struct TreeDropdownNode {
+    /// The record ID (0: the root).
     pub id: i64,
+    /// The `ParentID` of the record.
     pub parent_id: i64,
+    /// The record's class name.
     pub class_name: String,
     /// `$child->obj($titleField)` schema value
     pub title: PhpValue,
@@ -73,18 +77,30 @@ pub trait TreeDropdownSource {
     }
 }
 
+/// `TreeDropdownField`: a dropdown of a hierarchical DataObject (React TreeDropdownField).
 #[derive(Clone)]
 pub struct TreeDropdownField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
+    /// `$sourceObject`: the class name of the hierarchical source object.
     pub source_object: String,
+    /// The database side of the source object.
     pub source: Rc<dyn TreeDropdownSource>,
+    /// `$keyField`: the field of the records used as value.
     pub key_field: String,
+    /// `$labelField`: the field of the records shown as label (HTML).
     pub label_field: String,
+    /// `$titleField`: the plain-text equivalent of the label field (default `Title`).
     pub title_field: String,
+    /// `$showSearch`: show the search box.
     pub show_search: bool,
+    /// `$baseID`: the ID of the record the tree starts from (0: the root).
     pub base_id: i64,
+    /// `$hasEmptyDefault`: offer an empty option.
     pub has_empty_default: bool,
+    /// `$emptyString`: the title of the empty option.
     pub empty_string: Option<String>,
+    /// `$showSelectedPath`: show the full path of the selected record (single select only).
     pub show_selected_path: bool,
     /// setFilterFunction(): the nodes the tree shows (filterMarking())
     pub filter_function: Option<Rc<dyn Fn(&TreeDropdownNode) -> bool>>,

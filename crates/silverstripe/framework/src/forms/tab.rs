@@ -10,14 +10,20 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\Tab`.
 pub const TAB: &str = "SilverStripe\\Forms\\Tab";
 const ANCESTRY: &[&str] = &[TAB, COMPOSITE_FIELD, form_field::FORM_FIELD];
 
+/// `Tab`: one tab of a TabSet.
 #[derive(Clone)]
 pub struct Tab {
+    /// The parent class part (`CompositeField`); PHP inheritance is modelled by embedding.
     pub composite_field: CompositeField,
+    /// `$tabSet`: the TabSet that contains this tab (weak).
     pub tab_set: Option<FieldWeak>,
+    /// `$id`: the tab's HTML ID.
     pub id: String,
+    /// `$icon`: identifier of the tab's icon, if the frontend supports it.
     pub icon: String,
 }
 

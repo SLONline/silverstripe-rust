@@ -22,6 +22,7 @@ use crate::orm::data_object::{DataObject, OrmError};
 use crate::orm::data_object_schema::DataObjectSchema;
 
 
+/// `DefaultFormFactory::class`.
 pub const DEFAULT_FORM_FACTORY: &str = "SilverStripe\\Forms\\DefaultFormFactory";
 
 /// A class's own getCMSFields() (replaces the scaffolded fields of it and its subclasses)
@@ -149,13 +150,16 @@ pub fn get_cms_composite_validator(obj: &DataObject) -> CompositeValidator {
     v
 }
 
+/// `SilverStripe\Forms\DefaultFormFactory`: builds a record's edit form from its CMS fields, actions and validator.
 pub struct DefaultFormFactory<'a> {
+    /// What the scaffolder needs of the request (data store, template engine, member).
     pub ctx: &'a ScaffoldContext<'a>,
     /// the form's SecurityToken (None = disabled)
     pub security_token: Option<SecurityToken>,
 }
 
 impl<'a> DefaultFormFactory<'a> {
+    /// A factory for the given scaffold context and form SecurityToken.
     pub fn new(ctx: &'a ScaffoldContext<'a>, security_token: Option<SecurityToken>) -> Self {
         DefaultFormFactory { ctx, security_token }
     }

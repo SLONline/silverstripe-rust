@@ -9,6 +9,7 @@ use crate::intl_date_formatter::{self as intl, IntlDateFormatter};
 use crate::php_ops::strtotime;
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\DatetimeField`.
 pub const DATETIME_FIELD: &str = "SilverStripe\\Forms\\DatetimeField";
 const ANCESTRY: &[&str] = &[DATETIME_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 /// DBDatetime::ISO_DATETIME
@@ -16,22 +17,33 @@ pub const ISO_DATETIME: &str = "y-MM-dd HH:mm:ss";
 /// DBDatetime::ISO_DATETIME_NORMALISED
 pub const ISO_DATETIME_NORMALISED: &str = "y-MM-dd'T'HH:mm:ss";
 
+/// `DatetimeField`: a date and time input.
 #[derive(Clone)]
 pub struct DatetimeField {
+    /// The parent class part (`TextField`); PHP inheritance is modelled by embedding.
     pub text_field: TextField,
+    /// `$html5`: use the HTML5 `datetime-local` input with ISO 8601 values (default true).
     pub html5: bool,
+    /// `$locale`: overrides the current locale (None: current locale).
     pub locale: Option<String>,
+    /// `$minDatetime`: the earliest allowed date and time.
     pub min_datetime: Option<String>,
+    /// `$maxDatetime`: the latest allowed date and time.
     pub max_datetime: Option<String>,
+    /// `$datetimeFormat`: overrides the locale's date/time format (None: the locale's).
     pub datetime_format: Option<String>,
+    /// `$dateLength`: IntlDateFormatter style of the date part (FULL, SHORT …).
     pub date_length: Option<i64>,
+    /// `$timeLength`: IntlDateFormatter style of the time part (FULL, SHORT …).
     pub time_length: Option<i64>,
+    /// `$timezone`: custom timezone of the value.
     pub timezone: Option<String>,
     /// i18n::get_locale()
     pub current_locale: String,
 }
 
 impl DatetimeField {
+    /// `DatetimeField::__construct($name, $title = null, $value = null)`.
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue) -> DatetimeField {
         let mut text_field = TextField::parent(name, title, None);
         text_field.form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_DATETIME.into());

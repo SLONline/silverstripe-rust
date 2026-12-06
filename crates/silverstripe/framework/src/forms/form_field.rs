@@ -32,58 +32,97 @@ use crate::view::value::{Value, ViewData};
 /// the ORM has no ManyManyList, so the code that builds the field gives the relation's writer
 pub type SaveRelation = std::rc::Rc<dyn Fn(&crate::orm::DataStore, &mut crate::orm::data_object::DataObject, &[i64]) -> Result<(), crate::orm::data_object::OrmError>>;
 
+/// A shared handle to a field (PHP object reference).
 pub type FieldRc = Rc<RefCell<dyn FormFieldTrait>>;
+/// A weak handle to a field.
 pub type FieldWeak = Weak<RefCell<dyn FormFieldTrait>>;
 /// `customise($properties)` values for Field() / FieldHolder()
 pub type Props = HashMap<String, Value>;
 
+/// `FormField::class`.
 pub const FORM_FIELD: &str = "SilverStripe\\Forms\\FormField";
 
 /// FormField::SCHEMA_DATA_TYPE_*
 pub const SCHEMA_DATA_TYPE_STRING: &str = "String";
+/// `FormField::SCHEMA_DATA_TYPE_HIDDEN`.
 pub const SCHEMA_DATA_TYPE_HIDDEN: &str = "Hidden";
+/// `FormField::SCHEMA_DATA_TYPE_TEXT`.
 pub const SCHEMA_DATA_TYPE_TEXT: &str = "Text";
+/// `FormField::SCHEMA_DATA_TYPE_HTML`.
 pub const SCHEMA_DATA_TYPE_HTML: &str = "HTML";
+/// `FormField::SCHEMA_DATA_TYPE_INTEGER`.
 pub const SCHEMA_DATA_TYPE_INTEGER: &str = "Integer";
+/// `FormField::SCHEMA_DATA_TYPE_DECIMAL`.
 pub const SCHEMA_DATA_TYPE_DECIMAL: &str = "Decimal";
+/// `FormField::SCHEMA_DATA_TYPE_MULTISELECT`.
 pub const SCHEMA_DATA_TYPE_MULTISELECT: &str = "MultiSelect";
+/// `FormField::SCHEMA_DATA_TYPE_SINGLESELECT`.
 pub const SCHEMA_DATA_TYPE_SINGLESELECT: &str = "SingleSelect";
+/// `FormField::SCHEMA_DATA_TYPE_DATE`.
 pub const SCHEMA_DATA_TYPE_DATE: &str = "Date";
+/// `FormField::SCHEMA_DATA_TYPE_DATETIME`.
 pub const SCHEMA_DATA_TYPE_DATETIME: &str = "Datetime";
+/// `FormField::SCHEMA_DATA_TYPE_TIME`.
 pub const SCHEMA_DATA_TYPE_TIME: &str = "Time";
+/// `FormField::SCHEMA_DATA_TYPE_BOOLEAN`.
 pub const SCHEMA_DATA_TYPE_BOOLEAN: &str = "Boolean";
+/// `FormField::SCHEMA_DATA_TYPE_CUSTOM`.
 pub const SCHEMA_DATA_TYPE_CUSTOM: &str = "Custom";
+/// `FormField::SCHEMA_DATA_TYPE_STRUCTURAL`.
 pub const SCHEMA_DATA_TYPE_STRUCTURAL: &str = "Structural";
+/// `FormField::SCHEMA_DATA_TYPE_STRUCTURAL_CUSTOM`.
 pub const SCHEMA_DATA_TYPE_STRUCTURAL_CUSTOM: &str = "StructuralCustom";
 
 /// FormField properties
 #[derive(Clone)]
 pub struct FormField {
+    /// The field's own shared handle (set by `rc()`).
     pub self_ref: Option<FieldWeak>,
+    /// `$form`: the form the field belongs to.
     pub form: Option<Weak<Form>>,
+    /// `$inputType`: the `type` attribute of the input.
     pub input_type: String,
+    /// `$name`.
     pub name: String,
+    /// `$title`.
     pub title: PhpValue,
+    /// `$value`.
     pub value: PhpValue,
+    /// `$description`.
     pub description: Option<String>,
     /// `$extraClasses` (keyed by class, insertion order)
     pub extra_classes: Vec<String>,
+    /// `$rightTitle`.
     pub right_title: Option<String>,
+    /// `$leftTitle`.
     pub left_title: Option<String>,
+    /// `$containerFieldList`: the FieldList that contains the field.
     pub container_field_list: Option<FieldListWeak>,
+    /// `$readonly`.
     pub readonly: bool,
+    /// `$disabled`.
     pub disabled: bool,
+    /// `$autofocus`.
     pub autofocus: bool,
+    /// `$customValidationMessage`.
     pub custom_validation_message: String,
+    /// `$template`: custom template for Field().
     pub template: Option<String>,
+    /// `$fieldHolderTemplate`: custom template for FieldHolder().
     pub field_holder_template: Option<String>,
+    /// `$smallFieldHolderTemplate`: custom template for SmallFieldHolder().
     pub small_field_holder_template: Option<String>,
+    /// `$schemaDataType`.
     pub schema_data_type: Option<String>,
+    /// `$schemaComponent`: the React component of the field.
     pub schema_component: Option<String>,
+    /// `$schemaData`: custom schema data merged over the defaults.
     pub schema_data: PhpValue,
+    /// `$schemaState`: custom schema state merged over the defaults.
     pub schema_state: PhpValue,
     /// AttributesHTML::$attributes
     pub attributes: PhpValue,
+    /// The field message (FormMessage trait state).
     pub message: FormMessage,
     /// `$titleTip`
     pub title_tip: Option<super::tip::Tip>,
@@ -127,6 +166,7 @@ impl FormField {
         self.self_ref.as_ref().and_then(Weak::upgrade).expect("form field is not wrapped with form_field::rc()")
     }
 
+    /// `FormField::getForm()`.
     pub fn get_form(&self) -> Option<Rc<Form>> {
         self.form.as_ref().and_then(Weak::upgrade)
     }
@@ -180,6 +220,7 @@ pub fn name_to_label(field_name: &str) -> String {
     ucfirst(crate::view::dbfield::php_trim(&with_spaces))
 }
 
+/// PHP `ucfirst()` (ASCII only).
 pub fn ucfirst(s: &str) -> String {
     let mut c = s.chars();
     match c.next() {
@@ -210,10 +251,15 @@ pub fn rc_clone<T: FormFieldTrait + 'static>(field: T) -> FieldRc {
 /// The virtual methods of FormField. Defaults are the FormField implementations (free functions below).
 #[allow(unused_variables)]
 pub trait FormFieldTrait: Any {
+    /// The FormField data of the field.
     fn base(&self) -> &FormField;
+    /// The FormField data of the field, mutable.
     fn base_mut(&mut self) -> &mut FormField;
+    /// The field as a trait object.
     fn as_dyn(&self) -> &dyn FormFieldTrait;
+    /// The field as `Any` (for downcasts).
     fn as_any(&self) -> &dyn Any;
+    /// The field as mutable `Any` (for downcasts).
     fn as_any_mut(&mut self) -> &mut dyn Any;
     /// `clone $this` (see [`form_field_clone!`](crate::form_field_clone))
     fn clone_field(&self) -> FieldRc {
@@ -235,6 +281,7 @@ pub trait FormFieldTrait: Any {
     fn as_composite(&self) -> Option<&CompositeField> {
         None
     }
+    /// `instanceof CompositeField`, mutable.
     fn as_composite_mut(&mut self) -> Option<&mut CompositeField> {
         None
     }
@@ -243,21 +290,27 @@ pub trait FormFieldTrait: Any {
         None
     }
 
+    /// `FormField::getName()`.
     fn get_name(&self) -> String {
         self.base().name.clone()
     }
+    /// `FormField::setName()`.
     fn set_name(&mut self, name: &str) {
         self.base_mut().name = name.into();
     }
+    /// `FormField::getInputType()`.
     fn get_input_type(&self) -> String {
         self.base().input_type.clone()
     }
+    /// `FormField::Value()` / `getValue()`.
     fn get_value(&self) -> PhpValue {
         self.base().value.clone()
     }
+    /// `FormField::getFormattedValue()`.
     fn get_formatted_value(&self) -> PhpValue {
         self.get_value()
     }
+    /// `FormField::dataValue()`: the value saved into a record.
     fn data_value(&self) -> PhpValue {
         self.base().value.clone()
     }
@@ -276,9 +329,11 @@ pub trait FormFieldTrait: Any {
     fn saves_relation(&self, _record: &crate::orm::data_object::DataObject) -> bool {
         false
     }
+    /// `FormField::setValue()`.
     fn set_value(&mut self, value: PhpValue) {
         self.base_mut().value = value;
     }
+    /// `FormField::setSubmittedValue()`.
     fn set_submitted_value(&mut self, value: PhpValue) {
         set_submitted_value(self.as_dyn_mut(), value)
     }
@@ -290,37 +345,49 @@ pub trait FormFieldTrait: Any {
     fn set_submitted_value_with_data(&mut self, value: PhpValue, _data: &PhpValue) {
         self.set_submitted_value(value)
     }
+    /// The field as a mutable trait object.
     fn as_dyn_mut(&mut self) -> &mut dyn FormFieldTrait;
+    /// `FormField::Title()`.
     fn title(&self) -> PhpValue {
         self.base().title.clone()
     }
+    /// `FormField::setTitle()`.
     fn set_title(&mut self, title: PhpValue) {
         self.base_mut().title = title;
     }
+    /// `FormField::Type()`: the field type used as a CSS class (short class name without `Field`, lower-case).
     fn type_(&self) -> Option<String> {
         Some(type_(self.as_dyn()))
     }
+    /// `FormField::extraClass()`.
     fn extra_class(&self) -> String {
         extra_class(self.as_dyn())
     }
+    /// `FormField::ID()`.
     fn id(&self) -> String {
         FormTemplateHelper::generate_field_id(self.as_dyn())
     }
+    /// `FormField::HolderID()`.
     fn holder_id(&self) -> String {
         FormTemplateHelper::generate_field_holder_id(self.as_dyn())
     }
+    /// `FormField::getDefaultAttributes()`.
     fn get_default_attributes(&self) -> PhpValue {
         get_default_attributes(self.as_dyn())
     }
+    /// `AttributesHTML::getAttributes()`: the default attributes merged with the custom ones.
     fn get_attributes(&self) -> PhpValue {
         get_attributes(self.as_dyn())
     }
+    /// `FormField::Field()`: renders the field.
     fn field(&self, r: &Renderer, props: Props) -> String {
         field(self.as_dyn(), r, props)
     }
+    /// `FormField::FieldHolder()`: renders the field with its holder (label, message, description).
     fn field_holder(&self, r: &Renderer, props: Props) -> String {
         field_holder(self.as_dyn(), r, props)
     }
+    /// `FormField::SmallFieldHolder()`.
     fn small_field_holder(&self, r: &Renderer, props: Props) -> String {
         small_field_holder(self.as_dyn(), r, props)
     }
@@ -336,24 +403,31 @@ pub trait FormFieldTrait: Any {
     fn required(&self) -> bool {
         required(self.as_dyn())
     }
+    /// `FormField::isComposite()`.
     fn is_composite(&self) -> bool {
         false
     }
+    /// `FormField::hasData()`: whether the field holds a value (false for dataless fields).
     fn has_data(&self) -> bool {
         true
     }
+    /// `FormField::isReadonly()`.
     fn is_readonly(&self) -> bool {
         self.base().readonly
     }
+    /// `FormField::setReadonly()`.
     fn set_readonly(&mut self, readonly: bool) {
         self.base_mut().readonly = readonly;
     }
+    /// `FormField::isDisabled()`.
     fn is_disabled(&self) -> bool {
         self.base().disabled
     }
+    /// `FormField::setDisabled()`.
     fn set_disabled(&mut self, disabled: bool) {
         self.base_mut().disabled = disabled;
     }
+    /// `FormField::setForm()`.
     fn set_form(&mut self, form: Option<Weak<Form>>) {
         self.base_mut().form = form;
     }
@@ -363,9 +437,11 @@ pub trait FormFieldTrait: Any {
     }
 
     // FieldValidationTrait
+    /// `FormField::validate()` (FieldValidationTrait).
     fn validate(&self, t: &Translator) -> ValidationResult {
         validate(self.as_dyn(), t)
     }
+    /// `FormField::getValueForValidation()`.
     fn get_value_for_validation(&self) -> PhpValue {
         self.get_value()
     }
@@ -384,9 +460,11 @@ pub trait FormFieldTrait: Any {
     }
 
     // FormSchema
+    /// `FormField::getSchemaComponent()`.
     fn get_schema_component(&self) -> Option<String> {
         self.base().schema_component.clone()
     }
+    /// `FormField::getSchemaDataDefaults()`.
     fn get_schema_data_defaults(&self) -> PhpValue {
         get_schema_data_defaults(self.as_dyn())
     }
@@ -398,9 +476,11 @@ pub trait FormFieldTrait: Any {
     fn message_type(&self) -> String {
         self.base().message.get_message_type().to_string()
     }
+    /// `FormField::getSchemaStateDefaults()`.
     fn get_schema_state_defaults(&self) -> PhpValue {
         get_schema_state_defaults(self.as_dyn())
     }
+    /// `FormField::getSchemaValidation()`.
     fn get_schema_validation(&self) -> PhpValue {
         get_schema_validation(self.as_dyn())
     }
@@ -447,9 +527,11 @@ macro_rules! form_field_clone {
 }
 
 impl dyn FormFieldTrait {
+    /// Downcasts the field to its concrete struct.
     pub fn downcast_ref<T: 'static>(&self) -> Option<&T> {
         self.as_any().downcast_ref()
     }
+    /// Downcasts the field to its concrete struct, mutable.
     pub fn downcast_mut<T: 'static>(&mut self) -> Option<&mut T> {
         self.as_any_mut().downcast_mut()
     }
@@ -457,6 +539,7 @@ impl dyn FormFieldTrait {
     pub fn is_a(&self, class: &str) -> bool {
         self.class_ancestry().contains(&class)
     }
+    /// The field's class name (`static::class`).
     pub fn class_name(&self) -> &'static str {
         self.class_ancestry()[0]
     }

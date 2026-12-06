@@ -6,11 +6,15 @@ use super::form_field::{self, FieldRc, FormFieldTrait, Props};
 use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 
+/// PHP class name `SilverStripe\Forms\LabelField`.
 pub const LABEL_FIELD: &str = "SilverStripe\\Forms\\LabelField";
 const ANCESTRY: &[&str] = &[LABEL_FIELD, DATALESS_FIELD, form_field::FORM_FIELD];
 
+/// `LabelField`: a DatalessField that renders its title in a `<label>` (the `LabelField` template); FieldHolder() and
+/// SmallFieldHolder() are Field().
 #[derive(Clone)]
 pub struct LabelField {
+    /// The parent class part (`DatalessField`); PHP inheritance is modelled by embedding.
     pub dataless_field: DatalessField,
 }
 

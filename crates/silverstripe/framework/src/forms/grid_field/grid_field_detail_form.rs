@@ -6,8 +6,10 @@ use std::any::Any;
 
 use super::grid_field::GridFieldComponent;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldDetailForm`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldDetailForm";
 
+/// `GridFieldDetailForm`: the `item/<ID>` handler settings.
 pub struct GridFieldDetailForm {
     /// showPagination (GridFieldDetailForm_ItemRequest.formActions.showPagination)
     pub show_pagination: Option<bool>,

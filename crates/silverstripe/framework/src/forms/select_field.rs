@@ -3,13 +3,17 @@
 use super::form_field::{self, FormField, FormFieldTrait};
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\SelectField`.
 pub const SELECT_FIELD: &str = "SilverStripe\\Forms\\SelectField";
 
+/// `SelectField`: abstract base of fields that pick from a `$source` map.
 #[derive(Clone)]
 pub struct SelectField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
     /// the source map (`value => title`)
     pub source: PhpValue,
+    /// `$disabledItems`: the values of the options that are disabled.
     pub disabled_items: Vec<PhpValue>,
     /// GroupedDropdownField::getSourceValues(): the keys of the nested option groups (array_walk_recursive())
     pub grouped_source_values: bool,

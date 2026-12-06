@@ -8,8 +8,10 @@ use crate::view::render::Renderer;
 
 use super::grid_field::{GridField, GridFieldComponent, GridRecord};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldLazyLoader`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldLazyLoader";
 
+/// `GridFieldLazyLoader`: defers loading the records of a GridField in a TabSet.
 pub struct GridFieldLazyLoader;
 
 impl GridFieldLazyLoader {

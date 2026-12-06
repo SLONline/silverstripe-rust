@@ -9,11 +9,14 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\CheckboxSetField`.
 pub const CHECKBOX_SET_FIELD: &str = "SilverStripe\\Forms\\CheckboxSetField";
 const ANCESTRY: &[&str] = &[CHECKBOX_SET_FIELD, MULTI_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `CheckboxSetField`: a list of checkboxes for several values.
 #[derive(Clone)]
 pub struct CheckboxSetField {
+    /// The parent class part (`MultiSelectField`); PHP inheritance is modelled by embedding.
     pub multi_select_field: MultiSelectField,
 }
 

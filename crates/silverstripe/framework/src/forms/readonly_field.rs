@@ -6,12 +6,16 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\ReadonlyField`.
 pub const READONLY_FIELD: &str = "SilverStripe\\Forms\\ReadonlyField";
 const ANCESTRY: &[&str] = &[READONLY_FIELD, form_field::FORM_FIELD];
 
+/// `ReadonlyField`: shows a value as read-only text (the readonly transformation of most fields).
 #[derive(Clone)]
 pub struct ReadonlyField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
+    /// `$includeHiddenField`: also render a hidden input with the value.
     pub include_hidden_field: bool,
 }
 

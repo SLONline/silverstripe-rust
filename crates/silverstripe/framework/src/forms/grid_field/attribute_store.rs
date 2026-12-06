@@ -6,8 +6,10 @@
 
 use crate::php_serialize::PhpValue;
 
+/// PHP class name (`SilverStripe\Forms\GridField\FormAction\AttributeStore`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\FormAction\\AttributeStore";
 
+/// `AttributeStore`: keeps a GridField_FormAction's state in a `data-action-state` attribute.
 pub struct AttributeStore;
 
 impl AttributeStore {

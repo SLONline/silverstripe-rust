@@ -4,16 +4,22 @@ use super::form_field::{self, FormFieldTrait};
 use super::select_field::{self, SelectField};
 use crate::php_serialize::{Key, PhpValue};
 
+/// PHP class name `SilverStripe\Forms\SingleSelectField`.
 pub const SINGLE_SELECT_FIELD: &str = "SilverStripe\\Forms\\SingleSelectField";
 
+/// `SingleSelectField`: abstract select field with one value and an optional empty option.
 #[derive(Clone)]
 pub struct SingleSelectField {
+    /// The parent class part (`SelectField`); PHP inheritance is modelled by embedding.
     pub select_field: SelectField,
+    /// `$hasEmptyDefault`: render an empty option first instead of selecting the first source item.
     pub has_empty_default: bool,
+    /// `$emptyString`: the title of the empty option (e.g. "Select...").
     pub empty_string: String,
 }
 
 impl SingleSelectField {
+    /// The SingleSelectField part of a subclass (PHP `parent::__construct($name, $title, $source)`).
     pub fn parent(name: &str, title: Option<PhpValue>, source: PhpValue) -> SingleSelectField {
         let mut select_field = SelectField::parent(name, title, source);
         select_field.form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_SINGLESELECT.into());
@@ -29,7 +35,9 @@ impl SingleSelectField {
 
 /// the SingleSelectField part of a field and its (virtual) getHasEmptyDefault()
 pub trait SingleSelect: FormFieldTrait {
+    /// The embedded SingleSelectField.
     fn single_select(&self) -> &SingleSelectField;
+    /// The embedded SingleSelectField, mutably.
     fn single_select_mut(&mut self) -> &mut SingleSelectField;
     /// SingleSelectField::getHasEmptyDefault()
     fn get_has_empty_default(&self) -> bool {

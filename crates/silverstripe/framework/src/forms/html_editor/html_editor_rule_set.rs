@@ -4,6 +4,7 @@
 use super::html_editor_element_rule::{HTMLEditorElementRule, GLOBAL_NAME};
 
 #[derive(Clone, Debug, PartialEq)]
+/// `HTMLEditorRuleSet`: the global rule, the element rules and the element substitutions.
 pub struct HTMLEditorRuleSet {
     global_rule: HTMLEditorElementRule,
     /// `$elementRules` / `$elementPatternRules` (PHP arrays keyed by name: insertion order)
@@ -53,10 +54,12 @@ impl HTMLEditorRuleSet {
         }
     }
 
+    /// `getGlobalRule()`: the rule applied to every element.
     pub fn get_global_rule(&self) -> &HTMLEditorElementRule {
         &self.global_rule
     }
 
+    /// The global rule, mutable.
     pub fn get_global_rule_mut(&mut self) -> &mut HTMLEditorElementRule {
         &mut self.global_rule
     }
@@ -66,6 +69,7 @@ impl HTMLEditorRuleSet {
         self.element_rules.iter().chain(self.element_pattern_rules.iter()).collect()
     }
 
+    /// `getElementSubstitutionRules()`: (from, to) element names.
     pub fn get_element_substitution_rules(&self) -> &[(String, String)] {
         &self.element_substitution_rules
     }

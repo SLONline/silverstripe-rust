@@ -3,15 +3,20 @@
 use super::form_field::{self, FormField, FormFieldTrait, FieldRc};
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\CheckboxField`.
 pub const CHECKBOX_FIELD: &str = "SilverStripe\\Forms\\CheckboxField";
 const ANCESTRY: &[&str] = &[CHECKBOX_FIELD, form_field::FORM_FIELD];
 
+/// `CheckboxField`: a single checkbox (value 1 or 0).
 #[derive(Clone)]
 pub struct CheckboxField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
 }
 
 impl CheckboxField {
+    /// `CheckboxField::__construct($name, $title = null, $value = null)`; a non-null `value` goes through
+    /// `setValue()` (stored as 1 or 0).
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue) -> CheckboxField {
         let mut form_field = FormField::new(name, title);
         form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_BOOLEAN.into());

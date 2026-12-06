@@ -15,6 +15,7 @@ use crate::view::Engine;
 
 /// The data store of the request, for the field's queries of the files (the encoded items)
 pub trait StoreHolder {
+    /// The request's data store.
     fn store(&self) -> &DataStore;
 }
 

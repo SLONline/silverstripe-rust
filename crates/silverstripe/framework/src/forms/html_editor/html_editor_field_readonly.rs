@@ -7,15 +7,19 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name (`SilverStripe\Forms\HTMLEditor\HTMLEditorField_Readonly`).
 pub const HTML_EDITOR_FIELD_READONLY: &str = "SilverStripe\\Forms\\HTMLEditor\\HTMLEditorField_Readonly";
 const ANCESTRY: &[&str] = &[HTML_EDITOR_FIELD_READONLY, HTML_READONLY_FIELD, READONLY_FIELD, form_field::FORM_FIELD];
 
 #[derive(Clone)]
+/// `HTMLEditorField_Readonly`: the read-only HTMLEditorField (an HTMLReadonlyField).
 pub struct HTMLEditorFieldReadonly {
+    /// The parent ReadonlyField (built as an HTMLReadonlyField).
     pub readonly_field: ReadonlyField,
 }
 
 impl HTMLEditorFieldReadonly {
+    /// `HTMLEditorField_Readonly::__construct($name)`.
     pub fn new(name: &str) -> HTMLEditorFieldReadonly {
         HTMLEditorFieldReadonly { readonly_field: HTMLReadonlyField::parent(name, None) }
     }

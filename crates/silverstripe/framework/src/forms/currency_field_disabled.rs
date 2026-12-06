@@ -10,11 +10,14 @@ use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 use crate::view::render::Renderer;
 
+/// PHP class name `SilverStripe\Forms\CurrencyField_Disabled`.
 pub const CURRENCY_FIELD_DISABLED: &str = "SilverStripe\\Forms\\CurrencyField_Disabled";
 const ANCESTRY: &[&str] = &[CURRENCY_FIELD_DISABLED, CURRENCY_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
+/// `CurrencyField_Disabled`: a disabled currency input.
 #[derive(Clone)]
 pub struct CurrencyFieldDisabled {
+    /// The parent class part (`CurrencyField`); PHP inheritance is modelled by embedding.
     pub currency_field: CurrencyField,
 }
 

@@ -3,8 +3,10 @@
 use super::form_field::FieldRc;
 use super::form_transformation::{FormTransformation, FORM_TRANSFORMATION};
 
+/// PHP class name `SilverStripe\Forms\DisabledTransformation`.
 pub const DISABLED_TRANSFORMATION: &str = "SilverStripe\\Forms\\DisabledTransformation";
 
+/// `DisabledTransformation`: transforms a field with `$field->performDisabledTransformation()`.
 pub struct DisabledTransformation;
 
 impl FormTransformation for DisabledTransformation {

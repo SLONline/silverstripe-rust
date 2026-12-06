@@ -38,6 +38,7 @@ pub mod grid_field_form_field;
 pub mod has_one_relation_field_interface;
 pub mod header_field;
 pub mod hidden_field;
+/// `SilverStripe\Forms\HTMLEditor`: the HTML editor field, its config and the sanitiser rules.
 pub mod html_editor;
 pub mod label_field;
 pub mod legacy;
@@ -51,6 +52,7 @@ pub mod optionset_field;
 pub mod password_field;
 pub mod printable_transformation;
 pub mod readonly_transformation;
+/// `SilverStripe\Forms\Schema`: the form schema (FormSchema) used by the React CMS forms.
 pub mod schema;
 pub mod searchable_dropdown_field;
 pub mod searchable_dropdown_trait;

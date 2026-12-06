@@ -13,6 +13,7 @@ use crate::php_serialize::PhpValue;
 pub const GLOBAL_NAME: &str = "_global";
 
 #[derive(Clone, Debug, PartialEq)]
+/// `HTMLEditorElementRule`: an allowed element with its attribute rules and empty-element handling.
 pub struct HTMLEditorElementRule {
     name: String,
     name_is_pattern: bool,
@@ -59,10 +60,12 @@ impl HTMLEditorElementRule {
         }
     }
 
+    /// `getName()`: the element name, or the regex when the name is a pattern.
     pub fn get_name(&self) -> &str {
         &self.name
     }
 
+    /// `getNameIsPattern()`.
     pub fn get_name_is_pattern(&self) -> bool {
         self.name_is_pattern
     }
@@ -72,14 +75,17 @@ impl HTMLEditorElementRule {
         self.attribute_rules.iter().chain(self.attribute_pattern_rules.iter()).collect()
     }
 
+    /// `getPadEmpty()`: pad an empty element with `&nbsp;`.
     pub fn get_pad_empty(&self) -> bool {
         self.pad_empty
     }
 
+    /// `getRemoveIfEmpty()`: remove the element when it has no content.
     pub fn get_remove_if_empty(&self) -> bool {
         self.remove_if_empty
     }
 
+    /// `getRemoveIfNoAttributes()`: remove the element when it has no attributes.
     pub fn get_remove_if_no_attributes(&self) -> bool {
         self.remove_if_no_attributes
     }

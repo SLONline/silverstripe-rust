@@ -14,9 +14,12 @@ use crate::view::value::Value;
 
 use super::grid_field::{render_with, ActionMenuItem, GridField, GridFieldComponent, GridRecord};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldViewButton`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldViewButton";
 
+/// `GridFieldViewButton`: the view link of a row.
 pub struct GridFieldViewButton {
+    /// Append `/view` to the link (`$suffixViewToUrl`, true by default).
     pub suffix_view_to_url: Cell<bool>,
 }
 

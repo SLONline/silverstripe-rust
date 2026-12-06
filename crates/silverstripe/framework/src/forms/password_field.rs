@@ -4,15 +4,19 @@ use super::form_field::{self, FormFieldTrait, FieldRc};
 use super::text_field::{self, TextField, TEXT_FIELD};
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\PasswordField`.
 pub const PASSWORD_FIELD: &str = "SilverStripe\\Forms\\PasswordField";
 const ANCESTRY: &[&str] = &[PASSWORD_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
 /// `PasswordField.autocomplete` config (not set in the framework)
 pub static AUTOCOMPLETE: bool = false;
 
+/// `PasswordField`: a TextField with `type="password"` that does not render its value.
 #[derive(Clone)]
 pub struct PasswordField {
+    /// The parent class part (`TextField`); PHP inheritance is modelled by embedding.
     pub text_field: TextField,
+    /// `$allowValuePostback`: whether the field renders a value (e.g. posted form data) in its `value` attribute.
     pub allow_value_postback: bool,
 }
 

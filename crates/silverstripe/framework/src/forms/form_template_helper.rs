@@ -4,6 +4,7 @@ use super::form::Form;
 use super::form_field::FormFieldTrait;
 use crate::core::convert::raw2htmlid;
 
+/// `SilverStripe\Forms\FormTemplateHelper`: the HTML ids of forms and fields.
 pub struct FormTemplateHelper;
 
 impl FormTemplateHelper {

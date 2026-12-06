@@ -9,11 +9,14 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\FileField`.
 pub const FILE_FIELD: &str = "SilverStripe\\Forms\\FileField";
 const ANCESTRY: &[&str] = &[FILE_FIELD, form_field::FORM_FIELD];
 
+/// `FileField`: `<input type="file">` with the MAX_FILE_SIZE hidden input.
 #[derive(Clone)]
 pub struct FileField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
     /// `$this->getValidator()->getAllowedExtensions()`
     pub allowed_extensions: Vec<String>,
@@ -28,6 +31,7 @@ pub struct FileField {
 }
 
 impl FileField {
+    /// A FileField with the given allowed extensions and maximum file size (the Upload validator settings).
     pub fn new(name: &str, title: Option<PhpValue>, allowed_extensions: Vec<String>, max_file_size: Option<i64>) -> FileField {
         let mut form_field = FormField::new(name, title);
         form_field.input_type = "file".into();

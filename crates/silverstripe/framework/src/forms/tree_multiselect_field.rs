@@ -15,11 +15,14 @@ use crate::view::render::Renderer;
 use crate::view::value::Value;
 use super::tree_multiselect_field_readonly::TreeMultiselectFieldReadonly;
 
+/// PHP class name `SilverStripe\Forms\TreeMultiselectField`.
 pub const TREE_MULTISELECT_FIELD: &str = "SilverStripe\\Forms\\TreeMultiselectField";
 const ANCESTRY: &[&str] = &[TREE_MULTISELECT_FIELD, TREE_DROPDOWN_FIELD, form_field::FORM_FIELD];
 
+/// `TreeMultiselectField`: a TreeDropdownField that selects several records (a many_many or has_many relation).
 #[derive(Clone)]
 pub struct TreeMultiselectField {
+    /// The parent class part (`TreeDropdownField`); PHP inheritance is modelled by embedding.
     pub tree_dropdown_field: TreeDropdownField,
     /// the relation's setByIDList() (None: saveInto() is not ported for the record)
     pub save_relation: Option<form_field::SaveRelation>,

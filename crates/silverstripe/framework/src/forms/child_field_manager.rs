@@ -4,6 +4,7 @@
 
 use super::form_field::FieldRc;
 
+/// `SilverStripe\Forms\ChildFieldManager`: a field that manages child fields without being a CompositeField.
 pub trait ChildFieldManager {
     /// ChildFieldManager::isManagedField($fieldName)
     fn is_managed_field(&self, field_name: &str) -> bool;

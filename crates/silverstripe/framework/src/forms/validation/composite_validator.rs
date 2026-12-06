@@ -8,23 +8,30 @@ use crate::forms::form::Form;
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// PHP class name (`SilverStripe\Forms\Validation\CompositeValidator`).
 pub const COMPOSITE_VALIDATOR: &str = "SilverStripe\\Forms\\Validation\\CompositeValidator";
 const ANCESTRY: &[&str] = &[COMPOSITE_VALIDATOR, VALIDATOR];
 
+/// `CompositeValidator`: runs several validators and combines their results.
 pub struct CompositeValidator {
+    /// The Validator base state.
     pub validator: ValidatorBase,
+    /// The validators, in order.
     pub validators: Vec<Box<dyn Validator>>,
 }
 
 impl CompositeValidator {
+    /// `CompositeValidator::__construct(array $validators = [])`.
     pub fn new(validators: Vec<Box<dyn Validator>>) -> CompositeValidator {
         CompositeValidator { validator: ValidatorBase::default(), validators }
     }
 
+    /// `addValidator()`.
     pub fn add_validator(&mut self, validator: Box<dyn Validator>) {
         self.validators.push(validator);
     }
 
+    /// `getValidators()`.
     pub fn get_validators(&self) -> &[Box<dyn Validator>] {
         &self.validators
     }
