@@ -260,7 +260,7 @@ impl DataList {
         self
     }
 
-    /// DataList::sort(...$args) with a string ("Col [DIR], Rel.Col [DIR]") or null: the sort is
+    /// DataList::sort(...$args) with a string (`"Col [DIR], Rel.Col [DIR]"`) or null: the sort is
     /// wiped, every column validated (no raw SQL, linear relations only) and its relation joined
     pub fn sort_string(self, sort: Option<&str>) -> Result<DataList, String> {
         let Some(sort) = sort else { return self.sort_columns(&[]) };

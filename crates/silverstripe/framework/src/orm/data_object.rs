@@ -59,7 +59,7 @@ impl OrmError {
         OrmError { class: INVALID_ARGUMENT_EXCEPTION, message: message.into(), result: None }
     }
 
-    /// a DatabaseException; a DataStore error ("<DatabaseException class>: <message>") keeps its class
+    /// a DatabaseException; a DataStore error (`"<DatabaseException class>: <message>"`) keeps its class
     pub fn db(message: impl Into<String>) -> Self {
         let message = message.into();
         match crate::orm::connect::database_exception::DatabaseException::parse(&message) {
@@ -98,7 +98,7 @@ impl std::fmt::Display for OrmError {
 
 impl From<String> for OrmError {
     /// an "InvalidArgumentException: …" / "LogicException: …" error is that exception; a DataStore
-    /// error ("<DatabaseException class>: <message>") keeps its class
+    /// error (`"<DatabaseException class>: <message>"`) keeps its class
     fn from(e: String) -> Self {
         if let Some(m) = e.strip_prefix("InvalidArgumentException: ") {
             return OrmError::invalid_argument(m);
