@@ -11,11 +11,14 @@ use crate::view::value::Value;
 
 use super::grid_field::{render_with, GridField, GridFieldComponent};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldSudoMode`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldSudoMode";
 
+/// `GridFieldSudoMode`: the sudo mode password row of a read-only GridField.
 pub struct GridFieldSudoMode {
     /// `$gridField->Title()`
     pub section_title: String,
+    /// The GridField's column count (the row's colspan).
     pub column_count: usize,
 }
 

@@ -9,8 +9,10 @@ use crate::json::Json;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// The PHP class name `SilverStripe\ORM\Search\SearchContextForm`.
 pub const SEARCH_CONTEXT_FORM: &str = "SilverStripe\\ORM\\Search\\SearchContextForm";
 
+/// `SearchContextForm`: what the CMS needs to render the search form placeholder.
 pub struct SearchContextForm {
     /// Form::getHTMLID(): `<controller short name>_SearchForm`
     pub html_id: String,

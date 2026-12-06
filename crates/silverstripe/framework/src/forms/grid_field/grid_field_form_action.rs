@@ -13,27 +13,37 @@ use crate::view::value::{raw2xml, Value, ViewData};
 
 use super::grid_field::{GridField, TRUE_ATTR};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridField_FormAction`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridField_FormAction";
 /// GridField_FormAction::STATE_KEY_PREFIX
 pub const STATE_KEY_PREFIX: &str = "gf_";
 
+/// `GridField_FormAction`: a button that triggers a GridField action.
 pub struct GridFieldFormAction {
     /// FormAction name: `action_<name>`
     pub name: String,
+    /// The button title.
     pub title: String,
+    /// `$actionName`: the action passed to the components' handleAction().
     pub action_name: String,
+    /// `$args`: the action's arguments (stored in the action state).
     pub args: PhpValue,
+    /// The extra CSS classes (`addExtraClass()`).
     pub extra_classes: Vec<String>,
     /// setAttribute() values
     pub attributes: Vec<(String, String)>,
+    /// `setIcon()`: the button's font icon.
     pub icon: Option<String>,
+    /// `setDisabled()`.
     pub disabled: bool,
+    /// `setButtonContent()`: HTML content of the button instead of the title.
     pub button_content: Option<String>,
     /// setForm(): the form's HTML ID prefixes the field ID
     pub form_id: Option<String>,
 }
 
 impl GridFieldFormAction {
+    /// `GridField_FormAction::__construct($gridField, $name, $title, $actionName, $args)`; the name gets the `action_` prefix.
     pub fn new(name: &str, title: &str, action_name: &str, args: PhpValue) -> GridFieldFormAction {
         GridFieldFormAction {
             name: format!("action_{name}"),
@@ -49,6 +59,7 @@ impl GridFieldFormAction {
         }
     }
 
+    /// `addExtraClass()`: add space-separated classes, skipping duplicates.
     pub fn add_extra_class(mut self, class: &str) -> Self {
         for c in class.split_whitespace() {
             if !self.extra_classes.iter().any(|e| e == c) {
@@ -58,10 +69,12 @@ impl GridFieldFormAction {
         self
     }
 
+    /// `hasClass()`.
     pub fn has_class(&self, class: &str) -> bool {
         self.extra_classes.iter().any(|c| c == class)
     }
 
+    /// `setAttribute()`: set or replace an attribute.
     pub fn set_attribute(mut self, k: &str, v: &str) -> Self {
         match self.attributes.iter_mut().find(|(ak, _)| ak == k) {
             Some(e) => e.1 = v.to_string(),

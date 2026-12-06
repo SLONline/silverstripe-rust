@@ -6,8 +6,11 @@ use crate::view::value::raw2xml;
 /// Differ::OLD / ADDED / REMOVED
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Edit {
+    /// unchanged (`Differ::OLD`)
     Old,
+    /// added (`Differ::ADDED`)
     Added,
+    /// removed (`Differ::REMOVED`)
     Removed,
 }
 

@@ -5,11 +5,14 @@ use super::text_field::{self, TEXT_FIELD};
 use super::time_field::{self, tidy_internal, TimeField, TIME_FIELD};
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\TimeField_Readonly`.
 pub const TIME_FIELD_READONLY: &str = "SilverStripe\\Forms\\TimeField_Readonly";
 const ANCESTRY: &[&str] = &[TIME_FIELD_READONLY, TIME_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
+/// `TimeField_Readonly`: a read-only, disabled TimeField.
 #[derive(Clone)]
 pub struct TimeFieldReadonly {
+    /// The parent class part (`TimeField`); PHP inheritance is modelled by embedding.
     pub time_field: TimeField,
 }
 

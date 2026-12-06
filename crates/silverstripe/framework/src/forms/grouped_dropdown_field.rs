@@ -12,11 +12,15 @@ use crate::php_serialize::{Key, PhpValue};
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\GroupedDropdownField`.
 pub const GROUPED_DROPDOWN_FIELD: &str = "SilverStripe\\Forms\\GroupedDropdownField";
 const ANCESTRY: &[&str] = &[GROUPED_DROPDOWN_FIELD, DROPDOWN_FIELD, SINGLE_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `GroupedDropdownField`: a DropdownField whose source may nest option groups (`'Group' => [value => title, …]`),
+/// rendered as `<optgroup>`s.
 #[derive(Clone)]
 pub struct GroupedDropdownField {
+    /// The parent class part (`DropdownField`); PHP inheritance is modelled by embedding.
     pub dropdown_field: DropdownField,
 }
 

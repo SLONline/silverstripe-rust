@@ -11,6 +11,7 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// The PHP class name `SilverStripe\Model\ModelData`.
 pub const CLASS: &str = "SilverStripe\\Model\\ModelData";
 
 /// The state of a ModelData. Interior mutability: a template holds its objects behind `Rc`, and PHP's setters

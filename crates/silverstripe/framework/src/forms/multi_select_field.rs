@@ -6,15 +6,20 @@ use super::form_field::{self, FormFieldTrait};
 use super::select_field::{self, SelectField};
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\MultiSelectField`.
 pub const MULTI_SELECT_FIELD: &str = "SilverStripe\\Forms\\MultiSelectField";
 
+/// `MultiSelectField`: abstract select field with several values.
 #[derive(Clone)]
 pub struct MultiSelectField {
+    /// The parent class part (`SelectField`); PHP inheritance is modelled by embedding.
     pub select_field: SelectField,
+    /// `$defaultItems`: values that are always checked and cannot be unchecked.
     pub default_items: Vec<PhpValue>,
 }
 
 impl MultiSelectField {
+    /// The MultiSelectField part of a subclass (PHP `parent::__construct($name, $title, $source)`).
     pub fn parent(name: &str, title: Option<PhpValue>, source: PhpValue) -> MultiSelectField {
         let mut select_field = SelectField::parent(name, title, source);
         select_field.form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_MULTISELECT.into());
@@ -92,7 +97,9 @@ pub fn save_into<T: MultiSelect + ?Sized>(
 
 /// the MultiSelectField part of a field
 pub trait MultiSelect: FormFieldTrait {
+    /// The embedded MultiSelectField.
     fn multi_select(&self) -> &MultiSelectField;
+    /// The embedded MultiSelectField, mutably.
     fn multi_select_mut(&mut self) -> &mut MultiSelectField;
 
     /// MultiSelectField::getValueArray()

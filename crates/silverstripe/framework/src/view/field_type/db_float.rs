@@ -6,12 +6,15 @@ use super::{float_field_method, float_for_template, is_numeric, number_format, p
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `DBFloat` as a template value.
 #[derive(Clone, Debug)]
 pub struct DBFloat {
+    /// the value (None for null)
     pub value: Option<f64>,
 }
 
 impl DBFloat {
+    /// A DBFloat of `value`.
     pub fn new(value: Option<f64>) -> Self {
         DBFloat { value }
     }
@@ -21,6 +24,7 @@ impl DBFloat {
         DBFloat::new(value.filter(|s| is_numeric(s)).map(to_float))
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

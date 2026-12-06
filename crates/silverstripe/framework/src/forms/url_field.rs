@@ -10,6 +10,7 @@ use super::validation::{ValidationResult, CAST_TEXT, TYPE_ERROR};
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Forms\UrlField`.
 pub const URL_FIELD: &str = "SilverStripe\\Forms\\UrlField";
 const ANCESTRY: &[&str] = &[URL_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
@@ -18,14 +19,17 @@ const DEFAULT_PROTOCOLS: &[&str] = &["https", "http"];
 /// UrlField.default_allow_relative_protocol
 const DEFAULT_ALLOW_RELATIVE_PROTOCOL: bool = false;
 
+/// `UrlField`: a TextField validated with Symfony's `Url` constraint.
 #[derive(Clone)]
 pub struct UrlField {
+    /// The parent class part (`TextField`); PHP inheritance is modelled by embedding.
     pub text_field: TextField,
     protocols: Vec<String>,
     allow_relative_protocol: Option<bool>,
 }
 
 impl UrlField {
+    /// `UrlField::__construct($name, $title = null, $value = '', $maxLength = null)` (TextField constructor).
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue, max_length: Option<i64>) -> UrlField {
         let mut f = UrlField { text_field: TextField::parent(name, title, max_length), protocols: vec![], allow_relative_protocol: None };
         if !value.is_null() {

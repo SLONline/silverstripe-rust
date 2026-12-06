@@ -10,9 +10,13 @@ fn arg_str(args: &[Value], i: usize, r: &Renderer) -> Option<String> {
     args.get(i).map(|a| a.raw(r))
 }
 
+/// The site-wide template globals (`$BaseHref`, `$IsDev`, `$HasPerm`, `$CurrentPage`, …) of one request.
 pub struct SiteGlobals {
+    /// the current controller (`$CurrentPage`)
     pub controller: Value,
+    /// the logged-in member, for permission checks
     pub viewer: Option<Rc<Member>>,
+    /// the environment type (`dev`, `test` or `live`)
     pub env_type: String,
 }
 

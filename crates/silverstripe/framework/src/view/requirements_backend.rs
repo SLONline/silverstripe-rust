@@ -16,6 +16,7 @@ use crate::manifest::module_resource_loader::ModuleResourceLoader;
 use crate::php_serialize::{Key, PhpValue};
 use crate::view::html::HTML;
 
+/// The PHP class name `SilverStripe\View\Requirements_Backend`.
 pub const CLASS: &str = "SilverStripe\\View\\Requirements_Backend";
 
 /// An attribute list (`$options`, `$attributes`, `$params`) in PHP array order
@@ -51,12 +52,15 @@ impl<V> Default for OrderedMap<V> {
 }
 
 impl<V> OrderedMap<V> {
+    /// `$a[$key]`: the value of `key`, if set.
     pub fn get(&self, key: &Key) -> Option<&V> {
         self.0.iter().find(|(k, _)| k == key).map(|(_, v)| v)
     }
+    /// `isset($a[$key])` (ignoring null values: true whenever the key exists).
     pub fn contains(&self, key: &Key) -> bool {
         self.get(key).is_some()
     }
+    /// `$a[$key] = $value`: replaces in place, or appends a new key.
     pub fn set(&mut self, key: Key, value: V) {
         match self.0.iter_mut().find(|(k, _)| *k == key) {
             Some(e) => e.1 = value,
@@ -70,16 +74,20 @@ impl<V> OrderedMap<V> {
         self.0.push((key.clone(), value));
         key
     }
+    /// `unset($a[$key])`: removes and returns the value.
     pub fn remove(&mut self, key: &Key) -> Option<V> {
         let i = self.0.iter().position(|(k, _)| k == key)?;
         Some(self.0.remove(i).1)
     }
+    /// `empty($a)`
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
+    /// The keys in order.
     pub fn keys(&self) -> impl Iterator<Item = &Key> {
         self.0.iter().map(|(k, _)| k)
     }
+    /// The (key, value) pairs in order.
     pub fn iter(&self) -> impl Iterator<Item = &(Key, V)> {
         self.0.iter()
     }
@@ -100,6 +108,7 @@ pub fn key(s: &str) -> Key {
     }
 }
 
+/// A key as a string (an integer key in decimal).
 pub fn key_str(k: &Key) -> String {
     match k {
         Key::Int(i) => i.to_string(),
@@ -110,8 +119,11 @@ pub fn key_str(k: &Key) -> String {
 /// `$this->combinedFiles[$name]`
 #[derive(Clone, Debug, PartialEq)]
 pub struct CombinedFile {
+    /// the files to combine
     pub files: Vec<String>,
+    /// `js` or `css`
     pub type_: String,
+    /// the `$options` given to combineFiles()
     pub options: Attributes,
 }
 
@@ -119,7 +131,9 @@ pub struct CombinedFile {
 /// `['path' => …, 'type' => …]`
 #[derive(Clone, Debug)]
 pub enum CombinedFileSpec {
+    /// a path; its type comes from the extension
     Path(String),
+    /// a path and its type (`[path, type]` or `['path' => …, 'type' => …]`)
     Typed(String, String),
 }
 
@@ -134,6 +148,7 @@ struct Lists {
     combined_files: OrderedMap<CombinedFile>,
 }
 
+/// `Requirements_Backend`: the JavaScript, CSS, custom scripts and head tags required by one response, and the combined files.
 #[derive(Clone)]
 pub struct RequirementsBackend {
     /// `$suffixRequirements`

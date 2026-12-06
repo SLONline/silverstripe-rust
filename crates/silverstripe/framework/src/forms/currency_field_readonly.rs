@@ -10,15 +10,19 @@ use crate::view::dbfield::raw2xml;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\CurrencyField_Readonly`.
 pub const CURRENCY_FIELD_READONLY: &str = "SilverStripe\\Forms\\CurrencyField_Readonly";
 const ANCESTRY: &[&str] = &[CURRENCY_FIELD_READONLY, READONLY_FIELD, form_field::FORM_FIELD];
 
+/// `CurrencyField_Readonly`: a currency amount as text with a hidden input.
 #[derive(Clone)]
 pub struct CurrencyFieldReadonly {
+    /// The parent class part (`ReadonlyField`); PHP inheritance is modelled by embedding.
     pub readonly_field: ReadonlyField,
 }
 
 impl CurrencyFieldReadonly {
+    /// A `CurrencyField_Readonly` named `name`, without title or value.
     pub fn new(name: &str) -> CurrencyFieldReadonly {
         CurrencyFieldReadonly { readonly_field: ReadonlyField::parent(name, None) }
     }

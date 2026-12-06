@@ -7,7 +7,9 @@ use crate::json::Json;
 /// One value of GridState_Data: a nested GridState_Data or a plain value
 #[derive(Clone, Debug)]
 pub enum StateValue {
+    /// A nested `GridState_Data`.
     Data(GridStateData),
+    /// A plain value.
     Val(Json),
 }
 
@@ -155,6 +157,7 @@ fn strict_eq(a: &Json, b: &Json) -> bool {
 /// GridState: the hidden field holding the GridState_Data
 #[derive(Clone, Debug, Default)]
 pub struct GridState {
+    /// The state's data (`getData()`).
     pub data: GridStateData,
 }
 

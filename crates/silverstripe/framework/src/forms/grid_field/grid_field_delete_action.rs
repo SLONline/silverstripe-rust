@@ -17,13 +17,17 @@ use crate::orm::many_many_list::ManyManyList;
 use super::grid_field::{ActionMenuItem, GridActionContext, GridField, GridFieldComponent, GridList, GridRecord};
 use super::grid_field_form_action::GridFieldFormAction;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldDeleteAction`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldDeleteAction";
 
+/// `GridFieldDeleteAction`: the delete or unlink button of a row.
 pub struct GridFieldDeleteAction {
+    /// `$removeRelation`: unlink the record from the relation instead of deleting it.
     pub remove_relation: bool,
 }
 
 impl GridFieldDeleteAction {
+    /// `GridFieldDeleteAction::__construct($removeRelation)`.
     pub fn new(remove_relation: bool) -> GridFieldDeleteAction {
         GridFieldDeleteAction { remove_relation }
     }

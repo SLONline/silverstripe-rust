@@ -6,15 +6,19 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\CheckboxField_Readonly`.
 pub const CHECKBOX_FIELD_READONLY: &str = "SilverStripe\\Forms\\CheckboxField_Readonly";
 const ANCESTRY: &[&str] = &[CHECKBOX_FIELD_READONLY, READONLY_FIELD, form_field::FORM_FIELD];
 
+/// `CheckboxField_Readonly`: a checkbox shown as "Yes" / "No".
 #[derive(Clone)]
 pub struct CheckboxFieldReadonly {
+    /// The parent class part (`ReadonlyField`); PHP inheritance is modelled by embedding.
     pub readonly_field: ReadonlyField,
 }
 
 impl CheckboxFieldReadonly {
+    /// `CheckboxField_Readonly::__construct($name, $title = null, $value = null)`.
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue) -> CheckboxFieldReadonly {
         let mut f = CheckboxFieldReadonly { readonly_field: ReadonlyField::parent(name, title) };
         if !value.is_null() {

@@ -16,14 +16,22 @@ use crate::view::i18n::Translator;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\MoneyField`.
 pub const MONEY_FIELD: &str = "SilverStripe\\Forms\\MoneyField";
 const ANCESTRY: &[&str] = &[MONEY_FIELD, form_field::FORM_FIELD];
 
+/// `MoneyField`: a field for DBMoney: an amount (NumericField, scale 2) and a currency (a HiddenField for one allowed
+/// currency, a DropdownField for more, else a TextField), named `<name>[Amount]` and `<name>[Currency]`; the value is
+/// DBMoney::getValue() ("amount CUR").
 pub struct MoneyField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
     /// `$allowedCurrencies` (code => title)
     pub allowed_currencies: PhpValue,
+    /// `$fieldAmount`: the `<name>[Amount]` NumericField.
     pub field_amount: FieldRc,
+    /// `$fieldCurrency`: the `<name>[Currency]` field (hidden, dropdown or text field, depending on the allowed
+    /// currencies).
     pub field_currency: FieldRc,
     /// `_t('...FIELDLABELCURRENCY', 'Currency')`, resolved at construction for buildCurrencyField()
     currency_label: String,

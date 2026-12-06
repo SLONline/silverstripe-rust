@@ -7,16 +7,20 @@ use crate::model::array_data::ArrayData;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `GroupedList`: wraps an `ArrayList` and groups its items (`groupBy()`, `GroupedBy()`).
 #[derive(Clone, Default)]
 pub struct GroupedList {
+    /// The decorated list.
     pub list: ArrayList,
 }
 
 impl GroupedList {
+    /// `new GroupedList($list)`.
     pub fn new(list: ArrayList) -> GroupedList {
         GroupedList { list }
     }
 
+    /// As a template value.
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

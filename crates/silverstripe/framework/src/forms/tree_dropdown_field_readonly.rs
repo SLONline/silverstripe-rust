@@ -8,11 +8,15 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\TreeDropdownField_Readonly`.
 pub const TREE_DROPDOWN_FIELD_READONLY: &str = "SilverStripe\\Forms\\TreeDropdownField_Readonly";
 const ANCESTRY: &[&str] = &[TREE_DROPDOWN_FIELD_READONLY, TREE_DROPDOWN_FIELD, form_field::FORM_FIELD];
 
+/// `TreeDropdownField_Readonly`: the read-only TreeDropdownField: the schema of a TreeDropdownField with `$readonly =
+/// true`, rendered as a LookupField of the selected record's title.
 #[derive(Clone)]
 pub struct TreeDropdownFieldReadonly {
+    /// The parent class part (`TreeDropdownField`); PHP inheritance is modelled by embedding.
     pub tree_dropdown_field: TreeDropdownField,
 }
 

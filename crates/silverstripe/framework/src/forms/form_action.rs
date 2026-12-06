@@ -5,16 +5,24 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// `FormAction::class`.
 pub const FORM_ACTION: &str = "SilverStripe\\Forms\\FormAction";
 const ANCESTRY: &[&str] = &[FORM_ACTION, form_field::FORM_FIELD];
 
 #[derive(Clone)]
+/// `SilverStripe\Forms\FormAction`: a submit button of a form.
 pub struct FormAction {
+    /// The FormField parent; its name is `action_<action>`.
     pub form_field: FormField,
+    /// `$action`: the full field name (`action_<name>`); see `action_name()`.
     pub action: String,
+    /// `$icon`: the icon name of the button.
     pub icon: Option<String>,
+    /// `$useButtonTag`: render a `<button>` instead of an `<input>`.
     pub use_button_tag: bool,
+    /// `$buttonContent`: the HTML content of a `<button>` (instead of the title).
     pub button_content: Option<String>,
+    /// `$validationExempt`: submitting with this action skips validation.
     pub validation_exempt: bool,
 }
 

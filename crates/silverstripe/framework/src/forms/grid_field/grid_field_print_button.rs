@@ -16,15 +16,19 @@ use super::grid_field::{render_with, GridField, GridFieldComponent, GridRecord, 
 use super::grid_field_data_columns::{self, GridFieldDataColumns};
 use super::grid_field_form_action::GridFieldFormAction;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldPrintButton`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldPrintButton";
 
+/// `GridFieldPrintButton`: the "Print" button and the printable view.
 pub struct GridFieldPrintButton {
+    /// `$targetFragment`: the GridField fragment the component renders into (e.g. `before`, `buttons-before-left`).
     pub target_fragment: String,
     /// setPrintColumns()
     pub print_columns: Vec<(String, String)>,
 }
 
 impl GridFieldPrintButton {
+    /// `GridFieldPrintButton::__construct($targetFragment)`.
     pub fn new(target_fragment: &str) -> GridFieldPrintButton {
         GridFieldPrintButton { target_fragment: target_fragment.to_string(), print_columns: vec![] }
     }

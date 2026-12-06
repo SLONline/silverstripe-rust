@@ -14,6 +14,7 @@ use crate::view::entities401::ENTITIES;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name (`SilverStripe\Forms\HTMLEditor\HTMLEditorField`).
 pub const HTML_EDITOR_FIELD: &str = "SilverStripe\\Forms\\HTMLEditor\\HTMLEditorField";
 const ANCESTRY: &[&str] = &[HTML_EDITOR_FIELD, TEXTAREA_FIELD, form_field::FORM_FIELD];
 
@@ -21,8 +22,11 @@ const ANCESTRY: &[&str] = &[HTML_EDITOR_FIELD, TEXTAREA_FIELD, form_field::FORM_
 pub const DEFAULT_ROWS: i64 = 20;
 
 #[derive(Clone)]
+/// `HTMLEditorField`: a TextareaField edited with an HTML editor.
 pub struct HTMLEditorField {
+    /// The parent TextareaField.
     pub textarea_field: TextareaField,
+    /// `$editorConfig`: the field's own config; None uses the active config.
     pub editor_config: Option<Rc<dyn HTMLEditorConfig>>,
 }
 
@@ -54,6 +58,7 @@ impl HTMLEditorField {
         clone
     }
 
+    /// `setEditorConfig()`.
     pub fn set_editor_config(&mut self, config: Rc<dyn HTMLEditorConfig>) {
         self.editor_config = Some(config);
     }

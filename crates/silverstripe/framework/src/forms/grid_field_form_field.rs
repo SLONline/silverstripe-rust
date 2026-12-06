@@ -29,10 +29,15 @@ pub fn take_session_writes() -> Vec<(String, PhpValue)> {
     SESSION_WRITES.with(|w| std::mem::take(&mut *w.borrow_mut()))
 }
 
+/// A GridField placed in a FieldList: keeps the arguments of `GridField::create()` and builds the GridField when
+/// rendered.
 #[derive(Clone)]
 pub struct GridFieldFormField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
+    /// What the GridField needs to know about its model class.
     pub model: GridModel,
+    /// The records of the GridField's list.
     pub list: Vec<Rc<dyn GridRecord>>,
     /// the ORM list behind `list`
     pub list_source: Option<GridList>,

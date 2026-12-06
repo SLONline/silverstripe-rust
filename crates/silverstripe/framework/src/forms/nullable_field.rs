@@ -8,14 +8,19 @@ use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 use crate::view::render::Renderer;
 
+/// PHP class name `SilverStripe\Forms\NullableField`.
 pub const NULLABLE_FIELD: &str = "SilverStripe\\Forms\\NullableField";
 const ANCESTRY: &[&str] = &[NULLABLE_FIELD, form_field::FORM_FIELD];
 
+/// `NullableField`: wraps a field with an "Is Null" checkbox (`<name>_IsNull`): a checked checkbox in the form data
+/// sets the value to null.
 #[derive(Clone)]
 pub struct NullableField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
     /// `$valueField` (the same object in a clone, as in PHP)
     pub value_field: FieldRc,
+    /// `$isNullLabel`: the label of the "Is Null" checkbox.
     pub is_null_label: PhpValue,
 }
 

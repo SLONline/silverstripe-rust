@@ -7,9 +7,11 @@ use crate::php_serialize::PhpValue;
 use crate::view::dbfield::{date_method, now, parse_date, raw2xml};
 use crate::view::render::Renderer;
 
+/// PHP class name `SilverStripe\Forms\DateField_Disabled`.
 pub const DATE_FIELD_DISABLED: &str = "SilverStripe\\Forms\\DateField_Disabled";
 const ANCESTRY: &[&str] = &[DATE_FIELD_DISABLED, DATE_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
+/// `DateField_Disabled`: a date shown as text with "(today)" or how long ago it was.
 #[derive(Clone)]
 pub struct DateFieldDisabled {
     /// `getHTML5()` is always false: `date_field.html5` is false

@@ -4,6 +4,7 @@ use crate::view::simple_resource_url_generator::SimpleResourceURLGenerator;
 
 use super::embed_container::EmbedError;
 
+/// `SilverStripe\View\Embed\Embeddable` (interface): embeddable media of a URL.
 pub trait Embeddable {
     /// Get width of this Embeddable
     fn get_width(&self) -> Result<i64, EmbedError>;

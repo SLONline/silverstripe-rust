@@ -6,6 +6,7 @@ use crate::view::dbfield::{string_method, StrKind};
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `DBHTMLVarchar` as a template value (HTML, not escaped on output).
 #[derive(Clone, Debug)]
 pub struct DBHTMLVarchar {
     /// RAW() – shortcodes already parsed when the field processes them
@@ -13,10 +14,12 @@ pub struct DBHTMLVarchar {
 }
 
 impl DBHTMLVarchar {
+    /// A DBHTMLVarchar of `value`.
     pub fn new(value: Option<&str>) -> Self {
         DBHTMLVarchar { value: value.map(Rc::from) }
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

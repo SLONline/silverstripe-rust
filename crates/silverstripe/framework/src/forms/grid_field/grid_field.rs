@@ -18,6 +18,7 @@ use crate::view::value::{raw2xml, Value, ViewData};
 
 use super::grid_state::{GridState, GridStateData};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridField`).
 pub const GRID_FIELD: &str = "SilverStripe\\Forms\\GridField\\GridField";
 
 /// GridField::FRAGMENT_REGEX
@@ -27,16 +28,21 @@ fn fragment_regex() -> regex::Regex {
 
 /// A record of the GridField's list
 pub trait GridRecord {
+    /// The record's `ID`.
     fn id(&self) -> i64;
+    /// The record's `ClassName`.
     fn class_name(&self) -> String;
     /// GridField::getDataFieldValue() – `$record->relField($fieldName)`
     fn field(&self, name: &str) -> Value;
+    /// `$record->canView()`; true by default.
     fn can_view(&self) -> bool {
         true
     }
+    /// `$record->canEdit()`; true by default.
     fn can_edit(&self) -> bool {
         true
     }
+    /// `$record->canDelete()`; true by default.
     fn can_delete(&self) -> bool {
         true
     }
@@ -44,6 +50,7 @@ pub trait GridRecord {
     fn status_flag_markup(&self, _css_class: &str) -> String {
         String::new()
     }
+    /// The record as `Any`, for downcasting to its concrete type.
     fn as_any(&self) -> &dyn Any;
 }
 
@@ -65,6 +72,7 @@ pub struct UrlContext {
 /// What the GridField needs to know about its model class (the `singleton()` calls)
 #[derive(Clone, Default)]
 pub struct GridModel {
+    /// The model class name (`$gridField->getModelClass()`).
     pub class: String,
     /// i18n_plural_name()
     pub plural_name: String,
@@ -87,6 +95,7 @@ pub struct GridModel {
 /// A GridField component (GridField_HTMLProvider, GridField_ColumnProvider,
 /// GridField_DataManipulator, GridField_ActionProvider, GridField_StateProvider, GridField_SaveHandler)
 pub trait GridFieldComponent: Any {
+    /// The component's PHP class name.
     fn class(&self) -> &'static str;
     /// GridField_SaveHandler::handleSave(): called when the form of the grid field is saved into `record`
     fn handle_save(
@@ -101,10 +110,13 @@ pub trait GridFieldComponent: Any {
     fn html_fragments(&self, _gf: &GridField, _r: &Renderer) -> Option<Vec<(String, String)>> {
         None
     }
+    /// Whether the component is a `GridField_ColumnProvider`; false by default.
     fn is_column_provider(&self) -> bool {
         false
     }
+    /// `GridField_ColumnProvider::augmentColumns()`: add the component's columns to `columns`.
     fn augment_columns(&self, _gf: &GridField, _columns: &mut Vec<String>) {}
+    /// `GridField_ColumnProvider::getColumnsHandled()`: the columns this component renders.
     fn columns_handled(&self, _gf: &GridField) -> Vec<String> {
         vec![]
     }
@@ -112,6 +124,7 @@ pub trait GridFieldComponent: Any {
     fn column_content(&self, _gf: &GridField, _record: &Rc<dyn GridRecord>, _column: &str, _r: &Renderer) -> Option<String> {
         None
     }
+    /// `GridField_ColumnProvider::getColumnAttributes()`: HTML attributes of a cell.
     fn column_attributes(&self, _gf: &GridField, _record: &Rc<dyn GridRecord>, _column: &str) -> Vec<(String, String)> {
         vec![]
     }
@@ -119,6 +132,7 @@ pub trait GridFieldComponent: Any {
     fn column_title(&self, _gf: &GridField, _column: &str) -> Option<String> {
         None
     }
+    /// Whether the component is a `GridField_DataManipulator`; false by default.
     fn is_data_manipulator(&self) -> bool {
         false
     }
@@ -144,13 +158,17 @@ pub trait GridFieldComponent: Any {
     fn action_menu_item(&self) -> Option<&dyn ActionMenuItem> {
         None
     }
+    /// The component as `Any`, for downcasting to its concrete type.
     fn as_any(&self) -> &dyn Any;
 }
 
 /// GridField_ActionMenuItem (+ GridField_ActionMenuLink)
 pub trait ActionMenuItem {
+    /// `GridField_ActionMenuItem::getTitle()`: the item's label.
     fn title(&self, gf: &GridField, record: &Rc<dyn GridRecord>, column: &str, r: &Renderer) -> String;
+    /// `GridField_ActionMenuItem::getGroup()`: the menu group; None hides the item.
     fn group(&self, gf: &GridField, record: &Rc<dyn GridRecord>, column: &str) -> Option<String>;
+    /// `GridField_ActionMenuItem::getExtraData()`: extra data for the React action menu.
     fn extra_data(&self, gf: &GridField, record: &Rc<dyn GridRecord>, column: &str) -> Json;
     /// getExtraData() of an item that needs the translator
     fn extra_data_with(&self, gf: &GridField, record: &Rc<dyn GridRecord>, column: &str, _r: &Renderer) -> Json {
@@ -162,7 +180,9 @@ pub trait ActionMenuItem {
 
 /// What an alter action needs from outside the GridField
 pub struct GridActionContext<'a> {
+    /// The data store the action reads and writes.
     pub ds: &'a DataStore,
+    /// The translator for messages of the action.
     pub i18n: &'a crate::view::i18n::Translator,
 }
 
@@ -170,11 +190,28 @@ pub struct GridActionContext<'a> {
 #[derive(Clone, Debug)]
 pub enum GridList {
     /// `DataList::create($class)`
-    DataList { class: String },
+    DataList {
+        /// the model class of the list
+        class: String,
+    },
     /// `$parent->$relation()` (a ManyManyList)
-    ManyMany { parent_class: String, parent_id: i64, relation: String },
+    ManyMany {
+        /// the class of the record that owns the relation
+        parent_class: String,
+        /// the ID of that record
+        parent_id: i64,
+        /// the relation name
+        relation: String,
+    },
     /// `$parent->$relation()` (a HasManyList)
-    HasMany { parent_class: String, parent_id: i64, relation: String },
+    HasMany {
+        /// the class of the record that owns the relation
+        parent_class: String,
+        /// the ID of that record
+        parent_id: i64,
+        /// the relation name
+        relation: String,
+    },
 }
 
 /// An ORM list behind the GridField that GridFieldPaginator limits in SQL (`$dataList->limit()` and
@@ -187,7 +224,9 @@ pub trait GridPagedSource {
     fn page(&self, sort: Option<(String, String)>, length: i64, offset: i64, r: &Renderer) -> Vec<Rc<dyn GridRecord>>;
 }
 
+/// `GridField`: a list of records rendered as a table by its components.
 pub struct GridField {
+    /// The field name.
     pub name: String,
     /// Title(): false in the CMS lists
     pub title: Option<String>,
@@ -195,14 +234,19 @@ pub struct GridField {
     pub form_id: String,
     /// Form::FormAction(): FormField::Link() base
     pub form_action: String,
+    /// Metadata of the model class (`singleton($modelClass)`).
     pub model: GridModel,
+    /// The records of the list (`getList()`).
     pub list: Vec<Rc<dyn GridRecord>>,
     /// the ORM list behind `list` (None: the alter actions that write are not available)
     pub list_source: Option<GridList>,
     /// the ORM list that GridFieldPaginator pages in SQL (None: `list` is paged in memory)
     pub paged_source: Option<Rc<dyn GridPagedSource>>,
+    /// The components (`GridFieldConfig::getComponents()`).
     pub components: RefCell<Vec<Rc<dyn GridFieldComponent>>>,
+    /// The extra CSS classes (`addExtraClass()`); `grid-field` initially.
     pub extra_classes: RefCell<Vec<String>>,
+    /// `FormField::setDescription()`.
     pub description: Option<String>,
     /// FormField::setAttribute() values (`TRUE_ATTR` for a bare attribute)
     pub attributes: RefCell<Vec<(String, String)>>,
@@ -234,6 +278,7 @@ pub struct GridField {
 }
 
 impl GridField {
+    /// `GridField::__construct()`: adds a `GridState_Component` when `components` has none.
     pub fn new(name: &str, form_id: &str, form_action: &str, model: GridModel, list: Vec<Rc<dyn GridRecord>>, components: Vec<Rc<dyn GridFieldComponent>>) -> GridField {
         let mut components = components;
         // setConfig(): GridState_Component is always there
@@ -269,6 +314,7 @@ impl GridField {
         }
     }
 
+    /// `FormField::addExtraClass()`: add space-separated classes, skipping duplicates.
     pub fn add_extra_class(&self, class: &str) {
         let mut ec = self.extra_classes.borrow_mut();
         for c in class.split_whitespace() {
@@ -278,6 +324,7 @@ impl GridField {
         }
     }
 
+    /// `GridField::isReadonly()`.
     pub fn is_readonly(&self) -> bool {
         self.readonly.get()
     }
@@ -288,14 +335,17 @@ impl GridField {
         self.with_state(|s| s.set("Readonly", Json::Bool(readonly)));
     }
 
+    /// `GridFieldConfig::getComponents()`: a copy of the component list.
     pub fn components(&self) -> Vec<Rc<dyn GridFieldComponent>> {
         self.components.borrow().clone()
     }
 
+    /// `GridFieldConfig::getComponentByType()`: the first component of type `T`.
     pub fn component<T: 'static>(&self) -> Option<Rc<dyn GridFieldComponent>> {
         self.components().into_iter().find(|c| c.as_any().is::<T>())
     }
 
+    /// `GridFieldConfig::removeComponentsByType()`: remove the components with this PHP class name.
     pub fn remove_components(&self, class: &str) {
         self.components.borrow_mut().retain(|c| c.class() != class);
     }
@@ -393,6 +443,7 @@ impl GridField {
         columns
     }
 
+    /// The number of columns (`count($this->getColumns())`).
     pub fn column_count(&self) -> usize {
         self.columns().len()
     }
@@ -767,15 +818,22 @@ pub fn render_with(r: &Renderer, templates: &[&str], scope: Value, overlay: Hash
 
 /// A record given as its column values (a DB row, an ArrayData)
 pub struct ArrayRecord {
+    /// The record's `ID`.
     pub id: i64,
+    /// The record's `ClassName`.
     pub class_name: String,
+    /// Column values by field name.
     pub fields: Vec<(String, Value)>,
+    /// `canView()` result.
     pub can_view: bool,
+    /// `canEdit()` result.
     pub can_edit: bool,
+    /// `canDelete()` result.
     pub can_delete: bool,
 }
 
 impl ArrayRecord {
+    /// A record with these values; all permissions granted.
     pub fn new(id: i64, class_name: &str, fields: Vec<(String, Value)>) -> ArrayRecord {
         ArrayRecord { id, class_name: class_name.to_string(), fields, can_view: true, can_edit: true, can_delete: true }
     }

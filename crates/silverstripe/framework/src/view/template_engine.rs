@@ -9,6 +9,7 @@ use super::render::Renderer;
 use super::value::Value;
 use super::Template;
 
+/// `SilverStripe\View\TemplateEngine` (interface): compiles and renders templates for SSViewer.
 pub trait TemplateEngine: Send + Sync {
     /// Compile template source (cached by the Engine per file)
     fn compile(&self, path: &Path, src: &str) -> Result<Box<dyn Any + Send + Sync>, String>;

@@ -25,6 +25,7 @@ use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 use crate::view::Engine;
 
+/// `FormScaffolder::class`.
 pub const CLASS: &str = "SilverStripe\\Forms\\FormScaffolder";
 
 /// DBForeignKey.dropdown_field_threshold
@@ -32,7 +33,9 @@ pub const DROPDOWN_FIELD_THRESHOLD: i64 = 100;
 
 /// What the scaffolder needs of the request
 pub struct ScaffoldContext<'a> {
+    /// The data store of the request.
     pub ds: &'a DataStore,
+    /// The template engine (translations, templates).
     pub e: &'a Engine,
     /// the request's data store for fields that query later (the dropdown sources)
     pub env: Option<Rc<dyn StoreHolder>>,
@@ -44,9 +47,17 @@ pub struct ScaffoldContext<'a> {
 #[derive(Clone, Debug, PartialEq, Default)]
 pub enum IncludeRelations {
     #[default]
+    /// `false`: no relations.
     None,
+    /// `true`: all relation types.
     All,
-    Some { has_many: bool, many_many: bool },
+    /// Only the relation types set to true.
+    Some {
+        /// `has_many` relations
+        has_many: bool,
+        /// `many_many` relations
+        many_many: bool,
+    },
 }
 
 impl IncludeRelations {
@@ -64,13 +75,21 @@ pub type FieldFactory = fn(&str) -> FieldRc;
 /// FormScaffolder (the public properties)
 #[derive(Clone, Default)]
 pub struct FormScaffolder {
+    /// `$tabbed`: put the fields into a `Root` TabSet.
     pub tabbed: bool,
+    /// `$mainTabOnly`: only set up the `Root.Main` tab, without scaffolding any fields.
     pub main_tab_only: bool,
+    /// `$restrictFields`: scaffold only these fields (empty = all).
     pub restrict_fields: Vec<String>,
+    /// `$ignoreFields`: fields not to scaffold.
     pub ignore_fields: Vec<String>,
+    /// `$fieldClasses`: field name => the field class to use instead of the scaffolded one.
     pub field_classes: Vec<(String, FieldFactory)>,
+    /// `$includeRelations`: which relation types get fields.
     pub include_relations: IncludeRelations,
+    /// `$restrictRelations`: scaffold only these relations (empty = all).
     pub restrict_relations: Vec<String>,
+    /// `$ignoreRelations`: relations not to scaffold.
     pub ignore_relations: Vec<String>,
 }
 
@@ -78,30 +97,44 @@ pub struct FormScaffolder {
 pub struct HasOneArgs<'a> {
     /// the class of the related record (the singleton the method is called on)
     pub class: &'a str,
+    /// The has_one field name (`<Relation>ID`).
     pub field_name: &'a str,
+    /// The field title (None = derived from the name).
     pub title: Option<PhpValue>,
+    /// The has_one relation name.
     pub relation_name: &'a str,
+    /// The record the form is for.
     pub owner: &'a DataObject,
+    /// The scaffold context.
     pub ctx: &'a ScaffoldContext<'a>,
 }
 
 /// The arguments of scaffoldFormFieldForHasMany() / scaffoldFormFieldForManyMany() (and the
 /// `fieldClasses` override of a relation)
 pub struct RelationArgs<'a> {
+    /// The class of the related records.
     pub class: &'a str,
+    /// The relation name.
     pub relation_name: &'a str,
+    /// The field title.
     pub title: PhpValue,
+    /// The record the form is for.
     pub owner: &'a DataObject,
+    /// Whether it is a many_many (else has_many) relation.
     pub many_many: bool,
+    /// The scaffold context.
     pub ctx: &'a ScaffoldContext<'a>,
 }
 
 pub use super::form_scaffolder_relations::default_relation_field;
 
+/// A class's own `scaffoldFormFieldForHasOne()` (None = use the default).
 pub type HasOneScaffolder = fn(&HasOneArgs) -> Option<FieldRc>;
 /// Returns the field and `$includeInOwnTab`
 pub type RelationScaffolder = fn(&RelationArgs) -> Option<(FieldRc, bool)>;
+/// An `updateFieldLabels()` extension hook: adds or changes `(field, label)` pairs.
 pub type FieldLabelsHook = fn(&Engine, &mut Vec<(String, String)>);
+/// An `updateFormScaffolder()` extension hook.
 pub type UpdateFormScaffolderHook = fn(&mut FormScaffolder, &DataObject);
 
 static HAS_ONE: RwLock<Vec<(&'static str, HasOneScaffolder)>> = RwLock::new(Vec::new());
@@ -287,7 +320,9 @@ pub fn field_label(class: &str, name: &str, e: &Engine) -> String {
 
 /// The records of a DataList as dropdown options: `[ID, $item->Title]` (DataObject::getTitle())
 pub struct DataListSource {
+    /// The class of the listed records.
     pub class: String,
+    /// The request's data store (None = no options).
     pub env: Option<Rc<dyn StoreHolder>>,
 }
 

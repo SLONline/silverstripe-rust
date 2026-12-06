@@ -9,14 +9,17 @@ use crate::php_ops::{float_cast_str, number_format};
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Forms\CurrencyField`.
 pub const CURRENCY_FIELD: &str = "SilverStripe\\Forms\\CurrencyField";
 const ANCESTRY: &[&str] = &[CURRENCY_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
 /// `DBCurrency.currency_symbol` (default config)
 pub const CURRENCY_SYMBOL: &str = "$";
 
+/// `CurrencyField`: a TextField holding a currency amount (`$1,234.50`).
 #[derive(Clone)]
 pub struct CurrencyField {
+    /// The parent class part (`TextField`); PHP inheritance is modelled by embedding.
     pub text_field: TextField,
 }
 

@@ -6,8 +6,11 @@ use std::rc::Rc;
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `ModelDataCustomised`: an original object seen through a customising one.
 pub struct ModelDataCustomised {
+    /// The original object (`$original`).
     pub original: Value,
+    /// The object whose fields and methods win (`$customised`).
     pub customised: Value,
 }
 

@@ -12,6 +12,8 @@ const DEFAULT_ICON: &str = "lamp";
 /// Tip::DEFAULT_IMPORTANCE_LEVEL
 const DEFAULT_IMPORTANCE_LEVEL: &str = "normal";
 
+/// `Tip`: a tip rendered by the React form schema beside a field (TextField `tip`) or its title (FormField
+/// `titleTip`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tip {
     icon: String,
@@ -39,6 +41,7 @@ impl Tip {
         ])
     }
 
+    /// `Tip::getImportanceLevel()`.
     pub fn get_importance_level(&self) -> &str {
         &self.importance_level
     }
@@ -52,19 +55,23 @@ impl Tip {
         Ok(self)
     }
 
+    /// `Tip::getIcon()`.
     pub fn get_icon(&self) -> &str {
         &self.icon
     }
 
+    /// `Tip::setIcon()`.
     pub fn set_icon(&mut self, icon: &str) -> &mut Tip {
         self.icon = icon.into();
         self
     }
 
+    /// `Tip::getMessage()`.
     pub fn get_message(&self) -> &str {
         &self.message
     }
 
+    /// `Tip::setMessage()`.
     pub fn set_message(&mut self, message: &str) -> &mut Tip {
         self.message = message.into();
         self

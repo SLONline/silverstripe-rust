@@ -15,16 +15,22 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\CompositeField`.
 pub const COMPOSITE_FIELD: &str = "SilverStripe\\Forms\\CompositeField";
 const ANCESTRY: &[&str] = &[COMPOSITE_FIELD, form_field::FORM_FIELD];
 
+/// `CompositeField`: a field that contains other fields.
 #[derive(Clone)]
 pub struct CompositeField {
+    /// The parent class part (`FormField`); PHP inheritance is modelled by embedding.
     pub form_field: FormField,
+    /// The child fields (`$children`).
     pub children: FieldList,
+    /// `$columnCount`: the number of columns the children are laid out in (None: not set).
     pub column_count: Option<i64>,
     /// FieldSetTrait
     pub tag: String,
+    /// FieldSetTrait `$legend`: the `<legend>` text when `tag` is `fieldset`.
     pub legend: Option<String>,
     /// `protected $readonly` of CompositeField is null until setReadonly()
     pub readonly_set: bool,

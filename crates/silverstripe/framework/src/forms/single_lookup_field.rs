@@ -9,11 +9,14 @@ use crate::view::dbfield::raw2xml;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\SingleLookupField`.
 pub const SINGLE_LOOKUP_FIELD: &str = "SilverStripe\\Forms\\SingleLookupField";
 const ANCESTRY: &[&str] = &[SINGLE_LOOKUP_FIELD, SINGLE_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `SingleLookupField`: the read-only version of a SingleSelectField.
 #[derive(Clone)]
 pub struct SingleLookupField {
+    /// The parent class part (`SingleSelectField`); PHP inheritance is modelled by embedding.
     pub single_select_field: SingleSelectField,
 }
 

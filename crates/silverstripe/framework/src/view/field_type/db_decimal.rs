@@ -9,8 +9,11 @@ use crate::view::value::{Value, ViewData};
 /// Decimal field (`Decimal(wholeSize, decimalSize)`, default 9,2); the value is a PHP float.
 #[derive(Clone, Debug)]
 pub struct DBDecimal {
+    /// the value (None for null)
     pub value: Option<f64>,
+    /// total number of digits (`wholeSize`)
     pub whole_size: i32,
+    /// digits after the decimal point (`decimalSize`)
     pub decimal_size: i32,
 }
 

@@ -9,6 +9,7 @@ use crate::view::value::{Value, ViewData};
 /// DBPercentage extends DBDecimal – `Percentage(precision)` is Decimal(precision + 1, precision)
 #[derive(Clone, Debug)]
 pub struct DBPercentage {
+    /// the underlying Decimal(precision + 1, precision)
     pub decimal: DBDecimal,
 }
 
@@ -19,11 +20,13 @@ impl DBPercentage {
         DBPercentage { decimal: DBDecimal::new(value, precision + 1, precision) }
     }
 
+    /// `DBPercentage::setValue()` from a DB string (precision 0 means the default 4).
     pub fn from_str(value: Option<&str>, precision: i32) -> Self {
         let precision = if precision == 0 { 4 } else { precision };
         DBPercentage { decimal: DBDecimal::from_str(value, precision + 1, precision) }
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

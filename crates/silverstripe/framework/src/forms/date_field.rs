@@ -10,26 +10,35 @@ use super::text_field::{self, TextField, TEXT_FIELD};
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::locale_data;
 
+/// PHP class name `SilverStripe\Forms\DateField`.
 pub const DATE_FIELD: &str = "SilverStripe\\Forms\\DateField";
 const ANCESTRY: &[&str] = &[DATE_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 /// DBDate::ISO_LOCALE
 pub const ISO_LOCALE: &str = "en_US";
 
+/// `DateField`: a date input.
 #[derive(Clone)]
 pub struct DateField {
+    /// The parent class part (`TextField`); PHP inheritance is modelled by embedding.
     pub text_field: TextField,
+    /// `$locale`: overrides the current locale (None: current locale).
     pub locale: Option<String>,
+    /// `$dateFormat`: overrides the locale's date format (None: the locale's).
     pub date_format: Option<String>,
     /// IntlDateFormatter style (0 FULL … 3 SHORT)
     pub date_length: Option<usize>,
+    /// `$minDate`: the earliest allowed date (ISO).
     pub min_date: Option<String>,
+    /// `$maxDate`: the latest allowed date (ISO).
     pub max_date: Option<String>,
+    /// `$html5`: use the HTML5 date input with ISO 8601 dates (default true).
     pub html5: bool,
     /// i18n::get_locale()
     pub current_locale: String,
 }
 
 impl DateField {
+    /// `DateField::__construct($name, $title = null, $value = null)`.
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue) -> DateField {
         let mut text_field = TextField::parent(name, title, None);
         text_field.form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_DATE.into());

@@ -24,6 +24,7 @@ use crate::view::parsers::shortcode_parser::{Attrs, ShortcodeParser};
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// The PHP class name `SilverStripe\View\Shortcodes\EmbedShortcodeProvider`.
 pub const CLASS: &str = "SilverStripe\\View\\Shortcodes\\EmbedShortcodeProvider";
 
 thread_local! {

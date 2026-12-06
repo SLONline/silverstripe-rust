@@ -6,12 +6,16 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\LiteralField`.
 pub const LITERAL_FIELD: &str = "SilverStripe\\Forms\\LiteralField";
 const ANCESTRY: &[&str] = &[LITERAL_FIELD, DATALESS_FIELD, form_field::FORM_FIELD];
 
+/// `LiteralField`: raw HTML content in a field list.
 #[derive(Clone)]
 pub struct LiteralField {
+    /// The parent class part (`DatalessField`); PHP inheritance is modelled by embedding.
     pub dataless_field: DatalessField,
+    /// `$content`: the raw HTML shown by the field.
     pub content: String,
     /// the content is `null` (FieldHolder() returns null: the schema state value is null)
     pub null_content: bool,

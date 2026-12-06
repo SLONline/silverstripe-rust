@@ -16,16 +16,21 @@ use crate::php_serialize::PhpValue;
 use super::grid_field::{ActionMenuItem, GridActionContext, GridField, GridFieldComponent, GridRecord};
 use super::grid_field_delete_action::GridFieldDeleteAction;
 
+/// PHP class name (`SilverStripe\Security\GridFieldGroupDeleteAction`).
 pub const CLASS: &str = "SilverStripe\\Security\\GridFieldGroupDeleteAction";
 
+/// `GridFieldGroupDeleteAction`: the unlink action of a group's Members list.
 pub struct GridFieldGroupDeleteAction {
+    /// The GridFieldDeleteAction this class extends (with `removeRelation`).
     pub parent: GridFieldDeleteAction,
+    /// `$groupID`: the group whose members are listed.
     pub group_id: i64,
     /// canUnlink(): the IDs of the members that can be unlinked
     pub unlinkable: Vec<i64>,
 }
 
 impl GridFieldGroupDeleteAction {
+    /// `GridFieldGroupDeleteAction::__construct($groupID)` with the members `canUnlink()` allows.
     pub fn new(group_id: i64, unlinkable: Vec<i64>) -> GridFieldGroupDeleteAction {
         GridFieldGroupDeleteAction { parent: GridFieldDeleteAction::new(true), group_id, unlinkable }
     }

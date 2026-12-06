@@ -15,9 +15,12 @@ use crate::view::value::Value;
 use super::grid_field::{render_with, GridField, GridFieldComponent};
 use super::grid_field_form_action::GridFieldFormAction;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldImportButton`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldImportButton";
 
+/// `GridFieldImportButton`: the "Import CSV" button and its modal.
 pub struct GridFieldImportButton {
+    /// `$targetFragment`: the GridField fragment the component renders into (e.g. `before`, `buttons-before-left`).
     pub target_fragment: String,
     /// setImportForm()
     pub import_form: Option<Rc<Form>>,
@@ -30,6 +33,7 @@ pub struct GridFieldImportButton {
 }
 
 impl GridFieldImportButton {
+    /// `GridFieldImportButton::__construct($targetFragment)`.
     pub fn new(target_fragment: &str) -> GridFieldImportButton {
         GridFieldImportButton { target_fragment: target_fragment.to_string(), import_form: None, modal_title: None, import_iframe: None, rendered: Cell::new(false) }
     }

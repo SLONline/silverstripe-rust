@@ -13,13 +13,17 @@ use crate::view::requirements::Requirements;
 
 /// Global template providers (TemplateGlobalProvider implementations).
 pub trait Globals {
+    /// The value of global `name` (lowercase) called with `args`; None if no provider has it.
     fn global(&self, name: &str, args: &[Value], r: &Renderer) -> Option<Value>;
 }
 
 /// Per-request render state (requirements, request info, globals).
 pub struct Renderer<'a> {
+    /// the shared SSViewer configuration
     pub engine: &'a Engine,
+    /// the request being rendered for
     pub req: &'a RequestContext,
+    /// the template global providers
     pub globals: &'a dyn Globals,
     /// Requirements::backend() of this render (shared with the Requirements facade while it is current)
     pub requirements: Rc<RefCell<Requirements>>,
@@ -84,6 +88,7 @@ pub fn with_current<R>(f: impl FnOnce(&Engine, &RequestContext) -> R) -> Option<
 }
 
 impl<'a> Renderer<'a> {
+    /// A renderer with empty requirements, registered as the current one of this thread until it is dropped.
     pub fn new(engine: &'a Engine, req: &'a RequestContext, globals: &'a dyn Globals) -> Self {
         let requirements = Rc::new(RefCell::new(Requirements::default()));
         Renderer {

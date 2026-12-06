@@ -6,6 +6,7 @@ use std::sync::RwLock;
 
 use crate::orm::data_object_schema::DataObjectSchema;
 
+/// The PHP class name `SilverStripe\ORM\Search\FulltextSearchable`.
 pub const CLASS: &str = "SilverStripe\\ORM\\Search\\FulltextSearchable";
 const SITE_TREE: &str = "SilverStripe\\CMS\\Model\\SiteTree";
 const FILE: &str = "SilverStripe\\Assets\\File";

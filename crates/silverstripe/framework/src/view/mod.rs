@@ -41,7 +41,9 @@ use crate::view::theme_resource_loader::ThemeResourceLoader;
 
 /// A template file compiled by the TemplateEngine
 pub struct Template {
+    /// the template file
     pub path: PathBuf,
+    /// the template compiled by the TemplateEngine (its own type)
     pub compiled: Box<dyn std::any::Any + Send + Sync>,
 }
 
@@ -56,6 +58,7 @@ pub struct Engine {
     pub url_generator: SimpleResourceURLGenerator,
     /// compiled templates by file (SSTemplateEngine template cache)
     cache: RwLock<HashMap<PathBuf, Option<Arc<Template>>>>,
+    /// matches `<a … href="#` (case-insensitive), the links SSViewer's `rewrite_hash_links` rewrites
     pub hash_link_re: regex::Regex,
     /// i18n message provider for the configured locale
     pub i18n: i18n::Translator,
@@ -66,6 +69,7 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// An Engine with a ThemeResourceLoader over `themes` and `module_dirs`, and an empty translator.
     pub fn new(base_path: PathBuf, themes: Vec<String>, module_dirs: Vec<PathBuf>, template_engine: Arc<dyn template_engine::TemplateEngine>) -> Self {
         Engine {
             loader: ThemeResourceLoader::new(base_path.clone(), themes, module_dirs),
@@ -120,6 +124,7 @@ impl Engine {
         None
     }
 
+    /// An `Includes` template of `name`, else the plain template of that name.
     pub fn find_include(&self, name: &str) -> Option<Arc<Template>> {
         self.find_template(&[name], Some("Includes")).or_else(|| self.find_template(&[name], None))
     }
@@ -134,6 +139,7 @@ impl Engine {
         self.loader.find_themed_resource(file)
     }
 
+    /// The URL of `ThemeResourceLoader::findThemedResource($file)`, if the resource exists.
     pub fn themed_resource_url(&self, file: &str) -> Option<String> {
         self.find_themed_resource(file).map(|r| self.resource_url(&r))
     }
@@ -164,7 +170,6 @@ impl Engine {
         }
     }
 
-    /// ModuleResourceLoader::resourceURL() – `vendor/module: path` notation or plain paths
     /// GenericTemplateGlobalProvider::ModulePath(): `ModuleLoader::getModule($name)->getRelativePath()` (the
     /// legacy names `framework` / `frameworkadmin` mapped); a module is found by its composer name or its short
     /// name (the part after the vendor); None when there is no such module
@@ -172,6 +177,7 @@ impl Engine {
         crate::view::generic_template_global_provider::GenericTemplateGlobalProvider::module_path(name).ok()
     }
 
+    /// `ModuleResourceLoader::resourceURL()`: the URL of a `vendor/module: path` resource or a plain path.
     pub fn module_resource_url(&self, res: &str) -> String {
         self.url_generator.module_resource_url(res)
     }

@@ -21,9 +21,12 @@ use super::text_area_config::{TextAreaConfig, TEXT_AREA_CONFIG};
 use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 
+/// PHP class name (`SilverStripe\Forms\HTMLEditor\HTMLEditorConfig`).
 pub const HTML_EDITOR_CONFIG: &str = "SilverStripe\\Forms\\HTMLEditor\\HTMLEditorConfig";
 
+/// `HTMLEditorConfig`: the abstract editor configuration (TinyMCEConfig, TextAreaConfig).
 pub trait HTMLEditorConfig {
+    /// The config as `Any`, for downcasting to its concrete type.
     fn as_any(&self) -> &dyn Any;
     /// PHP class name
     fn class_name(&self) -> &'static str;
@@ -34,8 +37,11 @@ pub trait HTMLEditorConfig {
     /// `clone $this`
     fn clone_config(&self) -> Rc<dyn HTMLEditorConfig>;
 
+    /// `getOption()`: the option's value (`null` when unset).
     fn get_option(&self, key: &str) -> PhpValue;
+    /// `setOption()`.
     fn set_option(&self, key: &str, value: PhpValue);
+    /// `getOptions()`: all options.
     fn get_options(&self) -> PhpValue;
     /// setOptions(): every option in turn
     fn set_options(&self, options: &PhpValue) {
@@ -52,7 +58,9 @@ pub trait HTMLEditorConfig {
     /// HTMLEditorConfig::init(): include the editor's requirements
     fn init(&self, _r: &Renderer) {}
 
+    /// `getElementRuleSet()`.
     fn get_element_rule_set(&self) -> HTMLEditorRuleSet;
+    /// `setElementRuleSet()`.
     fn set_element_rule_set(&self, ruleset: HTMLEditorRuleSet);
 
     /// HTMLEditorConfig::getConfigSchemaData()
@@ -60,6 +68,7 @@ pub trait HTMLEditorConfig {
         get_config_schema_data(self)
     }
 
+    /// `getRows()`: the editor height in rows, if set.
     fn get_rows(&self) -> Option<i64>;
     /// HTMLEditorConfig::setRows()
     fn set_rows(&self, num_rows: i64);

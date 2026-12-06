@@ -10,17 +10,23 @@ use crate::php_ops::float_to_string;
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// PHP class name `SilverStripe\Forms\NumericField`.
 pub const NUMERIC_FIELD: &str = "SilverStripe\\Forms\\NumericField";
 const ANCESTRY: &[&str] = &[NUMERIC_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
 /// NumericField::REMOVED_GROUP_SEPARATORS
 const REMOVED_GROUP_SEPARATORS: [char; 5] = [' ', '\u{00A0}', '\u{202F}', '\'', '\u{2019}'];
 
+/// `NumericField`: a TextField for numbers, parsed and formatted with NumberFormatter.
 #[derive(Clone)]
 pub struct NumericField {
+    /// The parent class part (`TextField`); PHP inheritance is modelled by embedding.
     pub text_field: TextField,
+    /// `$originalValue`: the value as submitted, used when validating the format.
     pub original_value: PhpValue,
+    /// `$locale`: overrides the current locale (None: current locale).
     pub locale: Option<String>,
+    /// `$html5`: use the HTML5 number input (disables localised formatting; default false).
     pub html5: bool,
     /// `null` = any number of decimals
     pub scale: Option<i64>,

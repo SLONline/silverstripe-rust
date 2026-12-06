@@ -13,8 +13,10 @@ use crate::view::value::Value;
 
 use super::grid_field::{render_with, GridField, GridFieldComponent, GridRecord};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridField_ActionMenu`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridField_ActionMenu";
 
+/// `GridField_ActionMenu`: the `Actions` column with the action menu.
 pub struct GridFieldActionMenu;
 
 fn items(gf: &GridField) -> Vec<Rc<dyn GridFieldComponent>> {

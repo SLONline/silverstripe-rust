@@ -8,11 +8,14 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\DropdownField`.
 pub const DROPDOWN_FIELD: &str = "SilverStripe\\Forms\\DropdownField";
 const ANCESTRY: &[&str] = &[DROPDOWN_FIELD, SINGLE_SELECT_FIELD, SELECT_FIELD, form_field::FORM_FIELD];
 
+/// `DropdownField`: `<select>` with one value.
 #[derive(Clone)]
 pub struct DropdownField {
+    /// The parent class part (`SingleSelectField`); PHP inheritance is modelled by embedding.
     pub single_select_field: SingleSelectField,
 }
 

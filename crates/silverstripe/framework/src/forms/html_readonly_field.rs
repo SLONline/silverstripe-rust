@@ -7,15 +7,19 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
+/// PHP class name `SilverStripe\Forms\HTMLReadonlyField`.
 pub const HTML_READONLY_FIELD: &str = "SilverStripe\\Forms\\HTMLReadonlyField";
 const ANCESTRY: &[&str] = &[HTML_READONLY_FIELD, READONLY_FIELD, form_field::FORM_FIELD];
 
+/// `HTMLReadonlyField`: read-only HTML content.
 #[derive(Clone)]
 pub struct HTMLReadonlyField {
+    /// The parent class part (`ReadonlyField`); PHP inheritance is modelled by embedding.
     pub readonly_field: ReadonlyField,
 }
 
 impl HTMLReadonlyField {
+    /// `HTMLReadonlyField::__construct($name, $title = null, $value = null)`.
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue) -> HTMLReadonlyField {
         let mut f = HTMLReadonlyField { readonly_field: HTMLReadonlyField::parent(name, title) };
         if !value.is_null() {

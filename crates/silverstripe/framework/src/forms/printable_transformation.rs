@@ -6,8 +6,11 @@ use super::form_transformation::{FormTransformation, FORM_TRANSFORMATION};
 use super::readonly_transformation::READONLY_TRANSFORMATION;
 use super::tab_set::TabSet;
 
+/// PHP class name `SilverStripe\Forms\PrintableTransformation`.
 pub const PRINTABLE_TRANSFORMATION: &str = "SilverStripe\\Forms\\PrintableTransformation";
 
+/// `PrintableTransformation`: a ReadonlyTransformation that turns a TabSet into a PrintableTransformation_TabSet
+/// (every tab under a heading, for printing).
 pub struct PrintableTransformation;
 
 fn transform_field(field: &FieldRc) -> FieldRc {

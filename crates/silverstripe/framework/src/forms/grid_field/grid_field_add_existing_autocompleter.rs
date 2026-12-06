@@ -20,9 +20,12 @@ use crate::orm::many_many_list::ManyManyList;
 use super::grid_field::{render_with, GridActionContext, GridField, GridFieldComponent, GridList};
 use super::grid_field_form_action::GridFieldFormAction;
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldAddExistingAutocompleter`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldAddExistingAutocompleter";
 
+/// `GridFieldAddExistingAutocompleter`: search and link existing records to a relation list.
 pub struct GridFieldAddExistingAutocompleter {
+    /// `$targetFragment`: the GridField fragment the component renders into (e.g. `before`, `buttons-before-left`).
     pub target_fragment: String,
     /// setSearchFields(); empty: scaffoldSearchFields() (the model's searchable fields)
     pub search_fields: Vec<String>,
@@ -33,6 +36,7 @@ pub struct GridFieldAddExistingAutocompleter {
 }
 
 impl GridFieldAddExistingAutocompleter {
+    /// `GridFieldAddExistingAutocompleter::__construct($targetFragment)`; results format `$Title`.
     pub fn new(target_fragment: &str) -> GridFieldAddExistingAutocompleter {
         GridFieldAddExistingAutocompleter { target_fragment: target_fragment.to_string(), search_fields: vec![], placeholder_text: None, results_format: "$Title".into() }
     }

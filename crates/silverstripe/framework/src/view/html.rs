@@ -12,6 +12,7 @@ fn legal_empty_attributes() -> Vec<String> {
     crate::core::config::config::Config::for_class("SilverStripe\\View\\HTML").get_strings("legal_empty_attributes")
 }
 
+/// `SilverStripe\View\HTML`: helpers that build HTML tags.
 pub struct HTML;
 
 impl HTML {

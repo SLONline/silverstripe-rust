@@ -23,6 +23,7 @@ impl ThemeList for ThemesOf {
     }
 }
 
+/// `SilverStripe\View\ThemeResourceLoader`: finds templates and themed resources in the theme and module folders.
 pub struct ThemeResourceLoader {
     /// The base path of the application
     base_path: PathBuf,
@@ -107,6 +108,7 @@ impl ThemeResourceLoader {
         &self.base_path
     }
 
+    /// The base path of the application (same as `get_base()`).
     pub fn base_path(&self) -> &Path {
         &self.base_path
     }
@@ -116,6 +118,7 @@ impl ThemeResourceLoader {
         &self.theme_paths[..self.own_themes]
     }
 
+    /// The `templates` folders searched, in precedence order.
     pub fn template_roots(&self) -> &[PathBuf] {
         &self.template_roots
     }

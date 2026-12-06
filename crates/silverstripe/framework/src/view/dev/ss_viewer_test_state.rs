@@ -7,9 +7,11 @@ use crate::dev::state::test_state::TestState;
 use crate::orm::DataStore;
 use crate::view::ss_viewer;
 
+/// `SSViewerTestState`: resets themes, hash link rewriting and the ContentNegotiator for each test.
 #[derive(Default)]
 pub struct SSViewerTestState;
 
+/// The PHP class name `SilverStripe\View\Dev\SSViewerTestState`.
 pub const CLASS: &str = "SilverStripe\\View\\Dev\\SSViewerTestState";
 
 impl SSViewerTestState {

@@ -10,16 +10,20 @@ use crate::view::locale_data::{LANGUAGE_CODES, LANGUAGE_NATIVE};
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `DBLocale` as a template value.
 #[derive(Clone, Debug)]
 pub struct DBLocale {
+    /// the locale code, e.g. `en_US` (None for null)
     pub value: Option<Rc<str>>,
 }
 
 impl DBLocale {
+    /// A DBLocale of `value`.
     pub fn new(value: Option<&str>) -> Self {
         DBLocale { value: value.map(Rc::from) }
     }
 
+    /// The template value (`Value::Obj`).
     pub fn value(self) -> Value {
         Value::Obj(Rc::new(self))
     }

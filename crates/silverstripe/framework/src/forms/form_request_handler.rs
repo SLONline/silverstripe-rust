@@ -20,16 +20,21 @@ use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 use crate::view::render::Renderer;
 
+/// `FormRequestHandler::class`.
 pub const FORM_REQUEST_HANDLER: &str = "SilverStripe\\Forms\\FormRequestHandler";
 
 /// What httpSubmission() hands to the action handler: `$funcName` and `$vars`
 #[derive(Clone, Debug)]
 pub struct Submission {
+    /// `$funcName`: the name of the action handler to call (None = no action).
     pub func_name: Option<String>,
+    /// `$vars`: the submitted request vars.
     pub vars: PhpValue,
 }
 
+/// `SilverStripe\Forms\FormRequestHandler`: handles the submission of a Form (up to the action dispatch).
 pub struct FormRequestHandler {
+    /// The form being submitted.
     pub form: Rc<Form>,
     /// The form's controller: its class and, per action, `checkAccessAction()` when it has a method of that
     /// name (None = no such method)

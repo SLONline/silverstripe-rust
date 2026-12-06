@@ -4,15 +4,20 @@ use super::form_field::{self, FormFieldTrait};
 use super::text_field::{self, TextField, TEXT_FIELD};
 use crate::php_serialize::PhpValue;
 
+/// PHP class name `SilverStripe\Forms\EmailField`.
 pub const EMAIL_FIELD: &str = "SilverStripe\\Forms\\EmailField";
 const ANCESTRY: &[&str] = &[EMAIL_FIELD, TEXT_FIELD, form_field::FORM_FIELD];
 
+/// `EmailField`: a TextField with `type="email"` and e-mail validation.
 #[derive(Clone)]
 pub struct EmailField {
+    /// The parent class part (`TextField`); PHP inheritance is modelled by embedding.
     pub text_field: TextField,
 }
 
 impl EmailField {
+    /// `EmailField::__construct($name, $title = null, $value = '', $maxLength = null)` (TextField constructor) with
+    /// `type="email"`.
     pub fn new(name: &str, title: Option<PhpValue>, value: PhpValue, max_length: Option<i64>) -> EmailField {
         let mut text_field = TextField::parent(name, title, max_length);
         text_field.form_field.input_type = "email".into();

@@ -10,8 +10,10 @@ use crate::view::value::Value;
 
 use super::grid_field::{render_with, GridField, GridFieldComponent};
 
+/// PHP class name (`SilverStripe\Forms\GridField\GridFieldFooter`).
 pub const CLASS: &str = "SilverStripe\\Forms\\GridField\\GridFieldFooter";
 
+/// `GridFieldFooter`: the record count row and an optional message.
 pub struct GridFieldFooter {
     /// $message (null when empty)
     pub message: Option<String>,
