@@ -29,7 +29,7 @@ fn generate_export_file_data(gf: &GridField, r: &Renderer) -> String {
     // singleton($gridField->getModelClass())->summaryFields()
     let columns = &gf.model.summary_fields;
     let mut out = format!("\"{}\"\n", columns.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>().join("\",\""));
-    for item in gf.unpaginated_list(r) {
+    for item in gf.unpaginated_list(r).items(r) {
         let row: Vec<String> = columns
             .iter()
             .map(|(source, _)| {

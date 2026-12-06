@@ -10,7 +10,7 @@ use std::sync::RwLock;
 
 use super::form_field::{name_to_label, rc, FieldRc};
 use super::form_scaffolder::{field_labels_without_relations, RelationArgs};
-use super::grid_field::grid_field::{ArrayRecord, GridFieldComponent, GridList, GridModel, GridRecord};
+use super::grid_field::grid_field::{ArrayRecord, GridFieldComponent, GridFieldList, GridList, GridModel, GridRecord};
 use super::grid_field::grid_field_action_menu::GridFieldActionMenu;
 use super::grid_field::grid_field_add_existing_autocompleter::GridFieldAddExistingAutocompleter;
 use super::grid_field::grid_field_add_new_button::GridFieldAddNewButton;
@@ -167,6 +167,20 @@ pub fn relation_records(a: &RelationArgs) -> Vec<DataObject> {
     }
 }
 
+/// `$ownerRecord->$relationName()` as the GridField's list: the HasManyList / ManyManyList (a DataList), an
+/// empty list for an unsaved owner (UnsavedRelationList)
+pub fn relation_list(a: &RelationArgs) -> Option<DataList> {
+    if a.owner.id() == 0 {
+        return None;
+    }
+    if a.many_many {
+        Some(ManyManyList::for_relation(a.owner, a.relation_name)?.list())
+    } else {
+        let (class, key) = DataObjectSchema::has_many_component(a.owner.class(), a.relation_name)?;
+        Some(DataList::create(&class).filter(&key, PhpValue::Int(a.owner.id())))
+    }
+}
+
 fn to_value(v: PhpValue) -> Value {
     match v {
         PhpValue::Null => Value::Null,
@@ -192,13 +206,14 @@ pub fn default_relation_field(a: &RelationArgs) -> (FieldRc, bool) {
         require_sudo_mode: model_config(class).require_sudo_mode,
         search_fields: vec![],
     };
-    let list: Vec<Rc<dyn GridRecord>> = relation_records(a)
-        .iter()
-        .map(|o| {
-            let fields = summary.iter().map(|(k, _)| (k.clone(), to_value(if k == "ID" { PhpValue::Int(o.id()) } else { o.get_field(k) }))).collect();
+    let columns = summary.clone();
+    let list = match relation_list(a) {
+        Some(list) => GridFieldList::data_list(list, move |_ds, o, _r| {
+            let fields = columns.iter().map(|(k, _)| (k.clone(), to_value(if k == "ID" { PhpValue::Int(o.id()) } else { o.get_field(k) }))).collect();
             Rc::new(ArrayRecord::new(o.id(), o.class(), fields)) as Rc<dyn GridRecord>
-        })
-        .collect();
+        }),
+        None => GridFieldList::ArrayList(vec![]),
+    };
     // DataObject::canCreate(): ADMIN
     let can_create = a.ctx.member.is_some_and(|m| m.has_permission(&["ADMIN"]));
     let singular = e.translate(&format!("{class}.SINGULARNAME"), &name_to_label(class.rsplit('\\').next().unwrap_or(class)));

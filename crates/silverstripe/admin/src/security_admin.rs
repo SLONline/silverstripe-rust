@@ -5,13 +5,18 @@ use framework::forms::grid_field::grid_field_detail_form_item_request::DetailRec
 use framework::security::group_cms_fields::GroupRecord;
 use framework::security::member_cms_fields::MemberRecord;
 use framework::security::permission_role_cms_fields::PermissionRoleRecord;
+use std::any::Any;
+use std::cell::OnceCell;
 use std::rc::Rc;
 
-use framework::forms::grid_field::grid_field::{ArrayRecord, GridModel, GridRecord};
-use framework::orm::{get_i64, get_str};
+use framework::forms::grid_field::grid_field::{GridFieldList, GridModel, GridRecord};
+use framework::orm::data_list::DataList;
+use framework::orm::data_object::DataObject;
+use framework::orm::data_object_view::db_value;
+use framework::orm::DataStore;
+use framework::security::Member;
 use framework::view::render::Renderer;
 use framework::view::value::Value;
-use sea_query::{Alias, Order, Query};
 
 use crate::admin_controller::{AdminClass, ManagedModel, RequiredPermissionCodes};
 use crate::left_and_main::LeftAndMain;
@@ -67,14 +72,93 @@ fn summary_search_fields(class: &str, summary: &[(String, String)]) -> Vec<Searc
         .collect()
 }
 
-/// DataObject::get($class) of the security models with their summary_fields / searchable_fields
-fn model_list(lam: &Rc<LeftAndMain>, class: &str, r: &Renderer) -> Option<(GridModel, Vec<Rc<dyn GridRecord>>)> {
+/// A Member, Group or PermissionRole of the GridField list: the DataObject of the DataList, with canView(),
+/// canEdit() and canDelete() of the current member. Like PHP's permission checks, they read the record
+/// itself (its groups, its escalating permissions) only when the current member's permissions do not decide.
+struct SecurityRecord {
+    object: DataObject,
+    current: Option<Rc<Member>>,
+    full: OnceCell<Option<Box<dyn DetailRecord>>>,
+}
+
+impl SecurityRecord {
+    /// the record as the CMS fields load it (`DataList::byID()`), read once
+    fn full(&self) -> Option<&dyn DetailRecord> {
+        self.full
+            .get_or_init(|| {
+                DataStore::with_current(|ds| {
+                    let id = self.object.id();
+                    match self.object.class() {
+                        MEMBER => MemberRecord::load(ds, id).map(|m| Box::new(m) as Box<dyn DetailRecord>),
+                        GROUP => GroupRecord::load(ds, id).map(|g| Box::new(g) as Box<dyn DetailRecord>),
+                        _ => PermissionRoleRecord::load(ds, id).map(|g| Box::new(g) as Box<dyn DetailRecord>),
+                    }
+                })
+                .flatten()
+            })
+            .as_deref()
+    }
+
+    fn is_admin(&self) -> bool {
+        self.current.as_deref().is_some_and(|m| m.has_permission(&["ADMIN"]))
+    }
+}
+
+impl GridRecord for SecurityRecord {
+    fn id(&self) -> i64 {
+        self.object.id()
+    }
+
+    fn class_name(&self) -> String {
+        self.object.class().to_string()
+    }
+
+    /// `$record->relField($fieldName)`: the database field cast by its spec
+    fn field(&self, name: &str) -> Value {
+        self.object.db_object(name).map(|f| db_value(&f)).unwrap_or(Value::Null)
+    }
+
+    /// Member::canView() (own record, CMS_ACCESS_SecurityAdmin), Group::canView(), PermissionRole::canView()
+    fn can_view(&self) -> bool {
+        let Some(m) = self.current.as_deref() else { return false };
+        match self.object.class() {
+            MEMBER => self.object.id() == m.id || m.check(&["CMS_ACCESS_SecurityAdmin"]),
+            GROUP => m.check(&["CMS_ACCESS_SecurityAdmin"]) || m.check(&["SITETREE_GRANT_ACCESS"]),
+            _ => self.full().is_some_and(|r| r.can_view(Some(m))),
+        }
+    }
+
+    fn can_edit(&self) -> bool {
+        let Some(m) = self.current.as_deref() else { return false };
+        // Member::canEdit() / Group::canEdit(): an ADMIN edits any record
+        if self.object.class() != PERMISSION_ROLE && (self.is_admin() || (self.object.class() == MEMBER && self.object.id() == m.id)) {
+            return true;
+        }
+        self.full().is_some_and(|r| r.can_edit(Some(m)))
+    }
+
+    fn can_delete(&self) -> bool {
+        let Some(m) = self.current.as_deref() else { return false };
+        match self.object.class() {
+            // Members are not allowed to remove themselves; an ADMIN deletes the others
+            MEMBER if self.object.id() == m.id => false,
+            MEMBER | GROUP if self.is_admin() => true,
+            _ => self.full().is_some_and(|r| r.can_delete(Some(m))),
+        }
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// ModelAdmin::getList(): `DataObject::singleton($this->modelClass)->get()` of the security models (their
+/// default_sort), with their summary_fields / searchable_fields
+fn model_list(lam: &Rc<LeftAndMain>, class: &str, r: &Renderer) -> Option<(GridModel, GridFieldList)> {
     let e = r.engine;
-    let (table, columns, order, plural, summary): (&str, &[&str], &[&str], String, Vec<(String, String)>) = match class {
+    let (columns, plural, summary): (&[&str], String, Vec<(String, String)>) = match class {
         MEMBER => (
-            "Member",
             &["FirstName", "Surname", "Email"],
-            &["Surname", "FirstName"],
             e.translate("SilverStripe\\Security\\Member.PLURALNAME", "Members"),
             vec![
                 ("FirstName".into(), e.translate("SilverStripe\\Security\\Member.FIRSTNAME", "First Name")),
@@ -83,9 +167,7 @@ fn model_list(lam: &Rc<LeftAndMain>, class: &str, r: &Renderer) -> Option<(GridM
             ],
         ),
         GROUP => (
-            "Group",
             &["Title", "Description"],
-            &[],
             e.translate("SilverStripe\\Security\\Group.PLURALNAME", "Groups"),
             vec![
                 ("Title".into(), e.translate("SilverStripe\\Security\\Group.GROUPNAME", "Group name")),
@@ -93,43 +175,16 @@ fn model_list(lam: &Rc<LeftAndMain>, class: &str, r: &Renderer) -> Option<(GridM
             ],
         ),
         PERMISSION_ROLE => (
-            "PermissionRole",
-            &["Title"],
             &["Title"],
             e.translate("SilverStripe\\Security\\PermissionRole.PLURALNAME", "Roles"),
             vec![("Title".into(), e.translate("SilverStripe\\Security\\PermissionRole.db_Title", "Title"))],
         ),
         _ => return None,
     };
-    let mut q = Query::select();
-    q.column(Alias::new("ID")).columns(columns.iter().map(|c| Alias::new(*c))).from(Alias::new(table));
-    for o in order {
-        q.order_by(Alias::new(*o), Order::Asc);
-    }
-    q.order_by(Alias::new("ID"), Order::Asc);
-    let list: Vec<Rc<dyn GridRecord>> = lam
-        .st
-        .store
-        .rows(&q)
-        .iter()
-        .map(|row| {
-            let fields = columns.iter().map(|c| (c.to_string(), get_str(row, c).map(Value::varchar).unwrap_or(Value::Null))).collect();
-            let id = get_i64(row, "ID");
-            let mut rec = ArrayRecord::new(id, class, fields);
-            // canEdit() / canDelete() of the record for the action buttons
-            let current = lam.st.member.as_deref();
-            let record: Option<Box<dyn DetailRecord>> = match class {
-                MEMBER => MemberRecord::load(&lam.st.store, id).map(|m| Box::new(m) as Box<dyn DetailRecord>),
-                GROUP => GroupRecord::load(&lam.st.store, id).map(|g| Box::new(g) as Box<dyn DetailRecord>),
-                _ => PermissionRoleRecord::load(&lam.st.store, id).map(|g| Box::new(g) as Box<dyn DetailRecord>),
-            };
-            if let Some(record) = record {
-                rec.can_edit = record.can_edit(current);
-                rec.can_delete = record.can_delete(current);
-            }
-            Rc::new(rec) as Rc<dyn GridRecord>
-        })
-        .collect();
+    let current = lam.st.member.clone();
+    let list = GridFieldList::data_list(DataList::create(class), move |_ds, object, _r| {
+        Rc::new(SecurityRecord { object, current: current.clone(), full: OnceCell::new() }) as Rc<dyn GridRecord>
+    });
     let names: Vec<String> = columns.iter().map(|c| c.to_string()).collect();
     let model = GridModel {
         class: class.to_string(),

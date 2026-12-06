@@ -178,7 +178,7 @@ impl GridFieldComponent for GridFieldRestoreAction {
             return Ok(());
         }
         let id = args.get("RecordID").map(|v| v.to_int()).unwrap_or(0);
-        let Some(item) = gf.list.iter().find(|r| r.id() == id) else { return Ok(()) };
+        let Some(item) = gf.list.by_id(id, ctx.renderer) else { return Ok(()) };
         let Some(item) = crate::versioned::get_latest_version(ctx.ds, &item.class_name(), id)? else { return Ok(()) };
         let methods = DefaultRestoreItem { ds: ctx.ds };
         if let Err(e) = crate::restore_action::RestoreAction::restore(ctx.ds, ctx.i18n, &item, &methods) {

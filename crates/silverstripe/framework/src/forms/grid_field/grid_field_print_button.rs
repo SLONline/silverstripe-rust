@@ -101,6 +101,7 @@ fn handle_print(gf: &GridField, print_columns: &[(String, String)], ctx: &UrlCon
     let orig = dcols.map(|d| d.do_escape_fields.replace(false));
     let rows: Vec<Vec<Value>> = gf
         .unpaginated_list(r)
+        .items(r)
         .iter()
         .filter(|item| item.can_view())
         .map(|item: &Rc<dyn GridRecord>| {

@@ -41,7 +41,7 @@ impl GridFieldComponent for GridFieldFooter {
 
     /// getHTMLFragments(): the template with the count of the (unmanipulated) list and the column count
     fn html_fragments(&self, gf: &GridField, r: &Renderer) -> Option<Vec<(String, String)>> {
-        let count = gf.list.len() as i64;
+        let count = gf.list.count();
         let data = ArrayData::new([
             ("ShowRecordCount", Value::Bool(self.show_record_count)),
             ("Message", self.message.clone().map(Value::text).unwrap_or(Value::Null)),

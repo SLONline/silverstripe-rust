@@ -4,7 +4,6 @@
 use std::any::Any;
 use std::cell::Cell;
 use std::collections::HashMap;
-use std::rc::Rc;
 
 use crate::array_data::ArrayData;
 use crate::json::Json;
@@ -12,7 +11,7 @@ use crate::php_serialize::PhpValue;
 use crate::view::render::Renderer;
 use crate::view::value::Value;
 
-use super::grid_field::{render_with, GridField, GridFieldComponent, GridRecord};
+use super::grid_field::{render_with, GridField, GridFieldComponent, GridFieldList};
 use super::grid_field_form_action::GridFieldFormAction;
 use super::grid_state::GridStateData;
 
@@ -132,26 +131,20 @@ impl GridFieldComponent for GridFieldPaginator {
         true
     }
 
-    fn manipulate(&self, gf: &GridField, list: Vec<Rc<dyn GridRecord>>, r: &Renderer) -> Vec<Rc<dyn GridRecord>> {
-        let total = match &gf.paged_source {
-            Some(source) => source.count(),
-            None => list.len() as i64,
-        };
+    /// getManipulatedData(): the item count before the limit (GridFieldPageCount relies on it), then
+    /// `$dataList->limit($itemsPerPage, $startRow)` – in SQL for a DataList
+    fn manipulate(&self, gf: &GridField, list: GridFieldList, _r: &Renderer) -> GridFieldList {
+        // Update item count prior to filter. GridFieldPageCount will rely on this value
+        let total = list.count();
         self.total_items.set(total);
-        let mut current = Self::current_page(gf);
+        let current = Self::current_page(gf);
         let mut start = self.items_per_page * (current - 1);
+        // Prevent visiting a page with an offset higher than the total number of items
         if start >= total {
-            current = 1;
             start = 0;
-            gf.with_state(|s| s.child("GridFieldPaginator").set("currentPage", Json::Int(current)));
+            gf.with_state(|s| s.child("GridFieldPaginator").set("currentPage", Json::Int(1)));
         }
-        if let Some(source) = &gf.paged_source {
-            // `$dataList->limit($itemsPerPage, $startRow)`: the page in SQL, with the header's sort
-            let (col, dir) = super::grid_field_sortable_header::state(gf);
-            let sort = (!col.is_empty()).then_some((col, dir));
-            return source.page(sort, self.items_per_page, start.max(0), r);
-        }
-        list.into_iter().skip(start.max(0) as usize).take(self.items_per_page as usize).collect()
+        list.limit(Some(self.items_per_page), start)
     }
 
     fn actions(&self, _gf: &GridField) -> Vec<String> {
