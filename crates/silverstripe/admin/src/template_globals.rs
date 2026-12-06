@@ -12,14 +12,18 @@ use sea_query::{Alias, Expr, ExprTrait, Query};
 
 use crate::admin_root_controller::AdminRootController;
 
+/// The template globals of the CMS: the site globals plus `$CurrentMember`, `$SecurityID` and `$AdminURL`.
 pub struct AdminGlobals {
+    /// The site-wide template globals.
     pub site: SiteGlobals,
+    /// `$CurrentMember` (null when not logged in).
     pub current_member: Value,
     /// SecurityToken::getSecurityID() (`$SecurityID`)
     pub security_id: String,
 }
 
 impl AdminGlobals {
+    /// Globals for the controller and the current member.
     pub fn new(controller: Value, store: &DataStore, member: Option<Rc<Member>>, env_type: &str) -> AdminGlobals {
         let current_member = match &member {
             Some(m) => Value::Obj(Rc::new(MemberView::load(store, m.clone()))),
@@ -46,8 +50,11 @@ impl Globals for AdminGlobals {
 
 /// The current Member as template data (the fields the CMS templates use)
 pub struct MemberView {
+    /// The member.
     pub member: Rc<Member>,
+    /// The member's `TempIDHash`.
     pub temp_id_hash: Option<String>,
+    /// The member's `Locale`.
     pub locale: Option<String>,
 }
 

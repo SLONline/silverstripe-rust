@@ -12,8 +12,10 @@ use framework::view::Engine;
 use super::link_form_factory::{insert_link_text, require_link_text_validator, LinkContext, LinkFormFactory};
 use crate::left_and_main::LeftAndMain;
 
+/// The PHP class name of EditorPhoneLinkFormFactory.
 pub const CLASS: &str = "SilverStripe\\Admin\\Forms\\EditorPhoneLinkFormFactory";
 
+/// `SilverStripe\Admin\Forms\EditorPhoneLinkFormFactory`: the form of the TinyMCE "Link to a phone number" dialog.
 pub struct EditorPhoneLinkFormFactory;
 
 impl LinkFormFactory for EditorPhoneLinkFormFactory {

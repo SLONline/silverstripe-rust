@@ -1,14 +1,20 @@
-//! CMSMenuItem (admin/code/CMSMenuItem.php)
+//! `SilverStripe\Admin\CMSMenuItem` (admin/code/CMSMenuItem.php)
 
 use framework::view::value::raw2xml;
 
+/// `SilverStripe\Admin\CMSMenuItem`: one entry of the CMS main menu.
 #[derive(Clone, Debug)]
 pub struct CMSMenuItem {
+    /// The menu title.
     pub title: String,
+    /// The link of the item.
     pub url: String,
+    /// The controller class of the item, if any.
     pub controller: Option<&'static str>,
+    /// The sort priority.
     pub priority: f64,
     attributes: Vec<(String, String)>,
+    /// The icon CSS class (`menu_icon_class`).
     pub icon_class: Option<String>,
 }
 

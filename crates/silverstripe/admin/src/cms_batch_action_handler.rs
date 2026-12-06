@@ -1,4 +1,4 @@
-//! SilverStripe\Admin\CMSBatchActionHandler – `LeftAndMain/batchactions/$BatchAction[/applicablepages|/confirmation]`.
+//! `SilverStripe\Admin\CMSBatchActionHandler` – `LeftAndMain/batchactions/$BatchAction[/applicablepages|/confirmation]`.
 
 use std::rc::Rc;
 

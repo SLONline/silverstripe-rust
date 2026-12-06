@@ -17,17 +17,21 @@ use framework::view::Engine;
 
 use crate::AdminRequest;
 
+/// The PHP class name of UsedOnTable.
 pub const CLASS: &str = "SilverStripe\\Admin\\Forms\\UsedOnTable";
 const ANCESTRY: &[&str] = &[CLASS, form_field::FORM_FIELD];
 
+/// `SilverStripe\Admin\Forms\UsedOnTable`: the "Used on" table of a record (its related data).
 #[derive(Clone)]
 pub struct UsedOnTable {
+    /// The FormField base.
     pub form_field: FormField,
     /// getRecord(): `(ID, get_class($record))`
     pub record: Option<(i64, String)>,
 }
 
 impl UsedOnTable {
+    /// A UsedOnTable field with the given name.
     pub fn new(name: &str) -> UsedOnTable {
         let mut form_field = FormField::new(name, None);
         form_field.schema_data_type = Some(form_field::SCHEMA_DATA_TYPE_CUSTOM.into());

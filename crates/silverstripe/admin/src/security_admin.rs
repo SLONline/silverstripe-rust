@@ -1,4 +1,4 @@
-//! SecurityAdmin (admin/code/SecurityAdmin.php) – users, groups and roles.
+//! `SilverStripe\Admin\SecurityAdmin` (admin/code/SecurityAdmin.php) – users, groups and roles.
 
 use framework::search::search_context::{SearchFieldKind, SearchFieldSpec};
 use framework::forms::grid_field::grid_field_detail_form_item_request::DetailRecord;
@@ -17,8 +17,10 @@ use crate::admin_controller::{AdminClass, ManagedModel, RequiredPermissionCodes}
 use crate::left_and_main::LeftAndMain;
 use crate::model_admin::MODEL_ADMIN;
 
+/// The PHP class name of SecurityAdmin.
 pub const SECURITY_ADMIN: &str = "SilverStripe\\Admin\\SecurityAdmin";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: SECURITY_ADMIN,
     parent: MODEL_ADMIN,
@@ -42,8 +44,11 @@ pub static MANAGED_MODELS: [ManagedModel; 3] = [
     ManagedModel { tab: "roles", data_class: PERMISSION_ROLE, title: ("SilverStripe\\Security\\PermissionRole.PLURALNAME", "Roles") },
 ];
 
+/// The PHP class name of Member.
 pub const MEMBER: &str = "SilverStripe\\Security\\Member";
+/// The PHP class name of Group.
 pub const GROUP: &str = "SilverStripe\\Security\\Group";
+/// The PHP class name of PermissionRole.
 pub const PERMISSION_ROLE: &str = "SilverStripe\\Security\\PermissionRole";
 
 /// SearchContext::getSearchFields() of the security models: TextFields (Varchar size as maxlength, none for

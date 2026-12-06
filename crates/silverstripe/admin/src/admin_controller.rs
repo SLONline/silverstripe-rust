@@ -1,4 +1,4 @@
-//! AdminController (admin/code/AdminController.php) – base of every CMS controller.
+//! `SilverStripe\Admin\AdminController` (admin/code/AdminController.php) – base of every CMS controller.
 //!
 //! PHP keeps the controller config in `private static` properties merged by the Config system;
 //! here each controller class is an [`AdminClass`] descriptor with the merged values, registered at
@@ -23,6 +23,7 @@ use framework::view::Engine;
 use crate::admin_root_controller::AdminRootController;
 use crate::left_and_main::{LeftAndMain, LEFT_AND_MAIN};
 
+/// The PHP class name of AdminController.
 pub const ADMIN_CONTROLLER: &str = "SilverStripe\\Admin\\AdminController";
 
 /// `private static $required_permission_codes`
@@ -32,13 +33,16 @@ pub enum RequiredPermissionCodes {
     Default,
     /// explicit `false`: no subclass check
     Disabled,
+    /// explicit codes: the member needs any of them
     Codes(&'static [&'static str]),
 }
 
 /// The request-wide state a CMS controller works with (Controller::getRequest(), the current
 /// member, the session values the CMS shell needs).
 pub struct AdminRequest {
+    /// The data store of the request.
     pub store: DataStore,
+    /// The logged-in member (`Security::getCurrentUser()`), if any.
     pub member: Option<Rc<Member>>,
     /// HTTPRequest::getURL() without the query string is `req.url`
     pub req: RequestContext,
@@ -57,6 +61,7 @@ pub struct AdminRequest {
 }
 
 impl AdminRequest {
+    /// A request header by name (case-insensitive), like `HTTPRequest::getHeader()`.
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
     }
@@ -103,7 +108,9 @@ pub type SchemaFormHook = fn(&Rc<LeftAndMain>, &str, Option<&str>, &Renderer) ->
 /// ModelAdmin.managed_models entry: the URL tab, the model class and the tab title
 #[derive(Clone, Copy)]
 pub struct ManagedModel {
+    /// The URL segment (tab) of the model (the managed_models key or the sanitised class name).
     pub tab: &'static str,
+    /// The managed DataObject class.
     pub data_class: &'static str,
     /// translation key and default of the title (getManagedModels())
     pub title: (&'static str, &'static str),
@@ -114,42 +121,62 @@ pub type ModelListHook = fn(&Rc<LeftAndMain>, &str, &Renderer) -> Option<(GridMo
 
 /// One AdminController subclass: its merged config and overridden methods.
 pub struct AdminClass {
+    /// The PHP class name of the controller.
     pub class: &'static str,
     /// parent class ("" for AdminController)
     pub parent: &'static str,
     /// abstract classes are left out of CMSMenu::get_cms_classes()
     pub is_abstract: bool,
+    /// `url_segment` config.
     pub url_segment: Option<&'static str>,
+    /// `url_rule` config.
     pub url_rule: &'static str,
+    /// `url_priority` config.
     pub url_priority: i64,
     /// `menu_priority` (null for controllers without a menu)
     pub menu_priority: f64,
+    /// `menu_title` config.
     pub menu_title: Option<&'static str>,
+    /// `menu_icon_class` config.
     pub menu_icon_class: Option<&'static str>,
+    /// `required_permission_codes` config.
     pub required_permission_codes: RequiredPermissionCodes,
+    /// `ignore_menuitem` config.
     pub ignore_menuitem: bool,
+    /// The `$section` name used for menu highlighting (`LeftAndMain::getSectionName()` override).
     pub section_name: Option<&'static str>,
+    /// `model_class` config (`LeftAndMain::$model_class`).
     pub model_class: Option<&'static str>,
     /// `allowed_actions` declared on this class (inherited ones are looked up along the ancestry)
     pub allowed_actions: &'static [&'static str],
+    /// getClientConfig() override.
     pub client_config: Option<ClientConfigHook>,
+    /// init() override.
     pub init: Option<InitHook>,
     /// BaseCSSClasses() override
     pub base_css_classes: Option<fn(&'static AdminClass) -> String>,
     /// PreviewPanel() override that only looks for templates down to this class (AssetAdmin)
     pub preview_panel_base: Option<&'static str>,
+    /// Record lookup override (`getRecord()`).
     pub lookup: Option<LookupHook>,
+    /// getEditForm() override.
     pub edit_form: Option<EditFormHook>,
+    /// The edit form of one record (e.g. `getRecordEditForm()` overrides).
     pub record_edit_form: Option<RecordEditFormHook>,
+    /// PJAX fragment override (`getResponseNegotiator()` callbacks).
     pub pjax: Option<PjaxHook>,
+    /// Action handler for the class's own `allowed_actions`.
     pub action: Option<ActionHook>,
+    /// URL handler override for the rest of the URL (`handleRequest()`).
     pub url_handler: Option<UrlHandlerHook>,
+    /// Form submission handler (the form's action methods).
     pub form_submit: Option<FormSubmitHook>,
     /// a request handler for the rest of the URL that needs the session (a Form's field handler such as
     /// ModelAdmin's `EditForm/field/<GridField>/item/<ID>/ItemEditForm`): `Some(response)` when it handled it
     pub sub_url_handler: Option<FormSubmitHook>,
     /// the form methods (`get{Name}()` / `{Name}()`) the class declares, built by `schema_form`
     pub form_methods: &'static [&'static str],
+    /// Builds a form of `form_methods` for the form schema (`getSchemaForm`).
     pub schema_form: Option<SchemaFormHook>,
     /// url_handlers `show/...` handled by `action` with all the URL parts
     pub show_handler: bool,
@@ -161,9 +188,11 @@ pub struct AdminClass {
     /// getManagedModels() computed at run time (ArchiveAdmin: the versioned models depend on config); takes
     /// precedence over `managed_models`
     pub managed_models_fn: Option<fn() -> &'static [ManagedModel]>,
+    /// ModelAdmin::getList() override for the managed models.
     pub model_list: Option<ModelListHook>,
     /// ModelAdmin::$showSearchForm / $showImportForm
     pub show_search_form: bool,
+    /// ModelAdmin::$showImportForm.
     pub show_import_form: bool,
     /// skip_permission_generation (LeftAndMain::providePermissions())
     pub skip_permission_generation: bool,
@@ -334,6 +363,7 @@ pub fn register(class: &'static AdminClass) {
     }
 }
 
+/// The registered AdminClass of `class`, if any.
 pub fn get(class: &str) -> Option<&'static AdminClass> {
     REGISTRY.read().unwrap().iter().copied().find(|c| c.class == class)
 }

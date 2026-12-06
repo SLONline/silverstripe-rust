@@ -20,6 +20,7 @@ const DATA_OBJECT: &str = "SilverStripe\\ORM\\DataObject";
 /// whose `from` has_one is polymorphic (`Parent` => DataObject, with `ParentClass`)
 #[derive(Clone, Copy)]
 pub struct Through {
+    /// The relation name of the many_many.
     pub component: &'static str,
     /// the through class (its table)
     pub through_class: &'static str,

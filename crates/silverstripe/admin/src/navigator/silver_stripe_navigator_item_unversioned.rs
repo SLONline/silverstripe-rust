@@ -7,13 +7,17 @@ use framework::view::Engine;
 
 use super::silver_stripe_navigator_item::{is_archived, NavigatorContext, NavigatorRecord, SilverStripeNavigatorItem};
 
+/// The PHP class name of SilverStripeNavigatorItem_Unversioned.
 pub const CLASS: &str = "SilverStripe\\Admin\\Navigator\\SilverStripeNavigatorItem_Unversioned";
 
+/// `SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned`
 pub struct SilverStripeNavigatorItemUnversioned {
+    /// The record.
     pub record: Rc<dyn NavigatorRecord>,
 }
 
 impl SilverStripeNavigatorItemUnversioned {
+    /// The item for the record (boxed for the item list).
     pub fn create(record: Rc<dyn NavigatorRecord>, _ctx: Rc<NavigatorContext>) -> Box<dyn SilverStripeNavigatorItem> {
         Box::new(SilverStripeNavigatorItemUnversioned { record })
     }

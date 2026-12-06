@@ -13,8 +13,10 @@ use framework::view::Engine;
 use super::link_form_factory::{insert_link_text, require_link_text_validator, LinkContext, LinkFormFactory};
 use crate::left_and_main::LeftAndMain;
 
+/// The PHP class name of EditorExternalLinkFormFactory.
 pub const CLASS: &str = "SilverStripe\\Admin\\Forms\\EditorExternalLinkFormFactory";
 
+/// `SilverStripe\Admin\Forms\EditorExternalLinkFormFactory`: the form of the TinyMCE "Link to external URL" dialog.
 pub struct EditorExternalLinkFormFactory;
 
 impl LinkFormFactory for EditorExternalLinkFormFactory {

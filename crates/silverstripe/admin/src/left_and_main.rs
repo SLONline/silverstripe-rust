@@ -1,4 +1,4 @@
-//! LeftAndMain (admin/code/LeftAndMain.php) – the CMS shell: menu, header, preview panel,
+//! `SilverStripe\Admin\LeftAndMain` (admin/code/LeftAndMain.php) – the CMS shell: menu, header, preview panel,
 //! client config and the generic actions (index/show/schema, error pages).
 
 use std::cell::{Cell, RefCell};
@@ -23,8 +23,10 @@ use crate::cms_menu::{CMSMenu, Sort};
 use crate::form_schema_controller::FORM_SCHEMA_CONTROLLER;
 use crate::modal_controller;
 
+/// The PHP class name of LeftAndMain.
 pub const LEFT_AND_MAIN: &str = "SilverStripe\\Admin\\LeftAndMain";
 
+/// The admin class (CMS section) definition.
 pub static CLASS: AdminClass = AdminClass {
     class: LEFT_AND_MAIN,
     parent: FORM_SCHEMA_CONTROLLER,
@@ -38,6 +40,7 @@ pub static CLASS: AdminClass = AdminClass {
 pub fn application_name() -> String {
     framework::core::config::config::Config::for_class("SilverStripe\\Admin\\LeftAndMain").get_string("application_name").unwrap_or_default()
 }
+/// `LeftAndMain.application_link` config.
 pub const APPLICATION_LINK: &str = "//www.silverstripe.org/";
 /// LeftAndMain.frame_options
 pub fn frame_options() -> String {
@@ -59,8 +62,11 @@ pub fn help_links() -> Vec<(String, String)> {
 /// LeftAndMain config contributed by other modules' `_config` (extra_requirements_*)
 #[derive(Default)]
 pub struct ExtraRequirements {
+    /// `extra_requirements_javascript`
     pub javascript: Vec<&'static str>,
+    /// `extra_requirements_css`
     pub css: Vec<&'static str>,
+    /// `extra_requirements_i18n`
     pub i18n: Vec<&'static str>,
 }
 
@@ -79,6 +85,7 @@ pub fn add_extra_requirements(javascript: &[&'static str], css: &[&'static str],
 pub type OnInitExtension = fn(&AdminRequest, &Engine, &mut Requirements);
 static ON_INIT: RwLock<Vec<OnInitExtension>> = RwLock::new(Vec::new());
 
+/// Registers an `onInit` extension of LeftAndMain.
 pub fn add_on_init_extension(f: OnInitExtension) {
     ON_INIT.write().unwrap().push(f);
 }
@@ -87,6 +94,7 @@ pub fn add_on_init_extension(f: OnInitExtension) {
 pub type SiteConfigProvider = fn(&framework::orm::DataStore) -> Value;
 static SITE_CONFIG: RwLock<Option<SiteConfigProvider>> = RwLock::new(None);
 
+/// Registers the provider of `LeftAndMain::SiteConfig()`.
 pub fn set_site_config_provider(f: SiteConfigProvider) {
     *SITE_CONFIG.write().unwrap() = Some(f);
 }
@@ -196,9 +204,13 @@ pub fn init_requirements(class: &'static AdminClass, req: &AdminRequest, engine:
 
 /// The record of LeftAndMain::getEditForm(): what the form asks of the DataObject
 pub trait EditFormRecord {
+    /// The record ID.
     fn id(&self) -> i64;
+    /// canView()
     fn can_view(&self) -> bool;
+    /// canEdit()
     fn can_edit(&self) -> bool;
+    /// canDelete()
     fn can_delete(&self) -> bool;
     /// getCMSFields()
     fn get_cms_fields(&self, r: &Renderer) -> framework::forms::field_list::FieldList;
@@ -222,11 +234,14 @@ pub trait EditFormRecord {
 
 /// A LeftAndMain (or subclass) controller handling one request
 pub struct LeftAndMain {
+    /// The admin class (and its config) of the controller.
     pub class: &'static AdminClass,
+    /// The request state.
     pub st: Rc<AdminRequest>,
     /// LeftAndMain::$recordID
     pub record_id: Cell<Option<i64>>,
     menu_cache: RefCell<Option<Vec<Value>>>,
+    /// `LeftAndMain::$httpErrorMessage`
     pub http_error_message: RefCell<String>,
     /// RequestHandler::getAction()
     pub action: RefCell<String>,
@@ -249,6 +264,7 @@ pub struct LeftAndMain {
 }
 
 impl LeftAndMain {
+    /// A controller of `class` for the request.
     pub fn new(class: &'static AdminClass, st: Rc<AdminRequest>) -> Rc<LeftAndMain> {
         Rc::new(LeftAndMain {
             class,
@@ -267,10 +283,12 @@ impl LeftAndMain {
         })
     }
 
+    /// The controller as template data.
     pub fn value(self: &Rc<Self>) -> Value {
         Value::Obj(Rc::new(LeftAndMainRef(self.clone())))
     }
 
+    /// Link($action)
     pub fn link(&self, action: &str) -> String {
         if let Some(base) = self.link_base.borrow().as_deref() {
             return framework::control::join_links(&[base, action]);
@@ -358,6 +376,7 @@ impl LeftAndMain {
         self.url_params.borrow().iter().find(|(k, _)| k == name).map(|(_, v)| v.clone()).filter(|v| !v.is_empty())
     }
 
+    /// currentRecordID(): the record ID from the URL or the `ID` / `CMSMainCurrentRecordID` request vars.
     pub fn current_record_id(&self) -> Option<i64> {
         if let Some(id) = self.record_id.get() {
             return Some(id);
