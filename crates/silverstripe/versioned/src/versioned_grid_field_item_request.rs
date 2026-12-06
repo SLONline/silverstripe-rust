@@ -22,18 +22,26 @@ use framework::view::Engine;
 use crate::recursive_publishable;
 use crate::versioned as v;
 
+/// The PHP class name of VersionedGridFieldItemRequest.
 pub const CLASS: &str = "SilverStripe\\Versioned\\VersionedGridFieldItemRequest";
 const CMS_MAIN: &str = "SilverStripe\\CMS\\Controllers\\CMSMain";
 
 /// The state of the record addVersionedButtons() reads
 #[derive(Clone, Debug, Default)]
 pub struct VersionedButtonsState {
+    /// `isOnDraft()`.
     pub is_on_draft: bool,
+    /// `isPublished()`.
     pub is_published: bool,
+    /// `stagesDiffer()`.
     pub stages_differ: bool,
+    /// `canPublish()`.
     pub can_publish: bool,
+    /// `canUnpublish()`.
     pub can_unpublish: bool,
+    /// `canEdit()`.
     pub can_edit: bool,
+    /// `canDelete()`.
     pub can_delete: bool,
     /// `$liveRecord->findOwners(false)->count()` (None without a live record)
     pub live_owners: Option<usize>,
@@ -72,6 +80,7 @@ pub enum ButtonsKind {
     Versioned,
     /// an unstaged record that owns other records: addUnversionedButtons()
     Unversioned,
+    /// No buttons of its own.
     None,
 }
 
@@ -232,7 +241,9 @@ pub fn after_save_form_into_record(ds: &DataStore, record: &mut DataObject, i18n
 /// The result of an action: the form message (HTML) and the X-Status header (rawurlencode()d by the caller)
 #[derive(Clone, Debug, PartialEq)]
 pub struct ActionMessage {
+    /// The form message (HTML).
     pub form_message: String,
+    /// The `X-Status` header.
     pub x_status: String,
 }
 

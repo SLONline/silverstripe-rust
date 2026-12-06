@@ -7,6 +7,7 @@ use super::CacheInterface;
 
 /// getKeyID() of VersionedCacheAdapter: the reading mode (`Versioned::get_reading_mode()`) of the request
 pub struct VersionedKeyId {
+    /// The reading mode of the request (`None` or empty: the keys stay as they are).
     pub reading_mode: Option<String>,
 }
 
@@ -22,6 +23,7 @@ impl KeyId for VersionedKeyId {
     }
 }
 
+/// `SilverStripe\Versioned\Caching\VersionedCacheAdapter`.
 pub type VersionedCacheAdapter = ProxyCacheAdapter<VersionedKeyId>;
 
 /// new VersionedCacheAdapter($pool) for a reading mode

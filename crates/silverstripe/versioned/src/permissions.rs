@@ -8,6 +8,7 @@ use framework::orm::data_object::DataObject;
 use framework::orm::data_object_schema::DataObjectSchema;
 use framework::orm::DataStore;
 
+/// The permission methods of a versioned class.
 pub trait ObjectPermissions: Sync {
     /// canEdit()
     fn can_edit(&self, ds: &DataStore, obj: &DataObject) -> bool;

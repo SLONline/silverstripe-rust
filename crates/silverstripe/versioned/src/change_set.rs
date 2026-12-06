@@ -1,4 +1,4 @@
-//! SilverStripe\Versioned\ChangeSet – a set of objects published (or reverted) together.
+//! `SilverStripe\Versioned\ChangeSet` – a set of objects published (or reverted) together.
 
 use std::collections::HashMap;
 
@@ -10,10 +10,14 @@ use framework::php_serialize::PhpValue;
 
 use crate::change_set_item::{self, EXPLICITLY, IMPLICITLY};
 
+/// The PHP class name of ChangeSet.
 pub const CLASS: &str = "SilverStripe\\Versioned\\ChangeSet";
 
+/// `ChangeSet::STATE_OPEN`.
 pub const STATE_OPEN: &str = "open";
+/// `ChangeSet::STATE_REVERTED`.
 pub const STATE_REVERTED: &str = "reverted";
+/// `ChangeSet::STATE_PUBLISHED`.
 pub const STATE_PUBLISHED: &str = "published";
 
 /// ChangeSet.required_permission
@@ -21,6 +25,7 @@ pub fn required_permission() -> Vec<String> {
     framework::core::config::config::Config::for_class("SilverStripe\\Versioned\\ChangeSet").get_strings("required_permission")
 }
 
+/// ChangeSet DataObject config (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -42,6 +47,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     belongs_many_many: &[],
 };
 
+/// The ChangeSet ORM hooks (`DataObjectHooks`).
 pub static HOOKS: ChangeSet = ChangeSet;
 
 impl framework::orm::data_object::DataObjectHooks for ChangeSet {
@@ -55,6 +61,7 @@ pub(crate) fn bad_method(message: &str) -> OrmError {
     OrmError { class: "BadMethodCallException", message: message.into(), result: None }
 }
 
+/// `SilverStripe\Versioned\ChangeSet`.
 pub struct ChangeSet;
 
 /// an implicitly included object: its key fields and the explicit items referencing it

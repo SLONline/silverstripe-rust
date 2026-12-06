@@ -1,4 +1,4 @@
-//! SilverStripe\Versioned\RecursivePublishable – publishRecursive() through an inferred ChangeSet,
+//! `SilverStripe\Versioned\RecursivePublishable` – publishRecursive() through an inferred ChangeSet,
 //! owned / cascade-deleted object discovery and removal from change sets.
 //! `owns` comes from `DataObjectHooks::owns()` of each class in the ancestry.
 
@@ -170,7 +170,9 @@ fn owned_by(obj: &DataObject) -> Vec<String> {
 /// one rule of lookupReverseOwners(): the class whose `owns` relation holds the owned class
 #[derive(Clone, Debug)]
 pub struct ReverseOwner {
+    /// The owner class.
     pub class: String,
+    /// The `owns` relation of the owner class.
     pub relation: String,
 }
 

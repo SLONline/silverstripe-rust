@@ -12,6 +12,7 @@ use framework::forms::grid_field::grid_field_delete_action::CLASS as DELETE_ACTI
 
 use crate::grid_field_archive_action::GridFieldArchiveAction;
 
+/// `VersionedGridFieldArchiveExtension`.
 pub struct VersionedGridFieldArchiveExtension;
 
 impl VersionedGridFieldArchiveExtension {

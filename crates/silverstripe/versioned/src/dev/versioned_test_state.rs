@@ -5,6 +5,7 @@
 use framework::orm::versioned_archive::ArchiveMode;
 use framework::orm::{DataStore, Stage};
 
+/// `VersionedTestState`.
 #[derive(Default)]
 pub struct VersionedTestState {
     /// the reading mode before the test: stage and archive mode

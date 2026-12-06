@@ -3,6 +3,7 @@
 
 use framework::orm::DataStore;
 
+/// `VersionedTableDataQueryExtension` (Extension of DataQuery).
 pub struct VersionedTableDataQueryExtension;
 
 impl VersionedTableDataQueryExtension {

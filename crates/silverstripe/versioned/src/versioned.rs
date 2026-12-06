@@ -1,4 +1,4 @@
-//! Versioned (versioned/src/Versioned.php) – stage choice from the request, and the Versioned
+//! `SilverStripe\Versioned\Versioned` (versioned/src/Versioned.php) – stage choice from the request, and the Versioned
 //! DataObject extension: `Version` on the base table, `{table}_Versions` rows on every write,
 //! `{table}_Live` for staged classes, publish / unpublish / archive and the stage-aware reads.
 
@@ -91,21 +91,27 @@ use framework::orm::field_type::db_field::set_field;
 use framework::orm::{db_now, DataStore};
 use framework::php_serialize::PhpValue;
 
+/// The PHP class name of Versioned.
 pub const CLASS: &str = "SilverStripe\\Versioned\\Versioned";
 /// Versioned::MIGRATING_VERSION etc. – flags kept in the owner's record (as PHP does)
 pub const MIGRATING_VERSION: &str = "MigratingVersion";
+/// `Versioned::NEXT_WRITE_WITHOUT_VERSIONED`.
 pub const NEXT_WRITE_WITHOUT_VERSIONED: &str = "NextWriteWithoutVersioned";
+/// `Versioned::DELETE_WRITES_VERSION_DISABLED`.
 pub const DELETE_WRITES_VERSION_DISABLED: &str = "DeleteWritesVersionDisabled";
 
 /// Versioned::STAGEDVERSIONED / VERSIONED
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
+    /// `Versioned::STAGEDVERSIONED`: a draft and a live stage, with versions.
     Staged,
+    /// `Versioned::VERSIONED`: versions only.
     Versioned,
 }
 
 /// `Versioned::class` applied with its constructor argument
 pub struct Versioned {
+    /// Staged or versions only.
     pub mode: Mode,
 }
 
@@ -875,7 +881,9 @@ pub fn delete_from_stage(ds: &DataStore, owner: &DataObject, stage: Stage) -> Re
 /// a version of a record: a stage or a version number (getAtVersion / copyVersionToStage / rollback)
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum VersionRef {
+    /// The version on a stage.
     Stage(Stage),
+    /// A version number.
     Number(i64),
 }
 
@@ -964,13 +972,19 @@ pub enum VersionedMode {
     /// latest_versions: the latest non-deleted version of each record (archived records included)
     LatestVersions,
     /// archive: the latest version of each record edited at or before `date` in `stage`
-    Archive { date: String, stage: Stage },
+    Archive {
+        /// The archive date.
+        date: String,
+        /// The stage read.
+        stage: Stage,
+    },
     /// version: one version number
     Version(i64),
 }
 
 /// record keys holding the Versioned.mode of a record read from the `_Versions` tables
 pub const ARCHIVE_MODE: &str = "__Versioned.mode.archive";
+/// The record key holding the version number of a `version` mode read.
 pub const VERSION_MODE: &str = "__Versioned.mode.version";
 
 /// the Versioned.mode a record was read with (None: stage)

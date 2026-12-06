@@ -14,6 +14,7 @@ use crate::recursive_publishable::find_owned_with;
 use crate::recursive_stages_interface::RecursiveStagesInterface;
 use crate::versioned as v;
 
+/// `RecursiveStagesService`.
 #[derive(Default)]
 pub struct RecursiveStagesService {
     stages_differ_cache: RefCell<HashMap<String, bool>>,

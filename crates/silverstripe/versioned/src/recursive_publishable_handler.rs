@@ -8,6 +8,7 @@ use framework::orm::data_object::{DataObject, OrmError};
 use framework::orm::DataStore;
 use framework::view::i18n::Translator;
 
+/// `RecursivePublishableHandler` (Extension of LeftAndMain).
 pub struct RecursivePublishableHandler;
 
 impl RecursivePublishableHandler {

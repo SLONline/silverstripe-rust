@@ -21,6 +21,7 @@ pub fn prepopulate_versionnumber_cache() -> bool {
 pub struct StageCache {
     /// `'_complete' => true`: every record of the stage is cached, a missing ID is not on the stage
     pub complete: bool,
+    /// The version number by record ID (0: not on the stage).
     pub ids: HashMap<i64, i64>,
 }
 

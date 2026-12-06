@@ -7,6 +7,7 @@ use crate::reading_mode::ReadingMode;
 use crate::versioned as v;
 use crate::Stage;
 
+/// `VersionedTestSessionExtension` (Extension of TestSession).
 pub struct VersionedTestSessionExtension;
 
 impl VersionedTestSessionExtension {
