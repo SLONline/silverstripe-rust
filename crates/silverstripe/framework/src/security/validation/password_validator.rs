@@ -11,6 +11,7 @@ pub fn historic_count() -> i64 {
 }
 
 #[derive(Clone, Debug, Default)]
+/// `PasswordValidator`: the base password validator (historic password reuse check).
 pub struct PasswordValidator {
     /// setHistoricCount(); None = the configured historic_count
     pub historical_password_count: Option<i64>,

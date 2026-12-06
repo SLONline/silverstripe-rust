@@ -3,6 +3,7 @@
 
 use serde_json::Value;
 
+/// `i18nEntityProvider`: a class that provides its own translatable entities to the text collector.
 pub trait I18nEntityProvider {
     /// provideI18nEntities(): entity => default string, or an array with `default`, `comment`,
     /// `module` and plural forms

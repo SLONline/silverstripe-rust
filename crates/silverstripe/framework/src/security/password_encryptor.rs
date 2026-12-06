@@ -7,6 +7,7 @@ use super::password_encryptor_pbkdf2::PasswordEncryptorPBKDF2;
 use super::password_encryptor_php_hash::PasswordEncryptorPHPHash;
 use super::random_generator::RandomGenerator;
 
+/// `PasswordEncryptor`: hashes and checks passwords.
 pub trait PasswordEncryptor {
     /// encrypt($password, $salt): None when the hash cannot be made
     fn encrypt(&self, password: &str, salt: &str) -> Option<String>;

@@ -6,45 +6,81 @@
 /// A token id (the ones the collector distinguishes; every other keyword is `Keyword`)
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Id {
+    /// `T_INLINE_HTML`
     InlineHtml,
+    /// `T_OPEN_TAG`
     OpenTag,
+    /// `T_CLOSE_TAG`
     CloseTag,
+    /// `T_WHITESPACE`
     Whitespace,
+    /// `T_COMMENT`
     Comment,
+    /// `T_DOC_COMMENT`
     DocComment,
+    /// `T_VARIABLE`
     Variable,
     /// T_STRING: identifiers (and self, parent, true, …)
     String,
+    /// `T_NAME_QUALIFIED`
     NameQualified,
+    /// `T_NAME_FULLY_QUALIFIED`
     NameFullyQualified,
+    /// `T_NAME_RELATIVE`
     NameRelative,
+    /// `T_NS_SEPARATOR`
     NsSeparator,
+    /// `T_CONSTANT_ENCAPSED_STRING`
     ConstantEncapsedString,
+    /// `T_ENCAPSED_AND_WHITESPACE`
     EncapsedAndWhitespace,
+    /// `T_START_HEREDOC`
     StartHeredoc,
+    /// `T_END_HEREDOC`
     EndHeredoc,
+    /// `T_CURLY_OPEN`
     CurlyOpen,
+    /// `T_DOLLAR_OPEN_CURLY_BRACES`
     DollarOpenCurlyBraces,
+    /// `T_STRING_VARNAME`
     StringVarname,
+    /// `T_NUM_STRING`
     NumString,
+    /// `T_LNUMBER`
     LNumber,
+    /// `T_DNUMBER`
     DNumber,
+    /// Any cast token (`T_INT_CAST`, `T_STRING_CAST`, …).
     Cast,
+    /// `T_DOUBLE_COLON`
     DoubleColon,
+    /// `T_CONCAT_EQUAL`
     ConcatEqual,
+    /// `T_ELLIPSIS`
     Ellipsis,
+    /// `T_OBJECT_OPERATOR`
     ObjectOperator,
+    /// `T_NULLSAFE_OBJECT_OPERATOR`
     NullsafeObjectOperator,
     /// any other multi-character operator (=>, ==, ++, ??, <<=, …)
     Operator,
+    /// `T_CLASS`
     Class,
+    /// `T_TRAIT`
     Trait,
+    /// `T_USE`
     Use,
+    /// `T_NAMESPACE`
     Namespace,
+    /// `T_ARRAY`
     Array,
+    /// `T_STATIC`
     Static,
+    /// `T_CLASS_C`
     ClassC,
+    /// `T_TRAIT_C`
     TraitC,
+    /// `T_ATTRIBUTE`
     Attribute,
     /// any other reserved word (function, public, as, new, …)
     Keyword,
@@ -53,11 +89,21 @@ pub enum Id {
 /// One token: a single character (`(`, `;`, `.`, …) or an id with its text and line
 #[derive(Clone, Debug, PartialEq)]
 pub enum Token {
+    /// A single-character token.
     Char(char),
-    Tok { id: Id, text: String, line: usize },
+    /// A token with an id, its source text and its (1-based) line number.
+    Tok {
+        /// The token id.
+        id: Id,
+        /// The source text of the token.
+        text: String,
+        /// The line the token starts on.
+        line: usize,
+    },
 }
 
 impl Token {
+    /// The token id, or `None` for a single-character token.
     pub fn id(&self) -> Option<Id> {
         match self {
             Token::Tok { id, .. } => Some(*id),

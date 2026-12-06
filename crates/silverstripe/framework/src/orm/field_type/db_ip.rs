@@ -9,8 +9,10 @@ use crate::php_serialize::PhpValue;
 /// DBIp::class
 pub const DB_IP: &str = "SilverStripe\\ORM\\FieldType\\DBIp";
 
+/// `SilverStripe\ORM\FieldType\DBIp`: an IP address.
 #[derive(Clone, Debug)]
 pub struct DBIp {
+    /// The DBVarchar properties (the PHP parent class).
     pub varchar: DBVarchar,
 }
 

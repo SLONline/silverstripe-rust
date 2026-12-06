@@ -12,6 +12,7 @@ const SUBSECTION_CHAR: &str = ".";
 const SUBSUBSECTION_CHAR: &str = "^";
 const PARAGRAPHS_CHAR: &str = "\"";
 
+/// Symfony `ReStructuredTextDescriptor`: `--format=rst`.
 pub struct ReStructuredTextDescriptor;
 
 impl ReStructuredTextDescriptor {
@@ -105,6 +106,7 @@ impl ReStructuredTextDescriptor {
         }
     }
 
+    /// `describeCommand()`: writes the command as reStructuredText.
     pub fn describe_command(out: &ConsoleOutput, c: &ConsoleCommand, short: bool) {
         let description = if c.description.is_empty() { String::new() } else { format!("{}\n\n", c.description) };
         if short {
@@ -166,6 +168,7 @@ impl ReStructuredTextDescriptor {
         Self::remove_aliases_and_hidden(all(app, Some(ns), true))
     }
 
+    /// `describeApplication()`: writes the application (or one namespace) as reStructuredText.
     pub fn describe_application(out: &ConsoleOutput, app: &DescribedApplication, namespace: Option<&str>, short: bool) {
         let description = ApplicationDescription::new(app, namespace, false);
         let title = Descriptor::application_title(app);

@@ -4,12 +4,14 @@
 use super::ansi_to_html_converter::AnsiToHtmlConverter;
 use crate::cli::output_formatter::OutputFormatter;
 
+/// `HtmlOutputFormatter`: formats like the ANSI `OutputFormatter`, then converts to HTML.
 pub struct HtmlOutputFormatter {
     ansi_formatter: OutputFormatter,
     ansi_converter: AnsiToHtmlConverter,
 }
 
 impl HtmlOutputFormatter {
+    /// `__construct($formatter)`: wraps an ANSI formatter.
     pub fn new(formatter: OutputFormatter) -> Self {
         HtmlOutputFormatter { ansi_formatter: formatter, ansi_converter: AnsiToHtmlConverter::default() }
     }
@@ -19,6 +21,7 @@ impl HtmlOutputFormatter {
         Self::new(OutputFormatter::new(true))
     }
 
+    /// `isDecorated()`: whether the wrapped formatter is decorated.
     pub fn is_decorated(&self) -> bool {
         self.ansi_formatter.decorated
     }

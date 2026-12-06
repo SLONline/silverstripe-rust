@@ -5,6 +5,7 @@ use ::config::value::ConfigValue;
 use super::config::Config;
 use super::config_for_class::ConfigForClass;
 
+/// `SilverStripe\Core\Config\Configurable`: `config()` and `uninherited()` of a class.
 pub trait Configurable {
     /// the PHP class name (get_called_class())
     const CLASS_NAME: &'static str;

@@ -4,6 +4,7 @@
 
 use crate::security::Member;
 
+/// `DefaultPermissionChecker`: the fallback permission checks of InheritedPermissions.
 pub trait DefaultPermissionChecker {
     /// canEdit(?Member $member = null)
     fn can_edit(&self, member: Option<&Member>) -> bool;

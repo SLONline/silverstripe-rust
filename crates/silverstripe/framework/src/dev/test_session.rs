@@ -15,8 +15,10 @@ use crate::php_serialize::PhpValue;
 
 use super::css_content_parser::CSSContentParser;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\TestSession";
 
+/// `TestSession`: the session, cookies, last response and last URL of a test browser
 pub struct TestSession {
     session: Session,
     cookies: Vec<(String, String)>,

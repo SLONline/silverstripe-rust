@@ -7,6 +7,7 @@ use crate::control::http_response::HTTPResponse;
 use crate::core::cache::rate_limiter::RateLimiter;
 use md5::{Digest, Md5};
 
+/// `SilverStripe\Control\Middleware\RateLimitMiddleware`.
 pub struct RateLimitMiddleware {
     extra_key: Option<String>,
     max_attempts: i64,
@@ -114,38 +115,46 @@ impl RateLimitMiddleware {
         }
     }
 
+    /// `setExtraKey()`.
     pub fn set_extra_key(&mut self, key: Option<&str>) -> &mut Self {
         self.extra_key = key.map(str::to_string);
         self
     }
 
+    /// `getExtraKey()`.
     pub fn get_extra_key(&self) -> Option<&str> {
         self.extra_key.as_deref()
     }
 
+    /// `setMaxAttempts()`.
     pub fn set_max_attempts(&mut self, max_attempts: i64) -> &mut Self {
         self.max_attempts = max_attempts;
         self
     }
 
+    /// `getMaxAttempts()`.
     pub fn get_max_attempts(&self) -> i64 {
         self.max_attempts
     }
 
+    /// `setDecay()`: the decay in minutes.
     pub fn set_decay(&mut self, decay: i64) -> &mut Self {
         self.decay = decay;
         self
     }
 
+    /// `getDecay()`.
     pub fn get_decay(&self) -> i64 {
         self.decay
     }
 
+    /// `setRateLimiter()`.
     pub fn set_rate_limiter(&mut self, rate_limiter: Option<RateLimiter>) -> &mut Self {
         self.rate_limiter = rate_limiter;
         self
     }
 
+    /// `getRateLimiter()`.
     pub fn get_rate_limiter(&self) -> Option<&RateLimiter> {
         self.rate_limiter.as_ref()
     }
@@ -161,6 +170,7 @@ impl RateLimitMiddleware {
         Ok(self)
     }
 
+    /// `getExcludedURLPatterns()`.
     pub fn get_excluded_url_patterns(&self) -> &[String] {
         &self.excluded_url_patterns
     }

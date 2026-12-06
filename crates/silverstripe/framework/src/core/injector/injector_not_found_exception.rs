@@ -1,5 +1,6 @@
 //! `SilverStripe\Core\Injector\InjectorNotFoundException`
 
+/// `InjectorNotFoundException`: a service or class the injector cannot create; holds the message.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InjectorNotFoundException(pub String);
 

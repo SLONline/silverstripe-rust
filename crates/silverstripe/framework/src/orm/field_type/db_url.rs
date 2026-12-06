@@ -13,8 +13,10 @@ use crate::view::Engine;
 /// DBUrl::class
 pub const DB_URL: &str = "SilverStripe\\ORM\\FieldType\\DBUrl";
 
+/// `SilverStripe\ORM\FieldType\DBUrl`: a URL.
 #[derive(Clone, Debug)]
 pub struct DBUrl {
+    /// The DBVarchar properties (the PHP parent class).
     pub varchar: DBVarchar,
 }
 

@@ -9,6 +9,7 @@ use super::urldecode;
 use crate::php_ops::setcookie;
 
 #[derive(Clone, Debug, Default)]
+/// `SilverStripe\Control\CookieJar`: the request's cookies plus the ones set since.
 pub struct CookieJar {
     existing: Vec<(String, String)>,
     current: Vec<(String, String)>,

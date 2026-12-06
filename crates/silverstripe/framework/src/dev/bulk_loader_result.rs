@@ -3,12 +3,16 @@
 /// One change: (ID, ClassName, Message)
 #[derive(Clone, Debug, Default)]
 pub struct Change {
+    /// the record's ID
     pub id: i64,
+    /// the record's ClassName
     pub class_name: String,
+    /// the message of the change
     pub message: String,
 }
 
 #[derive(Clone, Debug, Default)]
+/// `BulkLoader_Result`: the created, updated and deleted records of an import
 pub struct BulkLoaderResult {
     created: Vec<Change>,
     updated: Vec<Change>,
@@ -16,6 +20,7 @@ pub struct BulkLoaderResult {
 }
 
 impl BulkLoaderResult {
+    /// An empty result
     pub fn new() -> BulkLoaderResult {
         BulkLoaderResult::default()
     }

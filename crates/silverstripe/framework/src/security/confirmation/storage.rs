@@ -7,6 +7,7 @@ use crate::control::session::Session;
 use crate::php_hash::{base64_encode, bin2hex, random_bytes, sha512};
 use crate::php_serialize::{php_bytes_to_string, php_string_to_bytes, Key, PhpValue};
 
+/// `Confirmation\Storage`: confirmation items and URLs kept in the session under one storage id.
 pub struct Storage<'a> {
     session: &'a mut Session,
     id: String,
@@ -165,20 +166,24 @@ impl<'a> Storage<'a> {
         (php_string_to_bytes(&control).as_ref() == sha512(&checksum).as_slice()).then_some(out)
     }
 
+    /// `Storage::setSuccessUrl()`
     pub fn set_success_url(&mut self, url: &str) {
         let key = self.get_namespace(Some("successUrl"));
         self.session.set(&key, PhpValue::str(url));
     }
 
+    /// `Storage::getSuccessUrl()`
     pub fn get_success_url(&self) -> Option<String> {
         self.session.get_str(&self.get_namespace(Some("successUrl")))
     }
 
+    /// `Storage::setFailureUrl()`
     pub fn set_failure_url(&mut self, url: &str) {
         let key = self.get_namespace(Some("failureUrl"));
         self.session.set(&key, PhpValue::str(url));
     }
 
+    /// `Storage::getFailureUrl()`
     pub fn get_failure_url(&self) -> Option<String> {
         self.session.get_str(&self.get_namespace(Some("failureUrl")))
     }
@@ -201,6 +206,7 @@ impl<'a> Storage<'a> {
         format!("SilverStripe.Security.Confirmation.Storage.{}{}", self.id, key.map(|k| format!(".{k}")).unwrap_or_default())
     }
 
+    /// The session the storage writes to (Rust-only accessor).
     pub fn session(&mut self) -> &mut Session {
         self.session
     }

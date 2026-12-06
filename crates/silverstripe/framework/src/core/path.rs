@@ -2,6 +2,7 @@
 
 use super::convert::slashes;
 
+/// `SilverStripe\Core\Path`: path joining and normalising.
 pub struct Path;
 
 impl Path {

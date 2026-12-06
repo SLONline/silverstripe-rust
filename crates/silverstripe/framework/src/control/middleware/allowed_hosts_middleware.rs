@@ -8,6 +8,7 @@ use crate::control::Response;
 
 static ALLOWED_HOSTS: OnceLock<Vec<String>> = OnceLock::new();
 
+/// `SilverStripe\Control\Middleware\AllowedHostsMiddleware` (allowed hosts are process-wide).
 pub struct AllowedHostsMiddleware;
 
 impl AllowedHostsMiddleware {
@@ -38,6 +39,7 @@ impl AllowedHostsMiddleware {
         Ok(())
     }
 
+    /// `getAllowedHosts()`: the hosts set by `set_allowed_hosts()` (empty if never set).
     pub fn get_allowed_hosts() -> &'static [String] {
         ALLOWED_HOSTS.get().map(|v| v.as_slice()).unwrap_or(&[])
     }

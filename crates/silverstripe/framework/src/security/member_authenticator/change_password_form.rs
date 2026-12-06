@@ -12,10 +12,13 @@ use crate::forms::hidden_field::HiddenField;
 use crate::php_serialize::PhpValue;
 use crate::security::login_form::FormContext;
 
+/// PHP class name `SilverStripe\Security\MemberAuthenticator\ChangePasswordForm`.
 pub const CHANGE_PASSWORD_FORM: &str = "SilverStripe\\Security\\MemberAuthenticator\\ChangePasswordForm";
 const CLASSES: &[&str] = &[CHANGE_PASSWORD_FORM, FORM];
 
+/// `ChangePasswordForm`: the change-password form.
 pub struct ChangePasswordForm {
+    /// The underlying framework form.
     pub form: Rc<Form>,
 }
 

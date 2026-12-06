@@ -4,13 +4,16 @@
 use super::http_response::HTTPResponse;
 
 #[derive(Clone, Debug, PartialEq)]
+/// `SilverStripe\Control\HTTPResponse_Exception`: carries the response to send.
 pub struct HTTPResponseException {
     response: HTTPResponse,
 }
 
 /// $body of the constructor: a response, or a string body
 pub enum ExceptionBody<'a> {
+    /// A complete response.
     Response(HTTPResponse),
+    /// A string body (None for no body).
     Body(Option<&'a str>),
 }
 

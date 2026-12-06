@@ -4,6 +4,7 @@ use crate::cli::console::{Input, InputOption};
 use crate::orm::DataStore;
 use crate::poly_execution::poly_output::PolyOutput;
 
+/// `PolyCommand`: a command that runs in the CLI (sake) and over HTTP.
 pub trait PolyCommand {
     /// getName(): `static::$commandName`
     fn get_name(&self) -> String;

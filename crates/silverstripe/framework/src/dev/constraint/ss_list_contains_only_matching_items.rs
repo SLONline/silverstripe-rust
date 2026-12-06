@@ -3,15 +3,18 @@
 use super::model_data_contains::ModelDataContains;
 use super::{failure_message, first_match_to_string, FieldAccess, Match};
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\Constraint\\SSListContainsOnlyMatchingItems";
 
 #[derive(Clone, Debug)]
+/// `SSListContainsOnlyMatchingItems`: the constraint that every item of a list matches one match
 pub struct SSListContainsOnlyMatchingItems {
     r#match: Match,
     constraint: ModelDataContains,
 }
 
 impl SSListContainsOnlyMatchingItems {
+    /// `__construct($match)`
     pub fn new(r#match: Match) -> SSListContainsOnlyMatchingItems {
         SSListContainsOnlyMatchingItems { constraint: ModelDataContains::new(r#match.clone()), r#match }
     }

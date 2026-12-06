@@ -16,6 +16,7 @@ pub trait StreamResource: Read + Seek {
 impl StreamResource for std::fs::File {}
 impl StreamResource for std::io::Cursor<Vec<u8>> {}
 
+/// `SilverStripe\Control\HTTPStreamResponse`: a response whose body is read lazily from a stream.
 pub struct HTTPStreamResponse {
     response: HTTPResponse,
     stream: Option<Box<dyn StreamResource>>,

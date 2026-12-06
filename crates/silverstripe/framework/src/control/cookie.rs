@@ -8,6 +8,7 @@ use super::cookie_jar::CookieJar;
 use super::director::Director;
 use crate::core::config::config_for_class::ConfigForClass;
 
+/// PHP class name of `Cookie`.
 pub const CLASS: &str = "SilverStripe\\Control\\Cookie";
 
 thread_local! {
@@ -15,11 +16,15 @@ thread_local! {
     static INST: RefCell<Box<dyn CookieBackend>> = RefCell::new(Box::new(CookieJar::default()));
 }
 
+/// `SilverStripe\Control\Cookie` (static API).
 pub struct Cookie;
 
 impl Cookie {
+    /// `Cookie::SAMESITE_STRICT`.
     pub const SAMESITE_STRICT: &'static str = "Strict";
+    /// `Cookie::SAMESITE_LAX`.
     pub const SAMESITE_LAX: &'static str = "Lax";
+    /// `Cookie::SAMESITE_NONE`.
     pub const SAMESITE_NONE: &'static str = "None";
 
     /// The Cookie_Backend of this request (Injector::inst()->registerService())

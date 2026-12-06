@@ -13,6 +13,7 @@ use crate::poly_execution::http_request_input::HttpRequestInput;
 use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::{Format, PolyOutput};
 
+/// PHP class name of `PolyCommandController`.
 pub const CLASS: &str = "SilverStripe\\Control\\PolyCommandController";
 
 /// Symfony Command::SUCCESS / FAILURE / INVALID
@@ -20,6 +21,7 @@ const SUCCESS: i32 = 0;
 const FAILURE: i32 = 1;
 const INVALID: i32 = 2;
 
+/// `SilverStripe\Control\PolyCommandController`: runs a PolyCommand through a Director rule.
 pub struct PolyCommandController<'a> {
     state: RequestHandlerState,
     controller: ControllerState,

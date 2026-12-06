@@ -5,6 +5,7 @@ use super::Bypass;
 use crate::control::request::HttpRequest;
 
 #[derive(Clone, Debug, Default)]
+/// `ConfirmationMiddleware\HttpMethodBypass`: bypasses confirmation for the given HTTP methods.
 pub struct HttpMethodBypass {
     methods: Vec<String>,
 }

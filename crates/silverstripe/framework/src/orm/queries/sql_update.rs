@@ -9,8 +9,10 @@ use super::sql_write_expression::SQLWriteExpression;
 use crate::orm::connect::db_query_builder::SQLQueryRef;
 use crate::php_serialize::PhpValue;
 
+/// `SilverStripe\ORM\Queries\SQLUpdate`: an UPDATE query.
 #[derive(Clone, Debug, Default)]
 pub struct SQLUpdate {
+    /// The FROM and WHERE (the SQLConditionalExpression base).
     pub conditional: SQLConditionalExpression,
     assignment: SQLAssignmentRow,
 }

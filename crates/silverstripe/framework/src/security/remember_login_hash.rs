@@ -9,8 +9,10 @@ use crate::orm::{db_now, DataStore};
 use crate::security::random_generator::RandomGenerator;
 use crate::security::Member;
 
+/// PHP class name `SilverStripe\Security\RememberLoginHash`.
 pub const CLASS: &str = "SilverStripe\\Security\\RememberLoginHash";
 
+/// ORM schema of RememberLoginHash.
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -31,14 +33,18 @@ pub static SPEC: ClassSpec = ClassSpec {
 pub fn token_expiry_days() -> i64 {
     crate::core::config::config::Config::for_class("SilverStripe\\Security\\RememberLoginHash").get_int("token_expiry_days").unwrap_or(0)
 }
+/// `RememberLoginHash.device_expiry_days` (0 when unset).
 pub fn device_expiry_days() -> i64 {
     crate::core::config::config::Config::for_class("SilverStripe\\Security\\RememberLoginHash").get_int("device_expiry_days").unwrap_or(0)
 }
 
 /// A RememberLoginHash record; its ORM side is the DataObjectHooks implementation (`SINGLETON`)
 pub struct RememberLoginHash {
+    /// Record ID.
     pub id: i64,
+    /// `DeviceID` field.
     pub device_id: String,
+    /// `LoginSessionID` field.
     pub login_session_id: i64,
     /// the plain token (only known right after generate())
     pub token: String,
@@ -53,7 +59,7 @@ impl DataObjectHooks for RememberLoginHash {
     }
 }
 
-/// Extension<RememberLoginHash> hooks (RememberLoginHash.extensions)
+/// `Extension<RememberLoginHash>` hooks (RememberLoginHash.extensions)
 pub trait RememberLoginHashExtension: Sync {
     /// onAfterGenerateToken(): after RememberLoginHash::generate()
     fn on_after_generate_token(&self, _hash: &RememberLoginHash) {}

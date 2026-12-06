@@ -1,4 +1,4 @@
-//! SilverStripe\ORM\Hierarchy\Hierarchy – the extension's ORM hooks (has_one Parent,
+//! `SilverStripe\ORM\Hierarchy\Hierarchy` (framework/src/ORM/Hierarchy/Hierarchy.php) – the extension's ORM hooks (has_one Parent,
 //! updateValidate) and the tree API of its owner (stageChildren, liveChildren, numChildren,
 //! getParent, getAncestors, allowedChildren, …). The CMS tree rendering (Children with canView,
 //! getChildrenForTree, CMSTreeClasses, canAddChildren) lives with CMSMain.
@@ -15,8 +15,10 @@ use ::config::value::ConfigValue;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+/// The `SilverStripe\ORM\Hierarchy\Hierarchy` class name.
 pub const CLASS: &str = "SilverStripe\\ORM\\Hierarchy\\Hierarchy";
 
+/// The `Hierarchy` extension (registered for `CLASS`).
 pub struct Hierarchy;
 
 thread_local! {

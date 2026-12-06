@@ -5,6 +5,7 @@ use std::sync::{Arc, OnceLock, RwLock};
 use super::module::Module;
 use super::module_manifest::ModuleManifest;
 
+/// `ModuleLoader`: the stack of module manifests.
 #[derive(Default)]
 pub struct ModuleLoader {
     manifests: RwLock<Vec<Arc<ModuleManifest>>>,

@@ -3,6 +3,7 @@
 
 use super::password_encryptor::PasswordEncryptor;
 
+/// `PasswordEncryptor_PBKDF2`: PBKDF2 password hashing.
 pub struct PasswordEncryptorPBKDF2 {
     algorithm: String,
     iterations: u32,
@@ -18,10 +19,12 @@ impl PasswordEncryptorPBKDF2 {
         Ok(PasswordEncryptorPBKDF2 { algorithm: algorithm.to_string(), iterations: iterations.unwrap_or(30000) })
     }
 
+    /// `getAlgorithm()`
     pub fn get_algorithm(&self) -> &str {
         &self.algorithm
     }
 
+    /// `getIterations()`
     pub fn get_iterations(&self) -> u32 {
         self.iterations
     }

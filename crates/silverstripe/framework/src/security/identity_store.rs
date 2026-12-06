@@ -5,6 +5,7 @@ use crate::control::request::HttpRequest;
 use crate::orm::DataStore;
 use crate::security::Member;
 
+/// `IdentityStore`: logs a member in or out for a request.
 pub trait IdentityStore {
     /// logIn(Member $member, $persistent = false, ?HTTPRequest $request = null)
     fn log_in(&mut self, ds: &DataStore, member: Member, persistent: bool, request: &HttpRequest);

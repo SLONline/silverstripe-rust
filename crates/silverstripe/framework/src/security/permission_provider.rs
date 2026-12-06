@@ -6,6 +6,7 @@
 use crate::security::permission::PermissionDef;
 use crate::view::Engine;
 
+/// `PermissionProvider`: a class that provides permission codes.
 pub trait PermissionProvider {
     /// providePermissions(): code => ['name', 'category', 'help', 'sort'] (translated through the
     /// engine's i18n)

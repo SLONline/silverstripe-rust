@@ -1,4 +1,4 @@
-//! SilverStripe\ORM\EagerLoadedList: the rows of a relation fetched by `DataList::eagerLoad()`, kept in
+//! `SilverStripe\ORM\EagerLoadedList` (framework/src/ORM/EagerLoadedList.php): the rows of a relation fetched by `DataList::eagerLoad()`, kept in
 //! memory and filtered, sorted and limited like a DataList without running a query. Records are
 //! created from the rows by the DataList of the relation (`createDataObject()`), with the eager loaded
 //! data of their own nested relations.
@@ -14,25 +14,34 @@ use crate::orm::relation_list::ForeignId;
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// The `SilverStripe\ORM\EagerLoadedList` class name.
 pub const EAGER_LOADED_LIST: &str = "SilverStripe\\ORM\\EagerLoadedList";
+/// The `SilverStripe\ORM\DataList` class name.
 pub const DATA_LIST: &str = "SilverStripe\\ORM\\DataList";
+/// The `SilverStripe\ORM\HasManyList` class name.
 pub const HAS_MANY_LIST: &str = "SilverStripe\\ORM\\HasManyList";
+/// The `SilverStripe\ORM\ManyManyList` class name.
 pub const MANY_MANY_LIST: &str = "SilverStripe\\ORM\\ManyManyList";
+/// The `SilverStripe\ORM\ManyManyThroughList` class name.
 pub const MANY_MANY_THROUGH_LIST: &str = "SilverStripe\\ORM\\ManyManyThroughList";
 
 /// a value of `$eagerLoadedData`: the record of a has_one / belongs_to or the list of a has_many /
 /// many_many (shared like PHP objects: nested relations are added to it after it is attached)
 #[derive(Clone, Debug)]
 pub enum EagerLoaded {
+    /// a has_one / belongs_to record
     Record(Rc<RefCell<DataObject>>),
+    /// a has_many / many_many list
     List(Rc<RefCell<EagerLoadedList>>),
 }
 
 impl EagerLoaded {
+    /// A shared record.
     pub fn record(o: DataObject) -> EagerLoaded {
         EagerLoaded::Record(Rc::new(RefCell::new(o)))
     }
 
+    /// A shared list.
     pub fn list(l: EagerLoadedList) -> EagerLoaded {
         EagerLoaded::List(Rc::new(RefCell::new(l)))
     }
@@ -49,18 +58,25 @@ enum Sort {
 /// `extraFields` and `joinClass`)
 #[derive(Clone, Debug, Default)]
 pub struct EagerManyManyComponent {
+    /// the class declaring the relation
     pub parent_class: String,
+    /// the related class
     pub child_class: String,
     /// the join table
     pub join: String,
+    /// the join table's key of the owner
     pub parent_field: String,
+    /// the join table's key of the related record
     pub child_field: String,
+    /// `many_many_extraFields`: field name => spec
     pub extra_fields: Vec<(String, String)>,
     /// the `through` class (ManyManyThroughList), else None
     pub join_class: Option<String>,
 }
 
 impl EagerManyManyComponent {
+    /// From `DataObjectSchema::manyManyComponent()`; for a through relation `join` becomes the join class's
+    /// base table and `join_class` the join class.
     pub fn from_component(c: &ManyManyComponent, extra_fields: Vec<(String, String)>) -> Self {
         let through = c.relation_class.ends_with("ManyManyThroughList");
         EagerManyManyComponent {
@@ -75,6 +91,7 @@ impl EagerManyManyComponent {
     }
 }
 
+/// `EagerLoadedList`: eager loaded relation rows of one class, queried in memory.
 #[derive(Clone, Debug)]
 pub struct EagerLoadedList {
     data_class: String,
@@ -144,6 +161,7 @@ impl EagerLoadedList {
         }
     }
 
+    /// dataClass()
     pub fn data_class(&self) -> &str {
         &self.data_class
     }
@@ -211,12 +229,14 @@ impl EagerLoadedList {
         self.to_vec().into_iter().map(|o| o.record().clone()).collect()
     }
 
+    /// first()
     pub fn first(&self) -> Option<DataObject> {
         let rows = self.get_finalised_rows();
         let (id, _) = rows.first()?;
         self.by_id(*id)
     }
 
+    /// last()
     pub fn last(&self) -> Option<DataObject> {
         let rows = self.get_finalised_rows();
         let (id, _) = rows.last()?;
@@ -289,6 +309,7 @@ impl EagerLoadedList {
         self.limit(Some(1), key).ok()?.first()
     }
 
+    /// count(): the number of records (within the limit)
     pub fn count(&self) -> usize {
         self.get_finalised_rows().len()
     }
@@ -333,6 +354,7 @@ impl EagerLoadedList {
         self.data_list_for_foreign_id()?.by_ids(&ids).sum(ds, field)
     }
 
+    /// exists(): the list has at least one record
     pub fn exists(&self) -> bool {
         self.count() != 0
     }
@@ -342,6 +364,7 @@ impl EagerLoadedList {
         self.rows.first().map(|(_, r)| row_get(r, field).is_some()).unwrap_or(false)
     }
 
+    /// canSortBy($fieldName): same as `can_filter_by()`
     pub fn can_sort_by(&self, field: &str) -> bool {
         self.can_filter_by(field)
     }

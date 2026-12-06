@@ -11,12 +11,14 @@ use super::service_configuration_locator::ServiceConfigurationLocator;
 use crate::core::class_info::ClassInfo;
 use crate::core::config::config::Config;
 
+/// `SilverStripeServiceConfigurationLocator`: reads service specs from the `Injector` config, caching them per name.
 #[derive(Default)]
 pub struct SilverStripeServiceConfigurationLocator {
     configs: Mutex<HashMap<String, Option<ConfigValue>>>,
 }
 
 impl SilverStripeServiceConfigurationLocator {
+    /// A locator with an empty cache.
     pub fn new() -> SilverStripeServiceConfigurationLocator {
         SilverStripeServiceConfigurationLocator::default()
     }

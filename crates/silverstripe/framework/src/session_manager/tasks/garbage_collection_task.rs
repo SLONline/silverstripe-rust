@@ -8,6 +8,7 @@ use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::PolyOutput;
 use crate::session_manager::services::garbage_collection_service::GarbageCollectionService;
 
+/// `SilverStripe\Tasks\GarbageCollectionTask`: runs the GarbageCollectionService.
 pub struct GarbageCollectionTask;
 
 impl PolyCommand for GarbageCollectionTask {

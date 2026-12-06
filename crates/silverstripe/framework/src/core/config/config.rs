@@ -10,6 +10,7 @@ use ::config::value::{ConfigValue, PhpArray};
 use super::config_for_class::ConfigForClass;
 use super::config_loader::ConfigLoader;
 
+/// `SilverStripe\Core\Config\Config`: static access to the active config collection.
 pub struct Config;
 
 impl Config {

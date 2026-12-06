@@ -12,7 +12,9 @@ use crate::poly_execution::poly_output::Verbosity;
 
 /// Command::SUCCESS, FAILURE, INVALID
 pub const SUCCESS: i32 = 0;
+/// `Command::FAILURE`
 pub const FAILURE: i32 = 1;
+/// `Command::INVALID`
 pub const INVALID: i32 = 2;
 
 type Handler = Box<dyn Fn(&HttpRequest) -> Response>;
@@ -21,6 +23,7 @@ thread_local! {
     static APP: RefCell<Option<Handler>> = const { RefCell::new(None) };
 }
 
+/// `NavigateCommand`: `sake navigate`, prints the response body of a simulated HTTP request.
 pub struct NavigateCommand;
 
 impl NavigateCommand {

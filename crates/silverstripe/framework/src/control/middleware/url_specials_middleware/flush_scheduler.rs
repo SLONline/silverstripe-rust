@@ -4,6 +4,7 @@
 use crate::control::middleware::request_url;
 use crate::control::request::HttpRequest;
 
+/// `URLSpecialsMiddleware\FlushScheduler` (PHP trait): schedules a flush for the next request.
 pub trait FlushScheduler {
     /// scheduleFlush($request): `kernel_is_flushed` is Kernel::isFlushed(), `schedule` is
     /// ScheduledFlushDiscoverer::scheduleFlush($kernel)

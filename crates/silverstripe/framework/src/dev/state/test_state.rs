@@ -8,6 +8,7 @@ use std::any::Any;
 use crate::dev::sapphire_test::{SapphireTest, TestClass};
 use crate::orm::DataStore;
 
+/// `TestState`: sets up and tears down the global state of a test and of a test class
 pub trait TestState: Any {
     /// setUp(SapphireTest $test)
     fn set_up(&mut self, test: &mut SapphireTest);
@@ -19,5 +20,6 @@ pub trait TestState: Any {
     fn tear_down_once(&mut self, class: &TestClass, ds: &DataStore);
     /// get_class($state)
     fn class_name(&self) -> &'static str;
+    /// The state as `Any`, to downcast it to its concrete type
     fn as_any_mut(&mut self) -> &mut dyn Any;
 }

@@ -12,9 +12,13 @@ use crate::control::director::Director;
 use crate::core::environment::Environment;
 use crate::php_serialize::PhpValue;
 
+/// `Deprecation::SCOPE_METHOD`: the notice names the deprecated method (`Trace::method`)
 pub const SCOPE_METHOD: i64 = 1;
+/// `Deprecation::SCOPE_CLASS`: the notice names the deprecated class (`Trace::class`)
 pub const SCOPE_CLASS: i64 = 2;
+/// `Deprecation::SCOPE_GLOBAL`: the notice names no method or class
 pub const SCOPE_GLOBAL: i64 = 4;
+/// `Deprecation::SCOPE_CONFIG`: a deprecated config property (buffered even when deprecations are disabled)
 pub const SCOPE_CONFIG: i64 = 8;
 
 /// What debug_backtrace() would give notice(): `get_called_method_from_trace($backtrace, 1)` (the
@@ -22,17 +26,26 @@ pub const SCOPE_CONFIG: i64 = 8;
 /// called it (level 2, or 4 inside withSuppressedNotice()) and the file of that call
 #[derive(Clone, Debug, Default)]
 pub struct Trace {
+    /// the deprecated method (`Class->method` / `Class::method`)
     pub method: Option<String>,
+    /// the class of the deprecated method
     pub class: Option<String>,
+    /// the method that called the deprecated one
     pub called_from: Option<String>,
+    /// the file of that call
     pub file: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// An entry of the notice buffer (userErrorMessageBuffer)
 pub struct BufferedNotice {
+    /// `key`: sha1() of the message
     pub key: String,
+    /// `message`
     pub message: String,
+    /// `isCalledFromSupportedCode`: the caller's file is in a supported module
     pub is_called_from_supported_code: bool,
+    /// `calledWithNoticeSuppression`: raised inside withSuppressedNotice()
     pub called_with_notice_suppression: bool,
 }
 
@@ -76,6 +89,7 @@ fn var_as_boolean(val: Option<PhpValue>) -> bool {
     env_truthy(val)
 }
 
+/// `Deprecation`: the static API; its state is per thread
 pub struct Deprecation;
 
 impl Deprecation {
@@ -144,10 +158,12 @@ impl Deprecation {
         with(|s| s.is_triggering_error)
     }
 
+    /// `setShouldShowForHttp()`
     pub fn set_should_show_for_http(value: bool) {
         with(|s| s.should_show_for_http = value);
     }
 
+    /// `setShouldShowForCli()`
     pub fn set_should_show_for_cli(value: bool) {
         with(|s| s.should_show_for_cli = Some(value));
     }
@@ -168,10 +184,12 @@ impl Deprecation {
         with(|s| s.should_show_for_cli.unwrap_or(true))
     }
 
+    /// `getShowNoticesCalledFromSupportedCode()`
     pub fn get_show_notices_called_from_supported_code() -> bool {
         with(|s| s.show_notices_called_from_supported_code)
     }
 
+    /// `setShowNoticesCalledFromSupportedCode()`
     pub fn set_show_notices_called_from_supported_code(value: bool) {
         with(|s| s.show_notices_called_from_supported_code = value);
     }

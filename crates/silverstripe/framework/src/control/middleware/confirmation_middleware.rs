@@ -32,8 +32,11 @@ pub trait Bypass {
 
 /// What the middlewares read from the request and the application
 pub struct ConfirmationRequest<'a> {
+    /// The raw request.
     pub req: &'a HttpRequest,
+    /// The session (confirmation storage).
     pub session: &'a mut Session,
+    /// The translator for the confirmation items' texts.
     pub t: &'a Translator,
     /// Director::get_environment_type()
     pub env_type: &'a str,
@@ -43,14 +46,21 @@ pub struct ConfirmationRequest<'a> {
 
 /// The middleware's answer: its own response, or `$delegate($request)`
 pub enum Outcome {
+    /// Return this response.
     Respond(Response),
+    /// Pass the request on to the next handler.
     Delegate,
 }
 
+/// `SilverStripe\Control\Middleware\ConfirmationMiddleware`: asks for confirmation of requests matching its rules.
 pub struct ConfirmationMiddleware {
+    /// `$confirmationId`: the confirmation storage id.
     pub confirmation_id: String,
+    /// `$confirmationFormUrl`: the URL of the confirmation form.
     pub confirmation_form_url: String,
+    /// `$rules`: the rules that require confirmation.
     pub rules: Vec<Box<dyn Rule>>,
+    /// `$bypasses`: the bypasses that skip confirmation.
     pub bypasses: Vec<Box<dyn Bypass>>,
     /// Director::baseURL()
     decline_url: String,
@@ -82,6 +92,7 @@ impl ConfirmationMiddleware {
         self.decline_url.clone()
     }
 
+    /// `setDeclineUrl()`.
     pub fn set_decline_url(&mut self, url: &str) {
         self.decline_url = url.into();
     }

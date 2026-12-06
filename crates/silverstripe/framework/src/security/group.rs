@@ -45,8 +45,10 @@ use crate::php_serialize::Key;
 use crate::view::value::Value;
 use crate::view::Engine;
 
+/// PHP class name `SilverStripe\Security\Group`.
 pub const CLASS: &str = "SilverStripe\\Security\\Group";
 
+/// ORM schema of Group (db fields, relations, indexes).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -74,12 +76,17 @@ pub static SPEC: ClassSpec = ClassSpec {
 /// implementation, registered with `SINGLETON`
 #[derive(Clone, Debug, Default)]
 pub struct Group {
+    /// Record ID.
     pub id: i64,
+    /// `Title` field.
     pub title: Option<String>,
+    /// `Description` field.
     pub description: Option<String>,
+    /// `ParentID` field (0 = top level).
     pub parent_id: i64,
     /// the unsaved ParentID value after a save (`$record->ParentID` before it is read again)
     pub parent_id_value: Option<PhpValue>,
+    /// `HtmlEditorConfig` field.
     pub html_editor_config: Option<String>,
     /// Group::grantsEscalatingPermissions() (read with the record)
     pub grants_escalating_permissions: bool,
@@ -227,12 +234,14 @@ impl DataObjectHooks for Group {
 pub struct GroupTreeSource<T: 'static> {
     /// the request object that holds the data store
     pub owner: std::rc::Rc<T>,
+    /// Reads the data store from the owner.
     pub store: fn(&T) -> &DataStore,
     /// `_t('SilverStripe\Forms\DropdownField.SEARCH_OR_CHOOSE_MODEL', ...)` with Group's singular name
     pub search_or_choose: String,
 }
 
 impl<T: 'static> GroupTreeSource<T> {
+    /// Builds the tree source; translates the "Search or choose" placeholder with Group's singular name.
     pub fn new(owner: std::rc::Rc<T>, store: fn(&T) -> &DataStore, t: &crate::view::i18n::Translator) -> GroupTreeSource<T> {
         let name = t.t(&format!("{CLASS}.SINGULARNAME"), "Group", &[]);
         let search_or_choose = t.t("SilverStripe\\Forms\\DropdownField.SEARCH_OR_CHOOSE_MODEL", "(Search or choose {name})", &[("name", name)]);

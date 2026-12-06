@@ -4,10 +4,15 @@ use html5::dom::{NodeData, NodeId, DOCUMENT};
 
 use crate::view::parsers::html_value::HtmlValue;
 
+/// `SilverStripe\Core\XssSanitiser`: strips XSS vectors (elements, attributes, script URLs) from HTML.
 pub struct XssSanitiser {
+    /// Attributes removed from every element; a leading or trailing `*` is a wildcard (`on*`).
     pub attributes_to_remove: Vec<String>,
+    /// Elements removed (embed, object, script, style, svg by default).
     pub elements_to_remove: Vec<String>,
+    /// Whether a removed element's children are kept in its place (default true).
     pub keep_inner_html_on_remove_element: bool,
+    /// Whether `data:image/svg` URLs are stripped too (default true; PHP only turns it off in tests).
     pub remove_data_svg: bool,
 }
 

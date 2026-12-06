@@ -18,6 +18,7 @@ use crate::security::login_form::{self, FormContext, LOGIN_FORM};
 use crate::security::remember::token_expiry_days;
 use crate::security::Member;
 
+/// PHP class name `SilverStripe\Security\MemberAuthenticator\MemberLoginForm`.
 pub const MEMBER_LOGIN_FORM: &str = "SilverStripe\\Security\\MemberAuthenticator\\MemberLoginForm";
 const CLASSES: &[&str] = &[MEMBER_LOGIN_FORM, LOGIN_FORM, FORM];
 /// MemberLoginForm.required_fields
@@ -35,11 +36,15 @@ pub type FieldsFactory = fn(&mut FormContext, &Form0) -> FieldList;
 
 /// The state a subclass's getFormFields() can read before the Form exists (`$this` in PHP)
 pub struct Form0 {
+    /// The authenticator class the form belongs to.
     pub authenticator_class: String,
 }
 
+/// `MemberLoginForm`: the e-mail / password login form.
 pub struct MemberLoginForm {
+    /// The underlying framework form.
     pub form: Rc<Form>,
+    /// `MemberLoginForm::$authenticator_class`
     pub authenticator_class: String,
     /// MemberLoginForm::$loggedInAsField
     pub logged_in_as_field: &'static str,

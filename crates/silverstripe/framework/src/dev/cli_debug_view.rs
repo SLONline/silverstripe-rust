@@ -74,6 +74,7 @@ fn wordwrap_break(text: &str, width: usize, brk: &str) -> String {
     format!("{}{nl}", wordwrap(body, width).replace('\n', brk))
 }
 
+/// `SilverStripe\Dev\CliDebugView`: renders errors and debug values as plain text
 pub struct CliDebugView;
 
 impl CliDebugView {

@@ -18,6 +18,7 @@ use crate::view::i18n::Translator;
 use super::bulk_loader::{self, is_null_value, singular_name_of, BulkLoader, BulkLoaderSettings, Can, ImportSpec, LoaderError};
 use super::bulk_loader_result::BulkLoaderResult;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\CsvBulkLoader";
 
 /// A record of the CSV: column => value, in order
@@ -34,7 +35,9 @@ pub type DuplicateFn = Rc<dyn Fn(&DataStore, &PhpValue, &Record) -> Result<Optio
 /// `$relationCallbacks[$column]`: `relationname` and the `callback`
 #[derive(Clone)]
 pub struct RelationCallback {
+    /// `relationname`: the relation the callback's record is set on
     pub relation_name: String,
+    /// `callback`: finds or creates the related record
     pub callback: RelationFn,
 }
 
@@ -48,10 +51,15 @@ pub enum DuplicateCheck {
 }
 
 #[derive(Clone)]
+/// `CsvBulkLoader`: the CSV importer
 pub struct CsvBulkLoader {
+    /// the BulkLoader properties (the PHP parent class)
     pub bulk: BulkLoaderSettings,
+    /// `$delimiter` (`,`)
     pub delimiter: char,
+    /// `$enclosure` (`"`)
     pub enclosure: char,
+    /// `$hasHeaderRow`
     pub has_header_row: bool,
     /// `$columnMap`: CSV column => field (`->method` calls the column callback of that name, None ignores
     /// the column)
@@ -64,7 +72,9 @@ pub struct CsvBulkLoader {
     pub duplicate_checks: Vec<(String, DuplicateCheck)>,
     /// getImportSpec(): the database fields and the relations (has_one, has_many, many_many) of the class
     pub spec_db: &'static [(&'static str, &'static str)],
+    /// the class's own field labels for getImportSpec(): (field, translation key, default label)
     pub spec_labels: &'static [(&'static str, &'static str, &'static str)],
+    /// the relations of the class for getImportSpec(): (relation, class)
     pub spec_relations: Vec<(&'static str, &'static str)>,
 }
 
@@ -73,6 +83,7 @@ fn get<'a>(record: &'a Record, key: &str) -> Option<&'a PhpValue> {
 }
 
 impl CsvBulkLoader {
+    /// A loader of `object_class` with the PHP defaults (`,` delimiter, `"` enclosure, header row)
     pub fn new(object_class: &str) -> CsvBulkLoader {
         CsvBulkLoader {
             bulk: BulkLoaderSettings::new(object_class),

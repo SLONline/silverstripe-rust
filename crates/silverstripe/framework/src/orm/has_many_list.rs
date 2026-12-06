@@ -1,4 +1,4 @@
-//! SilverStripe\ORM\HasManyList: the records of a has_many relation, kept by their foreign key column.
+//! `SilverStripe\ORM\HasManyList` (framework/src/ORM/HasManyList.php): the records of a has_many relation, kept by their foreign key column.
 //! add() sets the key and writes the record, remove() clears it.
 
 use crate::orm::data_list::DataList;
@@ -9,8 +9,10 @@ use crate::orm::relation_list::{prepare_foreign_ids_for_where_in_clause, Callbac
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// `HasManyList`: the records of a has_many relation.
 #[derive(Clone, Default)]
 pub struct HasManyList {
+    /// the related class
     pub data_class: String,
     foreign_key: String,
     foreign_id: Option<ForeignId>,

@@ -8,7 +8,9 @@ use super::base_kernel::BaseKernel;
 use super::environment_loader::EnvironmentLoader;
 use super::kernel::Kernel;
 
+/// `SilverStripe\Core\CoreKernel`: the kernel that boots a project's environment, manifests and config.
 pub struct CoreKernel {
+    /// The base kernel state (base path, environment, manifests).
     pub base: BaseKernel,
     boot_database: bool,
     flush: Option<bool>,

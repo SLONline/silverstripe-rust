@@ -45,7 +45,7 @@ pub(crate) const AUTO_LOGIN_TOKEN_LIFETIME: i64 = 172800;
 /// Security.allowed_actions
 pub const ALLOWED_ACTIONS: &[&str] = &["basicauthlogin", "changepassword", "index", "login", "logout", "lostpassword", "ping"];
 
-/// Extension<Security> (Security.extensions): hooks a module adds to the Security controller
+/// `Extension<Security>` (Security.extensions): hooks a module adds to the Security controller
 pub trait SecurityExtension: Sync {
     /// beforeCallActionHandler(): the theme list SSViewer::set_themes() gets for the action, if any
     fn before_call_action_handler(&self, _action: &str) -> Option<&'static [&'static str]> {
@@ -76,12 +76,17 @@ fn extension_lookup(name: &str, locale: &str) -> Option<Value> {
 pub(crate) const MEMBER_PASSWORD_CLASS: &str = "SilverStripe\\Security\\MemberPassword";
 pub(crate) const LOGIN_ATTEMPT_CLASS: &str = "SilverStripe\\Security\\LoginAttempt";
 
+/// `Security` controller state for one request.
 pub struct Security<'a> {
+    /// The data store.
     pub store: &'a DataStore,
+    /// The current request.
     pub req: &'a HttpRequest,
+    /// The request's authentication state.
     pub auth: &'a mut Auth,
     /// engine with the login themes ('$public', 'silverstripe/login-forms:login-forms', '$default')
     pub engine: &'a Engine,
+    /// The environment type (`dev`, `test`, `live`).
     pub env_type: &'a str,
     /// `$SiteConfig` (provided by silverstripe/siteconfig)
     pub site_config: Value,

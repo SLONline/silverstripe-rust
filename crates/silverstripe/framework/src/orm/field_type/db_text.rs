@@ -1,6 +1,6 @@
 //! `SilverStripe\ORM\FieldType\DBText` – a long string (`mediumtext` column) with the text summary
 //! template methods. DBHTMLText embeds it and takes its methods through [`DBTextTrait`] and
-//! [`db_text_forward!`].
+//! `db_text_forward!`.
 
 use super::db_field::{DBFieldBase, DBFieldTrait, DB_FIELD};
 use super::db_string::{self, mb_substr, DBStringTrait, DB_STRING};
@@ -17,8 +17,10 @@ use crate::view::Engine;
 /// DBText::class
 pub const DB_TEXT: &str = "SilverStripe\\ORM\\FieldType\\DBText";
 
+/// `SilverStripe\ORM\FieldType\DBText`: a long string.
 #[derive(Clone, Debug)]
 pub struct DBText {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
 }
 

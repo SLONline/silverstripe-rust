@@ -8,15 +8,21 @@ use crate::php_serialize::{Key, PhpValue};
 /// Debug::caller(): where the debug call was made
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Caller {
+    /// the file of the call
     pub file: String,
+    /// the line of the call
     pub line: i64,
+    /// the class of the calling method
     pub class: String,
+    /// the calling function or method
     pub function: String,
 }
 
 /// the view create_debug_view() picks
 pub enum DebugRenderer<'a> {
+    /// the HTML view (DebugView)
     Html(DebugView<'a>),
+    /// the text view (CliDebugView)
     Cli(CliDebugView),
 }
 

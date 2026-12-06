@@ -19,8 +19,11 @@ const ROOT_IGNORED: &[&str] = &["assets", "_resources"];
 /// FileFinder::$vcs_dirs
 const VCS_DIRS: &[&str] = &[".git", ".svn", ".hg", ".bzr", "node_modules"];
 
+/// `ManifestFileFinder`: finds the PHP files of the project's modules.
 pub struct ManifestFileFinder {
+    /// `ignore_tests` option: skip `tests` directories.
     pub ignore_tests: bool,
+    /// `include_themes` option: also walk the `themes` directory.
     pub include_themes: bool,
 }
 

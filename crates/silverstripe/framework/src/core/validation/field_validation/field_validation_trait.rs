@@ -30,6 +30,7 @@ const NS: &str = "SilverStripe\\Core\\Validation\\FieldValidation\\";
 
 /// The result of an arg call
 pub enum ValidatorArg {
+    /// A plain argument value.
     Value(PhpValue),
     /// getFieldValidatorConverter()
     Converter(Box<dyn Fn(&str) -> Option<String>>),

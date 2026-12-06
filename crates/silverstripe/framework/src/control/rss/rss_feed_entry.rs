@@ -4,6 +4,7 @@
 use crate::view::render::Renderer;
 use crate::view::value::{Value, ViewData};
 
+/// `SilverStripe\Control\RSS\RSSFeed_Entry`: an item of an RSS feed.
 pub struct RSSFeedEntry {
     failover: Value,
     title_field: Option<String>,

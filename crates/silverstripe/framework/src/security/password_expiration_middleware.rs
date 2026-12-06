@@ -24,6 +24,7 @@ pub fn mimetypes_allowing_redirect() -> Vec<String> {
     crate::core::config::config::Config::for_class("SilverStripe\\Security\\PasswordExpirationMiddleware").get_strings("mimetypes_allowing_redirect")
 }
 
+/// `PasswordExpirationMiddleware`: handles members with an expired password.
 pub struct PasswordExpirationMiddleware;
 
 impl PasswordExpirationMiddleware {

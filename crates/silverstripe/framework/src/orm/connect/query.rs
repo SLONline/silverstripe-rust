@@ -13,6 +13,7 @@ use crate::php_serialize::{php_key, Key, PhpValue};
 /// a record: `[$column => $value]`
 pub type Record = Vec<(String, PhpValue)>;
 
+/// `SilverStripe\ORM\Connect\Query`: a query result; the abstract methods are the required ones.
 pub trait Query {
     /// the next row of the result's cursor (the body of the generator's loop); Err for PHP's exceptions
     fn fetch(&mut self) -> Result<Option<Record>, String>;

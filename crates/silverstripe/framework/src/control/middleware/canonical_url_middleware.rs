@@ -12,16 +12,20 @@ use crate::core::environment::Environment;
 use crate::core::kernel::{DEV, LIVE, TEST};
 use ::config::value::ConfigValue;
 
+/// PHP class name of `CanonicalURLMiddleware`.
 pub const CLASS: &str = "SilverStripe\\Control\\Middleware\\CanonicalURLMiddleware";
 
 /// `$enabledEnvs`: a boolean or the environment types
 #[derive(Clone, Debug, PartialEq)]
 pub enum EnabledEnvs {
+    /// `true` / `false`: enabled in every / no environment.
     Bool(bool),
+    /// The environment types (`dev`, `test`, `live`) it is enabled in.
     List(Vec<String>),
 }
 
 #[derive(Clone, Debug)]
+/// `SilverStripe\Control\Middleware\CanonicalURLMiddleware`.
 pub struct CanonicalURLMiddleware {
     enforce_trailing_slash_config: bool,
     enforce_trailing_slash_config_ignore_paths: Vec<String>,
@@ -122,69 +126,84 @@ impl CanonicalURLMiddleware {
         m
     }
 
+    /// `setEnforceTrailingSlashConfig()`.
     pub fn set_enforce_trailing_slash_config(&mut self, value: bool) -> &mut Self {
         self.enforce_trailing_slash_config = value;
         self
     }
 
+    /// `getEnforceTrailingSlashConfig()`.
     pub fn get_enforce_trailing_slash_config(&self) -> bool {
         self.enforce_trailing_slash_config
     }
 
+    /// `setEnforceTrailingSlashConfigIgnorePaths()`.
     pub fn set_enforce_trailing_slash_config_ignore_paths(&mut self, value: Vec<String>) -> &mut Self {
         self.enforce_trailing_slash_config_ignore_paths = value;
         self
     }
 
+    /// `getEnforceTrailingSlashConfigIgnorePaths()`.
     pub fn get_enforce_trailing_slash_config_ignore_paths(&self) -> &[String] {
         &self.enforce_trailing_slash_config_ignore_paths
     }
 
+    /// `setEnforceTrailingSlashConfigIgnoreUserAgents()`.
     pub fn set_enforce_trailing_slash_config_ignore_user_agents(&mut self, value: Vec<String>) -> &mut Self {
         self.enforce_trailing_slash_config_ignore_user_agents = value;
         self
     }
 
+    /// `getEnforceTrailingSlashConfigIgnoreUserAgents()`.
     pub fn get_enforce_trailing_slash_config_ignore_user_agents(&self) -> &[String] {
         &self.enforce_trailing_slash_config_ignore_user_agents
     }
 
+    /// `getForceSSLPatterns()`.
     pub fn get_force_ssl_patterns(&self) -> &[String] {
         &self.force_ssl_patterns
     }
 
+    /// `setForceSSLPatterns()`.
     pub fn set_force_ssl_patterns(&mut self, patterns: Vec<String>) -> &mut Self {
         self.force_ssl_patterns = patterns;
         self
     }
 
+    /// `getForceSSLDomain()`.
     pub fn get_force_ssl_domain(&self) -> Option<&str> {
         self.force_ssl_domain.as_deref()
     }
 
+    /// `setForceSSLDomain()`.
     pub fn set_force_ssl_domain(&mut self, domain: Option<&str>) -> &mut Self {
         self.force_ssl_domain = domain.map(str::to_string);
         self
     }
 
+    /// `getForceWWW()`.
     pub fn get_force_www(&self) -> bool {
         self.force_www
     }
 
+    /// `setForceWWW()`.
     pub fn set_force_www(&mut self, force_www: bool) -> &mut Self {
         self.force_www = force_www;
         self
     }
 
+    /// `getForceSSL()`.
     pub fn get_force_ssl(&self) -> bool {
         self.force_ssl
     }
 
+    /// `setForceSSL()`.
     pub fn set_force_ssl(&mut self, force_ssl: bool) -> &mut Self {
         self.force_ssl = force_ssl;
         self
     }
 
+    /// `setForceBasicAuthToSSL()`: None falls back to ForceSSL.
     pub fn set_force_basic_auth_to_ssl(&mut self, force: Option<bool>) -> &mut Self {
         self.force_basic_auth_to_ssl = force;
         self
@@ -195,19 +214,23 @@ impl CanonicalURLMiddleware {
         self.force_basic_auth_to_ssl.unwrap_or_else(|| self.get_force_ssl())
     }
 
+    /// `getRedirectType()`.
     pub fn get_redirect_type(&self) -> u16 {
         self.redirect_type
     }
 
+    /// `setRedirectType()`.
     pub fn set_redirect_type(&mut self, redirect_type: u16) -> &mut Self {
         self.redirect_type = redirect_type;
         self
     }
 
+    /// `getEnabledEnvs()`.
     pub fn get_enabled_envs(&self) -> &EnabledEnvs {
         &self.enabled_envs
     }
 
+    /// `setEnabledEnvs()`.
     pub fn set_enabled_envs(&mut self, enabled_envs: EnabledEnvs) -> &mut Self {
         self.enabled_envs = enabled_envs;
         self

@@ -5,6 +5,7 @@ use crate::orm::data_object::{DataObject, OrmError};
 use crate::orm::DataStore;
 use crate::php_serialize::PhpValue;
 
+/// What a form can save into: write, delete, read a property and set a casted field.
 pub trait DataObjectInterface {
     /// write(): the record's ID
     fn write(&mut self, ds: &DataStore) -> Result<i64, OrmError>;

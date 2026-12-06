@@ -8,6 +8,7 @@ use crate::core::config::config::Config;
 use crate::php_regex::preg_replace;
 use ::config::collections::config_collection_interface::Exclude;
 
+/// PHP class name of `ContentNegotiator` (config lookups).
 pub const CLASS: &str = "SilverStripe\\Control\\ContentNegotiator";
 
 thread_local! {
@@ -19,9 +20,13 @@ thread_local! {
 /// and headers_sent()
 #[derive(Clone, Debug, Default)]
 pub struct NegotiationRequest {
+    /// `$_GET['forceFormat']`.
     pub force_format: Option<String>,
+    /// The User-Agent header.
     pub user_agent: Option<String>,
+    /// The Accept header.
     pub accept: Option<String>,
+    /// Whether headers were already sent (PHP `headers_sent()`).
     pub headers_sent: bool,
 }
 
@@ -69,6 +74,7 @@ fn add_boolean_attribute(content: &str, tag: &str, attr: &str) -> String {
 }
 
 #[derive(Default)]
+/// `SilverStripe\Control\ContentNegotiator` (static API).
 pub struct ContentNegotiator;
 
 impl ContentNegotiator {

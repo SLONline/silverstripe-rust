@@ -150,9 +150,13 @@ pub fn xml2raw(val: &str) -> String {
 /// The config of Convert::html2raw()
 #[derive(Clone, Copy)]
 pub struct Html2RawConfig {
+    /// `PreserveLinks`: keep links instead of rewriting them as `text[url]` (default false).
     pub preserve_links: bool,
+    /// `ReplaceBoldAsterisk`: render `<b>`/`<strong>` as `*text*` (default true).
     pub replace_bold_asterisk: bool,
+    /// `CompressWhitespace`: collapse runs of whitespace (default true).
     pub compress_whitespace: bool,
+    /// `ReplaceImagesWithAlt`: replace images with their alt text (default true).
     pub replace_images_with_alt: bool,
 }
 

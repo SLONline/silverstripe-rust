@@ -8,8 +8,10 @@ use crate::orm::connect::db_schema_manager::{DBSchemaManager, FieldSpec};
 /// DBBigInt::class
 pub const DB_BIG_INT: &str = "SilverStripe\\ORM\\FieldType\\DBBigInt";
 
+/// `SilverStripe\ORM\FieldType\DBBigInt`: a 64 bit integer.
 #[derive(Clone, Debug)]
 pub struct DBBigInt {
+    /// The DBInt properties (the PHP parent class).
     pub int: DBInt,
 }
 

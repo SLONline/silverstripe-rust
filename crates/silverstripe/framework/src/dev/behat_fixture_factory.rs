@@ -9,10 +9,13 @@ use crate::orm::data_object_schema::DataObjectSchema;
 use crate::orm::DataStore;
 use crate::php_serialize::{Key, PhpValue};
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\BehatFixtureFactory";
 
 #[derive(Default)]
+/// `BehatFixtureFactory`: a FixtureFactory (reached through `Deref`) that names created objects after their identifier
 pub struct BehatFixtureFactory {
+    /// the wrapped FixtureFactory (the PHP parent class)
     pub factory: FixtureFactory,
 }
 
@@ -38,6 +41,7 @@ fn has_field(class: &str, field: &str) -> bool {
 }
 
 impl BehatFixtureFactory {
+    /// An empty factory
     pub fn new() -> BehatFixtureFactory {
         BehatFixtureFactory::default()
     }

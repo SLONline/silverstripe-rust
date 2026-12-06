@@ -15,8 +15,10 @@ pub const MIN_YEAR: i64 = 1901;
 /// DBYear::MAX_YEAR
 pub const MAX_YEAR: i64 = 2155;
 
+/// `SilverStripe\ORM\FieldType\DBYear`: a year.
 #[derive(Clone, Debug)]
 pub struct DBYear {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
 }
 

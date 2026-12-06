@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
+/// `ClassManifestErrorHandler`: adds the file path to a manifest parse error.
 pub struct ClassManifestErrorHandler {
     /// protected $pathname
     pathname: PathBuf,

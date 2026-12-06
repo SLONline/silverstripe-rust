@@ -9,9 +9,11 @@ use crate::core::injector::injector::Injector;
 use crate::dev::sapphire_test::{Extensions, SapphireTest, TestClass};
 use crate::orm::DataStore;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\State\\ExtensionTestState";
 
 #[derive(Default)]
+/// `ExtensionTestState`: the extensions removed and added for the test class
 pub struct ExtensionTestState {
     extensions_to_reapply: Vec<(String, Vec<String>)>,
     extensions_to_remove: Vec<(String, Vec<String>)>,
@@ -81,10 +83,12 @@ impl ExtensionTestState {
         Ok(())
     }
 
+    /// `$extensionsToReapply`: class => the illegal extensions removed (added back on tear down)
     pub fn extensions_to_reapply(&self) -> &[(String, Vec<String>)] {
         &self.extensions_to_reapply
     }
 
+    /// `$extensionsToRemove`: class => the required extensions added (removed on tear down)
     pub fn extensions_to_remove(&self) -> &[(String, Vec<String>)] {
         &self.extensions_to_remove
     }

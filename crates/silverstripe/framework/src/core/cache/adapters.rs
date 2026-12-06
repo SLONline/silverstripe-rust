@@ -29,11 +29,13 @@ fn expired_ttl(ttl: Option<i64>) -> bool {
 
 /// Symfony ArrayAdapter: an in-memory pool (the values are kept serialized, as `storeSerialized` does)
 pub struct ArrayCache {
+    /// The lifetime (seconds) of items set without a TTL; 0 means no expiry.
     pub default_lifetime: i64,
     items: Mutex<HashMap<String, (String, Option<f64>)>>,
 }
 
 impl ArrayCache {
+    /// An empty pool with the given default lifetime.
     pub fn new(default_lifetime: i64) -> ArrayCache {
         ArrayCache { default_lifetime, items: Mutex::new(HashMap::new()) }
     }
@@ -76,11 +78,13 @@ impl CacheInterface for ArrayCache {
 }
 
 /// Symfony FilesystemAdapter: one file per item under `<directory>/<namespace or @>/`, holding
-/// "<expiresAt>\n<rawurlencode(key)>\n<serialize(value)>" (expiresAt 0: never)
+/// `"<expiresAt>\n<rawurlencode(key)>\n<serialize(value)>"` (expiresAt 0: never)
 ///
 /// The file name is a hash of the key; Symfony hashes with xxh128, here md5 (no cache is shared with PHP).
 pub struct FilesystemCache {
+    /// The pool's directory: `<directory>/<namespace or @>/`.
     pub directory: String,
+    /// The lifetime (seconds) of items set without a TTL; 0 means no expiry.
     pub default_lifetime: i64,
 }
 
@@ -177,10 +181,12 @@ impl CacheInterface for FilesystemCache {
 /// Symfony ChainAdapter: the first pool that has an item answers; a hit in a later pool is saved back to
 /// the earlier ones
 pub struct ChainCache {
+    /// The pools, in lookup order.
     pub pools: Vec<Box<dyn CacheInterface>>,
 }
 
 impl ChainCache {
+    /// A chain over the given pools (first one answers first).
     pub fn new(pools: Vec<Box<dyn CacheInterface>>) -> ChainCache {
         ChainCache { pools }
     }
@@ -227,6 +233,7 @@ pub struct Psr16Pool<B: symfony_cache::Backend<Value = PhpValue>> {
 }
 
 impl<B: symfony_cache::Backend<Value = PhpValue>> Psr16Pool<B> {
+    /// Wraps a symfony/cache adapter in a `Psr16Cache`.
     pub fn new(pool: symfony_cache::AbstractAdapter<B>) -> Psr16Pool<B> {
         Psr16Pool { cache: Mutex::new(symfony_cache::Psr16Cache::new(pool)) }
     }

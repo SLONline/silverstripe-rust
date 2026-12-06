@@ -7,8 +7,10 @@ use std::path::{Path, PathBuf};
 use super::abstract_session_handler::AbstractSessionHandler;
 use super::{log_error, now_timestamp, SessionHandlerInterface};
 
+/// PHP class name of `FileSessionHandler`.
 pub const CLASS: &str = "SilverStripe\\Control\\SessionHandler\\FileSessionHandler";
 
+/// `SilverStripe\Control\SessionHandler\FileSessionHandler`: sessions stored in files.
 pub struct FileSessionHandler {
     base_dir: PathBuf,
     num_sub_dirs: usize,
@@ -104,6 +106,7 @@ fn mtime(path: &Path) -> Option<i64> {
 }
 
 impl FileSessionHandler {
+    /// `FileSessionHandler::SESSION_FILE_PREFIX`: the prefix of session file names.
     pub const SESSION_FILE_PREFIX: &'static str = "sess_";
 
     /// setSavePath($path): `N;MODE;/path`

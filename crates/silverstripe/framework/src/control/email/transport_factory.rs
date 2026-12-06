@@ -26,6 +26,7 @@ pub enum Transport {
     Unsupported(String),
 }
 
+/// Creates the mail `Transport` from a DSN (`MAILER_DSN`).
 pub struct TransportFactory;
 
 impl TransportFactory {

@@ -6,6 +6,7 @@ use crate::control::http_request::HTTPRequest;
 use crate::control::http_response::HTTPResponse;
 
 #[derive(Default)]
+/// `SilverStripe\Control\Middleware\HTTPMiddlewareAware`: a list of middlewares run around a handler.
 pub struct HTTPMiddlewareAware {
     middlewares: Vec<Box<dyn HTTPMiddleware>>,
 }

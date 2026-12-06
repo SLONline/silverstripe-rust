@@ -2,6 +2,7 @@
 
 use super::flush_discoverer::FlushDiscoverer;
 
+/// `CompositeFlushDiscoverer`: asks its discoverers in order; the first with an opinion decides.
 #[derive(Default)]
 pub struct CompositeFlushDiscoverer {
     discoverers: Vec<Box<dyn FlushDiscoverer>>,

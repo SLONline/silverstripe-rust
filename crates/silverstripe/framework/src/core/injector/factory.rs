@@ -11,8 +11,11 @@ pub type Service = Arc<dyn Any + Send + Sync>;
 /// A constructor argument or property value: a config value, or a service (`%$Name`)
 #[derive(Clone)]
 pub enum InjectorValue {
+    /// A plain config value.
     Value(ConfigValue),
+    /// A service object (`%$Name` resolved).
     Service(Service),
+    /// An array whose values are resolved recursively.
     List(Vec<(::config::value::Key, InjectorValue)>),
 }
 
@@ -26,6 +29,7 @@ impl std::fmt::Debug for InjectorValue {
     }
 }
 
+/// `SilverStripe\Core\Injector\Factory`: creates the object of a service.
 pub trait Factory: Send + Sync {
     /// create($class, $params): a new object of the class
     fn create(&self, class: &str, params: &[InjectorValue]) -> Result<Service, String>;

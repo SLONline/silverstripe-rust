@@ -13,8 +13,10 @@ use crate::view::Engine;
 /// DBMultiEnum::class
 pub const DB_MULTI_ENUM: &str = "SilverStripe\\ORM\\FieldType\\DBMultiEnum";
 
+/// `SilverStripe\ORM\FieldType\DBMultiEnum`: several values of a fixed list.
 #[derive(Clone, Debug)]
 pub struct DBMultiEnum {
+    /// The DBEnum properties (the PHP parent class).
     pub db_enum: DBEnum,
 }
 

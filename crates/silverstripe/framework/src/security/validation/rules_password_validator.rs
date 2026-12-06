@@ -8,6 +8,7 @@ use crate::orm::DataStore;
 use crate::php_regex::php_regex;
 use crate::security::validation::password_validator::PasswordValidator;
 
+/// PHP class name `SilverStripe\Security\Validation\RulesPasswordValidator`.
 pub const RULES_PASSWORD_VALIDATOR: &str = "SilverStripe\\Security\\Validation\\RulesPasswordValidator";
 
 /// RulesPasswordValidator.character_strength_tests defaults
@@ -15,7 +16,9 @@ const CHARACTER_STRENGTH_TESTS: &[(&str, &str)] =
     &[("lowercase", "/[a-z]/"), ("uppercase", "/[A-Z]/"), ("digits", "/[0-9]/"), ("punctuation", "/[^A-Za-z0-9]/")];
 
 #[derive(Clone, Debug, Default)]
+/// `RulesPasswordValidator`: length, character-class and history rules.
 pub struct RulesPasswordValidator {
+    /// The base PasswordValidator.
     pub parent: PasswordValidator,
     /// setMinLength(); None = config min_length
     pub min_length: Option<i64>,
@@ -30,6 +33,7 @@ fn config() -> crate::core::config::config_for_class::ConfigForClass {
 }
 
 impl RulesPasswordValidator {
+    /// A validator with the configured rules.
     pub fn new() -> Self {
         Self::default()
     }

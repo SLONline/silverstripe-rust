@@ -17,7 +17,9 @@ use crate::manifest::class_manifest::{parse_classes, ClassManifest};
 /// A module of the project: composer name and directory
 #[derive(Clone, Debug)]
 pub struct ModuleInfo {
+    /// Composer name (or the directory name).
     pub name: String,
+    /// Module directory.
     pub path: PathBuf,
 }
 
@@ -121,11 +123,13 @@ pub struct SourceConfig {
 }
 
 impl SourceConfig {
+    /// The shared instance for the default base path, built on first use.
     pub fn inst() -> &'static SourceConfig {
         static C: OnceLock<SourceConfig> = OnceLock::new();
         C.get_or_init(|| SourceConfig::new(&crate::default_base_path()))
     }
 
+    /// Reads the modules under `base` and loads their YAML config.
     pub fn new(base: &Path) -> Self {
         let modules = modules(base);
         let mut c = SourceConfig { base: base.to_path_buf(), modules, yaml: HashMap::new(), statics: Mutex::new(HashMap::new()), parsed: Mutex::new(vec![]) };
@@ -133,10 +137,12 @@ impl SourceConfig {
         c
     }
 
+    /// The modules of the project, in module order.
     pub fn modules(&self) -> &[ModuleInfo] {
         &self.modules
     }
 
+    /// The project base path.
     pub fn base(&self) -> &Path {
         &self.base
     }
@@ -358,6 +364,7 @@ pub fn yaml_to_value(src: &str) -> Value {
     docs.first().map(yaml_node).unwrap_or(Value::Null)
 }
 
+/// Converts a parsed YAML node to a PHP-like JSON value (lists become objects keyed "0", "1", …).
 pub fn yaml_node(y: &yaml_rust2::Yaml) -> Value {
     use yaml_rust2::Yaml;
     match y {

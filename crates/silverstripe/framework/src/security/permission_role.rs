@@ -19,8 +19,10 @@ use crate::forms::text_field::TextField;
 use crate::view::dbfield::raw2xml;
 use crate::view::Engine;
 
+/// PHP class name `SilverStripe\Security\PermissionRole`.
 pub const CLASS: &str = "SilverStripe\\Security\\PermissionRole";
 
+/// ORM schema of PermissionRole.
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -39,8 +41,11 @@ pub static SPEC: ClassSpec = ClassSpec {
 /// implementation, registered with `SINGLETON`
 #[derive(Clone, Debug, Default)]
 pub struct PermissionRole {
+    /// Record ID.
     pub id: i64,
+    /// `Title` field.
     pub title: Option<String>,
+    /// `OnlyAdminCanApply` field.
     pub only_admin_can_apply: bool,
     /// `$this->Codes()` codes
     pub codes: Vec<String>,

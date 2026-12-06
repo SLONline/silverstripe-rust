@@ -7,8 +7,10 @@ use crate::orm::data_object::DataObjectHooks;
 use crate::orm::{db_now, DataStore};
 use crate::orm::data_object_schema::{ClassSpec, IndexConfig, DATA_OBJECT};
 
+/// PHP class name `SilverStripe\Security\LoginAttempt`.
 pub const CLASS: &str = "SilverStripe\\Security\\LoginAttempt";
 
+/// ORM schema of LoginAttempt.
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -23,6 +25,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     belongs_many_many: &[],
 };
 
+/// `LoginAttempt`: the DataObjectHooks of a login attempt record.
 pub struct LoginAttempt;
 
 impl LoginAttempt {

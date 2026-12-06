@@ -20,8 +20,10 @@ thread_local! {
     static ENUM_CACHE: RefCell<Vec<(String, Vec<(String, Vec<String>)>)>> = const { RefCell::new(vec![]) };
 }
 
+/// `SilverStripe\ORM\FieldType\DBEnum`: one value of a fixed list.
 #[derive(Clone, Debug)]
 pub struct DBEnum {
+    /// The DBField properties (name, value, options, …).
     pub base: DBFieldBase,
     /// protected array $enum
     pub enum_: Vec<PhpValue>,
@@ -107,7 +109,9 @@ fn array_key(v: &PhpValue) -> Key {
 
 /// DBEnum's own methods
 pub trait DBEnumTrait: DBStringTrait {
+    /// The embedded DBEnum properties.
     fn db_enum(&self) -> &DBEnum;
+    /// The embedded DBEnum properties, mutable.
     fn db_enum_mut(&mut self) -> &mut DBEnum;
 
     /// getEnum()

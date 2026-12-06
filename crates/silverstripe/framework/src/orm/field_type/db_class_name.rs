@@ -11,9 +11,12 @@ use crate::php_serialize::PhpValue;
 /// DBClassName::class
 pub const DB_CLASS_NAME: &str = "SilverStripe\\ORM\\FieldType\\DBClassName";
 
+/// `SilverStripe\ORM\FieldType\DBClassName`: a class name stored as an enum.
 #[derive(Clone, Debug)]
 pub struct DBClassName {
+    /// The DBEnum properties (the PHP parent class).
     pub db_enum: DBEnum,
+    /// The DBClassNameTrait properties.
     pub class_name: ClassNameProps,
 }
 

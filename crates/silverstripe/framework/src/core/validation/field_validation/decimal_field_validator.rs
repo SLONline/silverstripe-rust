@@ -9,13 +9,18 @@ use crate::php_ops::{number_format, php_round};
 use crate::php_serialize::PhpValue;
 use crate::view::i18n::Translator;
 
+/// `DecimalFieldValidator`: a non-string number that fits `Decimal(wholeSize, decimalSize)`.
 pub struct DecimalFieldValidator {
+    /// The parent NumericFieldValidator (min/max).
     pub numeric: NumericFieldValidator,
+    /// The total number of digits, e.g. 9 for `Decimal(9,2)`.
     pub whole_size: i64,
+    /// The digits after the decimal point, e.g. 2 for `Decimal(9,2)`.
     pub decimal_size: i64,
 }
 
 impl DecimalFieldValidator {
+    /// `__construct($name, $value, $wholeSize, $decimalSize, $minValue, $maxValue)`
     pub fn new(name: &str, value: PhpValue, whole_size: i64, decimal_size: i64, min_value: Option<i64>, max_value: Option<i64>) -> Self {
         DecimalFieldValidator { numeric: NumericFieldValidator::new(name, value, min_value, max_value), whole_size, decimal_size }
     }

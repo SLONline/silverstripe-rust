@@ -11,9 +11,11 @@ use crate::dev::yaml_fixture::YamlFixture;
 use crate::orm::data_object::DataObject;
 use crate::orm::DataStore;
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\State\\FixtureTestState";
 
 #[derive(Default)]
+/// `FixtureTestState`: the fixture factories of the test classes
 pub struct FixtureTestState {
     fixture_factories: Vec<(String, FixtureFactory)>,
     loaded: Vec<(String, bool)>,

@@ -6,6 +6,7 @@ use crate::control::http_request::HTTPRequest;
 use crate::control::http_response::HTTPResponse;
 
 #[derive(Default)]
+/// `SilverStripe\Control\Middleware\SessionMiddleware`.
 pub struct SessionMiddleware;
 
 impl HTTPMiddleware for SessionMiddleware {

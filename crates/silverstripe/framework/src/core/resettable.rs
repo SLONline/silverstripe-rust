@@ -1,5 +1,6 @@
 //! `SilverStripe\Core\Resettable` (interface) – classes whose static state is reset between tests
 
+/// `SilverStripe\Core\Resettable`: a class whose static state can be reset.
 pub trait Resettable {
     /// reset(): reset the object or class to its initial state
     fn reset();

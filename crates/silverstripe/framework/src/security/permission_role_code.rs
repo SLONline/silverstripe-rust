@@ -6,8 +6,10 @@ use crate::orm::data_object_schema::{ClassSpec, DATA_OBJECT};
 use crate::orm::DataStore;
 use crate::security::permission::privileged_permissions;
 
+/// PHP class name `SilverStripe\Security\PermissionRoleCode`.
 pub const CLASS: &str = "SilverStripe\\Security\\PermissionRoleCode";
 
+/// ORM schema of PermissionRoleCode.
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -22,6 +24,7 @@ pub static SPEC: ClassSpec = ClassSpec {
     belongs_many_many: &[],
 };
 
+/// `PermissionRoleCode`: the DataObjectHooks of a permission code assigned to a role.
 pub struct PermissionRoleCode;
 
 impl DataObjectHooks for PermissionRoleCode {

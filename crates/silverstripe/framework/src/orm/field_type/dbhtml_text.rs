@@ -17,8 +17,10 @@ use crate::view::Engine;
 /// DBHTMLText::class
 pub const DBHTML_TEXT: &str = "SilverStripe\\ORM\\FieldType\\DBHTMLText";
 
+/// `SilverStripe\ORM\FieldType\DBHTMLText`: a long HTML string.
 #[derive(Clone, Debug)]
 pub struct DBHTMLText {
+    /// The DBText properties (the PHP parent class).
     pub text: DBText,
     /// protected bool $processShortcodes
     pub process_shortcodes: bool,

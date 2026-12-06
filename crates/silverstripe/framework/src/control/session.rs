@@ -15,6 +15,7 @@ use crate::core::config::config::Config;
 use ::config::collections::config_collection_interface::Exclude;
 use crate::php_serialize::{session_decode, session_encode, Key, PhpValue};
 
+/// PHP class name of `Session` (config lookups).
 pub const CLASS: &str = "SilverStripe\\Control\\Session";
 
 /// session_name()
@@ -73,14 +74,21 @@ impl SessionRequest for super::http_request::HTTPRequest {
 /// session_get_cookie_params() as buildCookieParams() sets them
 #[derive(Clone, Debug, PartialEq)]
 pub struct CookieParams {
+    /// Cookie lifetime in seconds (0: until the browser closes).
     pub lifetime: i64,
+    /// Cookie path.
     pub path: String,
+    /// Cookie domain, if any.
     pub domain: Option<String>,
+    /// Secure flag.
     pub secure: bool,
+    /// HttpOnly flag.
     pub httponly: bool,
+    /// SameSite value.
     pub samesite: String,
 }
 
+/// `SilverStripe\Control\Session`: the request's session data and PHP session emulation.
 pub struct Session {
     /// session.save_path
     save_path: PathBuf,

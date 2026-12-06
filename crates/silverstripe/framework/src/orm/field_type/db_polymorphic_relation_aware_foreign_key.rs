@@ -9,8 +9,10 @@ use crate::php_serialize::PhpValue;
 /// DBPolymorphicRelationAwareForeignKey::class
 pub const DB_POLYMORPHIC_RELATION_AWARE_FOREIGN_KEY: &str = "SilverStripe\\ORM\\FieldType\\DBPolymorphicRelationAwareForeignKey";
 
+/// `SilverStripe\ORM\FieldType\DBPolymorphicRelationAwareForeignKey`: a polymorphic has_one with its relation name.
 #[derive(Clone, Debug)]
 pub struct DBPolymorphicRelationAwareForeignKey {
+    /// The DBPolymorphicForeignKey properties (the PHP parent class).
     pub key: DBPolymorphicForeignKey,
 }
 

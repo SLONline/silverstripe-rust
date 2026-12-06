@@ -7,8 +7,10 @@ use super::sql_expression::{SQLExpression, SQLExpressionTrait};
 use crate::orm::connect::db_query_builder::SQLQueryRef;
 use crate::php_serialize::Key;
 
+/// `SilverStripe\ORM\Queries\SQLDelete`: a DELETE query.
 #[derive(Clone, Debug, Default)]
 pub struct SQLDelete {
+    /// The FROM and WHERE (the SQLConditionalExpression base).
     pub conditional: SQLConditionalExpression,
     delete: Vec<(Key, String)>,
 }

@@ -14,14 +14,29 @@ use crate::php_serialize::{Key, PhpValue};
 /// One `$this->from` value: a table (or raw join) string, or an addJoin() array
 #[derive(Clone, Debug, PartialEq)]
 pub enum FromItem {
+    /// A table name or a raw join string.
     Table(String),
-    Join { type_: String, table: String, filter: Vec<String>, order: i32, parameters: Vec<PhpValue> },
+    /// An addJoin() array: `['type' => …, 'table' => …, 'filter' => […], 'order' => …, 'parameters' => […]]`
+    Join {
+        /// `type`: LEFT, INNER, RIGHT …
+        type_: String,
+        /// `table`: the joined table (or subquery)
+        table: String,
+        /// `filter`: the ON predicates
+        filter: Vec<String>,
+        /// `order`: the position of the join (lower first)
+        order: i32,
+        /// `parameters`: the parameters of the table / filter
+        parameters: Vec<PhpValue>,
+    },
 }
 
 /// A value given to addWhere(): a plain PHP value or an SQLConditionGroup object
 #[derive(Clone, Debug)]
 pub enum PredicateValue {
+    /// A plain PHP value.
     Value(PhpValue),
+    /// An SQLConditionGroup object.
     Group(Rc<dyn SQLConditionGroup>),
 }
 
@@ -34,7 +49,9 @@ impl From<PhpValue> for PredicateValue {
 /// One normalised `$this->where` entry: `[$predicate => $parameters]` or a condition group
 #[derive(Clone, Debug)]
 pub enum WhereCondition {
+    /// A predicate and its parameters.
     Predicate(String, Vec<PhpValue>),
+    /// A condition group (its SQL is built when the query is).
     Group(Rc<dyn SQLConditionGroup>),
 }
 
@@ -99,11 +116,16 @@ pub fn array_merge<V>(a: &mut Vec<(Key, V)>, b: Vec<(Key, V)>) {
     }
 }
 
+/// `SilverStripe\ORM\Queries\SQLConditionalExpression`: the FROM and WHERE of a query.
 #[derive(Clone, Debug)]
 pub struct SQLConditionalExpression {
+    /// The text replacements (the SQLExpression base).
     pub expression: SQLExpression,
+    /// `$where`: the normalised conditions.
     pub where_: Vec<WhereCondition>,
+    /// `$connective`: AND or OR between the conditions.
     pub connective: String,
+    /// `$from`: alias => table or join, in order.
     pub from: Vec<(Key, FromItem)>,
 }
 

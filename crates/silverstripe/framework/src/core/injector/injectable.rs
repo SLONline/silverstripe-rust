@@ -5,6 +5,7 @@ use std::sync::Arc;
 use super::factory::InjectorValue;
 use super::injector::Injector;
 
+/// `SilverStripe\Core\Injector\Injectable`: `create()` and `singleton()` through the injector.
 pub trait Injectable: Send + Sync + 'static {
     /// the PHP class name (get_called_class())
     const CLASS_NAME: &'static str;

@@ -10,6 +10,7 @@ use crate::php_serialize::PhpValue;
 /// A constraint with its violation message (`new Url(message: …)`)
 pub type ConstraintWithMessage = (Constraint, String);
 
+/// `SilverStripe\Core\Validation\ConstraintValidator`: validates a value against (emulated) Symfony constraints.
 pub struct ConstraintValidator;
 
 impl ConstraintValidator {

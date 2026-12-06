@@ -12,8 +12,10 @@ use crate::view::Engine;
 /// DBPrimaryKey::class
 pub const DB_PRIMARY_KEY: &str = "SilverStripe\\ORM\\FieldType\\DBPrimaryKey";
 
+/// `SilverStripe\ORM\FieldType\DBPrimaryKey`: the ID column of a table.
 #[derive(Clone, Debug)]
 pub struct DBPrimaryKey {
+    /// The DBInt properties (the PHP parent class).
     pub int: DBInt,
     /// protected ?DataObject $object
     pub object: Option<DataObject>,

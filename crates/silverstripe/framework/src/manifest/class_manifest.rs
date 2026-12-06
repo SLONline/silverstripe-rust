@@ -13,12 +13,17 @@ use std::sync::OnceLock;
 /// One class found by the visitor
 #[derive(Clone, Debug)]
 pub struct ClassInfoEntry {
+    /// Fully qualified class name as declared.
     pub name: String,
+    /// The names in the `extends` clause (the parent class), fully qualified.
     pub extends: Vec<String>,
+    /// Implemented interfaces.
     pub interfaces: Vec<String>,
+    /// Declared `abstract`.
     pub is_abstract: bool,
 }
 
+/// `ClassManifest`: the classes, interfaces, traits and enums of all modules and their hierarchy.
 #[derive(Default, Debug)]
 pub struct ClassManifest {
     /// lowercase class => path
@@ -246,10 +251,12 @@ impl ClassManifest {
         self.parents.get(&class.to_lowercase()).map(|s| s.as_str())
     }
 
+    /// Whether the class is in the manifest (case-insensitive).
     pub fn has_class(&self, class: &str) -> bool {
         self.classes.contains_key(&class.to_lowercase())
     }
 
+    /// Whether the class is declared `abstract` (case-insensitive).
     pub fn is_abstract(&self, class: &str) -> bool {
         self.abstract_classes.contains(&class.to_lowercase())
     }

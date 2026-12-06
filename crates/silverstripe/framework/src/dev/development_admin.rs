@@ -9,6 +9,7 @@ use super::command::db_defaults::DbDefaults;
 use super::command::generate_secure_token::GenerateSecureToken;
 use crate::poly_execution::poly_command::PolyCommand;
 
+/// `DevelopmentAdmin`: the `dev` controller and its commands
 pub struct DevelopmentAdmin {
     /// the database sake created before the build (DbBuild::doBuild() "Creating database")
     pub created_database: Option<String>,
@@ -44,6 +45,7 @@ use crate::poly_execution::poly_output::{Format, PolyOutput};
 use crate::view::dbfield::nl2br;
 use crate::view::value::Value;
 
+/// The PHP class name
 pub const DEVELOPMENT_ADMIN_CLASS: &str = "SilverStripe\\Dev\\DevelopmentAdmin";
 
 /// What a registered route of DevelopmentAdmin runs
@@ -58,10 +60,13 @@ pub enum RouteTarget {
 
 /// An entry of DevelopmentAdmin::getRegisteredRoutes()
 pub struct Route {
+    /// the URL path (e.g. `dev/build`)
     pub path: String,
+    /// what the route runs
     pub target: RouteTarget,
     /// the controller's `description`
     pub description: Option<&'static str>,
+    /// `skipLink`: the route is not listed on the `dev` page
     pub skip_link: bool,
 }
 

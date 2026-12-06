@@ -12,6 +12,7 @@ struct Entry {
     instance: Arc<ClassManifest>,
 }
 
+/// `ClassLoader`: the stack of class manifests used to find the file of a class.
 pub struct ClassLoader {
     /// protected $manifests: ['exclusive' => bool, 'instance' => ClassManifest]
     manifests: RwLock<Vec<Entry>>,

@@ -12,8 +12,10 @@ use crate::control::middleware::http_cache_control_middleware::HTTPCacheControlM
 use crate::view::render::Renderer;
 use crate::view::value::{raw2xml, Value, ViewData};
 
+/// PHP class name of `RSSFeed` (template name).
 pub const CLASS: &str = "SilverStripe\\Control\\RSS\\RSSFeed";
 
+/// `SilverStripe\Control\RSS\RSSFeed`: an RSS 2.0 feed of a list of records.
 pub struct RSSFeed {
     entries: Option<Vec<Value>>,
     title: Option<String>,

@@ -6,6 +6,7 @@ use super::transaction_manager::{truthy, TransactionManager};
 
 /// `$dbConn->query($sql)`: the database the manager runs its statements on
 pub trait QueryRunner {
+    /// Runs a statement; Err with the error.
     fn query(&self, sql: &str) -> Result<(), String>;
 }
 
@@ -15,6 +16,7 @@ impl QueryRunner for crate::orm::DataStore {
     }
 }
 
+/// `SilverStripe\ORM\Connect\MySQLTransactionManager`: one transaction at a time on a connection.
 pub struct MySQLTransactionManager<'a> {
     db_conn: std::rc::Rc<dyn QueryRunner + 'a>,
     in_transaction: bool,

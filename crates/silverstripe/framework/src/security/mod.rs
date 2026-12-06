@@ -139,8 +139,10 @@ pub fn register_classes(reg: &mut dyn FnMut(&'static crate::orm::data_object_sch
 }
 
 const MEMBER_CLASS: &str = "SilverStripe\\Security\\Member";
+/// Public alias of the `SilverStripe\Security\Member` class name (for crates/modules outside `security`).
 pub const _MEMBER_CLASS: &str = MEMBER_CLASS;
 
+/// Lowercase hex SHA-1 of a string (PHP `sha1($s)`).
 pub fn sha1_hex(s: &str) -> String {
     use sha1::{Digest, Sha1};
     Sha1::digest(s.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()

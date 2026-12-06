@@ -272,7 +272,9 @@ fn read_heredoc(src: &str, start: usize) -> (String, usize) {
 /// A constant expression, evaluated later in the context of a class
 #[derive(Debug, Clone)]
 pub enum Expr {
+    /// A literal value.
     Lit(ConfigValue),
+    /// An array literal: (key, value, is spread `...`) items.
     Array(Vec<(Option<Expr>, Expr, bool)>),
     /// `X::class`
     ClassName(String),
@@ -282,31 +284,49 @@ pub enum Expr {
     Const(String),
     /// __CLASS__
     MagicClass,
+    /// A unary operator (`!`, `-`, `+`, `~`) applied to an expression.
     Unary(char, Box<Expr>),
+    /// A binary operator applied to two expressions.
     Binary(&'static str, Box<Expr>, Box<Expr>),
+    /// `cond ? then : else`; `then` is `None` for the short form `?:`.
     Ternary(Box<Expr>, Option<Box<Expr>>, Box<Expr>),
     /// `new X(...)`, closures and other values that are not config values
     Object,
 }
 
+/// A `static` property declared in a class or trait.
 #[derive(Debug, Clone)]
 pub struct StaticProp {
+    /// Property name without `$`.
     pub name: String,
+    /// Declared `private`.
     pub is_private: bool,
+    /// The doc comment of the property.
     pub doc: String,
+    /// Default value expression, if any.
     pub default: Option<Expr>,
 }
 
+/// A class, interface, trait or enum declaration of a PHP file.
 #[derive(Debug, Clone, Default)]
 pub struct ClassDecl {
+    /// Fully qualified name.
     pub name: String,
+    /// Lower-cased keyword: `class`, `interface`, `trait` or `enum`.
     pub kind: String,
+    /// File the declaration is in.
     pub file: PathBuf,
+    /// Parent class, fully qualified.
     pub parent: Option<String>,
+    /// Implemented (or, for interfaces, extended) interfaces, fully qualified.
     pub interfaces: Vec<String>,
+    /// Used traits, fully qualified.
     pub traits: Vec<String>,
+    /// Class constants with their expressions.
     pub consts: Vec<(String, Expr)>,
+    /// Enum case names.
     pub enum_cases: Vec<String>,
+    /// Static properties.
     pub statics: Vec<StaticProp>,
 }
 
@@ -883,10 +903,13 @@ pub fn parse_declarations(src: &str, file: &Path) -> Vec<ClassDecl> {
 /// A value of a constant expression; `Object` stands for an object (not a config value)
 #[derive(Debug, Clone)]
 pub enum Value {
+    /// A config value.
     V(ConfigValue),
+    /// An object (not representable as a config value).
     Object,
 }
 
+/// Reads class declarations and evaluates their static property defaults (PHP reflection stand-in).
 #[derive(Default)]
 pub struct StaticConfigReader {
     /// lower-cased name => declaration of the modules (the first one found wins)
@@ -967,6 +990,7 @@ impl StaticConfigReader {
         None
     }
 
+    /// The declaration of a class, from the modules or else via the composer autoloader (cached).
     pub fn get(&self, class: &str) -> Option<Rc<ClassDecl>> {
         let class = class.trim_start_matches('\\');
         let lower = class.to_lowercase();

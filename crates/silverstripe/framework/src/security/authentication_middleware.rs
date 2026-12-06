@@ -9,6 +9,7 @@ use crate::security::request_authentication_handler::RequestAuthenticationHandle
 
 /// An HTTPMiddleware a module adds after AuthenticationMiddleware (Director.Middlewares)
 pub trait AuthenticatedMiddleware: Sync {
+    /// Processes the request after the member was authenticated.
     fn process(&self, store: &DataStore, req: &HttpRequest, auth: &mut RequestAuthenticationHandler);
 }
 
@@ -19,6 +20,7 @@ pub fn add_middleware(middleware: &'static dyn AuthenticatedMiddleware) {
     MIDDLEWARES.write().unwrap().push(middleware);
 }
 
+/// `AuthenticationMiddleware`: authenticates the member of each request.
 pub struct AuthenticationMiddleware;
 
 impl AuthenticationMiddleware {

@@ -5,6 +5,7 @@ use super::poly_command_loader::PolyCommandLoader;
 use crate::cli::command::poly_command_cli_wrapper::PolyCommandCliWrapper;
 use crate::dev::development_admin::DevelopmentAdmin;
 
+/// `DevCommandLoader`: loads the `DevelopmentAdmin` commands.
 pub struct DevCommandLoader;
 
 impl DevCommandLoader {

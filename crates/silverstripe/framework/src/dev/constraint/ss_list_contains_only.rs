@@ -4,15 +4,19 @@
 use super::ss_list_contains::SSListContains;
 use super::{failure_message, FieldAccess, Match};
 
+/// The PHP class name
 pub const CLASS: &str = "SilverStripe\\Dev\\Constraint\\SSListContainsOnly";
 
 #[derive(Clone, Debug)]
+/// `SSListContainsOnly`: the constraint that every item of a list matches one match and every match is used
 pub struct SSListContainsOnly {
+    /// the SSListContains state (the PHP parent class)
     pub inner: SSListContains,
     item_not_matching: bool,
 }
 
 impl SSListContainsOnly {
+    /// `__construct($matches)`
     pub fn new(matches: Vec<Match>) -> SSListContainsOnly {
         SSListContainsOnly { inner: SSListContains::new(matches), item_not_matching: false }
     }

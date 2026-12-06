@@ -8,6 +8,7 @@ use crate::orm::DataStore;
 use crate::poly_execution::poly_command::PolyCommand;
 use crate::poly_execution::poly_output::PolyOutput;
 
+/// `SilverStripe\Dev\BuildTask`: a task of `dev/tasks` / `sake tasks:<name>`
 pub trait BuildTask: PolyCommand {
     /// the PHP class (orders the tasks as ClassInfo::subclassesFor(BuildTask::class) does)
     fn class_name(&self) -> &'static str;
@@ -15,6 +16,7 @@ pub trait BuildTask: PolyCommand {
     fn command_name(&self) -> &'static str;
     /// `$title` (getTitle() falls back to the class name)
     fn title(&self) -> &'static str;
+    /// `execute($input, $output)`: runs the task; the exit code (`SUCCESS`, `FAILURE`, …)
     fn execute(&self, ds: &DataStore, input: &Input, output: &mut PolyOutput) -> i32;
     /// isEnabled(): `is_enabled` config
     fn is_enabled(&self) -> bool {
