@@ -8,8 +8,10 @@ use framework::security::{Auth, AuthenticationHandler, Member};
 use crate::models::login_session::LoginSession;
 use crate::security::log_in_authentication_handler::LogInAuthenticationHandler;
 
+/// `LogOutAuthenticationHandler`.
 pub struct LogOutAuthenticationHandler;
 
+/// The handler instance.
 pub static INSTANCE: LogOutAuthenticationHandler = LogOutAuthenticationHandler;
 
 impl AuthenticationHandler for LogOutAuthenticationHandler {

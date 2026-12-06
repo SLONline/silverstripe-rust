@@ -11,6 +11,7 @@ pub fn batch_remove_limit() -> Option<i64> {
     framework::core::config::config::Config::for_class("SilverStripe\\SessionManager\\Services\\GarbageCollectionService").get_int("batch_remove_limit")
 }
 
+/// `GarbageCollectionService`.
 pub struct GarbageCollectionService;
 
 impl GarbageCollectionService {

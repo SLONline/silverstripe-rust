@@ -14,9 +14,12 @@ use phpuseragentparser::UserAgentParser;
 
 use crate::security::log_in_authentication_handler::LogInAuthenticationHandler;
 
+/// The PHP class name of LoginSession.
 pub const CLASS: &str = "SilverStripe\\SessionManager\\Models\\LoginSession";
+/// The table of LoginSession.
 pub const TABLE: &str = "LoginSession";
 
+/// LoginSession DataObject config (the write side).
 pub static SPEC: ClassSpec = ClassSpec {
     class: CLASS,
     parent: DATA_OBJECT,
@@ -67,14 +70,22 @@ fn session_timeout() -> i64 {
     framework::core::config::config::Config::for_class("SilverStripe\\Control\\Session").get_int("timeout").unwrap_or(0)
 }
 
+/// A LoginSession record: one device a member is logged in on.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LoginSession {
+    /// `ID`.
     pub id: i64,
+    /// `Created`.
     pub created: String,
+    /// `LastAccessed`.
     pub last_accessed: String,
+    /// `IPAddress`.
     pub ip_address: Option<String>,
+    /// `UserAgent`.
     pub user_agent: Option<String>,
+    /// `Persistent`: whether the session was started with "remember me".
     pub persistent: bool,
+    /// `MemberID`.
     pub member_id: i64,
 }
 
