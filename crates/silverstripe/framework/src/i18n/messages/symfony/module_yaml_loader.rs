@@ -9,6 +9,7 @@ use serde_json::Value;
 use crate::i18n::messages::reader::Reader;
 use crate::i18n::messages::yaml_reader::YamlReader;
 
+/// `ModuleYamlLoader`: loads a locale's message catalogue from the `{locale}.yml` files of the lang dirs.
 pub struct ModuleYamlLoader {
     reader: Box<dyn Reader>,
 }
@@ -47,10 +48,12 @@ impl ModuleYamlLoader {
         messages
     }
 
+    /// `getReader()`: the reader used to parse the YAML files (`YamlReader` by default).
     pub fn get_reader(&self) -> &dyn Reader {
         self.reader.as_ref()
     }
 
+    /// `setReader($reader)`: replaces the reader; returns `self` for chaining.
     pub fn set_reader(&mut self, reader: Box<dyn Reader>) -> &mut Self {
         self.reader = reader;
         self

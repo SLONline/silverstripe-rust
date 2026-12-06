@@ -10,6 +10,7 @@ use crate::i18n::i18n::I18n;
 use crate::i18n::messages::message_provider::MessageProvider;
 use crate::view::i18n::Translator;
 
+/// `SymfonyMessageProvider`: the default `MessageProvider`, backed by a per-locale `Translator`.
 #[derive(Default)]
 pub struct SymfonyMessageProvider {
     /// `$loadedLocales`: the translator of each loaded locale (Translator::addResource() of the

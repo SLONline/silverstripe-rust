@@ -5,6 +5,7 @@ use super::application_description::{ApplicationDescription, GLOBAL_NAMESPACE};
 use super::descriptor::{DescribedApplication, Descriptor};
 use crate::cli::console::{ConsoleCommand, ConsoleOutput, InputArgument, InputOption, OptionMode};
 
+/// Symfony `MarkdownDescriptor`: `--format=md`.
 pub struct MarkdownDescriptor;
 
 impl MarkdownDescriptor {
@@ -81,6 +82,7 @@ impl MarkdownDescriptor {
         }
     }
 
+    /// `describeCommand()`: writes the command as Markdown.
     pub fn describe_command(out: &ConsoleOutput, c: &ConsoleCommand, short: bool) {
         let heading = format!("`{}`\n{}\n\n", c.name, "-".repeat(Descriptor::width(&c.name) + 2));
         let description = if c.description.is_empty() { String::new() } else { format!("{}\n\n", c.description) };
@@ -104,6 +106,7 @@ impl MarkdownDescriptor {
         }
     }
 
+    /// `describeApplication()`: writes the application (or one namespace) as Markdown.
     pub fn describe_application(out: &ConsoleOutput, app: &DescribedApplication, namespace: Option<&str>, short: bool) {
         let description = ApplicationDescription::new(app, namespace, false);
         let title = Descriptor::application_title(app);

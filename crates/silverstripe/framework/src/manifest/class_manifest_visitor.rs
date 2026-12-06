@@ -238,6 +238,7 @@ pub fn parse_classes(src: &str) -> Vec<ClassInfoEntry> {
 }
 
 impl ClassManifestVisitor {
+    /// A visitor with empty state.
     pub fn new() -> ClassManifestVisitor {
         ClassManifestVisitor::default()
     }

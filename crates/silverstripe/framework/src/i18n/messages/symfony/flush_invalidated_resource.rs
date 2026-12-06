@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
+/// `FlushInvalidatedResource`: a catalogue resource that stays fresh until the next flush (canary file).
 #[derive(Clone, Debug, Default)]
 pub struct FlushInvalidatedResource;
 

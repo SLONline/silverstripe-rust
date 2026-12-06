@@ -9,6 +9,7 @@ use super::module_loader::ModuleLoader;
 use super::module_manifest::ModuleManifest;
 use crate::control::simple_resource_url_generator::{Resource, SimpleResourceURLGenerator};
 
+/// `ModuleResourceLoader`: resolves `vendor/module:path` resource strings.
 #[derive(Default)]
 pub struct ModuleResourceLoader;
 

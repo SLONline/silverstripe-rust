@@ -66,13 +66,16 @@ impl Node {
     }
 }
 
+/// Symfony `XmlDescriptor`: `--format=xml`.
 pub struct XmlDescriptor;
 
 impl XmlDescriptor {
+    /// `describeApplication()`: `described_namespace` as given, `namespace` as `findNamespace()` resolved it.
     pub fn describe_application(out: &ConsoleOutput, app: &DescribedApplication, described_namespace: Option<&str>, namespace: Option<&str>, short: bool) {
         Self::write_document(out, &Self::get_application_document(app, described_namespace, namespace, short));
     }
 
+    /// `describeCommand()`: writes the command as an XML document.
     pub fn describe_command(out: &ConsoleOutput, c: &ConsoleCommand, short: bool) {
         Self::write_document(out, &Self::get_command_document(c, short));
     }

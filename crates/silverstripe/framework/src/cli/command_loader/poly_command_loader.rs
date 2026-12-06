@@ -20,6 +20,7 @@ struct Info {
     alias: Option<String>,
 }
 
+/// `PolyCommandLoader`: the base loader of `PolyCommand`s, built over a `getCommands()` closure.
 pub struct PolyCommandLoader {
     get_commands: GetCommands,
     /// private $commands / $commandAliases (built once)

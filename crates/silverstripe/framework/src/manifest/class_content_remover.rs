@@ -195,6 +195,7 @@ pub fn php_strip_whitespace(src: &str) -> String {
     out
 }
 
+/// `ClassContentRemover`: strips class bodies from PHP source.
 pub struct ClassContentRemover;
 
 impl ClassContentRemover {

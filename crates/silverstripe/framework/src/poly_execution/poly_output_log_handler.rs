@@ -4,16 +4,19 @@
 use super::poly_output::PolyOutput;
 use crate::logging::Level;
 
+/// PHP class name `SilverStripe\PolyExecution\PolyOutputLogHandler`.
 pub const CLASS: &str = "SilverStripe\\PolyExecution\\PolyOutputLogHandler";
 
 /// The parts of a Monolog LogRecord the handler reads
 #[derive(Clone, Debug, PartialEq)]
 pub struct LogRecord {
+    /// The record's log level.
     pub level: Level,
     /// `$record->formatted` (the formatter's output)
     pub formatted: String,
 }
 
+/// `PolyOutputLogHandler`: a Monolog handler writing log records to a `PolyOutput`.
 pub struct PolyOutputLogHandler<'a> {
     output: &'a PolyOutput,
     /// AbstractHandler::$level (Level::Debug)

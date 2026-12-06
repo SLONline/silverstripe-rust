@@ -5,11 +5,13 @@ use serde_json::{Map, Value};
 
 use crate::i18n::text_collection::source_config::is_int_key;
 
+/// `Symfony\Component\Yaml\Dumper`: dumps a value as block-style YAML.
 pub struct Dumper {
     indentation: usize,
 }
 
 impl Dumper {
+    /// `Dumper::__construct($indentation)`: number of spaces per nesting level.
     pub fn new(indentation: usize) -> Self {
         Dumper { indentation }
     }
@@ -53,6 +55,7 @@ impl Dumper {
     }
 }
 
+/// `Symfony\Component\Yaml\Inline`: inline (flow) YAML dumping of scalars, lists and maps.
 pub struct Inline;
 
 impl Inline {
@@ -195,6 +198,7 @@ fn base64(b: &[u8]) -> String {
     out
 }
 
+/// `Symfony\Component\Yaml\Escaper`: decides on and applies YAML string quoting.
 pub struct Escaper;
 
 impl Escaper {
@@ -236,6 +240,7 @@ impl Escaper {
         }
     }
 
+    /// `escapeWithSingleQuotes()`: wraps in single quotes, doubling embedded `'`.
     pub fn escape_with_single_quotes(value: &str) -> String {
         format!("'{}'", value.replace('\'', "''"))
     }

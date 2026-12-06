@@ -8,54 +8,74 @@ use crate::poly_execution::poly_output::{terminal_width, Format, PolyOutput, Ver
 /// InputOption::VALUE_*
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OptionMode {
+    /// `InputOption::VALUE_NONE`: a flag without a value.
     None,
+    /// `InputOption::VALUE_REQUIRED`: the option needs a value.
     Required,
+    /// `InputOption::VALUE_OPTIONAL`: the value may be omitted.
     Optional,
+    /// `InputOption::VALUE_NEGATABLE`: a flag that also accepts `--no-<name>`.
     Negatable,
 }
 
+/// Symfony `InputOption`: a command-line option definition.
 #[derive(Clone, Debug)]
 pub struct InputOption {
+    /// Option name without the leading `--`.
     pub name: &'static str,
+    /// Shortcut(s) without the leading `-`, several separated by `|`.
     pub shortcut: Option<&'static str>,
+    /// Whether and how the option takes a value.
     pub mode: OptionMode,
+    /// Description shown in help.
     pub description: String,
+    /// Default value, if any.
     pub default: Option<String>,
     /// InputOption::VALUE_IS_ARRAY
     pub is_array: bool,
 }
 
 impl InputOption {
+    /// `new InputOption($name, $shortcut, $mode, $description)` with no default and not an array.
     pub fn new(name: &'static str, shortcut: Option<&'static str>, mode: OptionMode, description: &str) -> Self {
         InputOption { name, shortcut, mode, description: description.to_string(), default: None, is_array: false }
     }
 
+    /// Builder: marks the option as `VALUE_IS_ARRAY`.
     pub fn with_array(mut self) -> Self {
         self.is_array = true;
         self
     }
 
+    /// `InputOption::isValueRequired()`
     pub fn is_value_required(&self) -> bool {
         self.mode == OptionMode::Required
     }
 
+    /// Builder: sets the default value.
     pub fn with_default(mut self, default: &str) -> Self {
         self.default = Some(default.to_string());
         self
     }
 
+    /// `InputOption::acceptValue()`: true for required or optional values.
     pub fn accept_value(&self) -> bool {
         matches!(self.mode, OptionMode::Required | OptionMode::Optional)
     }
 }
 
+/// Symfony `InputArgument`: a positional argument definition.
 #[derive(Clone, Debug)]
 pub struct InputArgument {
     /// InputArgument::IS_ARRAY
     pub is_array: bool,
+    /// Argument name.
     pub name: &'static str,
+    /// `InputArgument::REQUIRED`
     pub required: bool,
+    /// Description shown in help.
     pub description: &'static str,
+    /// Default value, if any.
     pub default: Option<&'static str>,
 }
 
@@ -89,6 +109,7 @@ pub fn application_options() -> Vec<InputOption> {
 pub struct Input {
     /// `--name` / `--name=value` options (negated options as `no-name`)
     pub options: Vec<(String, Option<String>)>,
+    /// Positional arguments, in order.
     pub arguments: Vec<String>,
 }
 
@@ -297,12 +318,19 @@ pub fn first_argument(tokens: &[String], options: &[InputOption]) -> Option<Stri
 
 /// A command as the console application sees it (Symfony Command)
 pub struct ConsoleCommand {
+    /// Command name, possibly namespaced (`namespace:name`).
     pub name: String,
+    /// Alternative names of the command.
     pub aliases: Vec<String>,
+    /// One-line description shown in lists.
     pub description: String,
+    /// Help text (may contain `%command.name%` placeholders and style tags).
     pub help: String,
+    /// Hidden from `list` output.
     pub hidden: bool,
+    /// Options defined by the command itself (without the application options).
     pub options: Vec<InputOption>,
+    /// Positional arguments of the command.
     pub arguments: Vec<InputArgument>,
     /// comes from a command loader (its aliases are not keys of Application::all() until loaded)
     pub lazy: bool,
@@ -514,8 +542,11 @@ fn abbreviation_regex(name: &str, anchored_end: bool, insensitive: bool) -> rege
 /// Why find() failed: the exception message and whether it is a CommandNotFoundException with
 /// alternatives (for the "Do you want to run … instead?" question)
 pub struct NotFound {
+    /// The exception message.
     pub message: String,
+    /// Suggested alternative command or namespace names.
     pub alternatives: Vec<String>,
+    /// True when the namespace (rather than the command) was not found.
     pub namespace_not_found: bool,
 }
 
@@ -655,12 +686,16 @@ fn lookup(commands: &[ConsoleCommand], name: &str) -> Option<usize> {
 
 /// Symfony console output: a formatter (PolyOutput's) over stdout or stderr
 pub struct ConsoleOutput {
+    /// Formatter turning style tags into ANSI codes (or stripping them).
     pub formatter: PolyOutput,
+    /// Write to stderr instead of stdout.
     pub stderr: bool,
+    /// Output verbosity.
     pub verbosity: Verbosity,
 }
 
 impl ConsoleOutput {
+    /// Creates an ANSI output; `decorated` enables colours.
     pub fn new(stderr: bool, verbosity: Verbosity, decorated: bool) -> Self {
         ConsoleOutput { formatter: PolyOutput::new(Format::Ansi, verbosity, decorated), stderr, verbosity }
     }
@@ -678,10 +713,12 @@ impl ConsoleOutput {
         self.emit(&s);
     }
 
+    /// `Output::write()` at normal verbosity, no newline.
     pub fn write(&self, text: &str) {
         self.write_at(text, false, false);
     }
 
+    /// `Output::writeln()` at normal verbosity.
     pub fn writeln(&self, text: &str) {
         self.write_at(text, true, false);
     }

@@ -5,7 +5,9 @@ use super::poly_output::Verbosity;
 use crate::cli::console::{Input, InputOption, OptionMode};
 use crate::control::request::HttpRequest;
 
+/// `HttpRequestInput`: command input built from the variables of an HTTP request.
 pub struct HttpRequestInput {
+    /// The bound input (options from the request variables).
     pub input: Input,
 }
 

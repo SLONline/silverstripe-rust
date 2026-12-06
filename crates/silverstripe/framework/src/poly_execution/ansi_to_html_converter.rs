@@ -20,7 +20,9 @@ static LINK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\x1b]8;;([^\x1b]*)\
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?:\x1b\[(.*?)m|(\x08))").unwrap());
 static EMPTY_SPAN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<span[^>]*></span>").unwrap());
 
+/// `AnsiToHtmlConverter`: converts ANSI escape codes to HTML spans.
 pub struct AnsiToHtmlConverter {
+    /// Use inline `style` attributes instead of CSS classes (true by default).
     pub inline_styles: bool,
 }
 

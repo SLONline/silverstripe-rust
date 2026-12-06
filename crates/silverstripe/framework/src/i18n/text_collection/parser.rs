@@ -7,6 +7,7 @@ use serde_json::{Map, Value};
 
 use super::i18n_text_collector::parse_plurals;
 
+/// `SilverStripe\i18n\TextCollection\Parser`: extracts `<%t %>` translatables from a template.
 pub struct Parser {
     string: Vec<u8>,
     pos: usize,
@@ -15,6 +16,7 @@ pub struct Parser {
 }
 
 impl Parser {
+    /// Creates a parser over `template`; `warn_if_empty` warns on blocks without a default.
     pub fn new(template: &str, warn_if_empty: bool) -> Self {
         Parser { string: template.as_bytes().to_vec(), pos: 0, warn_if_empty, entities: Map::new() }
     }
@@ -29,6 +31,7 @@ impl Parser {
         parser.entities
     }
 
+    /// The entities collected so far (entity => default or plural forms).
     pub fn get_entities(&self) -> &Map<String, Value> {
         &self.entities
     }

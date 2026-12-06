@@ -97,28 +97,36 @@ fn array_merge_recursive(a: Map<String, Value>, b: Map<String, Value>) -> Map<St
 /// A module or theme the collector writes to
 #[derive(Clone, Debug)]
 pub struct Module {
+    /// Composer name and directory of the module.
     pub info: ModuleInfo,
     /// Module::getRelativePath()
     pub relative_path: String,
 }
 
 impl Module {
+    /// `Module::getName()`: the composer name (or directory name).
     pub fn get_name(&self) -> &str {
         &self.info.name
     }
 
+    /// `Module::getShortName()`: the name after the vendor prefix (`vendor/name` => `name`).
     pub fn get_short_name(&self) -> String {
         self.info.short_name()
     }
 
+    /// `Module::getPath()`: the module's directory.
     pub fn get_path(&self) -> &Path {
         &self.info.path
     }
 }
 
+/// `i18nTextCollector`: collects translatable strings from modules and writes their language files.
 pub struct I18nTextCollector {
+    /// `$defaultLocale`: the locale the master tables are written for.
     pub default_locale: String,
+    /// `$basePath`: root directory the modules are searched from.
     pub base_path: PathBuf,
+    /// `$baseSavePath`: root directory language files are saved under.
     pub base_save_path: PathBuf,
     warn_on_empty_default: bool,
     writer: Option<Box<dyn Writer>>,
@@ -146,36 +154,44 @@ impl I18nTextCollector {
         }
     }
 
+    /// `setWriter($writer)`: overrides the writer; returns `self` for chaining.
     pub fn set_writer(&mut self, writer: Box<dyn Writer>) -> &mut Self {
         self.writer = Some(writer);
         self
     }
 
+    /// `getWriter()`: the writer in use (`YamlWriter` unless set).
     pub fn get_writer(&self) -> &dyn Writer {
         self.writer.as_deref().unwrap_or(&YamlWriter)
     }
 
+    /// `setReader($reader)`: overrides the reader; returns `self` for chaining.
     pub fn set_reader(&mut self, reader: Box<dyn Reader>) -> &mut Self {
         self.reader = Some(reader);
         self
     }
 
+    /// `getReader()`: the reader in use (`YamlReader` unless set).
     pub fn get_reader(&self) -> &dyn Reader {
         self.reader.as_deref().unwrap_or(&YamlReader)
     }
 
+    /// `getDefaultLocale()`
     pub fn get_default_locale(&self) -> &str {
         &self.default_locale
     }
 
+    /// `setDefaultLocale($locale)`
     pub fn set_default_locale(&mut self, locale: &str) {
         self.default_locale = locale.to_string();
     }
 
+    /// `getWarnOnEmptyDefault()`: whether a missing default string produces a warning.
     pub fn get_warn_on_empty_default(&self) -> bool {
         self.warn_on_empty_default
     }
 
+    /// `setWarnOnEmptyDefault($warn)`: returns `self` for chaining.
     pub fn set_warn_on_empty_default(&mut self, warn: bool) -> &mut Self {
         self.warn_on_empty_default = warn;
         self

@@ -4,6 +4,7 @@ use super::module::Module;
 use crate::control::simple_resource_url_generator::{Resource, SimpleResourceURLGenerator};
 use crate::core::path::Path;
 
+/// `ModuleResource`: a file or folder of a module.
 #[derive(Clone, Debug)]
 pub struct ModuleResource {
     /// Owner module
